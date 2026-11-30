@@ -21,6 +21,10 @@ def slug(t):
  return re.sub('[^a-z0-9]+','-',t.lower()).strip('-')[:72]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 pin=subprocess.check_output(['git','-C',str(H),'rev-parse','HEAD'],text=True).strip()
+def source_version(p):
+ probe=subprocess.run(['git','-C',str(H),'show',pin+':'+str(p.relative_to(H))],capture_output=True)
+ if probe.returncode:return 'local_generated' if p.is_relative_to(H/'site/generated') else 'local_untracked'
+ return 'local_git_exact' if probe.stdout==p.read_bytes() else 'local_working_tree_differs'
 alt={'.Overwatch':'overwatch','hapa_second_brain':'hapa-second-brain','Hapa Worldbuilding Wiki':'worldbuilding-wiki','Hapa Campfire':'hapa-campfire'}
 ren={'hapa-node-space':'Node Space / Hapa front door','hapa-second-brain':'Hapa Second Brain','hapa-mlx-station':'MLX Station / Media Hub','worldbuilding-wiki':'Hapa Worldbuilding Wiki','hapa-overwind-node':'Overwind / Card Plane','hapa-lance-node':'Lance / retrieval','hapa-overcard':'Overcard','hapa-dev-proto':'Dev Proto','hapa-avatar-builder':'Avatar Builder','hapa-space':'Black Horizon Fleet','hapa-janus-world-node':'Janus World'}
 domain=None; inventory={}
@@ -77,7 +81,7 @@ for p in sorted(registry,key=lambda p:p['id']):
  rows.append({'board_id':id,'active':bool(p.get('active',True)),'mapped_node':k,
   'url':'https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/'+id+'.md'})
  if k:inventory[k].setdefault('boards',[]).append(id)
-put('data/inventory.json',{'node_map_commit':pin,'node_map_sha256':sha(MAP),'source':'Hapa front door docs/NODE_MAP.md + named supplemental anchors','nodes':list(inventory.values())})
+put('data/inventory.json',{'node_map_commit':pin,'node_map_sha256':sha(MAP),'source':'Hapa front door docs/NODE_MAP.md + named supplemental anchors','nodes':list(inventory.values()),'node_map_provenance':{'sha256':sha(MAP),'source_version':source_version(MAP)}})
 put('data/board-register.json',{'scope':'Overwatch registered boards, read-only at collection. Avatar identifiers intentionally omitted.',
  'avatar_boards':sum(is_avatar(p) for p in registry),'projects':rows})
 flows=[]
@@ -100,7 +104,7 @@ for p in sorted((H/'site/generated/protocol-flows').glob('*.json')):
  if not steps: raise ValueError(id+' contains no sequenced flow')
  flows.append({'id':id,'title':clean(d.get('name') or d.get('title') or id),'kind':'documented protocol, not a deployment assertion',
   'summary':clean(d.get('summary') or d.get('purpose'))[:700],
-  'source':'site/generated/protocol-flows/'+p.name,'sha256':sha(p),'steps':steps})
+  'source':'site/generated/protocol-flows/'+p.name,'sha256':sha(p),'steps':steps,'source_version':source_version(p)})
 put('data/protocol-routes.json',{'node_map_commit':pin,'routes':flows})
 print(json.dumps({'nodes':len(inventory),'node_map_rows':sum('line' in v for v in inventory.values()),
   'boards':len(rows),'avatar_boards':sum(is_avatar(p) for p in registry),'routes':len(flows)}))

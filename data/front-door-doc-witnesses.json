@@ -1,0 +1,25 @@
+{
+  "local_checkout_commit": "abf19e724c694077f42915849a2b0ecff89437ee",
+  "files": {
+    "docs/NODE_MAP.md": {
+      "sha256": "229031ae2542941209c19c2967fea6cab354be3bb7ca6fdc34cfaa252082091a",
+      "source_version": "local_git_exact"
+    },
+    "docs/ECOSYSTEM_ARCHITECTURE.md": {
+      "sha256": "91062bb2a41f8c9a117f610cc759d05be11d53ddb56221f0b828ac18e9ed9619",
+      "source_version": "local_git_exact"
+    },
+    "docs/FLOWCHART.md": {
+      "sha256": "e9102a94287bbb0cc262c886b25e5282d26bc35e6494bacd36eee7ac8d52cd73",
+      "source_version": "local_git_exact"
+    },
+    "docs/UNIVERSAL_HAPA_CARD_PLANE.md": {
+      "sha256": "3a84460936f4c352d70c163e17e9dfd8019b9a84d40077b7f746f6bb9bc57899",
+      "source_version": "local_git_exact"
+    },
+    "docs/HAPA_AHOLO_VIEWER.md": {
+      "sha256": "9abf2eb1b93fada1334409611e77ae44cbe9dc8ded4ee811d7df1fd206f3f82d",
+      "source_version": "local_git_exact"
+    }
+  }
+}

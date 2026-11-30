@@ -39,7 +39,8 @@
           "layer": "API",
           "label": "Summaries, plans, products, and apps are registered as created derivations."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "black-horizon-repo-to-ship-world-loop",
@@ -103,7 +104,8 @@
           "layer": "DATA",
           "label": "The route writes back durable evidence for future Hapa agents."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "build-week-visual-task-completion-memorial",
@@ -161,7 +163,8 @@
           "layer": "API",
           "label": "The app replays the ordered visual execution corridor and Build Passport."
         }
-      ]
+      ],
+      "source_version": "local_git_exact"
     },
     {
       "id": "hapa-aholo-viewer-splat-display",
@@ -207,7 +210,8 @@
           "layer": "DATA",
           "label": "The app records what the displayed splat means in wiki, Second Brain, Lance, Atlas, or a board."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-h3-media-generation",
@@ -235,7 +239,8 @@
           "layer": "DATA",
           "label": "Return a portable media handoff for another generation or an editor consumer."
         }
-      ]
+      ],
+      "source_version": "local_git_exact"
     },
     {
       "id": "hapa-language-meaning-card-learning-loop",
@@ -293,7 +298,8 @@
           "layer": "DATA",
           "label": "Publish discoverability, explanation, coordination evidence, and a sanitized retrieval packet through each owner's interface."
         }
-      ]
+      ],
+      "source_version": "local_git_exact"
     },
     {
       "id": "hapa-music-viz-native-everything-pipeline",
@@ -333,7 +339,8 @@
           "layer": "NATIVE/DATA",
           "label": "Finished output must become a Native Show Card with graph, buffer, runtime, artifact, and review provenance."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-palmier-pro-video-collaboration",
@@ -385,7 +392,8 @@
           "layer": "SEQUENCE",
           "label": "Avatar Builder receives only a human-reviewed branch candidate"
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-protocol-standards-consolidation",
@@ -443,7 +451,8 @@
           "layer": "DATA",
           "label": "The standard becomes an indexed article and enrichment target."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-red-team-continuous-defense-loop",
@@ -471,7 +480,8 @@
           "layer": "DATA",
           "label": "Keep findings and validation in the owning system."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-sequential-pass-triad",
@@ -517,7 +527,8 @@
           "layer": "DATA|API|CLI",
           "label": "Index pass records, card lineage, and sharpening notes for retrieval."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "hapa-turn-mining-protocol",
@@ -569,7 +580,8 @@
           "layer": "SEQUENCE",
           "label": "[\"ai_turn_fts\", \"GET /api/turns\", \"GET /api/context chat_turns\"]"
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "krea2-identity-edit-request-return",
@@ -645,7 +657,8 @@
           "layer": "API",
           "label": "Probe live health before presenting the prototype as online."
         }
-      ]
+      ],
+      "source_version": "local_git_exact"
     },
     {
       "id": "node-space-desktop-flow-authoring",
@@ -685,7 +698,8 @@
           "layer": "DATA",
           "label": "Retrieved context can return to Node Space as a richer scenario or content-production brief."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "overwatch-multi-agent-kanban-orchestration",
@@ -743,7 +757,8 @@
           "layer": "DATA",
           "label": "Overwatch promotes the proven coordination pattern into wiki, Second Brain, process cards, and generated sidecars."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "shared-avatar-character-layers",
@@ -789,7 +804,8 @@
           "layer": "API",
           "label": "Read owner Echo songs, lyrics, references and recognized local audio; pin selected lyric excerpts."
         }
-      ]
+      ],
+      "source_version": "local_git_exact"
     },
     {
       "id": "skill-card-forge",
@@ -841,7 +857,8 @@
           "layer": "SEQUENCE",
           "label": "[\"per-card Hypercores\", \"card-library entries\", \"Skill Card set\", \"durable run manifest\"]"
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "universal-hapa-card-plane-replication",
@@ -899,7 +916,8 @@
           "layer": "DATA",
           "label": "Canonical language, generated sidecar, registries, runnable docs, and searchable retrieval remain aligned."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     },
     {
       "id": "universal-overcard-cross-node-control",
@@ -957,7 +975,8 @@
           "layer": "DATA",
           "label": "Approved protocol explanation becomes retrievable without becoming runtime state."
         }
-      ]
+      ],
+      "source_version": "local_generated"
     }
   ]
 }

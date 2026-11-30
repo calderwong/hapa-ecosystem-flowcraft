@@ -32,7 +32,7 @@ The main question this atlas answers is **who owns the record, and what moves be
 
 ## Coverage and updates
 
-Snapshot dated **2026-11-30 UTC**: 96 inventoried nodes, stores and actors; 77 curated directional relationships; 19 transcribed protocol routes, plus one separately verified mirror route. Of the 96 entries, 32 are inventory-only: this atlas has not established their links. The board cross-reference covers 128 project board records plus a count of 75 avatar boards. A board can be a program, a workstream, or an archive rather than a running node. Unmatched board IDs are kept visible, never turned into invented runtime edges.
+Snapshot dated **2026-11-30 UTC**: 96 inventoried nodes, stores and actors; 77 curated directional relationships; 19 transcribed protocol routes, plus one separately verified mirror route. Of the 96 entries, 32 are inventory-only: this atlas has not established their links. The board cross-reference covers 128 project board records plus a count of 75 avatar boards. A board can be a program, a workstream, or an archive rather than a running node. Unmatched board IDs are kept visible, never turned into invented runtime edges. Of the 62 unmatched project-board records, 52 are active; the other 10 are Aholo archives.
 
 Rebuild from the committed data with `node tools/build.mjs <Flowcraft checkout>`. Use the Flowcraft revision in the manifest to reproduce the renderer. `python3 tools/collect.py <Hapa front-door checkout>` refreshes the inventory and protocol inputs from that checkout and the local Overwatch registry; inspect the diff and review edge evidence before publishing. No schedule or automatic graph refresh is installed.
 
