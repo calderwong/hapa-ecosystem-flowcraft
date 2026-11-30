@@ -1,0 +1,11 @@
+{
+  "id": "hapa-ecosystem-flowcraft",
+  "name": "Hapa Ecosystem Flowcraft Atlas",
+  "intention": "Map Hapa ownership, relationships and evidence boundaries in versioned charts.",
+  "source": "https://github.com/calderwong/hapa-ecosystem-flowcraft",
+  "documentation": {
+    "entry": "README.md",
+    "chartIndex": "docs/chart-index.md",
+    "evidence": "docs/EVIDENCE.md"
+  }
+}
