@@ -1,0 +1,78 @@
+# source|target|transport|evidence|payload|anchor
+overwatch-kanban|quest-keeper|DATA|observed|Board configs and append-only events become local project lanes|MIRROR
+overwatch-kanban|tech-inbox|DATA|observed|Sanitized project and avatar board snapshots; one-way publish|MIRROR
+gmail-self-sends|tech-inbox|API|configured|Owner self-mail intake is configured; first real watcher filing not established|INBOX
+tech-inbox|overwatch-kanban|CLI|observed|HTI-001 was imported once; no automatic inbound task sync|MIRROR
+hapa-node-space|hapa-flowcraft|REF|documented|This atlas uses native Flowcraft files; not a live bidirectional Node Space integration|ATLAS
+overwatch|overwatch-kanban|DATA|documented|Operational tasks, owner evidence and append-only review records|ARCH
+hapa-open-tasks-node|overwatch-kanban|API|documented|Task projections and handoff context, not independent task truth|ARCH
+hapa-telemetry-node|hapa-node-space|API|documented|Discovery and health observations; healthy endpoint is not workflow proof|ARCH
+hapa-agent-registry-node|hapa-catalog-node|API|documented|Stable operator identity and scoped discovery, not authorization|ARCH
+hapa-catalog-node|hapa-telemetry-node|API|documented|Commercial-surface health and scoped observability|FLOW
+hapa-catalog-node|hapa-open-tasks-node|API|documented|Catalog work and task routing|FLOW
+hapa-capability-explorer|quest-keeper|DATA|documented|References consolidated task classifications; owning nodes retain facts|NODE
+overwatch-kanban|hapa-space|DATA|documented|Board and repo evidence feed fleet compiler projections, not execution authority|ARCH
+hapa-fleet-compiler|hapa-space|DATA|documented|Generated ships, rooms, duty panels and telemetry sidecars|ARCH
+hapa-node-space|worldbuilding-wiki|UI|documented|Canon and onboarding navigation|ARCH
+hapa-node-space|hapa-awesome|UI|documented|Public discovery subset and upstream attribution|ARCH
+worldbuilding-wiki|hapa-wiki-viewer|DATA|documented|Read-only canon and reference pages rendered for operators|ARCH
+hapa-wiki-growth-agent|worldbuilding-wiki|DATA|documented|Bounded proposed articles and provenance; review before canon|NODE
+worldbuilding-wiki|hapa-lore-node|DATA|documented|Lore Markdown ingested into a local query surface|ARCH
+worldbuilding-wiki|hapa-lance-node|DATA|documented|Rebuildable wiki/card retrieval chunks|ARCH
+hapa-second-brain|hapa-lance-node|DATA|documented|Evidence-derived searchable projections; original text remains with owner|ARCH
+hapa-second-brain|hapa-overwind-node|DATA|documented|Compact retrieval projection, not raw conversations|ARCH
+hapa-dev-proto|hapa-lance-node|API|documented|Card, workspace and evidence retrieval|FLOW
+hapa-dev-proto|hapa-mlx-station|API|documented|Media generation routes and status|FLOW
+hapa-dev-proto|hapa-llada-node|API|documented|Local inference route; current online status not tested|FLOW
+hapa-dev-proto|hapa-open-tasks-node|API|documented|Task discovery|FLOW
+hapa-dev-proto|hapa-janus-world-node|API|documented|World event/snapshot surface|FLOW
+hapa-dev-proto|hapa-catalog-node|API|documented|Catalog workbench and projections|FLOW
+hapa-dev-proto|hapa-overwind-node|API|documented|Card plane publishing/serving contract|FLOW
+hapa-overcard|hapa-avatar-builder|RUNTIME|documented|Universal Hand, Deck, Placement and Formation; UI does not grant authority|NODE
+hapa-avatar-builder|hapa-avatar-dashboard|REF|documented|Separate app identities; dashboard is not canonical Builder|NODE
+hapa-avatar-builder|hapa-writers-room|API|documented|Protected exact-ID character history and read-only Echo song/lyric reference|NODE
+hapa-writers-room|hapa-second-brain|DATA|documented|Explicit project checkpoints; no autonomous canon promotion|NODE
+hapa-avatar-builder|hapa-roomlet|DATA|documented|Signed room invite; participant keeps its own local Hypercore state|NODE
+cardappprototype|hapa-avatar-builder|UI|documented|Prototype bank is embedded as iframe; no payment authority inferred|NODE
+hapa-agent-registry-node|hapa-harness|REF|documented|Identity and ownership are separate from execution supervision|NODE
+hapa-harness|hapa-second-brain|DATA|documented|Canonical capture and persistent memory stay in Second Brain|NODE
+hapa-harness|overwatch-kanban|DATA|documented|Progress and handoff evidence stay on owner board|NODE
+hapa-harness|pi-runtime|RUNTIME|documented|Native Pi loop under Harness supervision, not generic blanket model support|NODE
+hapa-catalog-node|hapa-harbor-storefront|API|documented|Storefront reads product projections; no transaction authorization inferred|NODE
+hapa-catalog-node|hapa-overwind-node|API|documented|Acknowledged cards use Card Plane; typed commercial data remains local|ARCH
+hapa-overwind-node|overwind-postgres|DATA|documented|Immutable acknowledged Card events, lineage and subscriber truth|CARD
+overwind-postgres|overwind-redis|DATA|documented|Rebuildable hot heads, watermarks and streams|CARD
+overwind-postgres|overwind-elasticsearch|DATA|documented|Rebuildable fixed-watermark search, sort and facets|CARD
+hapa-overwind-node|hapa-lance-node|DATA|documented|Discovery and retrieval projection, not ledger ownership|FLOW
+hapa-language-node|hapa-anvil-node|DATA|offline|Offline Card package validation; no forge/apply or custody transfer|NODE
+hapa-language-node|hapa-overwind-node|DATA|planned|Only offline operator-receipt flow described; no live Overwind transport|NODE
+hapa-subscriber-app|hapa-overwind-node|API|planned|Static concept only; no connection, subscription or entitlement|NODE
+hapa-janus-world-node|hapa-spaceship-desktop-hijack|DATA|documented|Append-only world events and derived snapshots underpin operator surfaces|ARCH
+hapa-mlx-station|hapa-avatar-node|API|documented|Media generation and avatar output flow|FLOW
+hapa-mlx-station|hapa-song-registry|DATA|documented|Media/song metadata routing; registry owns exact version/provenance|FLOW
+hapa-mlx-station|hapa-living-comic|DATA|documented|Generated media available to comic workflow; no automatic publication|FLOW
+hapa-mlx-station|hapa-luminastem-station|DATA|documented|Music/media workflow inputs|FLOW
+hapa-krea2-identity-node|hapa-mlx-station|API|documented|Media Hub adapter; realistic likeness quality not established by synthetic fixtures|NODE
+hapa-trellis|hapa-aholo-viewer|DATA|documented|Splat asset registration/display architecture; not every format renders|AHOLO
+hapa-aholo-viewer|hapa-avatar-builder|RUNTIME|documented|Viewer embed interface; application-specific rollout must be proven separately|AHOLO
+hapa-avatar-builder|hapa-mesh-avatar|DATA|documented|Avatar media / identity bindings; avatar renderer is distinct from Builder|NODE
+hapa-mesh-avatar|hapa-versus|RUNTIME|bounded|Falka and Leo verified locally in a separate build, not the friend release|VERSUS
+hapa-harness|hapa-versus|API|bounded|Local model-assisted moves and offline replay; strength gain not established|VERSUS
+hapa-versus|hypercore-dht|P2P|bounded|Release evidence includes a same-host pairing; two-home acceptance pending|VERSUS
+hapa-flowcraft|hypercore-dht|P2P|bounded|Candidate.5 Mac public DHT and Windows CI on one runner; two-home pending|FLOWCRAFT
+hapa-flowcraft|hapa-ecosystem-atlas|DATA|observed|Native editable chart JSON and offline HTML deliverables|ATLAS
+hapa-song-registry|hapa-audio-atlas|DATA|documented|Record/version identity provides the join point for extracted audio evidence|AUDIO
+hapa-audio-atlas|hapa-music-viz|DATA|bounded|Lyric timing is a candidate feed; coarse tags are not canonical music truth|AUDIO
+hapa-anvil-node|hapa-dev-proto|DATA|documented|Derived Card evaluation and review outputs; owners retain source custody|FLOW
+hapa-dreamer|hapa-second-brain|DATA|documented|Selected evidence-linked drafts and artifacts; no autonomous canon/publication|NODE
+hapa-worldweaver|papas-island|DATA|planned|World-authoring integration is next, not verified running|ATLAS
+hapa-worldweaver|hapa-echo-island|REF|planned|Use the existing local cove as a reference, not proof of a deployed bridge|ATLAS
+hapa-assetfurnace|hapa-avatar-builder|DATA|documented|Avatar references and rig candidates retain source provenance; no automatic canon admission|ASSET
+hapa-assetfurnace|hapa-space|DATA|planned|Existing asset and rig checks do not establish Hapa Space ingestion|ASSET
+hapa-echo-island|papas-island|REF|documented|Distinct place and prototype; shared world vocabulary does not merge runtime owners|ATLAS
+hapa-song-registry|hapa-living-light|DATA|documented|Exact recording identity is separate from analysis and rendered show|AUDIO
+hapa-agent-mind-parity|hapa-avatar-builder|DATA|documented|Join on identity while Builder owns character and media records|NODE
+hapa-agent-mind-parity|hapa-second-brain|DATA|documented|Memory-side attribution and long-lived evidence stay with Second Brain|NODE
+hapa-agent-mind-parity|hapa-overwind-node|DATA|documented|Projection serves a bounded read surface; not transfer of canonical memory|NODE
+hapa-raw-library-intelligence|hapa-second-brain|REF|documented|Native-source retrieval and durable memory are distinct evidence surfaces|NODE
+hapa-vault|hapa-mlx-station|DATA|documented|Heavy media and model assets referenced by owner; no copying between repositories|ARCH

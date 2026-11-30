@@ -1,0 +1,285 @@
+{
+  "flowcraft_commit": "77aa81a324ae3a1a72653aa36ea5b89ff9bc4e9a",
+  "flowcraft_engine_sha256": "86e45ce46b98dc5afc493f324a66cec4942047d70f8d4ba8145d8006d47126ff",
+  "flowcraft_shell_sha256": "67dab201653544126309b93382e42353bbf14f8b745f46a5d61ad1c4ad95d10e",
+  "nodes": 96,
+  "inventory_only": 32,
+  "relationships": 77,
+  "quality": {
+    "observed": 4,
+    "bounded": 5,
+    "documented": 61,
+    "offline": 1,
+    "configured": 1,
+    "planned": 5
+  },
+  "board_register": {
+    "project": 128,
+    "avatar": 75,
+    "unmapped_project": 62
+  },
+  "protocol_routes": 19,
+  "charts": [
+    {
+      "file": "diagrams/overview.flowcraft.json",
+      "title": "Hapa Ecosystem · Overview",
+      "kind": "start",
+      "summary": "Core ownership, orientation, work, media, Card truth and collaboration.",
+      "nodes": 24,
+      "edges": 19,
+      "sha256": "b0656750d4b0aed47427a1015d3de1b4d1e4d1144d16bdd5bab8bba9d2e8e55b"
+    },
+    {
+      "file": "diagrams/domain-orientation.flowcraft.json",
+      "title": "Orientation and onboarding",
+      "kind": "domain",
+      "summary": "9 primary entries · 17 typed links including cross-domain connections.",
+      "nodes": 20,
+      "edges": 17,
+      "sha256": "442ae27e1195bb88d53f574014d0f656c586651d2964ae8722ff267090ed2376"
+    },
+    {
+      "file": "diagrams/domain-operations.flowcraft.json",
+      "title": "Operations, coordination and trust",
+      "kind": "domain",
+      "summary": "14 primary entries · 21 typed links including cross-domain connections.",
+      "nodes": 25,
+      "edges": 21,
+      "sha256": "e48b15c504b46aec2c9a5d5dd908fb925fc6bf537b6a3bd44cd53f4fa64d310e"
+    },
+    {
+      "file": "diagrams/domain-apps.flowcraft.json",
+      "title": "Authoring, avatars and work surfaces",
+      "kind": "domain",
+      "summary": "21 primary entries · 34 typed links including cross-domain connections.",
+      "nodes": 39,
+      "edges": 34,
+      "sha256": "1fd2e00e8ef66f275108ac12a6678b420bb7de836ed9ccdf0b78492dad83e0c1"
+    },
+    {
+      "file": "diagrams/domain-media.flowcraft.json",
+      "title": "Models, assets, music and media",
+      "kind": "domain",
+      "summary": "27 primary entries · 23 typed links including cross-domain connections.",
+      "nodes": 38,
+      "edges": 23,
+      "sha256": "83df6e3684528916d5fbb88a745e059a0e6a526d6eaf776b554f03ae57a88911"
+    },
+    {
+      "file": "diagrams/domain-data.flowcraft.json",
+      "title": "Cards, storage and retrieval",
+      "kind": "domain",
+      "summary": "11 primary entries · 18 typed links including cross-domain connections.",
+      "nodes": 21,
+      "edges": 18,
+      "sha256": "dd32163c6b84dd723a9385355bd2d7894ac1b7c724d8a68031b7af2dc0dac6bb"
+    },
+    {
+      "file": "diagrams/domain-world.flowcraft.json",
+      "title": "Worlds, simulations and games",
+      "kind": "domain",
+      "summary": "11 primary entries · 11 typed links including cross-domain connections.",
+      "nodes": 18,
+      "edges": 11,
+      "sha256": "f2f09edf2d1897b3a891c7a2418c500c4e4802eb6edf7a54f1ce2f3a1f0d7c90"
+    },
+    {
+      "file": "diagrams/domain-archives.flowcraft.json",
+      "title": "Archives and capsules",
+      "kind": "domain",
+      "summary": "3 primary entries · 0 typed links including cross-domain connections.",
+      "nodes": 3,
+      "edges": 0,
+      "sha256": "32ac05794c2a834694876b456ef8e1729905150cef907c9726930754cf9c774d"
+    },
+    {
+      "file": "diagrams/full-network.flowcraft.json",
+      "title": "Hapa Ecosystem · Full Network",
+      "kind": "full",
+      "summary": "Full graph; use zoom and shape inspection to examine a region.",
+      "nodes": 103,
+      "edges": 77,
+      "sha256": "d52fa0a316c90bf712f18f4c1535698e0e440a2d046986bb2b17960cb24e4ae1"
+    },
+    {
+      "file": "diagrams/route-actor-attribution-avatar-memory.flowcraft.json",
+      "title": "Actor Attribution And Avatar Memory",
+      "kind": "route",
+      "summary": "Documented sidecar · 5 steps.",
+      "nodes": 5,
+      "edges": 4,
+      "sha256": "807da7fd62fea79f9865cebbdec633cf0aa66b90802cb7f7dcdcf74a49b63c56"
+    },
+    {
+      "file": "diagrams/route-black-horizon-repo-to-ship-world-loop.flowcraft.json",
+      "title": "Black Horizon Repo-To-Ship World Loop",
+      "kind": "route",
+      "summary": "Documented sidecar · 9 steps.",
+      "nodes": 9,
+      "edges": 8,
+      "sha256": "44a5f7d36d5eabebd308d59ae8910d198dfbfa69e829ff4d5d27ddb8b8245ed5"
+    },
+    {
+      "file": "diagrams/route-build-week-visual-task-completion-memorial.flowcraft.json",
+      "title": "Build Week Visual Task Completion Memorial",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "28dc4c81bc66ee3a35dfd78b4da8893746c7c9a012fff65336ddd6d20dbbfb0c"
+    },
+    {
+      "file": "diagrams/route-hapa-aholo-viewer-splat-display.flowcraft.json",
+      "title": "Hapa Aholo Viewer Splat Display",
+      "kind": "route",
+      "summary": "Documented sidecar · 6 steps.",
+      "nodes": 6,
+      "edges": 5,
+      "sha256": "19c7af9f73dea3e6605b18b47f1957c89c82f5d655a775b3d80d6bf224b6d5c3"
+    },
+    {
+      "file": "diagrams/route-hapa-h3-media-generation.flowcraft.json",
+      "title": "Hapa H3 Media Generation",
+      "kind": "route",
+      "summary": "Documented sidecar · 3 steps.",
+      "nodes": 3,
+      "edges": 2,
+      "sha256": "57602c8b1f2a0e601ca18385e932674282436ba4650fe333fd7cddbe172ad65b"
+    },
+    {
+      "file": "diagrams/route-hapa-language-meaning-card-learning-loop.flowcraft.json",
+      "title": "Hapa Language Meaning Card Learning Loop",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "8bc0cfa7152948e63edd6f844b832c3304041c601356820420d18212c9e1c9ed"
+    },
+    {
+      "file": "diagrams/route-hapa-music-viz-native-everything-pipeline.flowcraft.json",
+      "title": "Hapa Music Viz Native Everything Pipeline",
+      "kind": "route",
+      "summary": "Documented sidecar · 5 steps.",
+      "nodes": 5,
+      "edges": 4,
+      "sha256": "02d3ff05d1460ab6551d5a1db4f1d1adc6ee67827026ee297acfeff3b0a6ba66"
+    },
+    {
+      "file": "diagrams/route-hapa-palmier-pro-video-collaboration.flowcraft.json",
+      "title": "Hapa Palmier Pro Video Collaboration",
+      "kind": "route",
+      "summary": "Documented sidecar · 7 steps.",
+      "nodes": 7,
+      "edges": 6,
+      "sha256": "13e980b2e0afdd45a9b96b94190784c22cd71acbbf782587840a7518014674dc"
+    },
+    {
+      "file": "diagrams/route-hapa-protocol-standards-consolidation.flowcraft.json",
+      "title": "Hapa Protocol Standards Consolidation",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "63b4d309bc9ee7f61150dfd6a92a0279afb6bd673347d2e4492c2d424a12fc2e"
+    },
+    {
+      "file": "diagrams/route-hapa-red-team-continuous-defense-loop.flowcraft.json",
+      "title": "Hapa Red Team Continuous Defense Loop",
+      "kind": "route",
+      "summary": "Documented sidecar · 3 steps.",
+      "nodes": 3,
+      "edges": 2,
+      "sha256": "f2eb8d6cea9e90f18a0cb195d878edbc8959ca9e8d40aac575a1c2e5e88388e8"
+    },
+    {
+      "file": "diagrams/route-hapa-sequential-pass-triad.flowcraft.json",
+      "title": "Hapa Sequential Pass Triad",
+      "kind": "route",
+      "summary": "Documented sidecar · 6 steps.",
+      "nodes": 6,
+      "edges": 5,
+      "sha256": "909b1e8d2da82ae27051d2cfbc0fd2db981d43f4a76a054c85db2dbb1619249b"
+    },
+    {
+      "file": "diagrams/route-hapa-turn-mining-protocol.flowcraft.json",
+      "title": "Hapa Turn Mining Protocol",
+      "kind": "route",
+      "summary": "Documented sidecar · 7 steps.",
+      "nodes": 7,
+      "edges": 6,
+      "sha256": "d512a558874769cf9612f1afde097d84866718f4f54c98597081d642cc68b9ac"
+    },
+    {
+      "file": "diagrams/route-krea2-identity-edit-request-return.flowcraft.json",
+      "title": "Krea 2 Identity Edit Request and Return",
+      "kind": "route",
+      "summary": "Documented sidecar · 11 steps.",
+      "nodes": 11,
+      "edges": 10,
+      "sha256": "6624dab75d87c068e1c578d4f4f4c6459fea221b0bffb65d7ae2d790dc616b2e"
+    },
+    {
+      "file": "diagrams/route-node-space-desktop-flow-authoring.flowcraft.json",
+      "title": "Node Space Desktop Flow Authoring",
+      "kind": "route",
+      "summary": "Documented sidecar · 5 steps.",
+      "nodes": 5,
+      "edges": 4,
+      "sha256": "4072321039ae296093d88f23b1b6a59f7bebf8ee043eeea5e291178af033f682"
+    },
+    {
+      "file": "diagrams/route-overwatch-multi-agent-kanban-orchestration.flowcraft.json",
+      "title": "Overwatch Multi-Agent Kanban Orchestration",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "0cbb66a7a4902d7b08a10acdc875c7215d8c99712a3bf67e4efbd7bc1ee28316"
+    },
+    {
+      "file": "diagrams/route-shared-avatar-character-layers.flowcraft.json",
+      "title": "Shared Avatar Character Layers",
+      "kind": "route",
+      "summary": "Documented sidecar · 6 steps.",
+      "nodes": 6,
+      "edges": 5,
+      "sha256": "d6358eb8edfc77cbeff4eea908dd1f88bb2a105cc8972ff520bd91d1d6755721"
+    },
+    {
+      "file": "diagrams/route-skill-card-forge.flowcraft.json",
+      "title": "Skill Card Forge",
+      "kind": "route",
+      "summary": "Documented sidecar · 7 steps.",
+      "nodes": 7,
+      "edges": 6,
+      "sha256": "180668cc555bf4db1f5445207efbcd2c6fc80c56db9703a9c7743340f83c8c52"
+    },
+    {
+      "file": "diagrams/route-universal-hapa-card-plane-replication.flowcraft.json",
+      "title": "Universal Hapa Card Plane Replication",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "0276cb82559d0b5927cee82e103e4337357320a6f8c61d6ba0082997800c1b83"
+    },
+    {
+      "file": "diagrams/route-universal-overcard-cross-node-control.flowcraft.json",
+      "title": "Universal Overcard Cross-Node Control",
+      "kind": "route",
+      "summary": "Documented sidecar · 8 steps.",
+      "nodes": 8,
+      "edges": 7,
+      "sha256": "2c9dab027ab07aebdd516321772016110ac74586f3ce8598060452ca467342b0"
+    },
+    {
+      "file": "diagrams/route-overwatch-nexus-github.flowcraft.json",
+      "title": "Overwatch → Nexus publisher → GitHub",
+      "kind": "observed-route",
+      "summary": "The live task-to-mirror path and offline catch-up.",
+      "nodes": 4,
+      "edges": 3,
+      "sha256": "822d1e941cd0b47ae7838ab3cb0c4eff067c8eebde28c4df6023a763e0b30caa"
+    }
+  ]
+}

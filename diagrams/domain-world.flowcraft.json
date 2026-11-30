@@ -1,0 +1,389 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "hapa-domain-world",
+  "title": "Worlds, simulations and games",
+  "description": "All inventory entries assigned to this domain; lower rows show cross-domain context. Click nodes for ownership, maturity, and source. Dashed claims are not live-proof assertions.",
+  "nodes": [
+    {
+      "id": "hapa-space",
+      "type": "process",
+      "label": "Black Horizon Fleet",
+      "notes": "Unity repository-to-fleet visualization\n\nCompiles repository, node, and Overwatch evidence into generated ship, room, duty, telemetry, and orbit projections for an explorable Unity fleet. It is an orientation and safe-command surface, not repository mutation authority or live-service truth; board hapa-black-horizon-mvp.\n\nMaturity: Active prototype\n\nEvidence: NODE at Node Map line 49\n\nBoards: hapa-black-horizon-mvp",
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-echo-island",
+      "type": "process",
+      "label": "Hapa Echo Island",
+      "notes": "Local native cove and release-candidate evidence; packaged Web delivery not assumed.\n\nMaturity: bounded\n\nEvidence: ATLAS\n\nBoards: hapa-app-hapa-echo-island",
+      "x": 355,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-versus",
+      "type": "process",
+      "label": "Hapa VerseUs",
+      "notes": "Playable board tactics; friend build, replay and AI-vs-AI evidence are narrower than real two-home acceptance.\n\nMaturity: bounded\n\nEvidence: VERSUS\n\nBoards: hapa-versus",
+      "x": 710,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-worldweaver",
+      "type": "process",
+      "label": "Hapa Worldweaver",
+      "notes": "World authoring prototype; Papa’s Island integration not shown as live.\n\nMaturity: planned\n\nEvidence: ATLAS",
+      "x": 1065,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "idea"
+    },
+    {
+      "id": "hapa-arena-node",
+      "type": "process",
+      "label": "hapa-arena-node",
+      "notes": "Deterministic Arena match authority\n\nOwns versioned Rulesets, simultaneous orders, four-resource match state, Front/Orbit scoring, Ship/AI contracts, event/replay truth, and causal Why traces. Unity/browser are clients; canon, Hapa Credits, rendering truth, and repository mutation remain outside.\n\nMaturity: Headless M1 / experimental\n\nEvidence: NODE at Node Map line 117\n\nBoards: hapa-app-hapa-arena-node\n\nInventory only: connectivity not independently mapped.",
+      "x": 0,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-game-generation-node",
+      "type": "process",
+      "label": "hapa-game-generation-node",
+      "notes": "Prompt game and optional image-to-scene node\n\n**Integrated:** Hapa owns the service/task/UI/API/CLI/bridge layer; OpenGame and image-blaster retain engine ownership.\n\nMaturity: Prototype integration\n\nEvidence: NODE at Node Map line 80\n\nInventory only: connectivity not independently mapped.",
+      "x": 355,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-spaceship-desktop-hijack",
+      "type": "process",
+      "label": "hapa-spaceship-desktop-hijack",
+      "notes": "Janus desktop surface\n\nExperiments with spaceship/native desktop metaphors and shared-memory interaction.\n\nMaturity: Prototype\n\nEvidence: NODE at Node Map line 59\n\nBoards: hapa-app-hapa-spaceship-desktop-hijack",
+      "x": 710,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-janus-world-node",
+      "type": "process",
+      "label": "Janus World",
+      "notes": "World truth kernel\n\nAppend-only world events, derived state snapshots, command ingestion.\n\nMaturity: Core/prototype\n\nEvidence: NODE at Node Map line 113\n\nBoards: hapa-app-hapa-janus-world-node",
+      "x": 1065,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "papas-island",
+      "type": "process",
+      "label": "Papa’s Island",
+      "notes": "Place and worldbuilding program; not one verified application runtime.\n\nMaturity: planned\n\nEvidence: ATLAS",
+      "x": 0,
+      "y": 272,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "idea"
+    },
+    {
+      "id": "hapa-platos-prawn-shop",
+      "type": "process",
+      "label": "Plato's Prawn Shop",
+      "notes": "Luminati cave storefront for Hapa Cards\n\n**Adapted:** boots the upstream Luminati engine (stubborn-hug/lumina, MIT) unmodified from a submodule pinned at 85efa04 and attaches the shop layer through its automation hook. Planned: So-Crates as a Campfire-lit Mesh Avatar shadow, a card table, Catalog test-mode buying and listing proposals. Dev server loopback interface; board platos-prawn-shop on Overwatch.\n\nMaturity: Local prototype scaffold\n\nEvidence: NODE at Node Map line 40\n\nInventory only: connectivity not independently mapped.",
+      "x": 355,
+      "y": 272,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "sailing-duel-proto",
+      "type": "process",
+      "label": "Sailing Duel",
+      "notes": "Authoritative browser sailing duel\n\nGo owns wind, sail, hull, buoyancy, cannon, damage, flooding, crew, bot, and match state; a TypeScript A-Frame client renders the replicated 3D world over Three.js, with htmx/SSE limited to document UI. Solo and two-human modes share the same arena; board sailing-duel-proto.\n\nMaturity: First-pass prototype\n\nEvidence: NODE at Node Map line 61\n\nBoards: sailing-duel-proto\n\nInventory only: connectivity not independently mapped.",
+      "x": 710,
+      "y": 272,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "overwatch-kanban",
+      "type": "process",
+      "label": "Overwatch Kanban",
+      "notes": "Append-only project and avatar coordination; board state is derived.\n\nMaturity: observed\n\nEvidence: MIRROR\n\nBoards: hapa-app-hapa-overwatch-kanban\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 0,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "active"
+    },
+    {
+      "id": "hapa-fleet-compiler",
+      "type": "process",
+      "label": "Hapa Fleet Compiler",
+      "notes": "Builds derived fleet views from owner evidence; writes no truth into source repos.\n\nMaturity: documented\n\nEvidence: ARCH\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 355,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "none"
+    },
+    {
+      "id": "hapa-dev-proto",
+      "type": "process",
+      "label": "Dev Proto",
+      "notes": "Main Hapa AG app\n\nOperator UI, card library, chat/workspace flows, SQLite projections, Hypercore/P2P experiments.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 45\n\nBoards: hapa-app-hapa-dev-proto\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 710,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "hapa-mesh-avatar",
+      "type": "process",
+      "label": "Hapa Mesh Avatar",
+      "notes": "2D mesh avatar player and Red Drive renderer\n\n**Integrated:** wraps Mesh Avatar Studio (MIT) with a content-addressed avatar registry, agent control API and the Red posed-art speech, idle and gesture renderer used by Harbor. Player loopback interface; private remote calderwong/hapa-mesh-avatar; pose art stays out of Git.\n\nMaturity: Local prototype\n\nEvidence: NODE at Node Map line 84\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 1065,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "rose",
+      "status": "none"
+    },
+    {
+      "id": "hapa-harness",
+      "type": "process",
+      "label": "Hapa Harness",
+      "notes": "Durable Avatar task and conversation supervisor\n\nHapa owns orchestration; installed Pi0.80.2 owns the native agent loop. Second Brain owns canonical memory/capture; Overwatch project hapa-app-hapa-harness owns progress. Existing loopback61237, no autostart or model loading from registration. Native manifest and docs/DISCOVERY.md route to exact owner receipts and open performance, optimizer, shared/game, lifecycle and restore gates. Private source; not a public catalog entry.\n\nMaturity: Experimental local integration; v0.2 incomplete\n\nEvidence: NODE at Node Map line 39\n\nBoards: hapa-app-hapa-harness\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 0,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "hypercore-dht",
+      "type": "process",
+      "label": "Hypercore / HyperDHT",
+      "notes": "Transport and append-only toolkit; each application owns its protocol and evidence.\n\nMaturity: bounded\n\nEvidence: ARCH\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 355,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "hapa-assetfurnace",
+      "type": "process",
+      "label": "Hapa AssetFurnace",
+      "notes": "Local asset/rig prototype; inspected asset does not establish game import.\n\nMaturity: bounded\n\nEvidence: ATLAS\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 710,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "rose",
+      "status": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "r-e8d6d7da7103",
+      "from": "overwatch-kanban",
+      "to": "hapa-space",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Board and repo evidence feed fleet compiler projections, not execution authority",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-d1f7746836e4",
+      "from": "hapa-fleet-compiler",
+      "to": "hapa-space",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Generated ships, rooms, duty panels and telemetry sidecars",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-e1af646b3f20",
+      "from": "hapa-dev-proto",
+      "to": "hapa-janus-world-node",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "API · documented · World event/snapshot surface",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-8490b762a192",
+      "from": "hapa-janus-world-node",
+      "to": "hapa-spaceship-desktop-hijack",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Append-only world events and derived snapshots underpin operator surfaces",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-7c82f1599a86",
+      "from": "hapa-mesh-avatar",
+      "to": "hapa-versus",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "RUNTIME · bounded · Falka and Leo verified locally in a separate build, not the friend release",
+      "color": "#60A5FA",
+      "dashed": false
+    },
+    {
+      "id": "r-649bb555bd7e",
+      "from": "hapa-harness",
+      "to": "hapa-versus",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "API · bounded · Local model-assisted moves and offline replay; strength gain not established",
+      "color": "#60A5FA",
+      "dashed": false
+    },
+    {
+      "id": "r-b5c20134a2e3",
+      "from": "hapa-versus",
+      "to": "hypercore-dht",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "P2P · bounded · Release evidence includes a same-host pairing; two-home acceptance pending",
+      "color": "#60A5FA",
+      "dashed": false
+    },
+    {
+      "id": "r-5a0eed308a88",
+      "from": "hapa-worldweaver",
+      "to": "papas-island",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · planned · World-authoring integration is next, not verified running",
+      "color": "#FB7185",
+      "dashed": true
+    },
+    {
+      "id": "r-04b170f0c23a",
+      "from": "hapa-worldweaver",
+      "to": "hapa-echo-island",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "REF · planned · Use the existing local cove as a reference, not proof of a deployed bridge",
+      "color": "#FB7185",
+      "dashed": true
+    },
+    {
+      "id": "r-8e1b6b7d131c",
+      "from": "hapa-assetfurnace",
+      "to": "hapa-space",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · planned · Existing asset and rig checks do not establish Hapa Space ingestion",
+      "color": "#FB7185",
+      "dashed": true
+    },
+    {
+      "id": "r-d2da59335157",
+      "from": "hapa-echo-island",
+      "to": "papas-island",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "REF · documented · Distinct place and prototype; shared world vocabulary does not merge runtime owners",
+      "color": "#94A3B8",
+      "dashed": true
+    }
+  ],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.65
+  }
+}

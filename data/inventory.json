@@ -1,0 +1,1143 @@
+{
+  "node_map_commit": "abf19e724c694077f42915849a2b0ecff89437ee",
+  "node_map_sha256": "229031ae2542941209c19c2967fea6cab354be3bb7ca6fdc34cfaa252082091a",
+  "source": "Hapa front door docs/NODE_MAP.md + named supplemental anchors",
+  "nodes": [
+    {
+      "id": "hapa-node-space",
+      "name": "Node Space / Hapa front door",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Master onboarding repo / Node Space",
+      "context": "Introduces Hapa, links the node graph, and provides Electron UI, JSON CLI, and opt-in read-only loopback API for local discovery, service checks, cost survey access, and flow authoring.",
+      "anchor": "NODE",
+      "line": 27,
+      "boards": [
+        "hapa-app-hapa"
+      ]
+    },
+    {
+      "id": "overwatch",
+      "name": ".Overwatch",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Operations knowledgebase",
+      "context": "Inventory, task inbox, reports, status board, source index, and cross-agent standards.",
+      "anchor": "NODE",
+      "line": 28,
+      "boards": [
+        "hapa-app-overwatch"
+      ]
+    },
+    {
+      "id": "hapa-maintenance-console",
+      "name": "hapa-maintenance-console",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Recurring maintenance console",
+      "context": "Central UI/API/CLI/desktop surface for refresh cadence, triggers, recent runs, board links, recovery helpers, and telemetry proof across Hapa maintenance processes.",
+      "anchor": "NODE",
+      "line": 29,
+      "boards": [
+        "hapa-app-hapa-maintenance-console"
+      ]
+    },
+    {
+      "id": "hapa-second-brain",
+      "name": "Hapa Second Brain",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Memory, turn mining, retrieval, and lineage",
+      "context": "Imports AI conversations into source-separated messages, Hapa Turns, Turn Cards, skill examples, Lore/wisdom cards, agent/node registries, and capability bridges. It is the SQLite source of truth for full turn text and evidence; Overwind mirrors compact records for accelerated serving.",
+      "anchor": "NODE",
+      "line": 30,
+      "boards": [
+        "hapa-app-hapa-second-brain"
+      ]
+    },
+    {
+      "id": "worldbuilding-wiki",
+      "name": "Hapa Worldbuilding Wiki",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Canon/wiki vault",
+      "context": "Markdown graph for canon, systems, cards, names, raw sources, and development synthesis.",
+      "anchor": "NODE",
+      "line": 31,
+      "boards": [
+        "hapa-app-hapa-worldbuilding-wiki"
+      ]
+    },
+    {
+      "id": "hapa-wiki-viewer",
+      "name": "hapa-wiki-viewer",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Wiki UI",
+      "context": "Local browser/desktop navigation for the wiki.",
+      "anchor": "NODE",
+      "line": 32,
+      "boards": [
+        "hapa-app-hapa-wiki-viewer"
+      ]
+    },
+    {
+      "id": "hapa-wiki-growth-agent",
+      "name": "hapa-wiki-growth-agent",
+      "domain": "orientation",
+      "maturity": "Core",
+      "role": "Wiki expansion agent",
+      "context": "Bounded passes that draft wiki articles, card drafts, media hooks, and ledger entries.",
+      "anchor": "NODE",
+      "line": 33,
+      "boards": [
+        "hapa-app-hapa-wiki-growth-agent"
+      ]
+    },
+    {
+      "id": "hapa-harness",
+      "name": "Hapa Harness",
+      "domain": "apps",
+      "maturity": "Experimental local integration; v0.2 incomplete",
+      "role": "Durable Avatar task and conversation supervisor",
+      "context": "Hapa owns orchestration; installed Pi0.80.2 owns the native agent loop. Second Brain owns canonical memory/capture; Overwatch project hapa-app-hapa-harness owns progress. Existing loopback61237, no autostart or model loading from registration. Native manifest and docs/DISCOVERY.md route to exact owner receipts and open performance, optimizer, shared/game, lifecycle and restore gates. Private source; not a public catalog entry.",
+      "anchor": "NODE",
+      "line": 39,
+      "boards": [
+        "hapa-app-hapa-harness"
+      ]
+    },
+    {
+      "id": "hapa-platos-prawn-shop",
+      "name": "Plato's Prawn Shop",
+      "domain": "world",
+      "maturity": "Local prototype scaffold",
+      "role": "Luminati cave storefront for Hapa Cards",
+      "context": "**Adapted:** boots the upstream Luminati engine (stubborn-hug/lumina, MIT) unmodified from a submodule pinned at 85efa04 and attaches the shop layer through its automation hook. Planned: So-Crates as a Campfire-lit Mesh Avatar shadow, a card table, Catalog test-mode buying and listing proposals. Dev server loopback interface; board platos-prawn-shop on Overwatch.",
+      "anchor": "NODE",
+      "line": 40
+    },
+    {
+      "id": "hapa-harbor-storefront",
+      "name": "Harbor Storefront",
+      "domain": "apps",
+      "maturity": "Local prototype",
+      "role": "Reusable 2D avatar storefront and So-Crates shop role",
+      "context": "Owns the platos-prawn-shop catalog, So-Crates dialogue (authored or loaded local Qwen), Builder Voice Card speech, timed performance scores and host hooks for web and native Godot. Reads Catalog products read-only today. Service loopback interface; no remote.",
+      "anchor": "NODE",
+      "line": 41
+    },
+    {
+      "id": "hapa-dreamer",
+      "name": "hapa-dreamer",
+      "domain": "apps",
+      "maturity": "Working local prototype; full release incomplete",
+      "role": "Ecosystem review, Narrative, Cards and bounded dreaming cycles",
+      "context": "Evidence-linked UI/API/CLI at loopback8824; real selected capture/media/research outcomes and local watch controls. Native publication, authorized recurrence and full release remain open. Native owners retain custody and pauses. See owner route; board hapa-app-hapa-dreamer.",
+      "anchor": "NODE",
+      "line": 42,
+      "boards": [
+        "hapa-app-hapa-dreamer"
+      ]
+    },
+    {
+      "id": "hapa-raw-library-intelligence",
+      "name": "Hapa Raw Library Intelligence",
+      "domain": "apps",
+      "maturity": "Working local prototype / quality admission pending",
+      "role": "Read-only source evidence search and inspection",
+      "context": "Native owner provides registered read-only source roots, literal/phrase and structural evidence, timed/cropped source inspection, retained native audio correspondence, append-only reviews and bounded recovery. UI/API at loopback interface; protected capabilities and /v1/* require bearer or same-origin session. Source implementation commit 464fec58258654ba7b6ba0e5f2e64fd6911843f2; model comparisons and partial real coverage are measured separately from capability qualification. Numeric visual targets remain pending owner admission; long-source endpoint endurance is incomplete and baseline has not started. No automatic launch, scan, model activation or backfill. See owning IMPLEMENTATION_STATUS, RUNBOOK, EVALUATI",
+      "anchor": "NODE",
+      "line": 43,
+      "boards": [
+        "hapa-raw-library-intelligence"
+      ]
+    },
+    {
+      "id": "hapa-capability-explorer",
+      "name": "hapa-capability-explorer",
+      "domain": "apps",
+      "maturity": "Prototype",
+      "role": "Capability catalog and bounded audit",
+      "context": "Standalone UI/API/CLI projection; owning nodes retain facts, node boards retain tasks, Quest Keeper owns consolidated task projections.",
+      "anchor": "NODE",
+      "line": 44,
+      "boards": [
+        "hapa-app-hapa-capability-explorer"
+      ]
+    },
+    {
+      "id": "hapa-dev-proto",
+      "name": "Dev Proto",
+      "domain": "apps",
+      "maturity": "Core",
+      "role": "Main Hapa AG app",
+      "context": "Operator UI, card library, chat/workspace flows, SQLite projections, Hypercore/P2P experiments.",
+      "anchor": "NODE",
+      "line": 45,
+      "boards": [
+        "hapa-app-hapa-dev-proto"
+      ]
+    },
+    {
+      "id": "hapa-overcard",
+      "name": "Overcard",
+      "domain": "apps",
+      "maturity": "Canonical package / local host",
+      "role": "Universal Hand, Deck, Placement, Formation, Attachment, and Responsibility capability",
+      "context": "Owns shared schemas, reducers, policy, loopback host/event log, React/Electron adapters, installer, release locks, and conformance. Source records stay with their owning nodes; visual placement never grants authority.",
+      "anchor": "NODE",
+      "line": 46,
+      "boards": [
+        "hapa-app-hapa-overcard"
+      ]
+    },
+    {
+      "id": "hapa-wisdom-studio",
+      "name": "hapa-wisdom-studio",
+      "domain": "apps",
+      "maturity": "Working MVP",
+      "role": "Card-guided Writer's Studio",
+      "context": "Houses the 160-card Hapa Wisdom catalog and a local-first UI/API/JSON CLI for novel ingestion, source-labeled narrative distillation, versioned Characters/Scenes/Plot/Timeline, Avatar Council evaluation, modular revision transactions, and append-only Card Experience. Loopback app at loopback interface; board hapa-app-hapa-wisdom-studio.",
+      "anchor": "NODE",
+      "line": 47,
+      "boards": [
+        "hapa-app-hapa-wisdom-studio"
+      ]
+    },
+    {
+      "id": "hapa-writers-room",
+      "name": "hapa-writers-room",
+      "domain": "apps",
+      "maturity": "Installed local prototype; v0.4 extension",
+      "role": "Causal story, character history and Echo reference workbench",
+      "context": "JSON drafts plus 12 specialist profiles/160 Wisdom Cards. Builder’s protected loopback service at loopback interface exposes exact-ID character history, explicit Second Brain project checkpoints and read-only Echo song/lyric references. Restores append; current native visuals remain separate from historical layer text. Live extension evidence: owner docs/HISTORY_ECHO_VERIFICATION.md. Offline fallback; no autonomous agents or canon promotion. Board hapa-app-hapa-writers-room.",
+      "anchor": "NODE",
+      "line": 48,
+      "boards": [
+        "hapa-app-hapa-writers-room"
+      ]
+    },
+    {
+      "id": "hapa-space",
+      "name": "Black Horizon Fleet",
+      "domain": "world",
+      "maturity": "Active prototype",
+      "role": "Unity repository-to-fleet visualization",
+      "context": "Compiles repository, node, and Overwatch evidence into generated ship, room, duty, telemetry, and orbit projections for an explorable Unity fleet. It is an orientation and safe-command surface, not repository mutation authority or live-service truth; board hapa-black-horizon-mvp.",
+      "anchor": "NODE",
+      "line": 49,
+      "boards": [
+        "hapa-black-horizon-mvp"
+      ]
+    },
+    {
+      "id": "hapa-roomlet",
+      "name": "hapa-roomlet",
+      "domain": "apps",
+      "maturity": "Working local prototype",
+      "role": "Lightweight Tarot-room participant client",
+      "context": "Opens signed Avatar Builder .hapa-room invites, maintains participant-local Hypercore state, renders the scene, and supports bounded chat/Webcam Card participation. Local/private-DHT proof does not yet establish distinct-network operation, notarized distribution, or operated TURN availability.",
+      "anchor": "NODE",
+      "line": 50
+    },
+    {
+      "id": "hapa-subscriber-app",
+      "name": "hapa-subscriber-app",
+      "domain": "apps",
+      "maturity": "First-pass static prototype",
+      "role": "Subscriber-experience UI sketch",
+      "context": "Static HTML/CSS/JS presentation only. It has no service, persistence, authentication, Card acknowledgement, Overwind connection, subscription contract, entitlement, payment, or commerce authority.",
+      "anchor": "NODE",
+      "line": 51,
+      "boards": [
+        "hapa-app-hapa-subscriber-app"
+      ]
+    },
+    {
+      "id": "hapa-language-node",
+      "name": "Hapa Language",
+      "domain": "apps",
+      "maturity": "Verified Prototype 0.1 / local-first",
+      "role": "Multilingual Meaning Cards learning world",
+      "context": "Runs at loopback interface; public GET /health; protected /capabilities and /v1/* use bearer authority or a same-origin session. Launch with hapa-language launch from the app root (source fallback: python3 -m hapa_language launch); board hapa-app-hapa-language. Its ten bundled Cards remain candidate/inference and are not accepted for teaching. Hypercore is an optional bounded runtime. Hapa Language keeps native Card custody and can create a deterministic offline Card-plane package plus an immutable local outbox; no live Overwind transport runs. A local stage is local_unacknowledged, a changed source is local_stale, and an exact imported operator-attested receipt may be acknowledged; the offline runtime does not",
+      "anchor": "NODE",
+      "line": 52
+    },
+    {
+      "id": "hapa-catalog-node",
+      "name": ".hapaCatalog",
+      "domain": "apps",
+      "maturity": "Core / expanded local surface",
+      "role": "Retail operations, Card Multiverse, Storefront, and governed analytics",
+      "context": "Registry-linked Operator Shells combine catalog, inventory, forecast, purchasing, logistics, and governed action with source-aware Card query/composition, Card Shop, an eleven-universe Storefront, Deck Builder, Avatar Equip, Owned, lineage/history, six primary analytics nodes, and an in-app Guide. Local-first service at loopback interface; see HAPA_CATALOG.md.",
+      "anchor": "NODE",
+      "line": 53,
+      "boards": [
+        "hapa-app-hapa-catalog-node"
+      ]
+    },
+    {
+      "id": "hapa-palmier-pro-video",
+      "name": "hapa-palmier-pro-video",
+      "domain": "apps",
+      "maturity": "MVP bridge",
+      "role": "Hapa/Palmier video collaboration workspace",
+      "context": "Palmier Pro clone with Hapa packet sidecar, Avatar Builder attach-pack import, MCP helper tools, local generation provenance, Avatar Builder branch candidates, Hapa-dev-proto Master Dashboard visibility, and Overwatch board hapa-app-palmier-pro-video-protocol.",
+      "anchor": "NODE",
+      "line": 54,
+      "boards": [
+        "hapa-app-hapa-palmier-pro-video"
+      ]
+    },
+    {
+      "id": "hapa-graphify",
+      "name": "hapa-graphify",
+      "domain": "apps",
+      "maturity": "Prototype",
+      "role": "Hapa ecosystem graph compiler",
+      "context": "Converts Hapa Second Brain, node maps, wiki docs, repos, boards, and telemetry into a provenance-preserving graph with CLI/API/UI/MCP/desktop surfaces.",
+      "anchor": "NODE",
+      "line": 55,
+      "boards": [
+        "hapa-app-hapa-graphify"
+      ]
+    },
+    {
+      "id": "hapa-chat-app",
+      "name": "hapa-chat-app",
+      "domain": "apps",
+      "maturity": "Core/prototype",
+      "role": "Chat/workroom",
+      "context": "Rooms, participants, assets, agent visits, worker jobs, and conversation inspection.",
+      "anchor": "NODE",
+      "line": 56,
+      "boards": [
+        "hapa-app-hapa-chat-app"
+      ]
+    },
+    {
+      "id": "hapa-skills-app",
+      "name": "hapa-skills-app",
+      "domain": "apps",
+      "maturity": "Core/prototype",
+      "role": "Skill Card workbench",
+      "context": "Electron, CLI, and loopback API for reviewing, generating, syncing, and preserving Hapa Skill Card lineage and image provenance.",
+      "anchor": "NODE",
+      "line": 57,
+      "boards": [
+        "hapa-app-hapa-skills-app"
+      ]
+    },
+    {
+      "id": "cardappprototype",
+      "name": "CardAppPrototype",
+      "domain": "apps",
+      "maturity": "Prototype",
+      "role": "Hapa Avatar Bank",
+      "context": "Financial debit/credit cards, Hypercore ledger, media thumbnails and detail telemetry popups. Embedded as iframe into the Avatar Builder.",
+      "anchor": "NODE",
+      "line": 58
+    },
+    {
+      "id": "hapa-spaceship-desktop-hijack",
+      "name": "hapa-spaceship-desktop-hijack",
+      "domain": "world",
+      "maturity": "Prototype",
+      "role": "Janus desktop surface",
+      "context": "Experiments with spaceship/native desktop metaphors and shared-memory interaction.",
+      "anchor": "NODE",
+      "line": 59,
+      "boards": [
+        "hapa-app-hapa-spaceship-desktop-hijack"
+      ]
+    },
+    {
+      "id": "hapa-living-comic",
+      "name": "hapa-living-comic",
+      "domain": "apps",
+      "maturity": "Prototype",
+      "role": "Living comic app",
+      "context": "Narrative panels and media-backed story presentation.",
+      "anchor": "NODE",
+      "line": 60,
+      "boards": [
+        "hapa-app-hapa-living-comic"
+      ]
+    },
+    {
+      "id": "sailing-duel-proto",
+      "name": "Sailing Duel",
+      "domain": "world",
+      "maturity": "First-pass prototype",
+      "role": "Authoritative browser sailing duel",
+      "context": "Go owns wind, sail, hull, buoyancy, cannon, damage, flooding, crew, bot, and match state; a TypeScript A-Frame client renders the replicated 3D world over Three.js, with htmx/SSE limited to document UI. Solo and two-human modes share the same arena; board sailing-duel-proto.",
+      "anchor": "NODE",
+      "line": 61,
+      "boards": [
+        "sailing-duel-proto"
+      ]
+    },
+    {
+      "id": "hapa-mlx-station",
+      "name": "MLX Station / Media Hub",
+      "domain": "media",
+      "maturity": "Core",
+      "role": "Media generation station",
+      "context": "Apple Silicon media node and authenticated hub for local generation jobs.",
+      "anchor": "NODE",
+      "line": 67,
+      "boards": [
+        "hapa-app-hapa-mlx-station"
+      ]
+    },
+    {
+      "id": "hapa-music-node",
+      "name": "Hapa YuE2 Music",
+      "domain": "media",
+      "maturity": "Prototype / local-qualified",
+      "role": "Local YuE2 song generation",
+      "context": "Hapa-owned loopback adapter, jobs, artifacts, API/CLI/UI, and desktop launcher around upstream YuE2/MLX work at loopback interface. Both installed profiles are YuE2-3B: BF16 (~7.0 GB, default) and 8-bit (~4.2 GB); neither is a 7B model. Generated media remains node-local and is never auto-published. Browser bearer injection is a documented parity gap against the newer HttpOnly-session standard; Media Hub runtime registration remains unverified.",
+      "anchor": "NODE",
+      "line": 68
+    },
+    {
+      "id": "hapa-krea2-identity-node",
+      "name": "hapa-krea2-identity-node",
+      "domain": "media",
+      "maturity": "Measured local prototype / synthetic quality retained provisional",
+      "role": "Specialized Krea 2 identity image editor",
+      "context": "**Integrated + local adapter:** Hapa owns the no-ComfyUI Apple MLX service, serialized warm worker, consent/license gates, source-versus-subject request contract, provenance, focused UI, JSON CLI, API, and Media Hub adapter at loopback interface. Krea retains the Krea 2 model/architecture; conradlocke/krea2-identity-edit retains its adapter weights. KID-038 retained the synthetic quality examples as provisional; real human identity quality and release readiness remain unverified. Online status requires a current live health probe. Board: hapa-app-hapa-krea2-identity-node.",
+      "anchor": "NODE",
+      "line": 69,
+      "boards": [
+        "hapa-app-hapa-krea2-identity-node"
+      ]
+    },
+    {
+      "id": "hapa-llada-node",
+      "name": "hapa-llada-node",
+      "domain": "media",
+      "maturity": "Core",
+      "role": "Local LLM node",
+      "context": "**Integrated + local adapter:** Hapa owns service/auth/UI/API/CLI and local runtime integration around inclusionAI LLaDA 2.0, an mlx-community conversion, and upstream MLX frameworks.",
+      "anchor": "NODE",
+      "line": 70,
+      "boards": [
+        "hapa-app-hapa-llada-node"
+      ]
+    },
+    {
+      "id": "mtplx",
+      "name": "MTPLX",
+      "domain": "media",
+      "maturity": "Upstream fork / Hapa integration",
+      "role": "Native-MTP local inference runtime",
+      "context": "**Adapted + Integrated:** Hapa adds connectivity docs, launcher, and ecosystem support in calderwong/mtplx. The runtime, releases, validation evidence, and ~2.24x result belong to MTPLX by Youssof Altoukhi.",
+      "anchor": "NODE",
+      "line": 71
+    },
+    {
+      "id": "open-notebook-hapa-cut",
+      "name": "Open Notebook Hapa cut",
+      "domain": "media",
+      "maturity": "Upstream fork / Hapa adaptation",
+      "role": "Private multi-model notebook surface",
+      "context": "**Adapted:** Hapa adds labeled node context and connectivity in calderwong/open-notebook; product features remain with lfnovo/open-notebook.",
+      "anchor": "NODE",
+      "line": 72
+    },
+    {
+      "id": "hermes-desktop",
+      "name": "Hermes Desktop",
+      "domain": "media",
+      "maturity": "Upstream fork / Hapa integration",
+      "role": "Human-facing Hermes Agent desktop",
+      "context": "**Adapted + Integrated:** Hapa adds labeled publication and ecosystem context in calderwong/hermes; the application remains fathah/hermes-desktop.",
+      "anchor": "NODE",
+      "line": 73
+    },
+    {
+      "id": "hapa-avatar-node",
+      "name": "hapa-avatar-node",
+      "domain": "media",
+      "maturity": "Prototype",
+      "role": "Avatar/phamiliar generator",
+      "context": "Character/avatar variants, poses, metadata, and forge/export bridge.",
+      "anchor": "NODE",
+      "line": 74,
+      "boards": [
+        "hapa-app-hapa-avatar-node"
+      ]
+    },
+    {
+      "id": "hapa-avatar-builder",
+      "name": "Avatar Builder",
+      "domain": "media",
+      "maturity": "Canonical local app",
+      "role": "Avatar Card builder / Tarot Library / 3D Tarot Draw",
+      "context": "First independent @hapa/overcard consumer: persistent shared Hand, sixteen typed menu hosts, secure embed boundary, Hell Week handoff, and semantic Tarot Formations. Physical source resolves through the Desktop symlink to the merged 3D checkout. It is not hapa-avatar-dashboard; do not use the Pinokio duplicate except for provenance recovery.",
+      "anchor": "NODE",
+      "line": 75,
+      "boards": [
+        "hapa-app-hapa-avatar-builder"
+      ]
+    },
+    {
+      "id": "hapa-aholo-viewer",
+      "name": "hapa-aholo-viewer",
+      "domain": "media",
+      "maturity": "Core/MVP",
+      "role": "Splat viewer dependency node",
+      "context": "**Integrated design:** Hapa owns the source-safe inspect/register/preview/embed contract; Manycore Aholo Viewer retains upstream renderer and restricted tooling ownership.",
+      "anchor": "NODE",
+      "line": 76,
+      "boards": [
+        "hapa-app-hapa-aholo-viewer"
+      ]
+    },
+    {
+      "id": "hapa-sprite",
+      "name": "hapa-sprite",
+      "domain": "media",
+      "maturity": "MVP installed",
+      "role": "Hapa-wrapped SpriteSage node",
+      "context": "Local SpriteSage install with Hapa health/capabilities/smoke, NeonBlade dashboard, GPLv3 upstream boundary, board writeback, and Python 3.10 SpriteSage runtime on port 8796.",
+      "anchor": "NODE",
+      "line": 77,
+      "boards": [
+        "hapa-app-hapa-sprite"
+      ]
+    },
+    {
+      "id": "hapa-trellis",
+      "name": "hapa-trellis",
+      "domain": "media",
+      "maturity": "Prototype integration",
+      "role": "Image-to-3D Hapa node",
+      "context": "**Integrated:** Hapa owns auth, queue, Cards, telemetry, UI/API/CLI, and adapter; trellis-mac and Microsoft TRELLIS.2 retain engine/research ownership.",
+      "anchor": "NODE",
+      "line": 78,
+      "boards": [
+        "hapa-app-hapa-trellis"
+      ]
+    },
+    {
+      "id": "hapa-lito",
+      "name": "hapa-lito",
+      "domain": "media",
+      "maturity": "Prototype integration",
+      "role": "Apple LiTo image-to-3D Hapa node",
+      "context": "**Integrated:** Hapa owns the node contract around Apple ml-lito; Apple retains model, demo, research, release, and performance ownership.",
+      "anchor": "NODE",
+      "line": 79,
+      "boards": [
+        "hapa-app-hapa-lito"
+      ]
+    },
+    {
+      "id": "hapa-game-generation-node",
+      "name": "hapa-game-generation-node",
+      "domain": "world",
+      "maturity": "Prototype integration",
+      "role": "Prompt game and optional image-to-scene node",
+      "context": "**Integrated:** Hapa owns the service/task/UI/API/CLI/bridge layer; OpenGame and image-blaster retain engine ownership.",
+      "anchor": "NODE",
+      "line": 80
+    },
+    {
+      "id": "hapa-video-generation-node",
+      "name": "hapa-video-generation-node",
+      "domain": "media",
+      "maturity": "Phase 1 scaffold",
+      "role": "MLX video-generation node",
+      "context": "**Integrated:** Hapa owns the service/queue/UI/API/CLI/adapter; ltx-2-mlx retains runtime and performance/quality claims.",
+      "anchor": "NODE",
+      "line": 81
+    },
+    {
+      "id": "hapa-code2video-studio",
+      "name": "hapa-code2video-studio",
+      "domain": "media",
+      "maturity": "Working local prototype",
+      "role": "Code-to-video studio (SenseNova-6.8-Code2Video)",
+      "context": "**Integrated:** Hapa owns the studio (UI/API/worker, persistent jobs, pixel review loop, verification, versions, export bundles); SenseNova-6.8-Code2Video and its code-video skill stay OpenSenseNova-owned (Apache-2.0). Runs on an isolated oMLX 0.7.3 at loopback interface; studio at loopback interface. Consumes the Avatar Builder catalog (pinned revision + sha256) and Hapa VoiceStudio; Second Brain, registry and artifact publication are queued as disconnected. Evidence: docs/TEST_EVIDENCE.md in that repo.",
+      "anchor": "NODE",
+      "line": 82
+    },
+    {
+      "id": "hapa-campfire",
+      "name": "Hapa Campfire",
+      "domain": "media",
+      "maturity": "Local prototype; creative review open",
+      "role": "WebGPU campfire stage for Echo songs",
+      "context": "**Adapted:** Leon Lin's Procedural Fire (MIT) with Hapa's Echo Fire Dust performance on branch hapa/campfire, private remote calderwong/hapa-campfire. A copy is vendored in Avatar Builder at vendor/campfire-stage. Board hapa-campfire.",
+      "anchor": "NODE",
+      "line": 83,
+      "boards": [
+        "hapa-campfire"
+      ]
+    },
+    {
+      "id": "hapa-mesh-avatar",
+      "name": "Hapa Mesh Avatar",
+      "domain": "media",
+      "maturity": "Local prototype",
+      "role": "2D mesh avatar player and Red Drive renderer",
+      "context": "**Integrated:** wraps Mesh Avatar Studio (MIT) with a content-addressed avatar registry, agent control API and the Red posed-art speech, idle and gesture renderer used by Harbor. Player loopback interface; private remote calderwong/hapa-mesh-avatar; pose art stays out of Git.",
+      "anchor": "NODE",
+      "line": 84
+    },
+    {
+      "id": "hapa-drama",
+      "name": "hapa-drama",
+      "domain": "media",
+      "maturity": "Prototype integration",
+      "role": "Voice synthesis and narration node",
+      "context": "**Integrated:** Hapa owns routing, profiles, persistence, UI/API/CLI, Cards, telemetry, and bundles; DramaBox, Chatterbox, MLX-Audio, and Piper remain independently attributed upstream engines.",
+      "anchor": "NODE",
+      "line": 85,
+      "boards": [
+        "hapa-app-hapa-drama"
+      ]
+    },
+    {
+      "id": "magenta-realtime",
+      "name": "magenta-realtime",
+      "domain": "media",
+      "maturity": "Prototype",
+      "role": "Hapa-wrapped music generation dependency node",
+      "context": "Local Magenta RealTime 2 clone with Hapa manifests, board writeback, MLX/dev install, smoke scripts, and opt-in model/audio proof path.",
+      "anchor": "NODE",
+      "line": 86,
+      "boards": [
+        "hapa-app-magenta-realtime"
+      ]
+    },
+    {
+      "id": "omnivoice",
+      "name": "omnivoice",
+      "domain": "media",
+      "maturity": "Prototype",
+      "role": "Hapa-wrapped voice generation dependency node",
+      "context": "Local OmniVoice clone with Hapa manifests, board writeback, uv install, Gradio demo launch, and consent-aware generated audio pointer path.",
+      "anchor": "NODE",
+      "line": 87,
+      "boards": [
+        "hapa-app-omnivoice"
+      ]
+    },
+    {
+      "id": "hapa-song-registry",
+      "name": "hapa-song-registry",
+      "domain": "media",
+      "maturity": "Core",
+      "role": "Song registry",
+      "context": "Suno/imported audio, lyrics, prompts, timing analysis, and music metadata.",
+      "anchor": "NODE",
+      "line": 88,
+      "boards": [
+        "hapa-app-hapa-song-registry"
+      ]
+    },
+    {
+      "id": "hapa-music-viz",
+      "name": "hapa-music-viz",
+      "domain": "media",
+      "maturity": "Native migration active",
+      "role": "Music visualization / Native show graph pipeline",
+      "context": "Browser operator console over a Native Everything pipeline: native-show-graph.json v2, Track A/B/C Native buffers, Native Metal display, and provenance contracts. Pending runtime gaps remain audio/stems/overlays/webcam/photos/export/crossfade.",
+      "anchor": "NODE",
+      "line": 89,
+      "boards": [
+        "hapa-app-hapa-music-viz"
+      ]
+    },
+    {
+      "id": "hapa-luminastem-station",
+      "name": "hapa-luminastem-station",
+      "domain": "media",
+      "maturity": "Prototype",
+      "role": "LuminaStem media station",
+      "context": "3D/audio stem visualization experiments and Gemini/Three-style media surfaces.",
+      "anchor": "NODE",
+      "line": 90,
+      "boards": [
+        "hapa-app-hapa-luminastem-station"
+      ]
+    },
+    {
+      "id": "cymatica",
+      "name": "Cymatica",
+      "domain": "media",
+      "maturity": "Prototype",
+      "role": "Spatial audio/RealityKit",
+      "context": "Stems-to-3D and native macOS spatial media experimentation.",
+      "anchor": "NODE",
+      "line": 91,
+      "boards": [
+        "hapa-app-cymatica"
+      ]
+    },
+    {
+      "id": "hapa-red-team-node",
+      "name": "Hapa Red Team",
+      "domain": "operations",
+      "maturity": "Lovable local MVP",
+      "role": "Defensive Watchtower / authorized security workbench",
+      "context": "Continuously runs non-invasive observation Cards against registered loopback targets; exact Scope Grants gate validation; Finding/Resolution/Chronicle Cards, Avatar memory and XP, governed reward proposals, API/CLI/UI, and a target-executed node-to-node contract keep the repair loop trustworthy. Port 8891; board hapa-app-hapa-red-team.",
+      "anchor": "NODE",
+      "line": 97
+    },
+    {
+      "id": "hapa-telemetry-node",
+      "name": "hapa-telemetry-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Telemetry/discovery",
+      "context": "Health, metrics, launcher system, node registry, and service discovery.",
+      "anchor": "NODE",
+      "line": 98,
+      "boards": [
+        "hapa-app-hapa-telemetry-node"
+      ]
+    },
+    {
+      "id": "hapa-open-tasks-node",
+      "name": "hapa-open-tasks-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Task/Kanban node",
+      "context": "Cross-agent and human operational task tracking.",
+      "anchor": "NODE",
+      "line": 99,
+      "boards": [
+        "hapa-app-hapa-open-tasks-node"
+      ]
+    },
+    {
+      "id": "hapa-lore-node",
+      "name": "hapa-lore-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Chronicle/search",
+      "context": "Daily progress, wisdom, and lore/operator history with searchable storage.",
+      "anchor": "NODE",
+      "line": 100,
+      "boards": [
+        "hapa-app-hapa-lore-node"
+      ]
+    },
+    {
+      "id": "hapa-keys-node",
+      "name": "hapa-keys-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Key vault",
+      "context": "Local secrets and provider/node keys in one loopback-first service.",
+      "anchor": "NODE",
+      "line": 101,
+      "boards": [
+        "hapa-app-hapa-keys-node"
+      ]
+    },
+    {
+      "id": "hapa-agent-registry-node",
+      "name": "hapa-agent-registry-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Agent registry",
+      "context": "Agent profiles, avatar jobs, identity, onboarding metadata.",
+      "anchor": "NODE",
+      "line": 102,
+      "boards": [
+        "hapa-app-hapa-agent-registry-node"
+      ]
+    },
+    {
+      "id": "hapa-agent-mind-parity",
+      "name": "hapa-agent-mind-parity",
+      "domain": "operations",
+      "maturity": "Program draft / awaiting ratification",
+      "role": "Agent Mind Parity proposal",
+      "context": "Proposes identity joins across Hermes, Second Brain and Avatar Builder, with T0/T1/T2 tiers, agent:conviction, agent:love and agent:truth join keys, board projection and mirrored hot reads. The owner protocol is draft-for-ratification; this entry is not a standalone service or proof that those integrations are complete. Board hapa-agent-mind-parity; source .Overwatch/ecosystem/AGENT_MIND_PARITY_PROTOCOL.md.",
+      "anchor": "NODE",
+      "line": 103,
+      "boards": [
+        "hapa-agent-mind-parity"
+      ]
+    },
+    {
+      "id": "hapa-crypto-node",
+      "name": "hapa-crypto-node",
+      "domain": "operations",
+      "maturity": "Core",
+      "role": "Crypto/trust",
+      "context": "Encryption, signatures, identity proofs, and trust primitives.",
+      "anchor": "NODE",
+      "line": 104,
+      "boards": [
+        "hapa-app-hapa-crypto-node"
+      ]
+    },
+    {
+      "id": "hapa-anvil-node",
+      "name": "hapa-anvil-node",
+      "domain": "data",
+      "maturity": "Core",
+      "role": "Card forge/evaluator",
+      "context": "Standardizes, evaluates, and forges Hapa cards and artifact vault outputs.",
+      "anchor": "NODE",
+      "line": 110,
+      "boards": [
+        "hapa-app-hapa-anvil-node"
+      ]
+    },
+    {
+      "id": "hapa-lance-node",
+      "name": "Lance / retrieval",
+      "domain": "data",
+      "maturity": "Core",
+      "role": "Index/projection",
+      "context": "**Integrated:** Hapa owns ingestion, projection contracts, and UI/API/CLI around the upstream Lance format/library.",
+      "anchor": "NODE",
+      "line": 111,
+      "boards": [
+        "hapa-app-hapa-lance-node"
+      ]
+    },
+    {
+      "id": "hapa-overwind-node",
+      "name": "Overwind / Card Plane",
+      "domain": "data",
+      "maturity": "Core / Universal Hapa Card Plane v1 released",
+      "role": "Card subscriber truth and serving plane",
+      "context": "Preserves origin authoring ownership while durably acknowledging immutable Card events in Postgres. Redis serves hot heads, watermarks, and streams; Elasticsearch serves search, stable sort, and facets. API/CLI/UI/SDK/agent surfaces cover read, append, history, comments, lineage, subscriptions, repair, and observability. Port 8788; see UNIVERSAL_HAPA_CARD_PLANE.md.",
+      "anchor": "NODE",
+      "line": 112,
+      "boards": [
+        "hapa-app-hapa-overwind-node"
+      ]
+    },
+    {
+      "id": "hapa-janus-world-node",
+      "name": "Janus World",
+      "domain": "world",
+      "maturity": "Core/prototype",
+      "role": "World truth kernel",
+      "context": "Append-only world events, derived state snapshots, command ingestion.",
+      "anchor": "NODE",
+      "line": 113,
+      "boards": [
+        "hapa-app-hapa-janus-world-node"
+      ]
+    },
+    {
+      "id": "consul-node-proto",
+      "name": "Consul Node Proto",
+      "domain": "data",
+      "maturity": "Prototype",
+      "role": "Proof harness",
+      "context": "Warden/Heap/River proof experiments and environment-up validation.",
+      "anchor": "NODE",
+      "line": 114,
+      "boards": [
+        "hapa-app-consul-node-proto"
+      ]
+    },
+    {
+      "id": "hapa-cultivation-suite",
+      "name": "hapa-cultivation-suite",
+      "domain": "data",
+      "maturity": "Prototype",
+      "role": "Protocol tooling",
+      "context": "Pulse/cultivation monorepo for capsule apps, workers, and growth mechanics.",
+      "anchor": "NODE",
+      "line": 115,
+      "boards": [
+        "hapa-app-hapa-cultivation-suite"
+      ]
+    },
+    {
+      "id": "hapa-spec-scaffold",
+      "name": "hapa-spec-scaffold",
+      "domain": "data",
+      "maturity": "Prototype",
+      "role": "Spec/test scaffold",
+      "context": "Append-only specs and deterministic tests for protocol concepts.",
+      "anchor": "NODE",
+      "line": 116,
+      "boards": [
+        "hapa-app-hapa-spec-scaffold"
+      ]
+    },
+    {
+      "id": "hapa-arena-node",
+      "name": "hapa-arena-node",
+      "domain": "world",
+      "maturity": "Headless M1 / experimental",
+      "role": "Deterministic Arena match authority",
+      "context": "Owns versioned Rulesets, simultaneous orders, four-resource match state, Front/Orbit scoring, Ship/AI contracts, event/replay truth, and causal Why traces. Unity/browser are clients; canon, Hapa Credits, rendering truth, and repository mutation remain outside.",
+      "anchor": "NODE",
+      "line": 117,
+      "boards": [
+        "hapa-app-hapa-arena-node"
+      ]
+    },
+    {
+      "id": "hapa-og",
+      "name": "hapa-og",
+      "domain": "archives",
+      "maturity": "Archive/reference",
+      "role": "Historical Hapa snapshot",
+      "context": "Older integrated implementation used for archaeology and comparison.",
+      "anchor": "NODE",
+      "line": 123,
+      "boards": [
+        "hapa-app-hapa-og"
+      ]
+    },
+    {
+      "id": "hapa-memvid-node",
+      "name": "hapa-memvid-node",
+      "domain": "archives",
+      "maturity": "MVP spike",
+      "role": "Portable backup / Avatar release / staged rehydration",
+      "context": "**Integrated:** Hapa owns capsule/restore/Avatar conventions and node surfaces around upstream memvid MV2; the base format and memvid-core remain upstream.",
+      "anchor": "NODE",
+      "line": 124,
+      "boards": [
+        "hapa-app-hapa-memvid-node"
+      ]
+    },
+    {
+      "id": "help-fund-hapa-capsule",
+      "name": "Help Fund Hapa Capsule",
+      "domain": "archives",
+      "maturity": "Prototype",
+      "role": "Funding/simulator capsule",
+      "context": "Funding/simulator UI artifact and TypeScript capsule source.",
+      "anchor": "NODE",
+      "line": 125,
+      "boards": [
+        "hapa-app-help-fund-hapa-capsule"
+      ]
+    },
+    {
+      "id": "overwatch-kanban",
+      "name": "Overwatch Kanban",
+      "domain": "operations",
+      "maturity": "observed",
+      "role": "Append-only project and avatar coordination; board state is derived.",
+      "context": "",
+      "anchor": "MIRROR",
+      "boards": [
+        "hapa-app-hapa-overwatch-kanban"
+      ]
+    },
+    {
+      "id": "quest-keeper",
+      "name": "Quest Keeper",
+      "domain": "operations",
+      "maturity": "observed",
+      "role": "Consolidates local project boards; archive excluded from active work. Avatar registry is wider than Quest Keeper.",
+      "context": "",
+      "anchor": "MIRROR",
+      "boards": [
+        "hapa-quest-keeper"
+      ]
+    },
+    {
+      "id": "tech-inbox",
+      "name": "Tech Inbox / private GitHub mirror",
+      "domain": "operations",
+      "maturity": "observed",
+      "role": "Research handoffs and read-only sanitized board mirrors; no automatic inbound board edits.",
+      "context": "",
+      "anchor": "MIRROR",
+      "boards": [
+        "hapa-tech-inbox"
+      ]
+    },
+    {
+      "id": "gmail-self-sends",
+      "name": "Owner self-sent technology links",
+      "domain": "operations",
+      "maturity": "configured",
+      "role": "Owner-only entry point into research intake; not generic mailbox ingestion.",
+      "context": "",
+      "anchor": "INBOX"
+    },
+    {
+      "id": "hapa-flowcraft",
+      "name": "Hapa Flowcraft",
+      "domain": "apps",
+      "maturity": "bounded",
+      "role": "Native document editor; local-first collaboration has bounded release evidence.",
+      "context": "",
+      "anchor": "FLOWCRAFT"
+    },
+    {
+      "id": "hapa-ecosystem-atlas",
+      "name": "Hapa Ecosystem Flowcraft Atlas",
+      "domain": "orientation",
+      "maturity": "observed",
+      "role": "Versioned architecture projection, not a runtime authority or discovery daemon.",
+      "context": "",
+      "anchor": "ATLAS"
+    },
+    {
+      "id": "hapa-awesome",
+      "name": "Hapa Awesome",
+      "domain": "orientation",
+      "maturity": "documented",
+      "role": "Public directory and machine registry, not the entire private ecosystem.",
+      "context": "",
+      "anchor": "ARCH"
+    },
+    {
+      "id": "hapa-fleet-compiler",
+      "name": "Hapa Fleet Compiler",
+      "domain": "operations",
+      "maturity": "documented",
+      "role": "Builds derived fleet views from owner evidence; writes no truth into source repos.",
+      "context": "",
+      "anchor": "ARCH"
+    },
+    {
+      "id": "hapa-avatar-dashboard",
+      "name": "Avatar Dashboard",
+      "domain": "apps",
+      "maturity": "documented",
+      "role": "Separate dashboard identity; not the canonical Avatar Builder.",
+      "context": "",
+      "anchor": "NODE",
+      "boards": [
+        "hapa-app-hapa-avatar-dashboard"
+      ]
+    },
+    {
+      "id": "pi-runtime",
+      "name": "Pi native agent loop",
+      "domain": "operations",
+      "maturity": "documented",
+      "role": "Native task loop consumed by Hapa Harness; installing one harness does not grant model authority.",
+      "context": "",
+      "anchor": "NODE"
+    },
+    {
+      "id": "overwind-postgres",
+      "name": "Postgres · acknowledged Card history",
+      "domain": "data",
+      "maturity": "documented",
+      "role": "Owner ledger for admitted/acknowledged Card events and lineage only.",
+      "context": "",
+      "anchor": "CARD"
+    },
+    {
+      "id": "overwind-redis",
+      "name": "Redis · hot Card projection",
+      "domain": "data",
+      "maturity": "documented",
+      "role": "Rebuildable heads, streams and watermarks.",
+      "context": "",
+      "anchor": "CARD"
+    },
+    {
+      "id": "overwind-elasticsearch",
+      "name": "Elasticsearch · Card query projection",
+      "domain": "data",
+      "maturity": "documented",
+      "role": "Rebuildable fixed-watermark search, sorting and facets.",
+      "context": "",
+      "anchor": "CARD"
+    },
+    {
+      "id": "hypercore-dht",
+      "name": "Hypercore / HyperDHT",
+      "domain": "data",
+      "maturity": "bounded",
+      "role": "Transport and append-only toolkit; each application owns its protocol and evidence.",
+      "context": "",
+      "anchor": "ARCH"
+    },
+    {
+      "id": "hapa-versus",
+      "name": "Hapa VerseUs",
+      "domain": "world",
+      "maturity": "bounded",
+      "role": "Playable board tactics; friend build, replay and AI-vs-AI evidence are narrower than real two-home acceptance.",
+      "context": "",
+      "anchor": "VERSUS",
+      "boards": [
+        "hapa-versus"
+      ]
+    },
+    {
+      "id": "hapa-audio-atlas",
+      "name": "Hapa Audio Atlas",
+      "domain": "media",
+      "maturity": "bounded",
+      "role": "Audio evidence and alignment; distinguish written lyrics, recording versions and inferred analysis.",
+      "context": "",
+      "anchor": "AUDIO"
+    },
+    {
+      "id": "hapa-living-light",
+      "name": "Hapa Living Light",
+      "domain": "media",
+      "maturity": "documented",
+      "role": "Native visualizer and show authoring surface; keep song and show lineage separate.",
+      "context": "",
+      "anchor": "NODE"
+    },
+    {
+      "id": "hapa-worldweaver",
+      "name": "Hapa Worldweaver",
+      "domain": "world",
+      "maturity": "planned",
+      "role": "World authoring prototype; Papa’s Island integration not shown as live.",
+      "context": "",
+      "anchor": "ATLAS"
+    },
+    {
+      "id": "hapa-echo-island",
+      "name": "Hapa Echo Island",
+      "domain": "world",
+      "maturity": "bounded",
+      "role": "Local native cove and release-candidate evidence; packaged Web delivery not assumed.",
+      "context": "",
+      "anchor": "ATLAS",
+      "boards": [
+        "hapa-app-hapa-echo-island"
+      ]
+    },
+    {
+      "id": "papas-island",
+      "name": "Papa’s Island",
+      "domain": "world",
+      "maturity": "planned",
+      "role": "Place and worldbuilding program; not one verified application runtime.",
+      "context": "",
+      "anchor": "ATLAS"
+    },
+    {
+      "id": "hapa-assetfurnace",
+      "name": "Hapa AssetFurnace",
+      "domain": "media",
+      "maturity": "bounded",
+      "role": "Local asset/rig prototype; inspected asset does not establish game import.",
+      "context": "",
+      "anchor": "ATLAS"
+    },
+    {
+      "id": "hapa-vault",
+      "name": "Hapa Vault / private storage boundary",
+      "domain": "data",
+      "maturity": "documented",
+      "role": "Heavy media, weights and native databases are not source repositories.",
+      "context": "",
+      "anchor": "ARCH"
+    }
+  ]
+}

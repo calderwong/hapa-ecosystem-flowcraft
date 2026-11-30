@@ -1,0 +1,774 @@
+{
+  "scope": "Overwatch registered boards, read-only at collection. Avatar identifiers intentionally omitted.",
+  "avatar_boards": 75,
+  "projects": [
+    {
+      "board_id": "atlas26-valen-star-chart",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/atlas26-valen-star-chart.md"
+    },
+    {
+      "board_id": "black-horizon-stem-fleet-arena-lovable",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/black-horizon-stem-fleet-arena-lovable.md"
+    },
+    {
+      "board_id": "hapa-accelerator-readiness-2026",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-accelerator-readiness-2026.md"
+    },
+    {
+      "board_id": "hapa-agent-mind-parity",
+      "active": true,
+      "mapped_node": "hapa-agent-mind-parity",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-agent-mind-parity.md"
+    },
+    {
+      "board_id": "hapa-app-consul-node-proto",
+      "active": true,
+      "mapped_node": "consul-node-proto",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-consul-node-proto.md"
+    },
+    {
+      "board_id": "hapa-app-cymatica",
+      "active": true,
+      "mapped_node": "cymatica",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-cymatica.md"
+    },
+    {
+      "board_id": "hapa-app-dear-papa-native-viz",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-dear-papa-native-viz.md"
+    },
+    {
+      "board_id": "hapa-app-hapa",
+      "active": true,
+      "mapped_node": "hapa-node-space",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-ac",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-ac.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-agent-registry-node",
+      "active": true,
+      "mapped_node": "hapa-agent-registry-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-agent-registry-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-aholo-viewer",
+      "active": true,
+      "mapped_node": "hapa-aholo-viewer",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-aholo-viewer.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-anvil-node",
+      "active": true,
+      "mapped_node": "hapa-anvil-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-anvil-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-arena-node",
+      "active": true,
+      "mapped_node": "hapa-arena-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-arena-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-artifacts",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-artifacts.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-avatar-builder",
+      "active": true,
+      "mapped_node": "hapa-avatar-builder",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-avatar-builder.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-avatar-dashboard",
+      "active": true,
+      "mapped_node": "hapa-avatar-dashboard",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-avatar-dashboard.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-avatar-node",
+      "active": true,
+      "mapped_node": "hapa-avatar-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-avatar-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-avatar-skill-cms",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-avatar-skill-cms.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-avatars-pose-references",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-avatars-pose-references.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-capability-explorer",
+      "active": true,
+      "mapped_node": "hapa-capability-explorer",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-capability-explorer.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-card-relationship-lab",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-card-relationship-lab.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-catalog-node",
+      "active": true,
+      "mapped_node": "hapa-catalog-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-catalog-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-chat-app",
+      "active": true,
+      "mapped_node": "hapa-chat-app",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-chat-app.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-crypto-node",
+      "active": true,
+      "mapped_node": "hapa-crypto-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-crypto-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-cu",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-cu.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-cultivation-suite",
+      "active": true,
+      "mapped_node": "hapa-cultivation-suite",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-cultivation-suite.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-dash",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-dash.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-design-system",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-design-system.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-dev-proto",
+      "active": true,
+      "mapped_node": "hapa-dev-proto",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-dev-proto.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-documentation-distribution",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-documentation-distribution.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-drama",
+      "active": true,
+      "mapped_node": "hapa-drama",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-drama.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-dreamer",
+      "active": true,
+      "mapped_node": "hapa-dreamer",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-dreamer.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-echo-island",
+      "active": true,
+      "mapped_node": "hapa-echo-island",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-echo-island.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-engines",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-engines.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-exports-staging",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-exports-staging.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-global-installer",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-global-installer.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-graphify",
+      "active": true,
+      "mapped_node": "hapa-graphify",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-graphify.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-harness",
+      "active": true,
+      "mapped_node": "hapa-harness",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-harness.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-janus-world-node",
+      "active": true,
+      "mapped_node": "hapa-janus-world-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-janus-world-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-keys-node",
+      "active": true,
+      "mapped_node": "hapa-keys-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-keys-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-krea2-identity-node",
+      "active": true,
+      "mapped_node": "hapa-krea2-identity-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-krea2-identity-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-lance-node",
+      "active": true,
+      "mapped_node": "hapa-lance-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-lance-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-language",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-language.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-lito",
+      "active": true,
+      "mapped_node": "hapa-lito",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-lito.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-live-app",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-live-app.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-living-comic",
+      "active": true,
+      "mapped_node": "hapa-living-comic",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-living-comic.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-llada-node",
+      "active": true,
+      "mapped_node": "hapa-llada-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-llada-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-lore-intro-video",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-lore-intro-video.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-lore-node",
+      "active": true,
+      "mapped_node": "hapa-lore-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-lore-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-luminastem-station",
+      "active": true,
+      "mapped_node": "hapa-luminastem-station",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-luminastem-station.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-maintenance-console",
+      "active": true,
+      "mapped_node": "hapa-maintenance-console",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-maintenance-console.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-media-snapshot-12-25-2025",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-media-snapshot-12-25-2025.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-memvid-node",
+      "active": true,
+      "mapped_node": "hapa-memvid-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-memvid-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-mesh2motion",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-mesh2motion.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-mlx-station",
+      "active": true,
+      "mapped_node": "hapa-mlx-station",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-mlx-station.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-music-viz",
+      "active": true,
+      "mapped_node": "hapa-music-viz",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-music-viz.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-neon-avatar-sorter",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-neon-avatar-sorter.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-og",
+      "active": true,
+      "mapped_node": "hapa-og",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-og.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-open-tasks-node",
+      "active": true,
+      "mapped_node": "hapa-open-tasks-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-open-tasks-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-opportunity-node",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-opportunity-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-overcard",
+      "active": true,
+      "mapped_node": "hapa-overcard",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-overcard.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-overwatch-kanban",
+      "active": true,
+      "mapped_node": "overwatch-kanban",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-overwatch-kanban.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-overwind-node",
+      "active": true,
+      "mapped_node": "hapa-overwind-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-overwind-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-palmier-pro-video",
+      "active": true,
+      "mapped_node": "hapa-palmier-pro-video",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-palmier-pro-video.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-production-runs",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-production-runs.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-productivity-metrics-dashboard",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-productivity-metrics-dashboard.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-proto-dev-alpha-oh-hi-m",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-proto-dev-alpha-oh-hi-m.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-red-team",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-red-team.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-red-team-hapa-red-team-node",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-red-team-hapa-red-team-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-scroll-site",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-scroll-site.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-second-brain",
+      "active": true,
+      "mapped_node": "hapa-second-brain",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-second-brain.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-skills-app",
+      "active": true,
+      "mapped_node": "hapa-skills-app",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-skills-app.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-song-registry",
+      "active": true,
+      "mapped_node": "hapa-song-registry",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-song-registry.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-space-burstdebuginformation-donotship",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-space-burstdebuginformation-donotship.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-spaceship-desktop-hijack",
+      "active": true,
+      "mapped_node": "hapa-spaceship-desktop-hijack",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-spaceship-desktop-hijack.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-spec-scaffold",
+      "active": true,
+      "mapped_node": "hapa-spec-scaffold",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-spec-scaffold.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-sprite",
+      "active": true,
+      "mapped_node": "hapa-sprite",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-sprite.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-sprite-development",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-sprite-development.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-subscriber-app",
+      "active": true,
+      "mapped_node": "hapa-subscriber-app",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-subscriber-app.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-tarot-edh",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-tarot-edh.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-telemetry-node",
+      "active": true,
+      "mapped_node": "hapa-telemetry-node",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-telemetry-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-trellis",
+      "active": true,
+      "mapped_node": "hapa-trellis",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-trellis.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-turns-ledger",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-turns-ledger.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-video",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-video.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-video-alpha-node",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-video-alpha-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-wiki-growth-agent",
+      "active": true,
+      "mapped_node": "hapa-wiki-growth-agent",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-wiki-growth-agent.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-wiki-viewer",
+      "active": true,
+      "mapped_node": "hapa-wiki-viewer",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-wiki-viewer.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-windows-media-node",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-windows-media-node.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-wisdom-studio",
+      "active": true,
+      "mapped_node": "hapa-wisdom-studio",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-wisdom-studio.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-worldbuilding-wiki",
+      "active": true,
+      "mapped_node": "worldbuilding-wiki",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-worldbuilding-wiki.md"
+    },
+    {
+      "board_id": "hapa-app-hapa-writers-room",
+      "active": true,
+      "mapped_node": "hapa-writers-room",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-hapa-writers-room.md"
+    },
+    {
+      "board_id": "hapa-app-help-fund-hapa-capsule",
+      "active": true,
+      "mapped_node": "help-fund-hapa-capsule",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-help-fund-hapa-capsule.md"
+    },
+    {
+      "board_id": "hapa-app-magenta-realtime",
+      "active": true,
+      "mapped_node": "magenta-realtime",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-magenta-realtime.md"
+    },
+    {
+      "board_id": "hapa-app-omnivoice",
+      "active": true,
+      "mapped_node": "omnivoice",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-omnivoice.md"
+    },
+    {
+      "board_id": "hapa-app-omnivoice-calder-twin",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-omnivoice-calder-twin.md"
+    },
+    {
+      "board_id": "hapa-app-overwatch",
+      "active": true,
+      "mapped_node": "overwatch",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-overwatch.md"
+    },
+    {
+      "board_id": "hapa-app-palmier-pro-video-protocol",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-palmier-pro-video-protocol.md"
+    },
+    {
+      "board_id": "hapa-app-tarot-stargate-reference",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-app-tarot-stargate-reference.md"
+    },
+    {
+      "board_id": "hapa-black-horizon-mvp",
+      "active": true,
+      "mapped_node": "hapa-space",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-black-horizon-mvp.md"
+    },
+    {
+      "board_id": "hapa-campfire",
+      "active": true,
+      "mapped_node": "hapa-campfire",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-campfire.md"
+    },
+    {
+      "board_id": "hapa-comic-book-pipeline",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-comic-book-pipeline.md"
+    },
+    {
+      "board_id": "hapa-echo-music-video-direction",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-echo-music-video-direction.md"
+    },
+    {
+      "board_id": "hapa-ecosystem-documentation-revisit-2026-07",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-ecosystem-documentation-revisit-2026-07.md"
+    },
+    {
+      "board_id": "hapa-ecosystem-packaging-quest",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-ecosystem-packaging-quest.md"
+    },
+    {
+      "board_id": "hapa-foundation-card-schema-audit",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-foundation-card-schema-audit.md"
+    },
+    {
+      "board_id": "hapa-hell-week-card-handoff-review",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-hell-week-card-handoff-review.md"
+    },
+    {
+      "board_id": "hapa-living-light-avatar-builder",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-living-light-avatar-builder.md"
+    },
+    {
+      "board_id": "hapa-living-resume",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-living-resume.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-desktop",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-desktop.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-docs-agents",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-docs-agents.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-interop",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-interop.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-node-boundary",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-node-boundary.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-parity-spine",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-parity-spine.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-publication",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-publication.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-runtime-embedding",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-runtime-embedding.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-splat-assets",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-splat-assets.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-testing",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-testing.md"
+    },
+    {
+      "board_id": "hapa-protocol-aholo-transform-lod",
+      "active": false,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-protocol-aholo-transform-lod.md"
+    },
+    {
+      "board_id": "hapa-quest-app",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-quest-app.md"
+    },
+    {
+      "board_id": "hapa-quest-keeper",
+      "active": true,
+      "mapped_node": "quest-keeper",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-quest-keeper.md"
+    },
+    {
+      "board_id": "hapa-raw-library-intelligence",
+      "active": true,
+      "mapped_node": "hapa-raw-library-intelligence",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-raw-library-intelligence.md"
+    },
+    {
+      "board_id": "hapa-tech-inbox",
+      "active": true,
+      "mapped_node": "tech-inbox",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-tech-inbox.md"
+    },
+    {
+      "board_id": "hapa-versus",
+      "active": true,
+      "mapped_node": "hapa-versus",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-versus.md"
+    },
+    {
+      "board_id": "papas-island-godot-port",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/papas-island-godot-port.md"
+    },
+    {
+      "board_id": "papas-island-reference-refinement",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/papas-island-reference-refinement.md"
+    },
+    {
+      "board_id": "platos-prawn-shop",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/platos-prawn-shop.md"
+    },
+    {
+      "board_id": "qwen-creative-writer-agent",
+      "active": true,
+      "mapped_node": null,
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/qwen-creative-writer-agent.md"
+    },
+    {
+      "board_id": "sailing-duel-proto",
+      "active": true,
+      "mapped_node": "sailing-duel-proto",
+      "url": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/sailing-duel-proto.md"
+    }
+  ]
+}

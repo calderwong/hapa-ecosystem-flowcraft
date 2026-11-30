@@ -1,0 +1,163 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "route-actor-attribution-avatar-memory",
+  "title": "Actor Attribution And Avatar Memory",
+  "description": "Track who created, consumed, transformed, and still remembers information across Calder, agents, avatars, and external creators.\nOrdered teaching beats, not generic deployment edges.",
+  "nodes": [
+    {
+      "id": "step-1",
+      "type": "process",
+      "label": "01 · DATA\nexternal-media → hapa-second-brain",
+      "notes": "Imported media enters as content items with source metadata.\n\nEvidence: site/generated/protocol-flows/actor-attribution-avatar-memory.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-2",
+      "type": "process",
+      "label": "02 · DATA\nhapa-second-brain → actor-registry",
+      "notes": "Humans, agents, avatars, creators, authors, and systems become actors.\n\nEvidence: site/generated/protocol-flows/actor-attribution-avatar-memory.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-3",
+      "type": "process",
+      "label": "03 · DATA\nhapa-artifacts → attribution-ledger",
+      "notes": "Hapa artifacts are marked as Calder plus agent-created outputs.\n\nEvidence: site/generated/protocol-flows/actor-attribution-avatar-memory.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-4",
+      "type": "process",
+      "label": "04 · API\nagent-query → memory-ledger",
+      "notes": "Agents register consumed context and active memory state.\n\nEvidence: site/generated/protocol-flows/actor-attribution-avatar-memory.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-5",
+      "type": "process",
+      "label": "05 · API\nagent-output → derivation-ledger",
+      "notes": "Summaries, plans, products, and apps are registered as created derivations.\n\nEvidence: site/generated/protocol-flows/actor-attribution-avatar-memory.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 320,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "seq-1",
+      "from": "step-1",
+      "to": "step-2",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-2",
+      "from": "step-2",
+      "to": "step-3",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-3",
+      "from": "step-3",
+      "to": "step-4",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-4",
+      "from": "step-4",
+      "to": "step-5",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    }
+  ],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.85
+  }
+}

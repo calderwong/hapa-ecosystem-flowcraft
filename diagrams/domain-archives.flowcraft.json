@@ -1,0 +1,98 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "hapa-domain-archives",
+  "title": "Archives and capsules",
+  "description": "All inventory entries assigned to this domain; lower rows show cross-domain context. Click nodes for ownership, maturity, and source. Dashed claims are not live-proof assertions.",
+  "nodes": [
+    {
+      "id": "hapa-memvid-node",
+      "type": "process",
+      "label": "hapa-memvid-node",
+      "notes": "Portable backup / Avatar release / staged rehydration\n\n**Integrated:** Hapa owns capsule/restore/Avatar conventions and node surfaces around upstream memvid MV2; the base format and memvid-core remain upstream.\n\nMaturity: MVP spike\n\nEvidence: NODE at Node Map line 124\n\nBoards: hapa-app-hapa-memvid-node\n\nInventory only: connectivity not independently mapped.",
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "slate",
+      "status": "none"
+    },
+    {
+      "id": "hapa-og",
+      "type": "process",
+      "label": "hapa-og",
+      "notes": "Historical Hapa snapshot\n\nOlder integrated implementation used for archaeology and comparison.\n\nMaturity: Archive/reference\n\nEvidence: NODE at Node Map line 123\n\nBoards: hapa-app-hapa-og\n\nInventory only: connectivity not independently mapped.",
+      "x": 355,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "slate",
+      "status": "none"
+    },
+    {
+      "id": "help-fund-hapa-capsule",
+      "type": "process",
+      "label": "Help Fund Hapa Capsule",
+      "notes": "Funding/simulator capsule\n\nFunding/simulator UI artifact and TypeScript capsule source.\n\nMaturity: Prototype\n\nEvidence: NODE at Node Map line 125\n\nBoards: hapa-app-help-fund-hapa-capsule\n\nInventory only: connectivity not independently mapped.",
+      "x": 710,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "slate",
+      "status": "none"
+    }
+  ],
+  "edges": [],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.65
+  }
+}

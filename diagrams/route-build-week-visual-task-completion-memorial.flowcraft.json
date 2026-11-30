@@ -1,0 +1,229 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "route-build-week-visual-task-completion-memorial",
+  "title": "Build Week Visual Task Completion Memorial",
+  "description": "Turn each verified Codex task close into a visual, replayable Hapa Card memory with a GPT Image outcome, paired local Krea 2 Open Quest, and bounded attribution.\nOrdered teaching beats, not generic deployment edges.",
+  "nodes": [
+    {
+      "id": "step-1",
+      "type": "process",
+      "label": "01 · UI\nhuman → codex",
+      "notes": "Human enables the bounded Build Week visual-close rule.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-2",
+      "type": "process",
+      "label": "02 · DATA\ncodex → hapa-overwatch-kanban",
+      "notes": "Codex freezes evidence, attribution, visual intent, GPT request, and Krea Open Quest.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-3",
+      "type": "process",
+      "label": "03 · API\ncodex → gpt-image",
+      "notes": "Codex requests one wordless artistic task memorial.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-4",
+      "type": "process",
+      "label": "04 · DATA\ngpt-image → hapa-overwatch-kanban",
+      "notes": "The generated asset or honest failure receipt returns to the task.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-5",
+      "type": "process",
+      "label": "05 · API\nhapa-overwatch-kanban → hapa-quest-keeper",
+      "notes": "Done is enforced and memorial coverage is audited.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 320,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-6",
+      "type": "process",
+      "label": "06 · API\nkrea2-open-quest → local-krea2-node",
+      "notes": "The Mac Studio claims the provider-specific local prompt.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 320,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-7",
+      "type": "process",
+      "label": "07 · DATA\nlocal-krea2-node → guild-bank-prototype",
+      "notes": "The local result attaches and may receive human-approved contribution credit.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 480,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-8",
+      "type": "process",
+      "label": "08 · API\nhapa-overwatch-kanban → tarot-stargate-reference-app",
+      "notes": "The app replays the ordered visual execution corridor and Build Passport.\n\nEvidence: site/generated/protocol-flows/build-week-visual-task-completion-memorial.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 480,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "seq-1",
+      "from": "step-1",
+      "to": "step-2",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-2",
+      "from": "step-2",
+      "to": "step-3",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-3",
+      "from": "step-3",
+      "to": "step-4",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-4",
+      "from": "step-4",
+      "to": "step-5",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-5",
+      "from": "step-5",
+      "to": "step-6",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-6",
+      "from": "step-6",
+      "to": "step-7",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-7",
+      "from": "step-7",
+      "to": "step-8",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    }
+  ],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.85
+  }
+}

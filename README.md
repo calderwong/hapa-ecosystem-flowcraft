@@ -1,0 +1,38 @@
+# Hapa Ecosystem Flowcraft Atlas
+
+**Start here:** [Visual overview](overview.svg) · [Offline editable overview](overview.flowcraft.html) · [All 29 native charts](docs/chart-index.md) · [Evidence and boundaries](docs/EVIDENCE.md)
+
+![Core ownership and exchange routes](overview.svg)
+
+The main question this atlas answers is **who owns the record, and what moves between owners?** It also shows where the answer is still unverified. Use the overview first, then open a domain or route for the detail.
+
+| If you want to see… | Open in Flowcraft |
+| --- | --- |
+| The complete inventory and mapped links | [Full network](diagrams/full-network.flowcraft.json) |
+| Onboarding, canon and discovery | [Orientation](diagrams/domain-orientation.flowcraft.json) |
+| Boards, evidence, and coordination | [Operations](diagrams/domain-operations.flowcraft.json) · [Overwatch → GitHub](diagrams/route-overwatch-nexus-github.flowcraft.json) |
+| How Cards move, and what owns history | [Cards and storage](diagrams/domain-data.flowcraft.json) · [Card Plane replication](diagrams/route-universal-hapa-card-plane-replication.flowcraft.json) |
+| Avatars, apps and agent work | [Authoring and work surfaces](diagrams/domain-apps.flowcraft.json) · [Overcard control](diagrams/route-universal-overcard-cross-node-control.flowcraft.json) |
+| Generation, music, asset flow | [Media](diagrams/domain-media.flowcraft.json) · [Aholo splat display](diagrams/route-hapa-aholo-viewer-splat-display.flowcraft.json) |
+| Games and world projections | [Worlds and simulations](diagrams/domain-world.flowcraft.json) · [Repo-to-ship route](diagrams/route-black-horizon-repo-to-ship-world-loop.flowcraft.json) |
+
+## How it fits
+
+1. **Discover and choose an owner.** Node Space, the wiki and Hapa Awesome orient users and agents, but catalog entries and board status do not prove a service is live.
+2. **Work in the owning node.** Operators, Avatars and agents work through the app's own APIs and controls. Overwatch stores work decisions and evidence; Quest Keeper is a projection. The private GitHub mirror catches up to current status, not to every intermediate event.
+3. **Keep ownership and serving separate.** Second Brain owns native memory evidence; the wiki owns approved canon. For admitted Card events only, Overwind Postgres owns subscriber history; Redis, Elasticsearch and Lance are serving or retrieval projections with different responsibilities.
+4. **Keep runtimes distinct.** Avatar Builder owns Avatar authoring; Mesh Avatar renders a performance. Media Hub routes jobs but does not turn generation into publication. Local game and collaboration checks are not two-home acceptance.
+
+## Open, inspect, edit
+
+- Download the HTML file and open it locally for an editable overview. Or open Flowcraft and import one of the `.flowcraft.json` files. Each file is a separate chart; they do not require a shared workspace or a live service.
+- Click a shape for its role, maturity and source key. Edge labels name transport and evidence class. Solid green is directly observed within its stated boundary; solid blue reflects bounded test or release evidence. Dashed arrows are documented, configured, offline-only or planned, and are not live end-to-end claims.
+- Versioned sources: [inventory](data/inventory.json), [relationship ledger](data/relationships.tsv), [protocol route inputs](data/protocol-routes.json), [board registry snapshot](data/board-register.json), and [chart manifest](data/chart-manifest.json). The board snapshot contains no card data or avatar board identifiers.
+- The HTML embeds Flowcraft's local editor, not a hosted service. For a GitHub-native alternative, use the [Mermaid overview](docs/overview-mermaid.md).
+
+## Coverage and updates
+
+Snapshot dated **2026-11-30 UTC**: 96 inventoried nodes, stores and actors; 77 curated directional relationships; 19 transcribed protocol routes, plus one separately verified mirror route. Of the 96 entries, 32 are inventory-only: this atlas has not established their links. The board cross-reference covers 128 project board records plus a count of 75 avatar boards. A board can be a program, a workstream, or an archive rather than a running node. Unmatched board IDs are kept visible, never turned into invented runtime edges.
+
+Rebuild from the committed data with `node tools/build.mjs <Flowcraft checkout>`. Use the Flowcraft revision in the manifest to reproduce the renderer. `python3 tools/collect.py <Hapa front-door checkout>` refreshes the inventory and protocol inputs from that checkout and the local Overwatch registry; inspect the diff and review edge evidence before publishing. No schedule or automatic graph refresh is installed.
+

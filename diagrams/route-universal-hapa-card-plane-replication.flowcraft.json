@@ -1,0 +1,229 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "route-universal-hapa-card-plane-replication",
+  "title": "Universal Hapa Card Plane Replication",
+  "description": "Released Universal Hapa Card Plane v1: Cards from every conforming origin converge into Overwind's append-only acknowledged subscriber truth and rebuildable serving projections.\nOrdered teaching beats, not generic deployment edges.",
+  "nodes": [
+    {
+      "id": "step-1",
+      "type": "process",
+      "label": "01 · EVENT\nOrigin node → durable origin outbox",
+      "notes": "Dev Proto/Atlas, Avatar Builder, .hapaCatalog, Lance, Anvil, Lore, Second Brain, and agent surfaces stage immutable monotonic Card events.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-2",
+      "type": "process",
+      "label": "02 · API\ndurable origin outbox → Overwind Postgres",
+      "notes": "Authenticated ingress validates and durably acknowledges the immutable event with a ledger position.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 0,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-3",
+      "type": "process",
+      "label": "03 · DATA\nOverwind Postgres → Redis",
+      "notes": "The relay publishes hot heads, status, watermarks, invalidation, and subscriber streams.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-4",
+      "type": "process",
+      "label": "04 · DATA\nOverwind Postgres → Elasticsearch",
+      "notes": "The relay maintains search documents, stable sort keys, facets, visibility, and ledger watermarks.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 160,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-5",
+      "type": "process",
+      "label": "05 · API|EVENT\nOverwind → Fleet subscribers",
+      "notes": "Fixed-watermark snapshots and ordered deltas rebuild and advance acknowledged subscriber checkpoints.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 320,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-6",
+      "type": "process",
+      "label": "06 · UI|CLI|API\nFleet subscribers → Operators and agents",
+      "notes": "Read, search, sort, append, comments, history, parent-child, relationship, and lineage operations expose consistency metadata.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 320,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-7",
+      "type": "process",
+      "label": "07 · REPAIR\nOverwind Postgres → Serving projections",
+      "notes": "Replay repairs Redis, Elasticsearch, Lance, and subscriber drift after loss or corruption.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 0,
+      "y": 480,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "step-8",
+      "type": "process",
+      "label": "08 · DATA\nHapa Worldbuilding Wiki → Node Space and Second Brain",
+      "notes": "Canonical language, generated sidecar, registries, runnable docs, and searchable retrieval remain aligned.\n\nEvidence: site/generated/protocol-flows/universal-hapa-card-plane-replication.json\nDocumented sequence; not independently verified live.",
+      "x": 430,
+      "y": 480,
+      "w": 340,
+      "h": 112,
+      "color": "teal",
+      "status": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "seq-1",
+      "from": "step-1",
+      "to": "step-2",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-2",
+      "from": "step-2",
+      "to": "step-3",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-3",
+      "from": "step-3",
+      "to": "step-4",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-4",
+      "from": "step-4",
+      "to": "step-5",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-5",
+      "from": "step-5",
+      "to": "step-6",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-6",
+      "from": "step-6",
+      "to": "step-7",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    },
+    {
+      "id": "seq-7",
+      "from": "step-7",
+      "to": "step-8",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "next step",
+      "color": "slate",
+      "dashed": true
+    }
+  ],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.85
+  }
+}

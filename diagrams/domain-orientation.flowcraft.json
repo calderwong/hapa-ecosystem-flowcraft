@@ -1,0 +1,473 @@
+{
+  "format": "flowcraft",
+  "version": 6,
+  "id": "hapa-domain-orientation",
+  "title": "Orientation and onboarding",
+  "description": "All inventory entries assigned to this domain; lower rows show cross-domain context. Click nodes for ownership, maturity, and source. Dashed claims are not live-proof assertions.",
+  "nodes": [
+    {
+      "id": "overwatch",
+      "type": "process",
+      "label": ".Overwatch",
+      "notes": "Operations knowledgebase\n\nInventory, task inbox, reports, status board, source index, and cross-agent standards.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 28\n\nBoards: hapa-app-overwatch",
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-awesome",
+      "type": "process",
+      "label": "Hapa Awesome",
+      "notes": "Public directory and machine registry, not the entire private ecosystem.\n\nMaturity: documented\n\nEvidence: ARCH",
+      "x": 355,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-ecosystem-atlas",
+      "type": "process",
+      "label": "Hapa Ecosystem Flowcraft Atlas",
+      "notes": "Versioned architecture projection, not a runtime authority or discovery daemon.\n\nMaturity: observed\n\nEvidence: ATLAS",
+      "x": 710,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "active"
+    },
+    {
+      "id": "hapa-second-brain",
+      "type": "database",
+      "label": "Hapa Second Brain",
+      "notes": "Memory, turn mining, retrieval, and lineage\n\nImports AI conversations into source-separated messages, Hapa Turns, Turn Cards, skill examples, Lore/wisdom cards, agent/node registries, and capability bridges. It is the SQLite source of truth for full turn text and evidence; Overwind mirrors compact records for accelerated serving.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 30\n\nBoards: hapa-app-hapa-second-brain",
+      "x": 1065,
+      "y": 0,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "worldbuilding-wiki",
+      "type": "database",
+      "label": "Hapa Worldbuilding Wiki",
+      "notes": "Canon/wiki vault\n\nMarkdown graph for canon, systems, cards, names, raw sources, and development synthesis.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 31\n\nBoards: hapa-app-hapa-worldbuilding-wiki",
+      "x": 0,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-maintenance-console",
+      "type": "process",
+      "label": "hapa-maintenance-console",
+      "notes": "Recurring maintenance console\n\nCentral UI/API/CLI/desktop surface for refresh cadence, triggers, recent runs, board links, recovery helpers, and telemetry proof across Hapa maintenance processes.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 29\n\nBoards: hapa-app-hapa-maintenance-console\n\nInventory only: connectivity not independently mapped.",
+      "x": 355,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-wiki-growth-agent",
+      "type": "process",
+      "label": "hapa-wiki-growth-agent",
+      "notes": "Wiki expansion agent\n\nBounded passes that draft wiki articles, card drafts, media hooks, and ledger entries.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 33\n\nBoards: hapa-app-hapa-wiki-growth-agent",
+      "x": 710,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-wiki-viewer",
+      "type": "process",
+      "label": "hapa-wiki-viewer",
+      "notes": "Wiki UI\n\nLocal browser/desktop navigation for the wiki.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 32\n\nBoards: hapa-app-hapa-wiki-viewer",
+      "x": 1065,
+      "y": 136,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-node-space",
+      "type": "process",
+      "label": "Node Space / Hapa front door",
+      "notes": "Master onboarding repo / Node Space\n\nIntroduces Hapa, links the node graph, and provides Electron UI, JSON CLI, and opt-in read-only loopback API for local discovery, service checks, cost survey access, and flow authoring.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 27\n\nBoards: hapa-app-hapa",
+      "x": 0,
+      "y": 272,
+      "w": 245,
+      "h": 79,
+      "color": "blue",
+      "status": "none"
+    },
+    {
+      "id": "hapa-flowcraft",
+      "type": "process",
+      "label": "Hapa Flowcraft",
+      "notes": "Native document editor; local-first collaboration has bounded release evidence.\n\nMaturity: bounded\n\nEvidence: FLOWCRAFT\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 0,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "overwatch-kanban",
+      "type": "process",
+      "label": "Overwatch Kanban",
+      "notes": "Append-only project and avatar coordination; board state is derived.\n\nMaturity: observed\n\nEvidence: MIRROR\n\nBoards: hapa-app-hapa-overwatch-kanban\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 355,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "active"
+    },
+    {
+      "id": "hapa-telemetry-node",
+      "type": "process",
+      "label": "hapa-telemetry-node",
+      "notes": "Telemetry/discovery\n\nHealth, metrics, launcher system, node registry, and service discovery.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 98\n\nBoards: hapa-app-hapa-telemetry-node\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 710,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "none"
+    },
+    {
+      "id": "hapa-lore-node",
+      "type": "process",
+      "label": "hapa-lore-node",
+      "notes": "Chronicle/search\n\nDaily progress, wisdom, and lore/operator history with searchable storage.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 100\n\nBoards: hapa-app-hapa-lore-node\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 1065,
+      "y": 544,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "none"
+    },
+    {
+      "id": "hapa-lance-node",
+      "type": "process",
+      "label": "Lance / retrieval",
+      "notes": "Index/projection\n\n**Integrated:** Hapa owns ingestion, projection contracts, and UI/API/CLI around the upstream Lance format/library.\n\nMaturity: Core\n\nEvidence: NODE at Node Map line 111\n\nBoards: hapa-app-hapa-lance-node\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 0,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "hapa-overwind-node",
+      "type": "process",
+      "label": "Overwind / Card Plane",
+      "notes": "Card subscriber truth and serving plane\n\nPreserves origin authoring ownership while durably acknowledging immutable Card events in Postgres. Redis serves hot heads, watermarks, and streams; Elasticsearch serves search, stable sort, and facets. API/CLI/UI/SDK/agent surfaces cover read, append, history, comments, lineage, subscriptions, repair, and observability. Port 8788; see UNIVERSAL_HAPA_CARD_PLANE.md.\n\nMaturity: Core / Universal Hapa Card Plane v1 released\n\nEvidence: NODE at Node Map line 112\n\nBoards: hapa-app-hapa-overwind-node\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 355,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "teal",
+      "status": "none"
+    },
+    {
+      "id": "hapa-writers-room",
+      "type": "process",
+      "label": "hapa-writers-room",
+      "notes": "Causal story, character history and Echo reference workbench\n\nJSON drafts plus 12 specialist profiles/160 Wisdom Cards. Builder’s protected loopback service at loopback interface exposes exact-ID character history, explicit Second Brain project checkpoints and read-only Echo song/lyric references. Restores append; current native visuals remain separate from historical layer text. Live extension evidence: owner docs/HISTORY_ECHO_VERIFICATION.md. Offline fallback; no autonomous agents or canon promotion. Board hapa-app-hapa-writers-room.\n\nMaturity: Installed local prototype; v0.4 extension\n\nEvidence: NODE at Node Map line 48\n\nBoards: hapa-app-hapa-writers-room\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 710,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "hapa-harness",
+      "type": "process",
+      "label": "Hapa Harness",
+      "notes": "Durable Avatar task and conversation supervisor\n\nHapa owns orchestration; installed Pi0.80.2 owns the native agent loop. Second Brain owns canonical memory/capture; Overwatch project hapa-app-hapa-harness owns progress. Existing loopback61237, no autostart or model loading from registration. Native manifest and docs/DISCOVERY.md route to exact owner receipts and open performance, optimizer, shared/game, lifecycle and restore gates. Private source; not a public catalog entry.\n\nMaturity: Experimental local integration; v0.2 incomplete\n\nEvidence: NODE at Node Map line 39\n\nBoards: hapa-app-hapa-harness\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 1065,
+      "y": 680,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "hapa-dreamer",
+      "type": "process",
+      "label": "hapa-dreamer",
+      "notes": "Ecosystem review, Narrative, Cards and bounded dreaming cycles\n\nEvidence-linked UI/API/CLI at loopback8824; real selected capture/media/research outcomes and local watch controls. Native publication, authorized recurrence and full release remain open. Native owners retain custody and pauses. See owner route; board hapa-app-hapa-dreamer.\n\nMaturity: Working local prototype; full release incomplete\n\nEvidence: NODE at Node Map line 42\n\nBoards: hapa-app-hapa-dreamer\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 0,
+      "y": 816,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    },
+    {
+      "id": "hapa-agent-mind-parity",
+      "type": "process",
+      "label": "hapa-agent-mind-parity",
+      "notes": "Agent Mind Parity proposal\n\nProposes identity joins across Hermes, Second Brain and Avatar Builder, with T0/T1/T2 tiers, agent:conviction, agent:love and agent:truth join keys, board projection and mirrored hot reads. The owner protocol is draft-for-ratification; this entry is not a standalone service or proof that those integrations are complete. Board hapa-agent-mind-parity; source .Overwatch/ecosystem/AGENT_MIND_PARITY_PROTOCOL.md.\n\nMaturity: Program draft / awaiting ratification\n\nEvidence: NODE at Node Map line 103\n\nBoards: hapa-agent-mind-parity\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 355,
+      "y": 816,
+      "w": 245,
+      "h": 79,
+      "color": "amber",
+      "status": "none"
+    },
+    {
+      "id": "hapa-raw-library-intelligence",
+      "type": "process",
+      "label": "Hapa Raw Library Intelligence",
+      "notes": "Read-only source evidence search and inspection\n\nNative owner provides registered read-only source roots, literal/phrase and structural evidence, timed/cropped source inspection, retained native audio correspondence, append-only reviews and bounded recovery. UI/API at loopback interface; protected capabilities and /v1/* require bearer or same-origin session. Source implementation commit 464fec58258654ba7b6ba0e5f2e64fd6911843f2; model comparisons and partial real coverage are measured separately from capability qualification. Numeric visual targets remain pending owner admission; long-source endpoint endurance is incomplete and baseline has not started. No automatic launch, scan, model activation or backfill. See owning IMPLEMENTATION_STATUS, RUNBOOK, EVALUATI\n\nMaturity: Working local prototype / quality admission pending\n\nEvidence: NODE at Node Map line 43\n\nBoards: hapa-raw-library-intelligence\n\nCross-domain reference, not part of this domain inventory.",
+      "x": 710,
+      "y": 816,
+      "w": 245,
+      "h": 79,
+      "color": "violet",
+      "status": "none"
+    }
+  ],
+  "edges": [
+    {
+      "id": "r-0bf601345ae7",
+      "from": "hapa-node-space",
+      "to": "hapa-flowcraft",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "REF · documented · This atlas uses native Flowcraft files; not a live bidirectional Node Space integration",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-a37c1d93873c",
+      "from": "overwatch",
+      "to": "overwatch-kanban",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Operational tasks, owner evidence and append-only review records",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-22e1ed9079ad",
+      "from": "hapa-telemetry-node",
+      "to": "hapa-node-space",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "API · documented · Discovery and health observations; healthy endpoint is not workflow proof",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-eb8675bafb2d",
+      "from": "hapa-node-space",
+      "to": "worldbuilding-wiki",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "UI · documented · Canon and onboarding navigation",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-497b213a1c33",
+      "from": "hapa-node-space",
+      "to": "hapa-awesome",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "UI · documented · Public discovery subset and upstream attribution",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-e22c4a774ff0",
+      "from": "worldbuilding-wiki",
+      "to": "hapa-wiki-viewer",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Read-only canon and reference pages rendered for operators",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-945591fa64d3",
+      "from": "hapa-wiki-growth-agent",
+      "to": "worldbuilding-wiki",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Bounded proposed articles and provenance; review before canon",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-be0d6ef9ad8a",
+      "from": "worldbuilding-wiki",
+      "to": "hapa-lore-node",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Lore Markdown ingested into a local query surface",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-862c27785456",
+      "from": "worldbuilding-wiki",
+      "to": "hapa-lance-node",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Rebuildable wiki/card retrieval chunks",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-792348b26057",
+      "from": "hapa-second-brain",
+      "to": "hapa-lance-node",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Evidence-derived searchable projections; original text remains with owner",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-557841b4b643",
+      "from": "hapa-second-brain",
+      "to": "hapa-overwind-node",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Compact retrieval projection, not raw conversations",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-b5f7cb314df8",
+      "from": "hapa-writers-room",
+      "to": "hapa-second-brain",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Explicit project checkpoints; no autonomous canon promotion",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-6dfea4fa5f7f",
+      "from": "hapa-harness",
+      "to": "hapa-second-brain",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Canonical capture and persistent memory stay in Second Brain",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-b1052b1ef94a",
+      "from": "hapa-flowcraft",
+      "to": "hapa-ecosystem-atlas",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · observed · Native editable chart JSON and offline HTML deliverables",
+      "color": "#34D399",
+      "dashed": false
+    },
+    {
+      "id": "r-c1a95e9f1089",
+      "from": "hapa-dreamer",
+      "to": "hapa-second-brain",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Selected evidence-linked drafts and artifacts; no autonomous canon/publication",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-aa0946c9b7e3",
+      "from": "hapa-agent-mind-parity",
+      "to": "hapa-second-brain",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "DATA · documented · Memory-side attribution and long-lived evidence stay with Second Brain",
+      "color": "#94A3B8",
+      "dashed": true
+    },
+    {
+      "id": "r-2b97e6431abc",
+      "from": "hapa-raw-library-intelligence",
+      "to": "hapa-second-brain",
+      "fromPort": "auto",
+      "toPort": "auto",
+      "label": "REF · documented · Native-source retrieval and durable memory are distinct evidence surfaces",
+      "color": "#94A3B8",
+      "dashed": true
+    }
+  ],
+  "assets": [],
+  "lighting": {
+    "nodes": {
+      "mode": "solid",
+      "colorMode": "palette",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 60,
+      "spread": 10,
+      "width": 1.6,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    },
+    "edges": {
+      "mode": "pulse",
+      "colorMode": "custom",
+      "color": "#35e5ff",
+      "color2": "#b77cff",
+      "intensity": 65,
+      "spread": 9,
+      "width": 1.8,
+      "min": 35,
+      "max": 100,
+      "speed": 0.6,
+      "duty": 50,
+      "phase": 0
+    }
+  },
+  "voice": {
+    "playback": "click"
+  },
+  "space": {
+    "mode": "2d",
+    "yaw": -28,
+    "pitch": 32,
+    "zoom": 1,
+    "panX": 0,
+    "panY": 0,
+    "focusX": 0,
+    "focusY": 0,
+    "focusZ": 0,
+    "depth": 24,
+    "grid": true
+  },
+  "view": {
+    "x": 40,
+    "y": 40,
+    "k": 0.65
+  }
+}

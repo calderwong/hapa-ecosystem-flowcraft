@@ -1,0 +1,963 @@
+{
+  "node_map_commit": "abf19e724c694077f42915849a2b0ecff89437ee",
+  "routes": [
+    {
+      "id": "actor-attribution-avatar-memory",
+      "title": "Actor Attribution And Avatar Memory",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Track who created, consumed, transformed, and still remembers information across Calder, agents, avatars, and external creators.",
+      "source": "site/generated/protocol-flows/actor-attribution-avatar-memory.json",
+      "sha256": "3b59017a0d25c2e199563b0eac071e29f3b4e3cab3be9c5385e8361fdbec93d1",
+      "steps": [
+        {
+          "from": "external-media",
+          "to": "hapa-second-brain",
+          "layer": "DATA",
+          "label": "Imported media enters as content items with source metadata."
+        },
+        {
+          "from": "hapa-second-brain",
+          "to": "actor-registry",
+          "layer": "DATA",
+          "label": "Humans, agents, avatars, creators, authors, and systems become actors."
+        },
+        {
+          "from": "hapa-artifacts",
+          "to": "attribution-ledger",
+          "layer": "DATA",
+          "label": "Hapa artifacts are marked as Calder plus agent-created outputs."
+        },
+        {
+          "from": "agent-query",
+          "to": "memory-ledger",
+          "layer": "API",
+          "label": "Agents register consumed context and active memory state."
+        },
+        {
+          "from": "agent-output",
+          "to": "derivation-ledger",
+          "layer": "API",
+          "label": "Summaries, plans, products, and apps are registered as created derivations."
+        }
+      ]
+    },
+    {
+      "id": "black-horizon-repo-to-ship-world-loop",
+      "title": "Black Horizon Repo-To-Ship World Loop",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Converts Hapa repositories into lore-safe ships, cards, rooms, duties, and future world-state records while preserving source truth and human review gates.",
+      "source": "site/generated/protocol-flows/black-horizon-repo-to-ship-world-loop.json",
+      "sha256": "fd97f7c6984d3eda88a672812d1f445ed45f54c395ee37d6b378eb97cec6b4fb",
+      "steps": [
+        {
+          "from": "Human",
+          "to": "Overwatch",
+          "layer": "UI",
+          "label": "The human frames the desired playable operating metaphor and names the MVP goal."
+        },
+        {
+          "from": "Overwatch",
+          "to": "hapa-overwatch-kanban",
+          "layer": "DATA",
+          "label": "Overwatch records cards, starts, checkpoints, review gates, and telemetry as append-only events."
+        },
+        {
+          "from": "hapa-fleet-compiler",
+          "to": "Repo Facts",
+          "layer": "CLI|DATA",
+          "label": "The compiler reads node-map rows, repo paths, generated metrics, and existing proof reports."
+        },
+        {
+          "from": "Repo Facts",
+          "to": "Ship Definitions",
+          "layer": "DATA",
+          "label": "Deterministic rules produce ship class, stats, rooms, crew slots, duties, and card drafts."
+        },
+        {
+          "from": "Ship Definitions",
+          "to": "hapa-space",
+          "layer": "DATA|UI",
+          "label": "Unity consumes generated data and renders the Black Horizon fleet world."
+        },
+        {
+          "from": "Overwatch",
+          "to": "Orbit Clock",
+          "layer": "DATA",
+          "label": "Board progress becomes the epic clock and time-dilation state for Black Horizon."
+        },
+        {
+          "from": "Unity and Phone Deck",
+          "to": "Safe Command Router",
+          "layer": "UI|API",
+          "label": "Local, WebSocket, and phone controls route visual commands and safe duties only."
+        },
+        {
+          "from": "Reviewed Ship/Card Records",
+          "to": "Janus, Anvil, and Lance",
+          "layer": "DATA",
+          "label": "Future accepted records should flow into Janus world-state, Anvil card forge, and Lance retrieval projections."
+        },
+        {
+          "from": "Overwatch, Wiki, and Second Brain",
+          "to": "Future Agents",
+          "layer": "DATA",
+          "label": "The route writes back durable evidence for future Hapa agents."
+        }
+      ]
+    },
+    {
+      "id": "build-week-visual-task-completion-memorial",
+      "title": "Build Week Visual Task Completion Memorial",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Turn each verified Codex task close into a visual, replayable Hapa Card memory with a GPT Image outcome, paired local Krea 2 Open Quest, and bounded attribution.",
+      "source": "site/generated/protocol-flows/build-week-visual-task-completion-memorial.json",
+      "sha256": "a20b6e2c9d1cd7807305b83fe736bd3ec13aacaec84d193ec0d03d48d3a9f578",
+      "steps": [
+        {
+          "from": "human",
+          "to": "codex",
+          "layer": "UI",
+          "label": "Human enables the bounded Build Week visual-close rule."
+        },
+        {
+          "from": "codex",
+          "to": "hapa-overwatch-kanban",
+          "layer": "DATA",
+          "label": "Codex freezes evidence, attribution, visual intent, GPT request, and Krea Open Quest."
+        },
+        {
+          "from": "codex",
+          "to": "gpt-image",
+          "layer": "API",
+          "label": "Codex requests one wordless artistic task memorial."
+        },
+        {
+          "from": "gpt-image",
+          "to": "hapa-overwatch-kanban",
+          "layer": "DATA",
+          "label": "The generated asset or honest failure receipt returns to the task."
+        },
+        {
+          "from": "hapa-overwatch-kanban",
+          "to": "hapa-quest-keeper",
+          "layer": "API",
+          "label": "Done is enforced and memorial coverage is audited."
+        },
+        {
+          "from": "krea2-open-quest",
+          "to": "local-krea2-node",
+          "layer": "API",
+          "label": "The Mac Studio claims the provider-specific local prompt."
+        },
+        {
+          "from": "local-krea2-node",
+          "to": "guild-bank-prototype",
+          "layer": "DATA",
+          "label": "The local result attaches and may receive human-approved contribution credit."
+        },
+        {
+          "from": "hapa-overwatch-kanban",
+          "to": "tarot-stargate-reference-app",
+          "layer": "API",
+          "label": "The app replays the ordered visual execution corridor and Build Passport."
+        }
+      ]
+    },
+    {
+      "id": "hapa-aholo-viewer-splat-display",
+      "title": "Hapa Aholo Viewer Splat Display",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Registers and embeds local splat assets through a shared Hapa viewer dependency node.",
+      "source": "site/generated/protocol-flows/hapa-aholo-viewer-splat-display.json",
+      "sha256": "15df8769f4cd2640a808bd5bd99ee7bdca35a7801e442bde4da05bc6377f220a",
+      "steps": [
+        {
+          "from": "asset owner",
+          "to": "hapa-aholo-viewer",
+          "layer": "DATA|CLI",
+          "label": "The source node or agent points to a splat asset and asks the viewer to inspect it."
+        },
+        {
+          "from": "hapa-aholo-viewer",
+          "to": "local registry",
+          "layer": "DATA",
+          "label": "The viewer writes a hapa-splat-asset-v1 manifest."
+        },
+        {
+          "from": "caller app",
+          "to": "hapa-aholo-viewer",
+          "layer": "API",
+          "label": "A Hapa app asks for capabilities, manifest data, or a viewer session."
+        },
+        {
+          "from": "hapa-aholo-viewer",
+          "to": "caller app",
+          "layer": "RUNTIME",
+          "label": "The node returns an embed contract for the custom element runtime."
+        },
+        {
+          "from": "caller app",
+          "to": "user surface",
+          "layer": "UI",
+          "label": "The app embeds the viewer on a dashboard, wiki page, Node Space surface, or desktop shell."
+        },
+        {
+          "from": "caller app",
+          "to": "Hapa memory layer",
+          "layer": "DATA",
+          "label": "The app records what the displayed splat means in wiki, Second Brain, Lance, Atlas, or a board."
+        }
+      ]
+    },
+    {
+      "id": "hapa-h3-media-generation",
+      "title": "Hapa H3 Media Generation",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "One H3 job becomes a verified local video artifact with reusable provenance and editor handoff.",
+      "source": "site/generated/protocol-flows/hapa-h3-media-generation.json",
+      "sha256": "03c77c785a7bfb10ed8fcd8648aaf67f1d8eaca66645d8e40664fb9a765f5140",
+      "steps": [
+        {
+          "from": "hapa",
+          "to": "hapa-mlx-station",
+          "layer": "API",
+          "label": "Submit one canonical H3 job from UI, CLI or a graph."
+        },
+        {
+          "from": "hapa-mlx-station",
+          "to": "hapa-mlx-station",
+          "layer": "DATA",
+          "label": "Run the selected backend and publish a verified station artifact."
+        },
+        {
+          "from": "hapa-mlx-station",
+          "to": "hapa",
+          "layer": "DATA",
+          "label": "Return a portable media handoff for another generation or an editor consumer."
+        }
+      ]
+    },
+    {
+      "id": "hapa-language-meaning-card-learning-loop",
+      "title": "Hapa Language Meaning Card Learning Loop",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "A source-scoped candidate Meaning Card becomes a private scene-first lesson, accountable evidence, an optional governed contribution, and a truthful offline Card-plane handoff without surrendering origin custody.",
+      "source": "site/generated/protocol-flows/hapa-language-meaning-card-learning-loop.json",
+      "sha256": "f806d70f36f54fe43d38a4f2f0d8a2d5c4ab16ef28e899be7d0415501c55ed9d",
+      "steps": [
+        {
+          "from": "Candidate Meaning Card and sources",
+          "to": "scene-first lesson",
+          "layer": "DATA",
+          "label": "Build a short scene, contrast, noticing prompt, and practice loop from one native source-scoped Card."
+        },
+        {
+          "from": "Learner",
+          "to": "private attempt and mastery evidence",
+          "layer": "EVENT",
+          "label": "Append cue, response, intervention, evidence, confidence, outcome, and reversible progression locally."
+        },
+        {
+          "from": "Private evidence",
+          "to": "recommendation and portfolio",
+          "layer": "DATA",
+          "label": "Derive explainable next lessons, multi-dimensional mastery, trajectories, and portfolio projections."
+        },
+        {
+          "from": "Explicit contribution",
+          "to": "community review",
+          "layer": "EVENT",
+          "label": "Create a consented, source-scoped proposal that can be reviewed, forked, cited, superseded, or retracted."
+        },
+        {
+          "from": "Native Meaning Card",
+          "to": "local Card-plane outbox",
+          "layer": "EVENT",
+          "label": "Derive a deterministic universal envelope/event and stage it in an immutable app-owned SQLite spool."
+        },
+        {
+          "from": "Offline export package",
+          "to": "Hapa Anvil",
+          "layer": "DATA",
+          "label": "Carry the package for local reversible schema validation."
+        },
+        {
+          "from": "Offline export plus external receipt",
+          "to": "Overwind Postgres",
+          "layer": "API|EVENT",
+          "label": "Import a strict operator-attested receipt after operator-carried delivery."
+        },
+        {
+          "from": "Release evidence",
+          "to": "front door, Wiki, board, and Second Brain",
+          "layer": "DATA",
+          "label": "Publish discoverability, explanation, coordination evidence, and a sanitized retrieval packet through each owner's interface."
+        }
+      ]
+    },
+    {
+      "id": "hapa-music-viz-native-everything-pipeline",
+      "title": "Hapa Music Viz Native Everything Pipeline",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Turn Music Viz browser operator intent into a Native show graph, Track A/B/C buffers, Native Metal display, and provenance-bearing Native Show Cards.",
+      "source": "site/generated/protocol-flows/hapa-music-viz-native-everything-pipeline.json",
+      "sha256": "90c0122834f03b680df723bce7cb25e469cab805a7728195f149cf154c791099",
+      "steps": [
+        {
+          "from": "browser-operator-console",
+          "to": "native-show-graph-v2",
+          "layer": "UI/DATA",
+          "label": "Operator choices become a Native show graph, not browser playback truth."
+        },
+        {
+          "from": "timeline-card-editor",
+          "to": "show-graph-patch-api",
+          "layer": "UI/API",
+          "label": "Knock, Blend, and Opacity edits patch card ranges and dirty buffers."
+        },
+        {
+          "from": "native-show-graph-v2",
+          "to": "hapa-native-preview",
+          "layer": "API/CLI/NATIVE",
+          "label": "Native opens the v2 graph and builds Track A/B/C frame buffers."
+        },
+        {
+          "from": "hapa-native-preview",
+          "to": "operator-telemetry-surfaces",
+          "layer": "NATIVE/API/UI/CLI",
+          "label": "Native telemetry feeds the Pipeline Truth Bar, Timeline cards, and CLI/API status."
+        },
+        {
+          "from": "native-display-export",
+          "to": "native-show-card",
+          "layer": "NATIVE/DATA",
+          "label": "Finished output must become a Native Show Card with graph, buffer, runtime, artifact, and review provenance."
+        }
+      ]
+    },
+    {
+      "id": "hapa-palmier-pro-video-collaboration",
+      "title": "Hapa Palmier Pro Video Collaboration",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "",
+      "source": "site/generated/protocol-flows/hapa-palmier-pro-video-collaboration.json",
+      "sha256": "52591ec4f9108358871f25ca802c550f240d663c61b4d52c4d80b6e762c2e619",
+      "steps": [
+        {
+          "from": "Stage 1",
+          "to": "Stage 2",
+          "layer": "SEQUENCE",
+          "label": "Avatar Builder attach pack enters Palmier"
+        },
+        {
+          "from": "Stage 2",
+          "to": "Stage 3",
+          "layer": "SEQUENCE",
+          "label": "Palmier agents assemble or edit timeline media"
+        },
+        {
+          "from": "Stage 3",
+          "to": "Stage 4",
+          "layer": "SEQUENCE",
+          "label": "Local or approved generation records provenance"
+        },
+        {
+          "from": "Stage 4",
+          "to": "Stage 5",
+          "layer": "SEQUENCE",
+          "label": "Palmier writes hapa/project-packet.json"
+        },
+        {
+          "from": "Stage 5",
+          "to": "Stage 6",
+          "layer": "SEQUENCE",
+          "label": "Overwatch stores append-only evidence"
+        },
+        {
+          "from": "Stage 6",
+          "to": "Stage 7",
+          "layer": "SEQUENCE",
+          "label": "Hapa AG Master Dashboard exposes the bridge"
+        },
+        {
+          "from": "Stage 7",
+          "to": "Stage 8",
+          "layer": "SEQUENCE",
+          "label": "Avatar Builder receives only a human-reviewed branch candidate"
+        }
+      ]
+    },
+    {
+      "id": "hapa-protocol-standards-consolidation",
+      "title": "Hapa Protocol Standards Consolidation",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Consolidates Hapa's UI, API, CLI, testing, documentation, inter-node, agent, Second Brain, Hermes, avatar, and Love/Truth/Conviction standards into one reusable operating contract.",
+      "source": "site/generated/protocol-flows/hapa-protocol-standards-consolidation.json",
+      "sha256": "7b467f91affc6354c8b1218bb0ce82532729b0b0031c8f1e3e6f5764bbe524c1",
+      "steps": [
+        {
+          "from": "hapa-dev-proto",
+          "to": "Hapa Protocol Standards",
+          "layer": "DATA",
+          "label": "Reference docs and app code provide API, validation, topology, UI, and Love/Truth/Conviction standards."
+        },
+        {
+          "from": "Hapa Wiki",
+          "to": "Hapa Protocol Standards",
+          "layer": "DATA",
+          "label": "Canon pages provide node app standards, Overwatch practices, Flow Explainer rules, and wiki schema."
+        },
+        {
+          "from": "Hapa Second Brain",
+          "to": "Hapa Protocol Standards",
+          "layer": "API|CLI|DATA",
+          "label": "Second Brain defines context, sharpening, sync, lineage, agents, node skills, and capability bridge standards."
+        },
+        {
+          "from": "Hermes",
+          "to": "Hapa Protocol Standards",
+          "layer": "API|CLI|UI",
+          "label": "Hermes contributes long-running agent and harness standards."
+        },
+        {
+          "from": "Hapa Avatars",
+          "to": "Hapa Protocol Standards",
+          "layer": "DATA|API",
+          "label": "Avatar nodes contribute identity, lineage, generated interpretation, and 3D prep standards."
+        },
+        {
+          "from": ".hapaCatalog + Overwind",
+          "to": "Hapa Protocol Standards",
+          "layer": "EVENT|API|DATA",
+          "label": "Commerce/governance authoring and released Universal Hapa Card Plane v1 define replication, ownership, consistency, serving, and recovery rules."
+        },
+        {
+          "from": "Hapa Protocol Standards",
+          "to": "Node Space",
+          "layer": "DATA",
+          "label": "The standard becomes a generated protocol-flow JSON and registry entry."
+        },
+        {
+          "from": "Hapa Protocol Standards",
+          "to": "Second Brain",
+          "layer": "DATA",
+          "label": "The standard becomes an indexed article and enrichment target."
+        }
+      ]
+    },
+    {
+      "id": "hapa-red-team-continuous-defense-loop",
+      "title": "Hapa Red Team Continuous Defense Loop",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Observe registered Hapa targets, validate only under exact scope, close the repair loop, and preserve every Card, memory, task, and reward truth boundary.",
+      "source": "site/generated/protocol-flows/hapa-red-team-continuous-defense-loop.json",
+      "sha256": "075dce6124365a43205acfd3ccdb91b5fb2e8ce467a33d3aa91e4161430b8224",
+      "steps": [
+        {
+          "from": "Authorized scope",
+          "to": "Defensive review",
+          "layer": "REVIEW",
+          "label": "Confirm an owner-approved scope."
+        },
+        {
+          "from": "Defensive review",
+          "to": "Remediation",
+          "layer": "HANDOFF",
+          "label": "Prioritize secure defaults and owner-led remediation."
+        },
+        {
+          "from": "Remediation",
+          "to": "Evidence",
+          "layer": "DATA",
+          "label": "Keep findings and validation in the owning system."
+        }
+      ]
+    },
+    {
+      "id": "hapa-sequential-pass-triad",
+      "title": "Hapa Sequential Pass Triad",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Routes Hapa work through speed, optionality, and production-value passes while preserving lineage and card memory.",
+      "source": "site/generated/protocol-flows/hapa-sequential-pass-triad.json",
+      "sha256": "2c581e0990ccda6e956a5b5e41e679ca9ab35eb2725a2e38e7144b928f052504",
+      "steps": [
+        {
+          "from": "Context",
+          "to": "For The Throat",
+          "layer": "DATA|CLI|API|UI",
+          "label": "Compress the objective, deadline, constraints, and tolerance into the fastest acceptable solution."
+        },
+        {
+          "from": "For The Throat",
+          "to": "Hapa Foundations",
+          "layer": "DATA",
+          "label": "Leave future-ready protocol hooks even when the first answer is minimal."
+        },
+        {
+          "from": "Hapa Foundations",
+          "to": "Every Which Way",
+          "layer": "DATA|API|CLI",
+          "label": "Reopen the result while compute or time is available and compare alternatives."
+        },
+        {
+          "from": "Every Which Way",
+          "to": "With Flair",
+          "layer": "DATA|UI",
+          "label": "Hand the best structural answer to a production-value pass."
+        },
+        {
+          "from": "With Flair",
+          "to": "Protocol Cards",
+          "layer": "DATA",
+          "label": "Mint or update operating cards, skill candidates, lore, songs, loops, and teaching artifacts."
+        },
+        {
+          "from": "Protocol Cards",
+          "to": "Hapa Second Brain",
+          "layer": "DATA|API|CLI",
+          "label": "Index pass records, card lineage, and sharpening notes for retrieval."
+        }
+      ]
+    },
+    {
+      "id": "hapa-turn-mining-protocol",
+      "title": "Hapa Turn Mining Protocol",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Convert exported AI conversations into a source-separated, chronological, queryable Hapa Turn and card layer.",
+      "source": "site/generated/protocol-flows/hapa-turn-mining-protocol.json",
+      "sha256": "1167854763474bff7117c1fc75ed94086262040cd28846ceaea71380ee153c06",
+      "steps": [
+        {
+          "from": "Detect Exports",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"ai_chat_sources\"]"
+        },
+        {
+          "from": "Normalize Threads",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"ai_chat_threads\"]"
+        },
+        {
+          "from": "Preserve Messages",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"ai_chat_messages\"]"
+        },
+        {
+          "from": "Pair Turns",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"ai_chat_turns with previous/next links\"]"
+        },
+        {
+          "from": "Cardify",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"hapa_turn_cards with image prompts\"]"
+        },
+        {
+          "from": "Attribute",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"information_attributions\", \"actor_memory_states\", \"information_derivations\"]"
+        },
+        {
+          "from": "Search",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"ai_turn_fts\", \"GET /api/turns\", \"GET /api/context chat_turns\"]"
+        }
+      ]
+    },
+    {
+      "id": "krea2-identity-edit-request-return",
+      "title": "Krea 2 Identity Edit Request and Return",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Route a consent-cleared Card image through the local no-ComfyUI Krea 2 identity node and return a provisional AI-generated artifact to the requesting 3D Hapa app.",
+      "source": "site/generated/protocol-flows/krea2-identity-edit-request-return.json",
+      "sha256": "844391976fac73397da3fa5cf4c8bec9f3cf74b6f57b576815ae847bc5720731",
+      "steps": [
+        {
+          "from": "hapa-tarot-stargate-reference",
+          "to": "hapa-krea2-identity-node",
+          "layer": "API",
+          "label": "Record consent, upload source and optional subject assets, and submit request v2 with Hapa Card context."
+        },
+        {
+          "from": "hapa-media-hub",
+          "to": "hapa-krea2-identity-node",
+          "layer": "API",
+          "label": "Optionally discover and route only the distinct krea2-identity-edit capability."
+        },
+        {
+          "from": "hapa-krea2-identity-node",
+          "to": "durable-identity-edit-queue",
+          "layer": "DATA",
+          "label": "Validate license, identity-use policy, preset, idempotency, and persist one serialized job."
+        },
+        {
+          "from": "durable-identity-edit-queue",
+          "to": "apple-mlx-worker",
+          "layer": "DATA",
+          "label": "Claim the task and run the pinned Krea 2 plus identity LoRA path on one owning GPU thread."
+        },
+        {
+          "from": "apple-mlx-worker",
+          "to": "content-addressed-artifact-store",
+          "layer": "DATA",
+          "label": "Filter the output and persist image digest, revisions, timings, and identity_truth false."
+        },
+        {
+          "from": "content-addressed-artifact-store",
+          "to": "hapa-tarot-stargate-reference",
+          "layer": "API",
+          "label": "Return progress, immutable artifact metadata, provenance, and the candidate Card route."
+        },
+        {
+          "from": "hapa-tarot-stargate-reference",
+          "to": "3d-card-consumer",
+          "layer": "UI",
+          "label": "Preview the AI-generated proposal on the selected 3D Card while preserving source media."
+        },
+        {
+          "from": "hapa-krea2-identity-node",
+          "to": "hapa-telemetry-node",
+          "layer": "DATA",
+          "label": "Expose live health, readiness, queue, model phase, and bounded timing observations."
+        },
+        {
+          "from": "hapa-overwatch-kanban",
+          "to": "hapa-quest-keeper",
+          "layer": "DATA",
+          "label": "Preserve task evidence and project status as an append-only audit projection."
+        },
+        {
+          "from": "world-building-wiki",
+          "to": "hapa-second-brain",
+          "layer": "DATA",
+          "label": "Publish reviewed flow language and provenance for retrieval without taking runtime authority."
+        },
+        {
+          "from": "node-space",
+          "to": "hapa-krea2-identity-node",
+          "layer": "API",
+          "label": "Probe live health before presenting the prototype as online."
+        }
+      ]
+    },
+    {
+      "id": "node-space-desktop-flow-authoring",
+      "title": "Node Space Desktop Flow Authoring",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Use Node Space Desktop to turn a newly discovered multi-node process into a wiki protocol, animated scenario sidecar, flow card, and future content-production brief.",
+      "source": "site/generated/protocol-flows/node-space-desktop-flow-authoring.json",
+      "sha256": "a5d53c1d5de6ce97ed43f1d8e6d35e2ba172e53e4f870a9bb2432739aa124243",
+      "steps": [
+        {
+          "from": "hapa-node-space",
+          "to": "world-building-wiki",
+          "layer": "DATA",
+          "label": "Desktop form writes the protocol page with route, narration, card hooks, and record rules."
+        },
+        {
+          "from": "hapa-node-space",
+          "to": "hapa-atlas",
+          "layer": "DATA",
+          "label": "JSON sidecar gives Atlas a durable machine-readable flow record to inventory later."
+        },
+        {
+          "from": "world-building-wiki",
+          "to": "hapa-lance-node",
+          "layer": "DATA",
+          "label": "Approved protocol text becomes retrieval context for future agents and operators."
+        },
+        {
+          "from": "hapa-node-space",
+          "to": "hapa-telemetry-node",
+          "layer": "API",
+          "label": "Desktop bridge checks local endpoints and reports which nodes can support the flow."
+        },
+        {
+          "from": "hapa-lance-node",
+          "to": "hapa-node-space",
+          "layer": "DATA",
+          "label": "Retrieved context can return to Node Space as a richer scenario or content-production brief."
+        }
+      ]
+    },
+    {
+      "id": "overwatch-multi-agent-kanban-orchestration",
+      "title": "Overwatch Multi-Agent Kanban Orchestration",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Coordinates Blue, Red, Green, Overwatch, and human operators through append-only Kanban, scoped Codex prompts, verification gates, and durable protocol writeback.",
+      "source": "site/generated/protocol-flows/overwatch-multi-agent-kanban-orchestration.json",
+      "sha256": "47f9800620f0a6bfe277b668e5b4842cf6d5064d9e38a39a458969e0423a6d1a",
+      "steps": [
+        {
+          "from": "Human",
+          "to": "Overwatch",
+          "layer": "UI",
+          "label": "The human names the shared MVP objective and asks for avatar-scoped Codex work."
+        },
+        {
+          "from": "Overwatch",
+          "to": "hapa-overwatch-kanban",
+          "layer": "DATA",
+          "label": "Overwatch creates task cards and communication events in an append-only project log."
+        },
+        {
+          "from": "Overwatch",
+          "to": "Codex CLI",
+          "layer": "CLI",
+          "label": "Overwatch issues distinct prompts for Blue, Red, and Green with owned paths and acceptance checks."
+        },
+        {
+          "from": "Blue",
+          "to": "Fleet Manifest",
+          "layer": "DATA",
+          "label": "Blue converts live Hapa repo facts into deterministic ship definitions and metrics snapshots."
+        },
+        {
+          "from": "Red",
+          "to": "Unity Scene",
+          "layer": "DATA|UI",
+          "label": "Red turns the manifest into a visible Black Horizon fleet scene."
+        },
+        {
+          "from": "Green",
+          "to": "Interaction Layer",
+          "layer": "DATA|UI",
+          "label": "Green makes the scene playable and phone-ready through semantic commands and safe duty-card hooks."
+        },
+        {
+          "from": "Agents",
+          "to": "Overwatch Kanban",
+          "layer": "CLI|API",
+          "label": "Agents append progress, blockers, handoffs, and verification notes to the shared project record."
+        },
+        {
+          "from": "Overwatch",
+          "to": "Hapa Protocol Registry",
+          "layer": "DATA",
+          "label": "Overwatch promotes the proven coordination pattern into wiki, Second Brain, process cards, and generated sidecars."
+        }
+      ]
+    },
+    {
+      "id": "shared-avatar-character-layers",
+      "title": "Shared Avatar Character Layers",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Builder and Writer’s Room share exact-ID sourced character history, explicit Second Brain plot checkpoints and read-only Echo references; native Mind and visuals remain current owner context.",
+      "source": "site/generated/protocol-flows/shared-avatar-character-layers.json",
+      "sha256": "9a1b2d4fefc7064a1b1acf583ab36e006b2254788b3db4fea4c9abcc769916ab",
+      "steps": [
+        {
+          "from": "hapa-writers-room",
+          "to": "hapa-avatar-builder",
+          "layer": "UI",
+          "label": "Open one native Avatar through a protected same-origin connected view."
+        },
+        {
+          "from": "hapa-avatar-builder",
+          "to": "hapa-second-brain",
+          "layer": "CLI",
+          "label": "Read or compare-and-save four scoped text layers through the finite owner CLI."
+        },
+        {
+          "from": "hapa-second-brain",
+          "to": "hapa-avatar-builder",
+          "layer": "DATA",
+          "label": "Return exact head/history or an explicit revision conflict; preserve actor and source attribution."
+        },
+        {
+          "from": "hapa-avatar-builder",
+          "to": "hapa-writers-room",
+          "layer": "UI",
+          "label": "Refresh the shared head and separately owned Mind/media context; retain unsaved drafts on conflict."
+        },
+        {
+          "from": "hapa-avatar-builder",
+          "to": "hapa-second-brain",
+          "layer": "CLI",
+          "label": "Checkpoint exact project JSON and permitted character/song revisions through Builder’s protected adapter."
+        },
+        {
+          "from": "hapa-avatar-builder",
+          "to": "hapa-writers-room",
+          "layer": "API",
+          "label": "Read owner Echo songs, lyrics, references and recognized local audio; pin selected lyric excerpts."
+        }
+      ]
+    },
+    {
+      "id": "skill-card-forge",
+      "title": "Skill Card Forge",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Project mined AI turn-skill clusters into technical-rooted, teachable Hapa Skill Cards with portable mechanics, four game runs, four image prompts, provenance, human review, and explicit Card Library publication.",
+      "source": "site/generated/protocol-flows/skill-card-forge.json",
+      "sha256": "1aedd59c57fd89f588bd4aa14d65f82a1649d7dd1fa8d0eaf81353e92d932839",
+      "steps": [
+        {
+          "from": "Discover",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"selected immutable cluster inflows\"]"
+        },
+        {
+          "from": "Distill",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"technical root\", \"source references\", \"SHA-256 source digest\"]"
+        },
+        {
+          "from": "Mechanize",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"trigger\", \"inputs\", \"cost\", \"state transition\", \"effect\", \"counterplay\", \"failure\", \"mastery\", \"telemetry\"]"
+        },
+        {
+          "from": "Teach",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"implementation contract\", \"verification\", \"Dao\", \"unknown-framework transfer\", \"four game runs\"]"
+        },
+        {
+          "from": "Vision",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"relic prompt\", \"practitioner prompt\", \"arena prompt\", \"Dao geometry prompt\"]"
+        },
+        {
+          "from": "Review",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"held draft or human-reviewed draft\"]"
+        },
+        {
+          "from": "Publish",
+          "to": "Stage output",
+          "layer": "SEQUENCE",
+          "label": "[\"per-card Hypercores\", \"card-library entries\", \"Skill Card set\", \"durable run manifest\"]"
+        }
+      ]
+    },
+    {
+      "id": "universal-hapa-card-plane-replication",
+      "title": "Universal Hapa Card Plane Replication",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Released Universal Hapa Card Plane v1: Cards from every conforming origin converge into Overwind's append-only acknowledged subscriber truth and rebuildable serving projections.",
+      "source": "site/generated/protocol-flows/universal-hapa-card-plane-replication.json",
+      "sha256": "35d887172d796f15cf92a5e3660bacfe631f3c0789ba31ac34fba9bac57d64a0",
+      "steps": [
+        {
+          "from": "Origin node",
+          "to": "durable origin outbox",
+          "layer": "EVENT",
+          "label": "Dev Proto/Atlas, Avatar Builder, .hapaCatalog, Lance, Anvil, Lore, Second Brain, and agent surfaces stage immutable monotonic Card events."
+        },
+        {
+          "from": "durable origin outbox",
+          "to": "Overwind Postgres",
+          "layer": "API",
+          "label": "Authenticated ingress validates and durably acknowledges the immutable event with a ledger position."
+        },
+        {
+          "from": "Overwind Postgres",
+          "to": "Redis",
+          "layer": "DATA",
+          "label": "The relay publishes hot heads, status, watermarks, invalidation, and subscriber streams."
+        },
+        {
+          "from": "Overwind Postgres",
+          "to": "Elasticsearch",
+          "layer": "DATA",
+          "label": "The relay maintains search documents, stable sort keys, facets, visibility, and ledger watermarks."
+        },
+        {
+          "from": "Overwind",
+          "to": "Fleet subscribers",
+          "layer": "API|EVENT",
+          "label": "Fixed-watermark snapshots and ordered deltas rebuild and advance acknowledged subscriber checkpoints."
+        },
+        {
+          "from": "Fleet subscribers",
+          "to": "Operators and agents",
+          "layer": "UI|CLI|API",
+          "label": "Read, search, sort, append, comments, history, parent-child, relationship, and lineage operations expose consistency metadata."
+        },
+        {
+          "from": "Overwind Postgres",
+          "to": "Serving projections",
+          "layer": "REPAIR",
+          "label": "Replay repairs Redis, Elasticsearch, Lance, and subscriber drift after loss or corruption."
+        },
+        {
+          "from": "Hapa Worldbuilding Wiki",
+          "to": "Node Space and Second Brain",
+          "layer": "DATA",
+          "label": "Canonical language, generated sidecar, registries, runnable docs, and searchable retrieval remain aligned."
+        }
+      ]
+    },
+    {
+      "id": "universal-overcard-cross-node-control",
+      "title": "Universal Overcard Cross-Node Control",
+      "kind": "documented protocol, not a deployment assertion",
+      "summary": "Carry one shared Hand and reviewed Formation from Builder into typed Hapa process context with reversible placement, explicit authority, and observable evidence.",
+      "source": "site/generated/protocol-flows/universal-overcard-cross-node-control.json",
+      "sha256": "95104357dfa94dc93bf48fb71bd6ec904bffe0f1f6e69b9fb133bc393b3738a9",
+      "steps": [
+        {
+          "from": "Human",
+          "to": "hapa-avatar-builder",
+          "layer": "UI",
+          "label": "Operator picks up an Avatar, Card, Deck, or Set and chooses a typed menu or Tarot destination."
+        },
+        {
+          "from": "hapa-avatar-builder",
+          "to": "hapa-overcard",
+          "layer": "API",
+          "label": "Builder submits a revisioned Hand, Placement, Attachment, Formation, or Binding command."
+        },
+        {
+          "from": "hapa-overcard",
+          "to": "hapa-dev-proto",
+          "layer": "EVENT",
+          "label": "The shared host replays one append-only event stream to the reference consumer."
+        },
+        {
+          "from": "hapa-dev-proto",
+          "to": "Hell Week",
+          "layer": "HUMAN",
+          "label": "A human approves responsibility and the process freezes a bounded next-run RuntimeContext."
+        },
+        {
+          "from": "Hell Week",
+          "to": "hapa-telemetry-node",
+          "layer": "EVENT",
+          "label": "The run emits redacted execution evidence, health, latency, and cost references."
+        },
+        {
+          "from": "hapa-overcard",
+          "to": "Future Hapa Node",
+          "layer": "CLI",
+          "label": "A checksum-pinned scaffold installs the capability without copying source."
+        },
+        {
+          "from": "hapa-overwatch-kanban",
+          "to": "hapa-quest-keeper",
+          "layer": "DATA",
+          "label": "Append-only implementation evidence rolls up to the correct Avatar Builder project."
+        },
+        {
+          "from": "Hapa Worldbuilding Wiki",
+          "to": "hapa-lance-node",
+          "layer": "DATA",
+          "label": "Approved protocol explanation becomes retrievable without becoming runtime state."
+        }
+      ]
+    }
+  ]
+}

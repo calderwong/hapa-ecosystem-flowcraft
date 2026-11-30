@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1450 1055" role="img" aria-label="Hapa Ecosystem Flowcraft overview">
+<defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#bac4d6"/></marker></defs>
+<rect width="1450" height="1055" rx="26" fill="#101827"/><text x="55" y="57" fill="#f0f4ff" font-size="37" font-family="system-ui" font-weight="700">Hapa Ecosystem</text>
+<text x="56" y="87" fill="#b9c9e5" font-size="16" font-family="system-ui">Core routes · solid = observed or bounded · dashed = documented or not live</text>
+<g transform="translate(50 125)">
+<path d="M 605 489.5 L 720 489.5" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m)"/>
+<path d="M 605 489.5 L 621 489.5 Q 631 489.5 631 479.5 L 631 446 Q 631 436 641 436 L 1044 436 Q 1054 436 1054 446 L 1054 479.5 Q 1054 489.5 1064 489.5 L 1080 489.5" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#m)"/>
+<path d="M 245 489.5 L 360 489.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 122.5 79 L 122.5 150" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 245 189.5 L 360 189.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 245 339.5 L 324 339.5 Q 334 339.5 334 329.5 L 334 199.5 Q 334 189.5 344 189.5 L 360 189.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 482.5 79 L 482.5 150" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 605 39.5 L 720 39.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 360 639.5 L 245 639.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 245 639.5 L 261 639.5 Q 271 639.5 271 629.5 L 271 596 Q 271 586 281 586 L 684 586 Q 694 586 694 596 L 694 629.5 Q 694 639.5 704 639.5 L 720 639.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 245 639.5 L 261 639.5 Q 271 639.5 271 629.5 L 271 596 Q 271 586 281 586 L 1044 586 Q 1054 586 1054 596 L 1054 629.5 Q 1054 639.5 1064 639.5 L 1080 639.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 360 339.5 L 245 339.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 965 189.5 L 1080 189.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 1080 189.5 L 1001 189.5 Q 991 189.5 991 199.5 L 991 329.5 Q 991 339.5 981 339.5 L 965 339.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 1202.5 229 L 1202.5 300" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 965 39.5 L 1080 39.5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m)"/>
+<path d="M 482.5 379 L 482.5 395 Q 482.5 405 492.5 405 L 652.5 405 Q 662.5 405 662.5 415 L 662.5 714 Q 662.5 724 672.5 724 L 832.5 724 Q 842.5 724 842.5 734 L 842.5 750" fill="none" stroke="#60A5FA" stroke-width="2" marker-end="url(#m)"/>
+<path d="M 720 789.5 L 605 789.5" fill="none" stroke="#60A5FA" stroke-width="2" marker-end="url(#m)"/>
+<path d="M 245 789.5 L 360 789.5" fill="none" stroke="#60A5FA" stroke-width="2" marker-end="url(#m)"/>
+<rect x="0" y="0" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="14" y="46" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Node Space / Hapa front door</text>
+<rect x="360" y="0" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="374" y="46" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Dev Proto</text>
+<rect x="720" y="0" width="245" height="79" rx="15" fill="#632F46" stroke="#FFA3C0" stroke-width="1.5"/>
+<text x="734" y="46" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">MLX Station / Media Hub</text>
+<rect x="1080" y="0" width="245" height="79" rx="15" fill="#632F46" stroke="#FFA3C0" stroke-width="1.5"/>
+<text x="1094" y="46" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">hapa-avatar-node</text>
+<rect x="0" y="150" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="14" y="196" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa Worldbuilding Wiki</text>
+<rect x="360" y="150" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="374" y="196" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Lance / retrieval</text>
+<rect x="720" y="150" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="734" y="196" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Overwind / Card Plane</text>
+<rect x="1080" y="150" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="1094" y="184" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Postgres · acknowledged Card</text>
+<text x="1094" y="205" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">history</text>
+<rect x="0" y="300" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="14" y="346" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa Second Brain</text>
+<rect x="360" y="300" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="374" y="346" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa Harness</text>
+<rect x="720" y="300" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="734" y="346" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Redis · hot Card projection</text>
+<rect x="1080" y="300" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="1094" y="334" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Elasticsearch · Card query</text>
+<text x="1094" y="355" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">projection</text>
+<rect x="0" y="450" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="14" y="496" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">.Overwatch</text>
+<rect x="360" y="450" width="245" height="79" rx="15" fill="#5C421E" stroke="#FFD28A" stroke-width="1.5"/>
+<text x="374" y="496" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Overwatch Kanban</text>
+<rect x="720" y="450" width="245" height="79" rx="15" fill="#5C421E" stroke="#FFD28A" stroke-width="1.5"/>
+<text x="734" y="496" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Quest Keeper</text>
+<rect x="1080" y="450" width="245" height="79" rx="15" fill="#5C421E" stroke="#FFD28A" stroke-width="1.5"/>
+<text x="1094" y="496" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Tech Inbox / private GitHub mirror</text>
+<rect x="0" y="600" width="245" height="79" rx="15" fill="#632F46" stroke="#FFA3C0" stroke-width="1.5"/>
+<text x="14" y="646" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Avatar Builder</text>
+<rect x="360" y="600" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="374" y="646" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Overcard</text>
+<rect x="720" y="600" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="734" y="646" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">hapa-writers-room</text>
+<rect x="1080" y="600" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="1094" y="646" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">hapa-roomlet</text>
+<rect x="0" y="750" width="245" height="79" rx="15" fill="#493575" stroke="#CAA8FF" stroke-width="1.5"/>
+<text x="14" y="796" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa Flowcraft</text>
+<rect x="360" y="750" width="245" height="79" rx="15" fill="#175856" stroke="#72E2C7" stroke-width="1.5"/>
+<text x="374" y="796" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hypercore / HyperDHT</text>
+<rect x="720" y="750" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="734" y="796" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa VerseUs</text>
+<rect x="1080" y="750" width="245" height="79" rx="15" fill="#154176" stroke="#72AFFF" stroke-width="1.5"/>
+<text x="1094" y="796" fill="#F6F9FF" font-family="system-ui" font-size="15" font-weight="650">Hapa Ecosystem Flowcraft Atlas</text>
+</g></svg>
