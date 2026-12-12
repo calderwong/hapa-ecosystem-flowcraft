@@ -47,3 +47,22 @@ See the [agent guide](AGENTS.md) for verification steps and data boundaries. The
 | Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
+
+## Reconcile a private Constellations edition
+
+Use Python 3.9+, authenticated GitHub CLI, the existing Second Brain database and both running board services. The original Flowcraft chart collector remains a historical chart tool. Run the following in this repository for the private Constellations directory and demo queue.
+
+```sh
+umask 077
+python3 -B tools/test_constellations.py
+python3 -B tools/constellations.py "$private/inputs.json"
+node tools/check-constellations.cjs "$private/current"
+```
+
+Set private to a mode 0700 directory outside Git. Use an owner-only JSON object with absolute paths. Supply db (Second Brain SQLite), kanban (Overwatch checkout), roots (array of source workspace directories), launch (telemetry launcher registry), instances (saved service observations), generator (Chakra generator root containing screening/board.json), outputs (parent of the original atlas and demo HTML), game (workspace parent for the three game workstreams), mimi (Living Atlas source), and language (source checkout with the WikiDict catalog). Use the installed playwright-core through NODE_PATH and its matching headless shell through CHROME_BIN for readback. PREVIEW_DIR optionally selects a private screenshot directory.
+
+Read status.json first. PARTIAL means the candidate is unavailable or stale. A failed input leaves current pointing to the prior generation. A successful build atomically switches current after checking hashes and coverage. Re-run the browser check for that generation before adoption. Open current/Hapa-Constellations/index.html#index and current/Hapa-Constellations-Demos.html. Keep the folder private and on this machine. Linked clips and owner sources remain in place. The candidate is a projection, never an instruction to overwrite a working edition.
+
+crosswalk.json records scope, pagination, revisions, stable mappings and source observations. queue.json preserves film IDs and proofs. exceptions.json names row-level reviews. The original sky retains the editorial placements. Staging is searchable and separate from permission to record. Missing board links, unconfirmed aliases and non-node boards remain explicit. Snapshot observations cannot establish current service health. The workspace boundary and excluded cache and media trees are in the source receipt. Include deep source roots explicitly. Branch failures affect status independently of existence.
+
+The single foreground collector owns one sequential GitHub client at a time, no worker retries, no database writes and no service launches. Budget a minute for a typical two-page account and local catalogs, with a 210-second collection ceiling. It holds an exclusive lock and reserves a 128 MiB directory cap for aggregate private candidates and control files. A failed generation can be rerun after the source is repaired. Keep the previous usable generation for rollback. Review retained generations before admitting more writes at the cap. No media copies, automated cleanup or recurring refresh.
