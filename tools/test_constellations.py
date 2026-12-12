@@ -5,7 +5,10 @@ from unittest.mock import patch
 import constellations as cli
 from crosswalk import reconcile
 from projection import adapt,queue
-from sources import github
+from sources import github, digest
+from editor import select, INDEX, DEMOS
+from ownership import resolve
+from procedural import TARGETS, pin, LIBRARY, WW
 
 def repo(i,name):
     return dict(id=i,full_name='calderwong/'+name,visibility='private',default_branch='main',
@@ -52,6 +55,73 @@ class Inventory(unittest.TestCase):
             log={}
             self.assertEqual(len(github(log)),101)
             self.assertEqual([p['count'] for p in log['github']['pages']],[100,1])
+
+    def test_target_pins(self):
+        import base64
+        actions=[t[0] for rev,targets in TARGETS.values() for t in targets]
+        self.assertEqual(len(set(actions)),len(actions))
+        self.assertIn('mana-arts.cast-directional-sprite',actions)
+        raw={'repos':{k:dict(full_name=name,visibility='private') for k,name in [('1494428292',LIBRARY),('1480048716',WW)]}}
+        with patch('procedural.gh',return_value={'content':base64.b64encode(b'changed')}):
+            with self.assertRaisesRegex(ValueError,'brief mismatch'): pin(raw,{})
+        raw['repos']['1480048716']['visibility']='public'
+        with self.assertRaisesRegex(ValueError,'identity changed'): pin(raw,{})
+
+    def test_local_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home=Path(tmp)
+            path=home/'hapa-node.json'
+            path.write_text('{"id":"hapa-library-viewer"}')
+            (home/'README.md').write_text('guide')
+            git=home/'.git'
+            (git/'refs/heads').mkdir(parents=True)
+            (git/'refs/heads/main').write_text('d'*40)
+            (git/'HEAD').write_text('ref: refs/heads/main')
+            (git/'config').write_text('[core]')
+            records={'n':dict(id='hapa-library-viewer',path=str(path),sha=digest(path.read_bytes()))}
+            r=dict(uid='n',kind='registered',repos=[],issues=['Locate board'],links=[])
+            self.assertIn('n',resolve([r],records))
+            self.assertEqual(r['repos'],[])
+            self.assertEqual(r['issues'],['Locate board'])
+            (git/'config').write_text('[remote "origin"]')
+            self.assertFalse(resolve([r],records))
+
+    def test_editor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            key='d'*20
+            src=root/'source'
+            cfg=root/'inputs.json'
+            cfg.write_text(json.dumps(dict(outputs=str(src))))
+            files={}
+            fixture={INDEX:'const mediaReels={};','queue.json':'{}','Hapa-Constellations/ecosystem.json':'{}'}
+            for parent in [src,root/key]:
+                for name in [*fixture,DEMOS,'crosswalk.json']:
+                    p=parent/name
+                    p.parent.mkdir(parents=True,exist_ok=True)
+                    p.write_text(fixture.get(name,name))
+                    files[name]=digest(p.read_bytes())
+            (root/'current').symlink_to(key)
+            checks=dict(atlas=True,queue=True,board=False)
+            edition=dict(sha256={str(src/n):files[n] for n in (INDEX,DEMOS)},ownerChecks=checks)
+            state=dict(status='RECONCILED',candidate=key,hashes=files,counts=dict(before=dict(done=0)),inputs=dict(edition=edition))
+            def save(): (root/'status.json').write_text(json.dumps(state))
+            save()
+            self.assertFalse(select(cfg,'preview',key,'unset')['ownerChecksAligned'])
+            with self.assertRaisesRegex(ValueError,'preview only'): select(cfg,'select',key,key)
+            select(cfg,'restore','',key)
+            with self.assertRaisesRegex(ValueError,'selection changed'): select(cfg,'select',key,key)
+            self.assertEqual((root/'editor').resolve(),src.resolve())
+            checks['board']=True
+            save()
+            self.assertTrue(select(cfg,'select',key,'original')['ownerChecksAligned'])
+            (src/DEMOS).write_text('new')
+            with self.assertRaisesRegex(ValueError,'advanced'): select(cfg,'select',key,key)
+            state['status']='PARTIAL'
+            save()
+            with self.assertRaisesRegex(ValueError,'refresh'): select(cfg,'preview',key,key)
+            select(cfg,'restore','',key)
+            self.assertEqual((root/'editor'/DEMOS).read_text(),'new')
 
     def test_outage(self):
         with tempfile.TemporaryDirectory() as root:

@@ -1,5 +1,7 @@
 from crosswalk import *
 from html import escape
+from ownership import resolve
+from procedural import attach
 from urllib.parse import quote
 
 BASE='Hapa-Constellations'
@@ -37,6 +39,7 @@ def details(r,raw):
     for k in r['repos']:
         repo=raw['repos'][k]
         bits.extend([repo['full_name'],k,repo['visibility']])
+    bits.extend(x['id'] for x in r.get('targets',[]))
     return ' · '.join(dict.fromkeys(bits))
 
 def adapt(s,rows,raw):
@@ -58,7 +61,7 @@ def adapt(s,rows,raw):
             n.update(repo=repo['full_name'],githubId=str(repo['id']),visibility=repo['visibility'],
                      repoLink='https://github.com/'+repo['full_name'],branch=repo['default_branch'])
         n.update(stable=r['uid'],staged=bool(r.get('staged')),lookup=details(r,raw),
-                 receipts=r['links'],resolution=r['next'],category=r['kind'])
+                 targets=r.get('targets',[]),receipts=r['links'],resolution=r['next'],category=r['kind'])
         r['center']=n['center']
         r['queue']='film-'+i
         r['artifact']=r.get('artifact') or n.get('demo') or n.get('repoLink') or (r.get('paths') or [None])[0]
@@ -79,6 +82,7 @@ def render_index(h,meta):
     sub('if(!mains.length)mains=', 'if(!n.staged&&!mains.length)mains=')
     sub('let fieldset=vignette(n)+suggestion(n);',"""let fieldset=(n.staged?'':vignette(n)+suggestion(n))+
      '<div class="ioLine" style="overflow-wrap:anywhere"><h4>'+esc(n.category)+(n.staged?' · staged':'')+'</h4><p>'+esc(n.lookup)+'</p>'+
+     n.targets.map(t=>'<section class="demoTarget"><h4>'+esc(t.title)+' · '+esc(t.status)+'</h4><p>'+esc(t.action)+'</p><p>'+esc(t.scope)+'</p><small>'+esc(t.id)+' · '+esc(t.sourceRevision.slice(0,7))+'</small></section>').join('')+
      (n.staged?'':'<p>'+esc(n.resolution)+'</p>')+n.receipts.map(([label,url])=>offsite(url,label)).join('')+
      '<a class="jump" href="../Hapa-Constellations-Demos.html#film-'+n.id+'">Demo queue ↗</a></div>';""")
     sub('result.map(n=>\x60<article style=', 'result.map(n=>\x60<article data-uid="\x24{esc(n.stable)}" style=')
@@ -111,7 +115,8 @@ def queue(h,s,rows,films):
     for r in rows:
         i=r['star']
         uid=escape(r['uid'])
-        receipt='<details><summary>Source and identity</summary><p style="overflow-wrap:anywhere">'+escape(next_n[i]['lookup'])+'</p>'+''.join('<a href="'+escape(u)+'">'+escape(a)+' ↗</a> ' for a,u in r['links'])+'</details>'
+        targets=''.join('<section class="demoTarget"><h4>'+escape(t['title'])+' · '+escape(t['status'])+'</h4><p>'+escape(t['action'])+'</p><p>'+escape(t['scope'])+'</p><small style="overflow-wrap:anywhere">'+escape(t['id'])+' · '+t['sourceRevision'][:7]+'</small></section>' for t in r.get('targets',[]))
+        receipt=targets+'<details><summary>Source and identity</summary><p style="overflow-wrap:anywhere">'+escape(next_n[i]['lookup'])+'</p>'+''.join('<a href="'+escape(BASE+'/index.html'+u if u.startswith('#star/') else u)+'">'+escape(a)+' ↗</a> ' for a,u in r['links'])+'</details>'
         if i in films:
             h=h.replace('<article id="film-'+i+'"','<article data-uid="'+uid+'" id="film-'+i+'"',1)
             anchor='href="Hapa-Constellations/index.html#star/'+i+'">'
@@ -134,19 +139,28 @@ def build(c,raw,log):
     o=c['outputs']
     d=o/BASE
     files=[d/'index.html',d/'ecosystem.json',o/(BASE+'-Demos.html'),c['generator']/'screening/board.json',
-           c['language']/'data/wikidict/source-catalog.json']
+           c['language']/'data/wikidict/source-catalog.json',c['generator']/'editorial/render.json',
+           c['generator']/'screening/list-check.json',c['generator']/'screening/catalog.json']
     frozen=[f.read_bytes() for f in files]
     h=frozen[0].decode()
     s=json.loads(frozen[1])
     demo=frozen[2].decode()
     screen=json.loads(frozen[3])
     films={f['node']:f for f in screen['films']}
+    require(screen['id']=='hapa-constellations-editorial' and len(films)==len(screen['films'])==screen['plans']
+            and all(f['id']=='film-'+k for k,f in films.items())
+            and Counter(f['column'] for f in films.values())==screen['states'],'screening contract changed')
     meta=json.loads(h.split('id="atlas-data" type="application/json">')[1].split('</script>')[0])
     require(meta['sky']==s and set(films)=={n['id'] for n in s['nodes']},'mixed atlas edition')
     log['edition']=dict(at=now(),boundary='full owner files, rechecked before promotion',
         sha256={str(f):digest(data) for f,data in zip(files,frozen)},board=screen['sha256'])
     before=dict(stars=len(s['nodes']),repos=len(set(n['githubId'] for n in s['nodes'] if n.get('repo'))),
                 films=len(films),done=sum(f['column']=='done' for f in films.values()),edges=len(s['edges']))
+    render,shot=map(json.loads,frozen[5:7])
+    log['edition']['ownerChecks']=dict(atlas=render.get('pass') is True and render.get('html')==digest(frozen[0]),
+        queue=shot.get('page')==digest(frozen[2]) and shot.get('finished')==before['done']
+              and shot.get('matching')==len(films) and shot.get('links') is True and shot.get('mobile') is True,
+        board=shot.get('board')==screen['sha256'])
     features=game_sources(c)
     witnesses=set(Path(p) for f in features for p in f['sources'])
     log['games']=dict(at=now(),boundary='private owner reference hashes, no content ingestion',
@@ -154,6 +168,8 @@ def build(c,raw,log):
     require(digest((c['game']/'hapa-novel-to-rpg/outputs/DELIVERY_MAP.json').read_bytes()) in
             (c['mimi']/'atlas/data/bind.mjs').read_text(),'game delivery pin mismatch')
     rows,declared,star=reconcile(raw,s['nodes'],features)
+    owners=resolve(rows,raw['records'])
+    attach(rows,declared,star,raw,log)
     lang=star['language']
     for r in rows:
         if r.get('staged') and r.get('artifact'):
@@ -197,7 +213,7 @@ def build(c,raw,log):
     meta['sky']=s
     index=render_index(h,meta)
     demo=queue(demo,s,rows,films)
-    mappings={r['queue']:dict(stable=r['uid'],original=films.get(r['star'])) for r in rows}
+    mappings={r['queue']:dict(stable=r['uid'],original=films.get(r['star']),targets=r.get('targets',[])) for r in rows}
     for n in s['nodes']:
         if n['id'] in films and films[n['id']]['column']=='done':
             f=films[n['id']]
@@ -205,14 +221,14 @@ def build(c,raw,log):
             sha=f['edition']['digest']
             if s['clips'][key].get('delivery')=='relative':
                 require(digest((d/'Clips'/(sha+'.mp4')).read_bytes())==sha,'linked clip hash mismatch')
-            require(f['proof']['status']=='passed' and key in n.get('clips',[]) and s['clips'][key]['digest']==sha and sha in demo,'completed film without evidence '+n['id'])
-    counts=dict(owned=log['github']['owned'],private=sum(v['visibility']=='private' for v in raw['repos'].values()),
+            require(f['proof']['status']=='passed' and s['clips'][key]['appId']==n['id'] and key in n.get('clips',[]) and s['clips'][key]['digest']==sha and sha in demo,'completed film without evidence '+n['id'])
+    counts=dict(targets=sum(len(r.get('targets',[])) for r in rows),localExceptions=len(owners),owned=log['github']['owned'],private=sum(v['visibility']=='private' for v in raw['repos'].values()),
         forks=sum(v['fork'] for v in raw['repos'].values()),archived=sum(v['archived'] for v in raw['repos'].values()),
         git=Counter(v['kind'] for v in raw['checkouts'].values()),launches=len(raw['launches']),
         serviceObservations=len(raw['instances']),unboundRegistered=sum(not r['repos'] for r in rows if r['kind']=='registered'),
-        boardOnly=sum(r['kind']=='board' for r in rows),before=before,entries=len(rows),mappedStars=before['stars'],staged=len(rows)-before['stars'],
+        boardOnly=sum(r['kind']=='board' and not r.get('related') for r in rows),before=before,entries=len(rows),mappedStars=before['stars'],staged=len(rows)-before['stars'],
         registered=len(raw['records']),repos=len(raw['repos']),boards=log['overwatch']['count'],
-        projectOnly=sum(r['kind']=='board' and raw['boards'][r['boards'][0]]['kind']=='project' for r in rows),
+        projectOnly=sum(r['kind']=='board' and not r.get('related') and raw['boards'][r['boards'][0]]['kind']=='project' for r in rows),
         avatarBoards=sum(b['kind']=='avatar' for b in raw['boards'].values()),
         unresolvedByKind=Counter(r['kind'] for r in rows if r['issues']),
         projects=log['quest']['count'],unknown=sum(bool(r['issues']) for r in rows),kinds=Counter(r['kind'] for r in rows),
@@ -227,7 +243,7 @@ def build(c,raw,log):
     require(all(f.read_bytes()==data for f,data in zip(files,frozen)),'owner files advanced during projection')
     out={BASE+'/index.html':index, BASE+'-Demos.html':demo, BASE+'/ecosystem.json':serialize(s),
         BASE+'/Directory.md':'\n'.join(md), 'crosswalk.json':serialize(dict(counts=counts,inputs=log,rows=rows,**raw)),
-        'queue.json':serialize(mappings),'exceptions.json':serialize([r for r in rows if r['issues']])}
+        'owners.json':serialize(owners),'queue.json':serialize(mappings),'exceptions.json':serialize([r for r in rows if r['issues']])}
     links={BASE+'/'+x.name:x for x in d.iterdir() if BASE+'/'+x.name not in out and x.name in ('Clips','Flows','Flowcraft','System.flowcraft.html','README.md','interfaces.json','handoffs.json','THIRD_PARTY_NOTICES.txt','West-pier-fiction.json')}
     links[BASE+'-Quests.html']=o/(BASE+'-Quests.html')
     return {k:v.encode() for k,v in out.items()},links,counts

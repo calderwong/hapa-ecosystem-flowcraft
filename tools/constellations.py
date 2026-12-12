@@ -86,6 +86,7 @@ def run(config,project=None):
                     elif item.get('prior'):
                         current[legacy]['prior']=item['prior']
             files['queue.json']=json.dumps(current,ensure_ascii=False).encode()
+        hashes={name:digest(data) for name,data in files.items()}
         key=digest(b''.join(data for data in files.values()))[:20]
         used=sum(p.lstat().st_size for p in root.rglob('*') if not p.is_symlink())
         require(used+sum(map(len,files.values()))+2**20<128*2**20,'128 MiB candidate budget, review retained candidates')
@@ -105,7 +106,7 @@ def run(config,project=None):
         if tip.is_symlink(): tip.unlink()
         tip.symlink_to(key)
         tip.replace(root/'current')
-        state=dict(status='RECONCILED',at=now(),candidate=key,counts=counts,inputs=log)
+        state=dict(status='RECONCILED',at=now(),candidate=key,hashes=hashes,counts=counts,inputs=log)
         atomic(status,state)
         print(json.dumps({k:v for k,v in state.items() if k!='inputs'}))
         return 0

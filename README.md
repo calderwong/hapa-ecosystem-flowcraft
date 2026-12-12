@@ -66,3 +66,25 @@ Read status.json first. PARTIAL means the candidate is unavailable or stale. A f
 crosswalk.json records scope, pagination, revisions, stable mappings and source observations. queue.json preserves film IDs and proofs. exceptions.json names row-level reviews. The original sky retains the editorial placements. Staging is searchable and separate from permission to record. Missing board links, unconfirmed aliases and non-node boards remain explicit. Snapshot observations cannot establish current service health. The workspace boundary and excluded cache and media trees are in the source receipt. Include deep source roots explicitly. Branch failures affect status independently of existence.
 
 The single foreground collector owns one sequential GitHub client at a time, no worker retries, no database writes and no service launches. Budget a minute for a typical two-page account and local catalogs, with a 210-second collection ceiling. It holds an exclusive lock and reserves a 128 MiB directory cap for aggregate private candidates and control files. A failed generation can be rerun after the source is repaired. Keep the previous usable generation for rollback. Review retained generations before admitting more writes at the cap. No media copies, automated cleanup or recurring refresh.
+
+### Editor pickup
+
+The working source remains the editor’s stellar.mjs, screening/quests.mjs and screening/snapshot.py. They read and write the original ecosystem.json and screening/board.json. Complete the existing screening/finish.md steps through shotlist-check.cjs before selecting an edition. Reconcile downstream of the checks. Keep the packager, queue and clip custody upstream. The editor keeps writing to the same output paths. Never run a writer through the private editor link.
+
+The reconciliation also reads editorial/render.json, screening/catalog.json and screening/list-check.json. Compare status.json inputs.edition.ownerChecks with the active files. An advanced board can still support a private preview when every finished film agrees. The select command requires all three checks and the same edition bytes. Owners.json documents local exceptions with native source links and observed hashes. No GitHub identity is inherited.
+
+After the browser readback, set expected to unset on first use, original after restore, or the exact previous candidate ID. Substitute preview for select for a private working review. Both commands change only the private editor link. Readers opt in by using editor/Hapa-Constellations/index.html#index and editor/Hapa-Constellations-Demos.html together.
+
+```sh
+version=$(readlink "$private/current")
+python3 -B tools/editor.py "$private/inputs.json" check --expected "$expected" --candidate "$version"
+python3 -B tools/editor.py "$private/inputs.json" select --expected "$expected" --candidate "$version"
+# Return both reading links to the original pair, even during a collection outage
+python3 -B tools/editor.py "$private/inputs.json" restore --expected "$version"
+```
+
+The generator and its ZIP keep their fixed editorial inputs. The projection adds no quests, recording jobs or footage. A selector switch affects only readers using these paired links. If sources advance, rerun reconciliation after the next completed shot list and review the new candidate.
+
+### Procedural demo review
+
+The targets in tools/procedural.py are pinned to the private Demo Library brief. Review a new brief and its exact action IDs before updating the pin. The Worldweaver revision is a separate integration checkpoint. An unavailable or moved branch leaves the original star and a review item. The proposed actions live in targets on the crosswalk, sky and queue. They carry their own source revision and recording status. Only the upstream screening evidence determines a film's completion. Before selecting, the reader verifies every completed film and poster, including embedded previews.
