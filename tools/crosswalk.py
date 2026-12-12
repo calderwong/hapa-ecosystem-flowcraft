@@ -39,6 +39,9 @@ def reconcile(raw,stars,features=()):
             declared[mid]=r
             r['issues'].append('Confirm native registration or identify the owning capability')
         r.setdefault('paths',[]).append(m['path'])
+        r['aliases'].append(mid)
+        if r['kind']=='registered' and records[r['uid']]['path']==m['path']:
+            r['aliases'].append(Path(m['path']).parent.name)
         if m['name']!=r['name']: r['aliases'].append(m['name'])
         r['aliases'].extend(m['aliases'] if isinstance(m['aliases'],list) else [])
         if m['role']: r.setdefault('summary',m['role'])
@@ -83,12 +86,17 @@ def reconcile(raw,stars,features=()):
             r=add(row('observation:'+mid+'-'+str(i),mid,'service observation'))
             r['issues'].append('Confirm deployment owner and instance ID')
         r.setdefault('observations',[]).append(instance)
+    featureRoots={str(Path(f['sources'][0]).parent):f['id'] for f in features}
     # Unbound Git candidates belong to a common Git directory, not to each pointer.
     groups=defaultdict(list)
     for co in raw['checkouts'].values():
         groups[co['common']].append(co)
     for common,copies in groups.items():
         if any(co.get('manifestIds') or co.get('repoIds') for co in copies): continue
+        owner=next((featureRoots[co['root']] for co in copies if co['root'] in featureRoots),None)
+        if owner:
+            for co in copies: co['workstream']=owner
+            continue
         labels=[Path(co['root']).name for co in copies]
         if not any('hapa' in label.lower() or (Path(co['root'])/'.hapa/board.json').is_file()
                    for label,co in zip(labels,copies)): continue
@@ -108,6 +116,8 @@ def reconcile(raw,stars,features=()):
                  summary=feature['summary'],artifact=feature['artifact'],group='play')
         r['issues']=[x for x in r['issues'] if not x.startswith('Confirm native')]
         r['evidence'].extend(feature['sources'])
+        r['evidence'].extend(co['root'] for co in raw['checkouts'].values() if co.get('workstream')==mid)
+        r['aliases'].append(mid)
         if GAME in raw['boards']: r['boards'].append(GAME)
         declared[mid]=r
     byStar={}

@@ -82,7 +82,8 @@ def render_index(h,meta):
      (n.staged?'':'<p>'+esc(n.resolution)+'</p>')+n.receipts.map(([label,url])=>offsite(url,label)).join('')+
      '<a class="jump" href="../Hapa-Constellations-Demos.html#film-'+n.id+'">Demo queue ↗</a></div>';""")
     sub('result.map(n=>\x60<article style=', 'result.map(n=>\x60<article data-uid="\x24{esc(n.stable)}" style=')
-    sub("result.length+' stars","result.length+' entries")
+    sub("result.length+' stars · '+result.filter(x=>x.repo).length+' repository links'",
+        "result.length+(result.length===1?' entry':' entries')+' · '+result.filter(x=>x.repo).length+(result.filter(x=>x.repo).length===1?' repository link':' repository links')")
     sub('n.kind===\'Repository\'&&n.visibility===f','n.visibility===f')
     sub('All stars · '+str(sum(not n['staged'] for n in sky['nodes'])), 'All entries · '+str(len(sky['nodes'])))
     sub('<option value="Repository">','<option value="Staged">Staged for owner review</option><option value="Repository">')
@@ -125,7 +126,7 @@ def queue(h,s,rows,films):
     h=h.replace('Every status</option>','Every status</option><option value="staged">Staged</option>').replace('Any source</option>','Any source</option><option>Review scope</option>')
     h=h.replace('d.stage!==\'done\'','!["done","staged"].includes(d.stage)')
     h=h.replace('demos verified','original demos verified').replace(' copy quests complete',' copy quests complete</span><span><strong>'+str(len(extra))+'</strong> staged for review')
-    h=h.replace('Ordered by capture priority.','Original capture order followed by staged entries. Staging does not authorize recording.')
+    h=h.replace('Ordered by capture priority. Each star has an individual quest and a shot to look for.','The original shot list comes first. Staged entries need scope review before recording.')
     require(h.count('<article data-uid=')==len(rows),'lost films')
     return h
 
@@ -155,6 +156,11 @@ def build(c,raw,log):
     rows,declared,star=reconcile(raw,s['nodes'],features)
     lang=star['language']
     for r in rows:
+        if r.get('staged') and r.get('artifact'):
+            for src in r['evidence']:
+                p=Path(src)
+                if p.is_absolute() and p.is_file():
+                    r['links'].append(['Source · '+p.name,p.as_uri()])
         if '1494337005' in r['repos']:
             r['name']='Hapa Puppet Pipeline'
         if r['uid'].startswith('github:') and r['repos'] and raw['repos'][r['repos'][0]]['full_name'].split('/')[-1] in ('wikidict-it','wikidict-zh'):
@@ -164,6 +170,7 @@ def build(c,raw,log):
             r['summary']='Source fork in the Language title-alignment catalog. This is a data dependency.'
 
     require('1305223888' in lang['repos'],'Language identity')
+    lang['links'].append(['WikiDict · pinned source catalog',files[4].as_uri()])
     for source in json.loads(frozen[4])['repositories']:
         url=source['url']
         require(url.startswith('https://github.com/'),'unexpected source host')

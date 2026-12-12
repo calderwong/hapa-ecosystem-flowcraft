@@ -37,6 +37,14 @@ class Inventory(unittest.TestCase):
             self.assertIn('data-uid="'+n['stable']+'"',page)
             self.assertIn('id="film-'+n['id']+'"',page)
 
+    def test_workstream_git_alias(self):
+        co=dict(root='/game/outputs',common='/game/outputs/.git',repos=[])
+        raw=dict(records={},repos={},boards={},discovery=[],manifests=[],checkouts={co['root']:co})
+        rows,_,_=reconcile(raw,[],[dict(id='hapa-rooms',name='Rooms',summary='A room',artifact='room.html',sources=['/game/outputs/discovery.json'])])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(co['workstream'],'hapa-rooms')
+        self.assertIn(co['root'],rows[0]['evidence'])
+
     def test_pagination(self):
         first=[repo(i,'hapa-test-'+str(i)) for i in range(100)]
         last=repo(1477367327,'hapa-ecosystem-flowcraft')

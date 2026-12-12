@@ -38,7 +38,7 @@ async function main(){
    await p.locator('.starData').filter({hasText:n.stable}).waitFor()
    if(key==='language'){
     assert.equal(n.center,1)
-    assert.equal(await p.locator('.starData a').filter({hasText:'WikiDict'}).count(),5)
+    assert.equal(await p.locator('.starData a').filter({hasText:'WikiDict · wikidict-'}).count(),5)
    }
   }
   await p.goto(atlas+'#index')
@@ -57,6 +57,7 @@ async function main(){
   await p.goto(demo)
   await p.fill('#q','hapa-puppet-pipeline')
   assert.ok(await p.locator('#quests article:visible').count())
+  await p.locator('#quests article:visible').first().scrollIntoViewIfNeeded()
   if(process.env.PREVIEW_DIR)await p.screenshot({path:path.join(process.env.PREVIEW_DIR,'queue.png')})
   assert.deepEqual(errors,[])
   console.log(JSON.stringify({ok:true,atlas:rows.length,queue:rows.length,centers:7,cards:focus,playback:true}))
