@@ -36,3 +36,14 @@ Snapshot dated **2026-11-30 UTC**: 96 inventoried nodes, stores and actors; 77 c
 
 Rebuild from the committed data with `node tools/build.mjs <Flowcraft checkout>`. Use the Flowcraft revision in the manifest to reproduce the renderer. `python3 tools/collect.py <Hapa front-door checkout>` refreshes the inventory and protocol inputs from that checkout and the local Overwatch registry; inspect the diff and review edge evidence before publishing. No schedule or automatic graph refresh is installed.
 
+
+
+## Maintainer checks
+
+See the [agent guide](AGENTS.md) for verification steps and data boundaries. The [manifest](hapa-node.json) identifies this project. A checkout alone does not start a service.
+
+## Interface coverage
+
+| Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
