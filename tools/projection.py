@@ -1,6 +1,7 @@
 from crosswalk import *
 from html import escape
 from ownership import resolve
+from identity import plan, promote
 from procedural import attach
 from urllib.parse import quote
 
@@ -233,6 +234,15 @@ def build(c,raw,log):
         unresolvedByKind=Counter(r['kind'] for r in rows if r['issues']),
         projects=log['quest']['count'],unknown=sum(bool(r['issues']) for r in rows),kinds=Counter(r['kind'] for r in rows),
         demo=Counter(r['demo'] for r in rows),edges=len(s['edges']))
+    reviewed={}
+    if 'identityReview' in c:
+        rules=c['identityReview'].read_bytes()
+        report=plan(dict(rows=rows,**raw),json.loads(rules))
+        report['reviewSHA256']=digest(rules)
+        selected=promote(report,report['capabilityUIDs'])
+        counts['identity']=report['counts']
+        require(selected['capabilityNodes']==counts['identity']['capabilityNodes'],'invalid placement count')
+        reviewed['identity.json']=serialize(report)
     md=['# Hapa star directory','','[Private candidate](index.html#index) · [Demo queue](../Hapa-Constellations-Demos.html)','','Staged records await owner review. The sky retains its original placements.']
     for center in s['centers']:
         md.extend(['','## '+center['name']+' · '+center['chakra'],''])
@@ -241,7 +251,7 @@ def build(c,raw,log):
                 md.append('- ['+escape(r['name'])+'](index.html#star/'+r['star']+') · '+r['kind']+' · '+r['uid']+' · '+r['next'])
     require(len(s['centers'])==7 and len(mappings)==len(rows),'projection cardinality')
     require(all(f.read_bytes()==data for f,data in zip(files,frozen)),'owner files advanced during projection')
-    out={BASE+'/index.html':index, BASE+'-Demos.html':demo, BASE+'/ecosystem.json':serialize(s),
+    out={**reviewed,BASE+'/index.html':index, BASE+'-Demos.html':demo, BASE+'/ecosystem.json':serialize(s),
         BASE+'/Directory.md':'\n'.join(md), 'crosswalk.json':serialize(dict(counts=counts,inputs=log,rows=rows,**raw)),
         'owners.json':serialize(owners),'queue.json':serialize(mappings),'exceptions.json':serialize([r for r in rows if r['issues']])}
     links={BASE+'/'+x.name:x for x in d.iterdir() if BASE+'/'+x.name not in out and x.name in ('Clips','Flows','Flowcraft','System.flowcraft.html','README.md','interfaces.json','handoffs.json','THIRD_PARTY_NOTICES.txt','West-pier-fiction.json')}

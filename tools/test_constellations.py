@@ -6,6 +6,7 @@ import constellations as cli
 from crosswalk import reconcile
 from projection import adapt,queue
 from sources import github, digest
+from identity import plan, promote
 from editor import select, INDEX, DEMOS
 from ownership import resolve
 from procedural import TARGETS, pin, LIBRARY, WW
@@ -55,6 +56,42 @@ class Inventory(unittest.TestCase):
             log={}
             self.assertEqual(len(github(log)),101)
             self.assertEqual([p['count'] for p in log['github']['pages']],[100,1])
+
+    def test_promotion_types(self):
+        rows=[]; review={}; manifests=[]
+        for i,kind in enumerate(['desktop-app','avatar-profile','design','avatar-instance','character-sheet-record','video','persona']):
+            uid='node'+str(i)
+            row=dict(uid=uid,star=uid,declared=uid,name='Avatar Builder' if i==0 else kind,kind='registered',
+                     paths=[uid],repos=[str(i)],boards=[])
+            rows.append(row)
+            review[uid]=dict(star=uid,declared=uid,kind='registered',repos=[str(i)],category='capability',
+                             reason='owner',source='fixture',family=uid,manifestHashes=[])
+            manifests.append(dict(path=uid,id=uid,kind=kind))
+        rows.append(dict(uid='personal',name='Avatar',star='person',kind='board',repos=[],boards=['p']))
+        review['personal']=dict(category='capability')
+        data=dict(rows=rows,manifests=manifests,boards={'p':dict(kind='avatar')},
+                  repos={str(i):{} for i in range(7)},records={r['uid']:{} for r in rows[:-1]})
+        report=plan(data,review)
+        self.assertEqual(report['counts']['registrationRecords'],7)
+        self.assertEqual(report['counts']['capabilityNodes'],1)
+        self.assertEqual(promote(report,['node0'])['placements'][0]['name'],'Avatar Builder')
+        for r in rows[1:]:
+            with self.assertRaises(ValueError): promote(report,[r['uid']])
+        with self.assertRaises(ValueError): promote(report,['node0','node0'])
+        manifests[1]['kind']='desktop-app'
+        review['node1']['family']='node0'
+        self.assertEqual(plan(data,review)['counts']['capabilityNodes'],0)
+        review['node1']['family']='other'
+        manifests[1]['id']='node0'
+        self.assertEqual(plan(data,review)['counts']['capabilityNodes'],0)
+        manifests[1]['id']='node1'
+        review['node1']['parent']='node0'
+        self.assertEqual(plan(data,review)['capabilityUIDs'],['node0'])
+        review['node1'].pop('parent')
+        review['node1']['manifestHashes']=['changed']
+        self.assertEqual(plan(data,review)['capabilityUIDs'],['node0'])
+        del review['node1']
+        self.assertEqual(plan(data,review)['capabilityUIDs'],['node0'])
 
     def test_target_pins(self):
         import base64

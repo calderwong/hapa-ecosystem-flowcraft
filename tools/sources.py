@@ -158,6 +158,8 @@ def workspaces(roots,records,log):
                 checkouts.setdefault(str(f.parent),checkout(f.parent))
             manifests.append(dict(id=mid,path=str(f),name=m.get('name') or m.get('display_name') or mid,
                 kind=m.get('kind','manifest'),sha=digest(b),board=binding,
+                **{k:m[k] for k in ('type','recordType','node_type','entity_type','artifactType') if isinstance(m.get(k),str)},
+                **{k:True for k in ('avatar_id','persona_id','profile_id','character_sheet_id','videoOf','derivativeOf','instance_id') if m.get(k)},
                 aliases=m.get('aliases',[]),role=str(m.get('intention') or m.get('description') or '')[:350]))
         except (OSError,ValueError,AttributeError) as e:
             errors.append(dict(path=str(f),error=type(e).__name__,next='Resolve native manifest or previous workspace path'))

@@ -88,3 +88,17 @@ The generator and its ZIP keep their fixed editorial inputs. The projection adds
 ### Procedural demo review
 
 The targets in tools/procedural.py are pinned to the private Demo Library brief. Review a new brief and its exact action IDs before updating the pin. The Worldweaver revision is a separate integration checkpoint. An unavailable or moved branch leaves the original star and a review item. The proposed actions live in targets on the crosswalk, sky and queue. They carry their own source revision and recording status. Only the upstream screening evidence determines a film's completion. Before selecting, the reader verifies every completed film and poster, including embedded previews.
+
+### Capability identity and counts
+
+The inventory includes registration records, projects, media, profiles, roles, old builds and repositories. Never use its row count, registration count, legacy star count or filming eligibility as a node count. Only reviewed independent capabilities may enter the node layer. Keep roles and workstreams visibly separate and retain all earlier IDs, film evidence and repository history.
+
+Supply an owner-private review object keyed by inventory UID. Bind each decision to star, kind, declared ID (null when absent), sorted repos and manifestHashes (the sorted distinct hashes of its local manifest and registration records). Give it a category, a stable family shared by equivalent implementations, a reason, source evidence and optional parent for children or aliases. Classify as capability, role, workstream, child, alias, reference, inventory or hold. A new or changed binding needs review. Decide equivalence from the owned action and output. A distinct repository ID or label cannot establish that distinction. A review remains a human assertion. The checker cannot infer undocumented equivalences.
+
+```sh
+umask 077
+python3 -B tools/identity.py "$private/current/crosswalk.json" "$review" > "$private/report.json"
+python3 -B tools/identity.py "$private/current/crosswalk.json" "$review" --selection "$proposed" > "$private/checked.json"
+```
+
+Use a proposed JSON array of UIDs for the entire capability layer. Require successful exit before consuming selection.placements and its capabilityNodes count. The selection rejects missing, unreviewed, duplicate, conflicting, persona, media and role records. Omitting selection produces an audit only. Optionally supply the review path as identityReview in private collection inputs to include identity.json and counts.identity. The reviewer changes neither a live map nor a film assignment. Capture and board histories remain with the editor.
