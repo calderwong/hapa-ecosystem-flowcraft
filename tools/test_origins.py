@@ -117,6 +117,49 @@ class Story(unittest.TestCase):
         new['nodes'].append(dict(star,id='duplicate-source'))
         self.assertIn('ambiguous',{r['reason'] for r in o.binding(new,self.packet)['unmatched']})
 
+    def test_pre_reader_restore_preserves_staging_and_foreign_files(self):
+        """Use an isolated, already reviewed edit to test only the install switch."""
+        import install_map as installer
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with tempfile.TemporaryDirectory() as temp,redirect_stdout(StringIO()):
+            p=Path(temp)
+            root,output=p/'editor',p/'active'
+            saved,staged=root/'rollback',root/'staged'
+            for folder in (output,saved,staged):
+                (folder/a.BASE).mkdir(parents=True)
+            screen=p/'screening'
+            screen.mkdir()
+            packet=a.BASE+'/'+o.FILE
+            page=a.BASE+'/index.html'
+            old={page:b'opening',installer.archive:b'old',installer.queue:b'same',
+                 a.BASE+'/ecosystem.json':b'{}'}
+            after={**old,packet:b'example',page:b'new edition',installer.archive:b'new'}
+            for k,v in old.items():
+                (saved/k).write_bytes(v)
+                ((screen if k==installer.queue else output)/k).write_bytes(v)
+            for k,v in after.items():
+                (staged/k).write_bytes(v)
+            prior={k:o.sha(v) for k,v in old.items()}
+            assets={k:o.sha(v) for k,v in after.items()}
+            installer.save(root/'inputs.json',dict(out=str(output),rollback=prior,
+                rosterSha=prior[installer.queue],roster=str(saved/installer.queue)))
+            installer.save(root/'replace.private.json',dict(assets=assets,prior=prior,
+                changes={k:h for k,h in assets.items() if h!=prior.get(k)}))
+            installer.cut(root,False)
+            self.assertTrue((output/packet).samefile(staged/packet))
+            installer.cut(root,True)
+            self.assertFalse((output/packet).exists())
+            self.assertEqual((output/page).read_bytes(),old[page])
+            self.assertEqual((staged/packet).read_bytes(),after[packet])
+            installer.cut(root,False)
+            (p/'another').write_bytes(after[packet])
+            (p/'another').replace(output/packet)
+            with self.assertRaisesRegex(ValueError,'unowned reading edition'):
+                installer.cut(root,True)
+            self.assertEqual((output/page).read_bytes(),after[page])
+            self.assertEqual((output/packet).read_bytes(),after[packet])
+
     def test_map_update_preserves_published_packet(self):
         state=copy.deepcopy(self.base)
         spec=a.parse((a.ROOT/'docs/examples/first-contribution.json').read_bytes())

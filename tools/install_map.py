@@ -71,13 +71,28 @@ def cut(root,restore):
     job=read(intent)
     check(job['prior']==prior,'wrong rollback edition')
     changes=job['changes']
+    first_packet=BASE+'/Living-Resume.json'
     for k,h in job['assets'].items():
         dst=dest(k)
+        if k==first_packet and k not in prior:
+            # A restore to a pre-reader edition must also restore its membership.
+            # Never detach a separate owner file, even with identical content.
+            src=stage/k
+            check(not src.is_symlink() and src.is_file() and sha(src)==h,'missing staged reading edition')
+            check(not dst.is_symlink() and (not dst.exists() or dst.samefile(src)),
+                  'unowned reading edition')
         check((sha(dst) if dst.is_file() else None) in (h,prior.get(k)),'newer owner data '+k)
     order=sorted(changes,key=lambda k:0 if '/Clips/' in k else 2 if k==entry else 1)
     if restore: order=order[::-1]
     for k in order:
-        if restore and k not in prior: continue  # leave unreferenced clips under existing custody
+        if restore and k not in prior:
+            if k==first_packet and dest(k).exists():
+                # Remove only our own installed hard link. Preserve the staged record.
+                src=stage/k
+                check(not dest(k).is_symlink() and dest(k).samefile(src) and
+                      src.stat().st_nlink>=2 and sha(src)==changes[k], 'changed reading edition')
+                dest(k).unlink()
+            continue  # leave unreferenced clips under existing custody
         h=prior[k] if restore else changes[k]
         if dest(k).is_file() and sha(dest(k))==h: continue
         replace(old(k) if restore else stage/k,dest(k),h)
