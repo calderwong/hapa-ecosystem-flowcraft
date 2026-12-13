@@ -42,11 +42,46 @@ Rebuild from the committed data with `node tools/build.mjs <Flowcraft checkout>`
 
 See the [agent guide](AGENTS.md) for verification steps and data boundaries. The [manifest](hapa-node.json) identifies this project. A checkout alone does not start a service.
 
+## Seven Chakra journeys in the private Constellations edition
+
+The [visitor guide](tools/journeys/visit.md) accompanies the installed map. The existing sky is frame zero. Click a flower or its name, follow the stars into a Tarot Card, and choose another star to see a different example. The card and detail page share one player. The seven chapters of `#intro` use the same geometry, Cards and soundtrack as the atlas. The examples illustrate a learning cycle through several apps. They make no claim of an end-to-end runtime connection.
+
+### Directing a shot
+
+Open `#cluster/7` for Soul or use any Chakra number from 1 to 7. Wait for `window.hapaJourney.shot` to match. Pass the animation a phase from 0 (sky) to 1 (deck). Hold time advances the light field. Clip and score time are independent absolute seconds. A reverse shot samples descending phases with the caption suppressed. Reuse the same viewport, fonts and motion settings when matching shots.
+
+```js
+const scene = window.hapaJourney
+await scene.renderFrame({phase: 0.49, scoreTime: 8})
+await scene.renderFrame({phase: 1, hold: 2, clipTime: 2, scoreTime: 12})
+await scene.renderFrame({phase: 0.35, reverse: true, scoreTime: 14})
+scene.resume()
+```
+
+Change [chapter examples](tools/journeys/chapters.js), [procedural light](tools/journeys/light.js), [Card staging](tools/journeys/journeys.js) and the [introduction edit](tools/journeys/introduction.js) at their source. Every featured ID must be an existing member of that group. Keep demo, tour, illustration and role labels intact.
+
+### Reproduce an owner-approved edition
+
+Use the existing private staging root outside Git. Set `previous` to the last installed edition with its original ledger and `next` to a fresh sibling on the same volume. The parent must retain the screening directory. Reuse the reviewed media in place. Set `NODE_PATH` and `CHROME_BIN` as below. The tests use one headless Chromium tab offline. Run them sequentially.
+
+```sh
+umask 077
+python3 -B tools/test_journeys.py
+python3 -B tools/journeys.py "$previous" "$next"
+node tools/check-journeys.cjs "$next" verify
+node tools/check-journeys.cjs "$next" watch
+```
+
+`verify` checks every star and seven return trips. `watch` plays the entire scored introduction and records media progression. Review the picture and the receipts. For an optional motion study set `ATLAS_VOLUME` to the mounted external store and `FFMPEG_BIN` to the absolute encoder path. Run `node tools/render-journey-preview.cjs "$next" --probe` before using `--preview`. The preview streams frames, creates no frame directory and refuses to replace a finished film.
+
+For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the old ledger and the new browser receipt, verifies every member of the offline ZIP, then switches the entry last. Use `node tools/check-journeys.cjs "$next" readback "$outputs"` with the directory containing the installed Hapa-Constellations folder. To undo that cutover before any further changes use `python3 -B tools/install_map.py "$next" --restore`. Keep both ledgers. Keep the atlas, clips, recordings, generated files and reports outside Git.
+
 ## Interface coverage
 
 | Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
+| Explore seven Chakras and loop Tarot Cards | Offline star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed private edition | Local owner | `tools/check-journeys.cjs` | Private interactive atlas |
 
 ## Reconcile a private Constellations edition
 

@@ -42,6 +42,8 @@ def render(html):
                     'function draw(route=location.hash){leaveScore();stopOrbit();if(route==="#intro")route="#sky";')
         html = once(html, ' if(!v.isConnected||document.hidden)return false;',
                     ' if(!v.isConnected||document.hidden||v.closest(".j-flying,.j-paused,.j-still"))return false;')
+        html = once(html, ' const oldOrigin=originBox||namedTarget(incoming)',
+                    ' const oldOrigin=chakra.origin(incoming)||originBox||namedTarget(incoming)')
         html = once(html, ' draw();filmWake();entryPage=incoming;',
                     ' const flight=chakra.leave(from,incoming,back);\n draw();filmWake();entryPage=incoming;')
         html = once(html, ' if(calm)return;\n const map=app.querySelector',

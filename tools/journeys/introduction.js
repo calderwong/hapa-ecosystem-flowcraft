@@ -221,7 +221,7 @@ function presentChakras({root,map,autoplay,runtime,measure,sample,flipSide,face,
       Math.min(1,Math.max(0,(size-elapsed)/(size-fall)));
     const turn=part!==state.part;
     const paused=state.paused||still;
-    const showClip=progress>.85;
+    const showClip=!still&&progress>.85;
     const appear=rt.root.classList.contains('j-still')===showClip;
     rt.root.classList.toggle('j-still',!showClip);
     if(changed||turn)showCard(part,turn&&!changed&&!seek&&!paused);
@@ -232,7 +232,10 @@ function presentChakras({root,map,autoplay,runtime,measure,sample,flipSide,face,
     const now=Math.max(0,Math.min(fall,elapsed)-first);
     rt.elapsed=still?0:now;
     rt.accent=still?0:levelAt(pulseLevels,at);
-    sample(rt,progress);
+    rt.reverse=elapsed>fall;
+    // The still edition advances captions and time without redrawing the
+    // same light composition every animation frame.
+    if(!still||changed||turn||seek||rt.dirty)sample(rt,progress);
     const active=state.played&&progress<.11&&!state.paused&&!state.scrub;
     dialog.classList.toggle('j-window',active);
     if(!state.scrub)timeline.value=at.toFixed(3);
@@ -345,13 +348,18 @@ function presentChakras({root,map,autoplay,runtime,measure,sample,flipSide,face,
   });
   listen(document,'visibilitychange',()=>{if(document.hidden&&state.played)setPaused(true)});
   listen(reduced,'change',e=>{
-    state.still=e.matches;
+    state.still=calm=e.matches;
+    if(!state.played){
+      select('[data-jf="start"]').innerHTML=play+(calm?' View still cards ':' Play introduction ')+'<small>'+format(secondsLong)+'</small>';
+    }
     if(state.played){setPaused(true);paint(state.at,true)}
   });
   listen(window,'pagehide',close);
   if(autoplay)begin();
   else select('[data-jf="start"]').focus({preventScroll:true});
-  return {close,status:()=>({playing:state.played&&!state.paused,paused:state.paused,at:state.at,
+  // Hash routing runs after the dialog has been removed. Never advertise
+  // a final frame of playback after the audio and picture have closed.
+  return {close,status:()=>state.closed?null:({playing:state.played&&!state.paused,paused:state.paused,at:state.at,
     duration:secondsLong,chapter:state.chapter+1,star:state.star,active:state.rt?.m.c??null,
     phase:state.rt?.p??0,sound:!!state.source,still:state.still})};
 }

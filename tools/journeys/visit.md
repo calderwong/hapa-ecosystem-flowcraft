@@ -1,7 +1,21 @@
 ## Seven Chakra journeys
 
-On the [star map](index.html#sky), select a Chakra name or one of the seven glowing flowers. Its stars light up and a Tarot Card opens. Select a star to change cards, use the arrows to browse, or open the full list to choose a tool by what it does. Gold diamonds describe roles. They are separate from the node count.
+Open the [star map](index.html#sky). Choose a Chakra name or the flower beside it. Its stars light up, the camera follows the light and a Tarot Card opens. **Star map** takes you back. **Replay** repeats the entrance.
 
-[World](index.html#cluster/1) · [Creation](index.html#cluster/2) · [Self](index.html#cluster/3) · [Execution](index.html#cluster/4) · [Voice](index.html#cluster/5) · [Mind](index.html#cluster/6) · [Soul](index.html#cluster/7)
+- [Soul](index.html#cluster/7) traces a memory back to a source.
+- [Mind](index.html#cluster/6) asks which lessons should change an AI character.
+- [Voice](index.html#cluster/5) shows how people and characters share a message, sound or gesture.
+- [Execution](index.html#cluster/4) brings tools together to run a turn.
+- [Self](index.html#cluster/3) sets the role, perspective and choices of a participant.
+- [Creation](index.html#cluster/2) connects the pieces of a story, song or Card.
+- [World](index.html#cluster/1) shows what happens when a game applies its rules.
 
-Open a Card to enlarge its looping preview or read an illustrated example. Open the star to follow its connections. Return with Escape or the back link. Replay revisits the transition. Motion off keeps the examples and stops automatic animation. The scenes explain how the tools relate. A light moving between them does not imply a live connection.
+Select another star, press the left and right arrows or swipe across the deck. **All stars** opens the complete list for that Chakra. Gold diamonds mark people, concepts and relationships. They are separate from the node count.
+
+Click the Card to enlarge its loop or read an illustrated example. **Explore** opens the tool’s full page. Escape returns one level. **Motion off** stops automatic motion and previews. You can still open a video deliberately. A guided tour shows a screen or a comparison. An action demo shows the result of using a tool.
+
+### Watch the introduction
+
+[An introduction to Hapa](index.html#intro) visits seven Chakras through fourteen selected Cards in 3 minutes 15 seconds. Play it from the title page or select **Play all seven** inside a Chakra. Turn on **Fiddle Wobble** to hear the original soundtrack. Select a Chakra along the timeline to jump to that chapter. Pause or use the timeline to revisit a moment. The film finishes on the interactive map.
+
+The examples come from different tools. The animated connections explain ideas. They do not show a single live session passing data from app to app.

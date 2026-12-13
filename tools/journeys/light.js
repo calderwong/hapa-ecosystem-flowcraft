@@ -1,5 +1,6 @@
 // A reversible, seekable shot. Positions are CSS pixels relative to the lens.
 // Only the timeline samples time. The renderer owns no timers or media.
+const chapterClouds=new Map(); // Seven 504 × 322 textures maximum, shared on repeat visits.
 function chakraLight(canvas, c) {
   'use strict';
   const {PI, cos, sin, sqrt, abs, max, min, floor, pow, hypot} = Math;
@@ -429,7 +430,7 @@ function chakraLight(canvas, c) {
     lamp(X+.39*edge,Y-.92*edge,.62*edge,amber,A);
     gem(X+.39*edge,Y-.92*edge,.093*edge,amber,A);
   }
-  const shape = [null,globe,fan,compass,lattice,wave,iris,lotusBloom][c];
+  const shape = {globe,fan,compass,weave:lattice,wave,iris,lotus:lotusBloom}[chakraBook[c].form];
   function radial(cx,cy,r,c1,a){
     const k=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
     k.addColorStop(0,c1);k.addColorStop(1,c1+'00');
@@ -547,12 +548,15 @@ function chakraLight(canvas, c) {
     reach=lerp(max(W,H*1.42),frame.span,settle);
     const radius=min(W*(c===5||c===2?.258:.33),H*.268);
     R=lerp(radius*(.45+.55*open)*(1+.063*sin((phase-.21)*4.93)),center.r,settle);
-    dpr=min(frame.dpr||1,2,sqrt(2640000/max(1,W*H)));
+    dpr=min(frame.dpr||1,2,sqrt(2200000/max(1,W*H)));
     const width=max(1,Math.round(W*dpr)),height=max(1,Math.round(H*dpr));
     if(canvas.width!==width||canvas.height!==height) {canvas.width=width;canvas.height=height}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    if(!nebulaTexture){
+      if(!chapterClouds.has(c))chapterClouds.set(c,clouds());
+      nebulaTexture=chapterClouds.get(c);
+    }
     if(phase===0 || W<1||H<1)return;
-    if(!nebulaTexture)nebulaTexture=clouds();
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=showSky;ctx.fillStyle='#050a18';ctx.fillRect(0,0,W,H);
     sky(X,Y,phase,T,showSky,.95*ease(.113,.39,phase)+.05*ease(.4,.92,phase));

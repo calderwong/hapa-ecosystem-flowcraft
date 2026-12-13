@@ -309,7 +309,7 @@ const chakra = (()=>{
     rt.frame=null;rt.last=null;
   }
   function schedule(rt) {
-    if(rt.closed||rt.frame!=null||rt.manual||document.hidden||cinema.open||studio.open||
+    if(rt.closed||rt.waiting||rt.frame!=null||rt.manual||document.hidden||cinema.open||studio.open||
        (!rt.visible&&!rt.outgoing&&!runningShot)||(calm&&!runningShot))return;
     rt.frame=requestAnimationFrame(now=>{
       rt.frame=null;
@@ -343,7 +343,7 @@ const chakra = (()=>{
     const fan=ease(.731,.987,p);
     const hand=ease(.55,.726,p);
     const rise=Math.sin(Math.PI*landing);
-    const cue=ease(.249,.351,p)*(1-ease(.562,.647,p));
+    const cue=rt.outgoing||rt.reverse?0:ease(.249,.351,p)*(1-ease(.562,.647,p));
     style.setProperty('--j-title',cue);
     style.setProperty('--j-chrome',arrival);
     style.setProperty('--j-stars',ease(.75,.96,p));
@@ -387,7 +387,7 @@ const chakra = (()=>{
     if(!to){
       rt.dispose();root.remove();
     }else{
-      rt.p=1;rt.dirty=true;rt.last=null;
+      rt.p=1;rt.reverse=false;rt.accent=0;rt.dirty=true;rt.last=null;
       root.classList.remove('j-flying');root.dataset.phase='rest';
       for(const part of all(root,'.j-stage,.j-notes'))part.inert=false;
       for(const name of ['title','chrome','stars','fan','card','grow'])root.style.removeProperty('--j-'+name);
@@ -403,7 +403,11 @@ const chakra = (()=>{
     if(after)after();
   }
   function ensureArrival(){
-    if(runningShot) {runningShot.after=null;finishShot()}
+    if(!runningShot)return;
+    runningShot.rt.manual=false;
+    finishShot();
+    // A Chakra-to-Chakra trip has at most one connecting leg via the map.
+    if(runningShot)finishShot();
   }
   function begin(rt,key,outgoing=false,after=null,manual=false,ms=null) {
     pauseClock(rt);
@@ -422,15 +426,43 @@ const chakra = (()=>{
     if(!manual)schedule(rt);
   }
   const hashSky=h=>h==='#sky'||h==='#'||!h;
+  function origin(incoming){
+    const card=current&&$in(current.root,'.j-card:not(.leaving)');
+    if(!card||incoming!==current.m.order[current.m.pos].href)return null;
+    const b=card.getBoundingClientRect();
+    return b.bottom>0&&b.top<innerHeight?b:null;
+  }
+  function keepCard(from,to){
+    const a=chapter(from), b=chapter(to);
+    const id=b&&from.startsWith('#star/')?from.slice(6):a&&to.startsWith('#star/')?to.slice(6):'';
+    const n=id&&getStar(id);
+    if(!n||n.layer!=='capability'||n.center!==(a||b))return null;
+    if(a&&current?.m.order[current.m.pos].id!==n.id)return null;
+    const g=groupIndex(to);
+    if(b&&g!=null&&family(b)[+g]!==n.group)return null;
+    if(b)selectedByHash.set(to,n.id);
+    const card=$in(app,a?'.j-card:not(.leaving)':'.focusCard');
+    if(!card)return null;
+    return {rect:card.getBoundingClientRect(),film:$in(card,'.tinyFilm'),id:n.id};
+  }
+  function transplant(memo,card){
+    if(!card||!memo)return;
+    const next=$in(card,'.tinyFilm'), previous=memo.film;
+    if(!previous||!next||previous.dataset.movie!==next.dataset.movie)return;
+    // Keep the player's current frame, native repeat and pan on both sides.
+    next.replaceWith(previous);filmWake();
+  }
   function leave(from,to,back){
     const wasTour=!!tour;
     if(tour){tour.close();tour=null}
     ensureArrival();
     let key=null,departing=null;
+    const retained=keepCard(from,to);
+    const relay=chapter(from)&&chapter(to)&&chapter(from)!==chapter(to)&&groupIndex(to)==null;
     if(current){
       const rt=current;current=null;
       $in(rt.root,'.j-library')?.close();
-      const canReturn=hashSky(to)&&!calm&&!wasTour&&rt.stage.getBoundingClientRect().bottom>0;
+      const canReturn=(hashSky(to)||relay)&&!calm&&!wasTour&&rt.stage.getBoundingClientRect().bottom>0;
       if(canReturn){
         departing=rt;
         pauseClock(rt);rt.listens.abort();rt.size.disconnect();rt.screen.disconnect();
@@ -442,11 +474,11 @@ const chakra = (()=>{
     if(!calm&&chapter(to)&&hashSky(from)&&app.querySelector('.skyHeart')){
       key=freeze(app.firstElementChild);key.remove();
     }
-    return {from,to,back,key,departing};
+    return {from,to,back,key,departing,retained,relay};
   }
   function enter(flight){
-    const {from,to,key,back,departing}=flight;
-    if(departing){
+    const {from,to,key,back,departing,retained,relay}=flight;
+    if(departing&&!relay){
       begin(departing,app.firstElementChild,true);
       return true;
     }
@@ -456,14 +488,35 @@ const chakra = (()=>{
       launch=false;return true;
     }
     const root=app.querySelector('.j-universe');
-    if(!root){key?.remove();return false}
+    if(!root){
+      key?.remove();
+      if(retained)transplant(retained,$in(app,'.focusCard'));
+      return false;
+    }
     const m=nextModel;
     const rt=current=runtime(root,m);
     mount(rt);
+    if(departing&&relay){
+      rt.waiting=true;
+      root.classList.add('j-pending','j-flying');
+      $in(root,'.j-skip').hidden=false;
+      const shared=parkSky(null,rt);
+      begin(departing,shared,true,()=>{
+        rt.waiting=false;
+        root.classList.remove('j-pending');
+        begin(rt,shared,false,null,false,shots.in*.81);
+      },false,1340);
+      return true;
+    }
     const backToSpread=from.startsWith('#star/')&&back;
-    const skip=backToSpread||calm||groupIndex(to)!=null||from==='#index';
+    const skip=backToSpread||retained||calm||groupIndex(to)!=null||from.startsWith('#index');
     if(skip){
       key?.remove();root.dataset.phase='rest';rt.paint();filmWake();schedule(rt);
+      if(retained){
+        const face=$in(root,'.j-card');
+        transplant(retained,face);
+        if(!calm&&retained.rect.bottom>0&&retained.rect.top<innerHeight)morph(retained.rect,face);
+      }
       if(backToSpread)$in(root,'.j-more')?.focus({preventScroll:true});
     }else{
       begin(rt,key);
@@ -481,7 +534,7 @@ const chakra = (()=>{
     button.innerHTML=(calm?play:pause)+'<span>Motion '+(calm?'off':'on')+'</span>';
     rt.root.classList.toggle('j-calm',calm);
     $in(rt.root,'[data-j="replay"]').hidden=calm;
-    $in(rt.root,'[data-j="tour"]').hidden=calm;
+    $in(rt.root,'[data-j="tour"]').lastChild.textContent=calm?' View all seven':' Play all seven';
     if(calm) {
       pauseClock(rt);
       for(const a of rt.root.getAnimations({subtree:true}))a.cancel();
@@ -494,7 +547,7 @@ const chakra = (()=>{
     selectionLabel(rt);
     root.classList.toggle('j-calm',calm);
     $in(root,'[data-j="replay"]').hidden=calm;
-    $in(root,'[data-j="tour"]').hidden=calm;
+    $in(root,'[data-j="tour"]').lastChild.textContent=calm?' View all seven':' Play all seven';
     const controller=rt.listens=new AbortController();
     const listen=(el,what,fn,capture=false)=>el.addEventListener(what,fn,{signal:controller.signal,capture});
     const index=$in(root,'.j-library');
@@ -505,7 +558,10 @@ const chakra = (()=>{
       if(action==='skip'){ensureArrival();return}
       if(action==='motion'){motion(rt,calm);return}
       if(action==='close'){index.close();return}
-      if(action==='browse'){index.showModal();return}
+      if(action==='browse'){
+        pauseClock(rt);root.classList.add('j-paused');filmWake();
+        index.showModal();return;
+      }
       if(action==='tour'){launch=true;return}
       if(action==='prev'||action==='next')select(rt,m.pos+(action==='prev'?-1:1));
       if(action==='replay'){
@@ -556,7 +612,8 @@ const chakra = (()=>{
     listen(window,'resize',dirty);
     listen(window,'scroll',()=>{if(runningShot&&!rt.manual)rt.dirty=true});
     listen(document,'visibilitychange',wake);
-    for(const el of [cinema,studio,index])listen(el,'close',wake);
+    for(const el of [cinema,studio])listen(el,'close',wake);
+    listen(index,'close',()=>{root.classList.remove('j-paused');filmWake();wake()});
     listen(index,'cancel',e=>{e.preventDefault();index.close()});
     listen(index,'click',e=>{if(e.target===index){
       const b=index.getBoundingClientRect();
@@ -568,6 +625,37 @@ const chakra = (()=>{
   }
   // Director interface for future editorial captures. Each sample resolves
   // the same interval as a real click. It never discovers or starts a service.
+  async function freezeClip(film,seconds){
+    if(!film||seconds==null)return;
+    const key=film.dataset.movie;
+    const t=seconds%deckData[key].seconds;
+    if(film.classList.contains('boardOrbit')){
+      runBoard(film);pausePreview(film);
+      film.motion.currentTime=t*1000;film.meter.currentTime=t*1000;
+      return;
+    }
+    if(!film.src){
+      focusPreview(film);bindClip(film,key);film.src=movieURL(key);
+    }
+    film.pause();
+    const ready=type=>new Promise((resolve,reject)=>{
+      const clean=()=>{
+        clearTimeout(timeout);
+        film.removeEventListener('error',fail);film.removeEventListener(type,ok)
+      };
+      const ok=()=>{clean();resolve()};
+      const fail=()=>{clean();reject(new Error('Preview frame unavailable for '+key))};
+      const timeout=setTimeout(fail,3500);
+      film.addEventListener(type,ok);film.addEventListener('error',fail);
+    });
+    if(film.readyState<1)await ready('loadedmetadata');
+    if(Math.abs(film.currentTime-t)>.0005||film.seeking){
+      const done=ready('seeked');film.currentTime=t;await done;
+    }
+    if(film.readyState<2)await ready('loadeddata');
+    if(film.pan)film.pan.currentTime=1000*t/deckData[key].seconds;
+    film.classList.add('ready');
+  }
   const director=Object.freeze({
     timings:shots,
     get introduction(){return tour?.status()||null},
@@ -581,7 +669,21 @@ const chakra = (()=>{
         ensureArrival();pauseClock(rt);begin(rt,null,false,null,true);
       }
       rt.elapsed=seconds;sample(rt,position);
+      for(const a of rt.key.getAnimations({subtree:true})){
+        a.pause();a.currentTime=(position*4.86+seconds)*1000;
+      }
       return rt.p;
+    },
+    async renderFrame({phase,hold=0,clipTime=null,scoreTime=0,reverse=false}){
+      const rt=current;
+      if(!rt||!Number.isFinite(scoreTime)||scoreTime<0||
+          (clipTime!==null&&(!Number.isFinite(clipTime)||clipTime<0)))throw Error('Invalid journey frame');
+      rt.accent=levelAt(pulseLevels,scoreTime);
+      rt.reverse=!!reverse;
+      director.sample(phase,hold);
+      const film=$in(rt.root,'.j-card:not(.leaving) .tinyFilm');
+      await freezeClip(film,clipTime);
+      return {id:director.selection,phase,media:film?.dataset.movie||null};
     },
     resume(){
       if(!current?.manual)return;
@@ -589,5 +691,5 @@ const chakra = (()=>{
     }
   });
   Object.defineProperty(window,'hapaJourney',{value:director});
-  return {view,leave,enter,first};
+  return {view,leave,enter,first,origin};
 })();
