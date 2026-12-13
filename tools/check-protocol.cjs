@@ -32,7 +32,7 @@ async function run(){
   const route=async(hash,sel)=>{
     if(sel)await p.locator(sel).first().click();else await p.evaluate(h=>location.hash=h,hash);
     await p.waitForFunction(h=>location.hash===h&&document.querySelector('.pr-doc')&&
-      document.title===((h==='#protocol'?'Hapa Protocol':h==='#cards/words'?'The West Pier lyric':h==='#protocol/sources'?'Sources and agent edition':
+      document.title===((h==='#protocol'?'Hapa Protocol':h==='#cards/words'?'Hapa Cards':h==='#protocol/sources'?'Sources and agent edition':
         window.hapaPrimer.read().chapters.find(c=>c.route===h).name)+' · Hapa'),hash);
     await settled()
   };
@@ -49,6 +49,25 @@ async function run(){
     },hash);
     if(Math.abs(metrics[2]-metrics[3])>2||metrics[5]>0||metrics[6]!=='H2'||(hash!=='#protocol/sources'&&hash!==metrics[7]))result.issues.push(metrics);
     result.reading.push(metrics);
+    if(hash!=='#protocol/sources'){
+      const chapter=source.chapters.find(c=>c.route===hash);
+      const reading=await p.evaluate(id=>{
+        const entry=document.querySelector('#pr-'+id);
+        const heading=entry.querySelector('.pr-principle');
+        const why=heading.querySelector('.pr-reason');
+        const lead=heading.querySelector('.pr-lead');
+        const example=entry.querySelector('.pr-illustration,.pr-library');
+        const displayed=el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+        return [lead.textContent,why.querySelector('p').textContent,
+          Boolean(displayed(lead)&&displayed(why)&&displayed(example)),
+          Math.round(heading.getBoundingClientRect().bottom-example.getBoundingClientRect().top),
+          getComputedStyle(heading.querySelector('.pr-premise')).gridTemplateColumns,
+          lead.getBoundingClientRect().bottom-why.getBoundingClientRect().top]
+      },chapter.id);
+      assert.equal(reading[0],chapter.lead);assert.equal(reading[1],chapter.why);
+      assert(reading[2]&&reading[3]<=0,chapter.id+' example precedes explanation');
+      if(!reading[4].includes(' '))assert(reading[5]<=1,chapter.id+' narrow reading order')
+    }
     if(pic)await snap(pic)
   };
   const header=async width=>{
@@ -67,14 +86,33 @@ async function run(){
   await p.goto(url+'#sky',{waitUntil:'load'});
   await p.waitForSelector('.welcome .pr-doors');
   assert.equal(await p.locator('header nav a').count(),8);
+  const entries=await p.locator('.welcome .ribbon a').evaluateAll(a=>a.map(e=>[e.hash,getStar(e.hash.slice(6))?.name,e.querySelector('strong').textContent]));
+  assert.equal(entries.length,5);assert.equal(new Set(entries.map(e=>e[0])).size,5);
+  for(const [href,tool,text] of entries)assert(tool&&tool===text,href);
+  result.welcomeLinks=entries.map(e=>e[0]);
   await snap('home');
+  await p.click('.welcome .ribbon a[href="#star/second-brain-node"]');
+  await p.waitForSelector('.starData');
+  assert.equal(await p.evaluate(()=>location.hash),'#star/second-brain-node');
+  await p.keyboard.press('Escape');await p.waitForSelector('.welcome');
+  await p.click('.welcome a.primary');
+  await p.waitForFunction(()=>location.hash==='#index');
+  await p.click('header nav a[href="#sky"]');await p.waitForSelector('.welcome');
   await route('#protocol','.welcome .pr-doors a[href="#protocol"]');
   const sample=await p.evaluate(()=>window.hapaPrimer.read());
   assert.deepEqual(sample,source);
   result.agentMatches=true;
   await snap('protocol');
   const content=await p.locator('.pr-doc').innerText();
-  for(const c of source.chapters)assert.ok(content.includes(c.title),c.id+' missing heading');
+  assert(!('westPier' in source));
+  for(const c of source.chapters){
+    assert.ok(content.includes(c.title),c.id+' missing heading');
+    const copy=await p.locator('#pr-'+c.id).innerText();
+    for(const str of [c.lead,c.why,c.how,...c.paragraphs,c.figure.text,...(c.stages||[]).map(s=>s[1])]){
+      assert(copy.includes(str),'Missing text in '+c.id+' '+str.slice(0,33));
+    }
+    assert(copy.indexOf(c.lead)<copy.indexOf(c.why)&&copy.indexOf(c.why)<copy.indexOf(c.figure.text));
+  }
   assert.equal(await p.locator('.pr-doc form,.pr-doc input,.pr-doc textarea').count(),0);
   for(const c of source.chapters){
     await section(c.route,c.id);
@@ -97,7 +135,7 @@ async function run(){
   await resize(390,844);await route('#protocol');await snap('intro-phone');
   for(const c of source.chapters)await section(c.route,['cards','campfires','nodes','passes'].includes(c.id)?c.id+'-phone':null);
   await p.evaluate(()=>document.querySelector('.pr-card-head .pr-plate').scrollIntoView({block:'center'}));
-  await settled();await snap('two-lights-phone');
+  await settled();await snap('record-phone');
   result.bytes=bytes;
 
   if(result.mode!=='layout'){
@@ -105,14 +143,6 @@ async function run(){
     await p.evaluate(()=>scrollTo(0,document.querySelector('#pr-cards').offsetTop));await settled();
     await p.locator('.pr-toggle').click();assert(await p.locator('.pr-menu').isVisible());
     await p.keyboard.press('Escape');assert(!(await p.locator('.pr-menu').isVisible()));
-    await p.locator('.pr-toggle').click();
-    await route('#protocol/memory','.pr-menu a[href="#protocol/memory"]');
-    await route('#cards/words','#pr-memory .pr-links a[href="#cards/words"]');
-    await p.waitForSelector('#pr-words[open]');
-    assert.equal(await p.locator('#pr-words dd').count(),5);
-    assert.equal(await p.locator('#pr-dispute dd').count(),3);
-    assert.equal(await p.locator('#pr-words samp').textContent(),source.westPier.cue);
-    await snap('words-phone');
     await p.locator('.pr-toggle').click();
     await route('#protocol/memory','.pr-menu a[href="#protocol/memory"]');
     await p.click('#pr-memory summary');
@@ -150,7 +180,7 @@ async function run(){
     assert.deepEqual(await p.evaluate(()=>{hapaPrimer.read().chapters[6].id='wrong';return hapaPrimer.read()}),source);
     result.chapterDownload=true;
     // Click an app link, use the atlas's existing return route, then visit the Card role.
-    await p.click('.pr-sharing a[href="#star/harness"]');await p.waitForSelector('.starData');
+    await p.click('.pr-sharing a[href="#star/overwind-node"]');await p.waitForSelector('.starData');
     assert.equal(await p.locator('.returnView').first().getAttribute('href'),'#protocol/nodes');
     await p.keyboard.press('Escape');await p.waitForSelector('.pr-doc');await settled();
     assert.equal(await p.evaluate(()=>location.hash),'#protocol/nodes');
@@ -158,8 +188,15 @@ async function run(){
     await p.click('.pr-card-context a[href="#star/role-cards"]');await p.waitForSelector('.starData');
     assert.equal(await p.locator('.starData a[href="#cards"]').count()>0,true);
     await route('#cards','.starData a[href="#cards"]');
-    await p.locator('#pr-words summary').click();await settled();await snap('words');
-    await p.locator('#pr-words summary').click();
+    await p.focus('.pr-record');await p.keyboard.press('Enter');
+    await p.waitForSelector('#pr-ref-card-RECORD[open]');
+    assert(await p.locator('#pr-ref-card-RECORD summary').evaluate(el=>el===document.activeElement));
+    const record=await p.locator('#pr-ref-card-RECORD').innerText();
+    for(const field of ['id','title','function','sha256','path'])assert(record.includes(source.protocolCards.RECORD[field]),field);
+    await snap('record-source');
+    await route('#cards/words');await settled();
+    assert.equal(await p.evaluate(()=>document.activeElement.closest('section').id),'pr-cards');
+    await route('#cards');
     await p.evaluate(()=>document.querySelector('.pr-features .pr-types').scrollIntoView({block:'center'}));
     await settled();await snap('cards-carry');
     const appKeys=await p.locator('.pr-doc [data-show]').evaluateAll(els=>els.map(e=>e.dataset.show));
@@ -174,35 +211,15 @@ async function run(){
       result.clips.push(k);
       await p.keyboard.press('Escape');await p.waitForSelector('#bigClip',{state:'detached'})
     }
-    // Check a real eight-second passage in muted Chromium. Source samples are
-    // inspected in memory only, without recording any system or microphone audio.
-    await p.evaluate(()=>{
-      window.cueProof=[];
-      const original=AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start=function(...args){
-        if(this.buffer?.length===8*24000){
-          const bins=this.buffer.getChannelData(0);let peak=0,diff=0;
-          for(let i=0;i<bins.length;i++){
-            const exp=pcm[i+8*24000]*Math.min(1,i/600,(bins.length-1-i)/4800)*.68;
-            peak=Math.max(peak,Math.abs(bins[i]));diff=Math.max(diff,Math.abs(bins[i]-exp))
-          }
-          window.cueProof.push({duration:this.buffer.duration,peak,diff})
-        }
-        return original.apply(this,args)
-      }
-    });
     await route('#protocol');await route('#cards','header nav a[href="#cards"]');
-    assert.equal(await p.evaluate(()=>cueProof.length),0);
-    await p.focus('.pr-song');await p.keyboard.press('Enter');
-    await p.waitForSelector('.pr-song[data-state="active"]');await snap('listening');
-    await p.waitForSelector('.pr-song[data-state="idle"]',{timeout:10200});
-    const cue=await p.evaluate(()=>cueProof);
-    assert.equal(cue.length,1);assert(cue[0].duration===8&&cue[0].peak>0.01&&cue[0].peak<.95&&cue[0].diff<.00001);
-    result.chorus=cue[0];
-    await p.click('.pr-song');await p.waitForSelector('.pr-song[data-state="active"]');
-    await p.click('.pr-song');await p.waitForSelector('.pr-song[data-state="idle"]');
-    await p.click('.pr-song');await route('#protocol/passes','.pr-menu a[href="#protocol/passes"]');
-    assert(await p.evaluate(()=>!ctx&&document.querySelector('.pr-song').dataset.state==='idle'));
+    await route('#protocol/history','.pr-menu a[href="#protocol/history"]');
+    await route('#protocol/sources','#pr-history [data-ref="journeyStart"]');
+    assert(await p.locator('#pr-ref-journeyStart').getAttribute('open')!==null);
+    for(const key of ['journeyStart','journeyContinuity']){
+      const info=await p.locator('#pr-ref-'+key).textContent();
+      assert(info.includes(source.sources[key].revision)&&info.includes(source.sources[key].sha256));
+    }
+    result.recordAndRevisions=true;
     await p.click('.pr-home');await p.waitForSelector('.welcome');
     assert.equal(await p.locator('.pr-doc').count(),0);
     await p.click('header nav a[href="#guide"]');await p.waitForSelector('.guide .pr-doors');
@@ -222,7 +239,7 @@ async function run(){
     const routes=await p.evaluate(()=>[...new Set(Array.from(document.querySelectorAll('.pr-doc a[href^="#"]'),t=>t.hash))]);
     for(const route of routes){
       if(route.startsWith('#star/'))assert(await p.evaluate(id=>getStar(id)?.href==='#star/'+id,route.slice(6)),route);
-      else assert(['#protocol','#protocol/sources','#cards/words','#map/4','#sky','#sound/0','#loop/avatar/0',...source.chapters.map(c=>c.route)].includes(route),route)
+      else assert(['#protocol','#protocol/sources','#cards/words','#map/4','#sky','#loop/avatar/0',...source.chapters.map(c=>c.route)].includes(route),route)
     }
     result.links=routes.length;
     await resize(320,660);await route('#protocol/nodes');await focusNetwork();await snap('small-network');

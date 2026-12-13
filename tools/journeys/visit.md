@@ -1,6 +1,6 @@
 ## Seven Chakra journeys
 
-**New to Hapa?** [Hapa Protocol](index.html#protocol) explains seven ideas behind the work. [Hapa Cards](index.html#cards) shows how a person and an AI agent can use the same Card. The illustrated *Two Lights* Card plays eight seconds of the West Pier instrumental. [Behind the lyric](index.html#cards/words) pairs the original fictional exchange with the lyric and a short note for an AI.
+Hapa is a family of apps for people and AI agents working together. The [Hapa Protocol](index.html#protocol) explains the agreements they use to choose work, learn from it and share the results. [Hapa Cards](index.html#cards) give different apps a common way to display a record and offer actions on it.
 
 The [reading edition](#hapa-protocol-and-hapa-cards) is below. In the app, **Sources** offers the entire guide as JSON. Each **For agents & sources** section also offers its own chapter.
 

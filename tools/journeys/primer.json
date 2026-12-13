@@ -1,12 +1,12 @@
 {
-  "schema": "hapa.constellations.primer/1",
+  "schema": "hapa.constellations.primer/2",
   "edition": "2026-12-13",
   "title": "Hapa Protocol",
-  "subtitle": "What should survive the end of a conversation?",
-  "introduction": "A teammate signs off. An AI agent runs out of room for the conversation. Whoever picks up the work should know what mattered, what changed and where to go next.",
-  "purpose": "Hapa is a family of apps for people and AI agents. They share a way of working that lets one person’s discovery become another’s starting point.",
-  "scope": "An illustrated introduction to Hapa’s philosophy. The examples distinguish working software, design goals and fiction. The guide describes capabilities and gives no instructions to execute or authority to act.",
-  "origin": "These seven ideas come from CJ’s brief for Constellations, December 2026. The examples draw on Hapa’s own Protocol Cards, guides, software and recordings.",
+  "subtitle": "Hapa Protocol is a set of agreements about how people and AI agents work together.",
+  "introduction": "Hapa is a family of apps for writing, music, games and software development. An AI agent is a program that can use tools to carry out a task. People set the goal and decide what the agent may do. Both record what they tried, why they chose it and what happened.",
+  "purpose": "When decisions stay in one chat, new contributors have to piece the reasoning together. Hapa keeps the evidence with the project and gives apps a common way to share results. The next person or agent can check a decision, build on it or change course.",
+  "scope": "An introduction to Hapa’s working agreements. The examples identify a specific document, recording or software revision. A design goal describes what a tool should support. This reading grants no permission to act.",
+  "origin": "These seven principles follow CJ’s description of how Hapa works. The examples come from Hapa project guides, Protocol Cards, software revisions and recordings.",
   "index": "#protocol",
   "cardIndex": "#cards",
   "sourceIndex": "#protocol/sources",
@@ -16,33 +16,34 @@
       "route": "#protocol/sharpening",
       "label": "Sharpening",
       "name": "Continuous Sharpening Loop",
-      "title": "What deserves the next hour?",
-      "lead": "A team can have a year of work waiting and one spare hour of computing time. How can that hour help?",
+      "title": "Keep priorities tied to the goal",
+      "lead": "A backlog is a list of work still to do. In Hapa, people and agents rank each task by how much it could advance the goal. They revisit that ranking as evidence and resources change.",
+      "why": "A fixed queue can stall at the first task that needs a decision. With several useful options already ranked, an agent can take the next approved task without waiting for a person to assign every step.",
+      "how": "How the team chooses the next task",
       "paragraphs": [
-        "The backlog is a living list of possible work. Keep several routes open for each goal. Check what people can actually do against what you expected. A surprising result, a new tool or a technique from another field can change the plan.",
-        "Match the work to the resources at hand. Five minutes with a viewer can reveal a misunderstanding. A free machine can compare three edits overnight, if there’s enough memory and energy.",
-        "Use what you learn to reorder the list. People set the direction. Agents can keep making progress without waiting for someone to hand out every task, even when one route is blocked."
+        "Identify the outcome people need and several ways to reach it. For each option, record what it would take in time, computing power, memory and energy. Pick the most useful step that fits what is available.",
+        "Compare the result with the goal. Pay attention to what people understood and what they could do. A surprising result, a new tool or an idea from another field can change which task deserves attention next. That decision starts the next round."
       ],
       "figure": {
-        "kicker": "From this star map",
-        "title": "The preview that looked frozen",
-        "text": "The first game preview zoomed in and stayed there. The video played, but a newcomer could miss what the players did.",
+        "kicker": "Example from Constellations",
+        "title": "A game preview looked frozen",
+        "text": "This map uses small videos to show what an app does. The first preview of Hapa Versus, a strategy game, zoomed in on one unit and stayed there. The game looked still even as the video played.",
         "points": [
           [
-            "Priority",
-            "Make one turn easy to follow before recording more clips."
+            "Original task",
+            "Record more apps."
           ],
           [
-            "The idea",
-            "Borrow a move from sports coverage. Follow one group through the turn before widening the view."
+            "New priority",
+            "Make the action visible in a small preview before recording the rest."
           ]
         ],
-        "caption": "Revised Hapa Versus preview · The camera follows the blue group through a turn and pulls back.",
+        "caption": "In the revised preview, the camera follows the blue group through a turn and pulls back.",
         "movies": [
           "closeup"
         ]
       },
-      "agent": "The goal and the current bottleneck explain the ranking. Record the alternatives, available resources and evidence that changed it. A pending decision only holds work that depends on it.",
+      "agent": "Keep the goal, alternatives, dependencies and available resources with the task. Record which observation changed the priority and what the next result needs to establish.",
       "links": [
         [
           "Quest Keeper",
@@ -55,7 +56,8 @@
       ],
       "sources": [
         "intent",
-        "sharpen"
+        "sharpen",
+        "library"
       ],
       "cards": [
         "SHARPEN"
@@ -66,48 +68,50 @@
       "route": "#protocol/memory",
       "label": "Memory",
       "name": "Bruce Lee’s Learning Loop",
-      "title": "What is worth remembering?",
-      "lead": "Continuous sharpening helps a team choose the next job. Bruce Lee’s approach helps it choose what to remember.",
+      "title": "Refine memory with each use",
+      "lead": "Hapa borrows a rule from Bruce Lee and applies it each time someone reads or writes a memory. Keep what helps the current goal, leave out what is irrelevant and add what your own experience taught you.",
+      "why": "Saving every conversation makes the archive larger. It still leaves the next reader to find the useful part. A short, specific lesson linked to the original saves that effort and lets the reader check what was left out.",
+      "how": "What a useful summary preserves",
       "paragraphs": [
-        "Take what helps. Reject what gets in the way. Add what only your experience could teach you. Hapa asks people and agents to do this both when they recall a memory and when they write one.",
-        "Second Brain is Hapa’s memory library. Its feedback process asks what a search was for, what actually helped and what the reader discovered. The next agent can start with that lesson and follow it back to the original.",
-        "A long design conversation might become a lyric a person can sing and a short note an agent can read. That saves space in the agent’s context window, the amount of text it can consider at once."
+        "Keep the source intact. In the summary, explain what worked, when it applies and where the evidence came from. Another reader can add a correction or explain where the lesson stops applying.",
+        "An AI agent can consider only a limited amount of text at once. That limit is its context window. A concise note leaves space for the current task. For people, the same lesson can be easier to recall as a lyric set to music."
       ],
       "figure": {
-        "kicker": "West Pier · a fictional conversation",
-        "title": "One light, wait. Two lights, ask.",
-        "text": "Red thought two lanterns meant he should cross the water. Mimi meant he should ask her first.",
+        "kicker": "Documented process · Second Brain",
+        "title": "What happens after a search",
+        "text": "Second Brain is Hapa’s memory service. It connects a search to its purpose and to the feedback the reader gives after using the results.",
         "points": [
           [
             "Take",
-            "One light means wait. Two mean ask. Red still needs Mimi’s spoken yes to cross."
+            "The reader identifies which results helped with the task and how."
           ],
           [
             "Reject",
-            "Leave Red’s old ferry rule out of the reminder. Keep it in the original story."
+            "The reader flags irrelevant material so it can be left out of the next summary. The original stays intact."
           ],
           [
             "Add",
-            "If the wind swallows the answer, wait. Red worked that out for their next crossing."
+            "The reader records a new finding, a connection or a result the earlier material helped produce."
           ]
         ],
-        "caption": "The chorus makes the signal memorable. The AI note also keeps Mimi’s conditions and a link to her words."
+        "caption": "The search and its feedback stay linked. A later contributor can see what the information was useful for."
       },
-      "agent": "West Pier turns T02–04, T09–12 and T21 explain the signal and its limits. The chorus and text cue are separate derivatives. Reopen the dialogue when the exact words or speaker matter.",
+      "agent": "Keep feedback linked to the search and its purpose. Distinguish what the reader found useful from what changed as a result. The original is the place to check an exact word or condition.",
       "links": [
-        [
-          "The lyric and original lines",
-          "#cards/words"
-        ],
         [
           "Second Brain",
           "#star/second-brain-node"
+        ],
+        [
+          "Music and memory in Hapa Cards",
+          "#cards"
         ]
       ],
       "sources": [
         "sharpen",
         "memory",
-        "triad"
+        "triad",
+        "library"
       ],
       "cards": [
         "SHARPEN"
@@ -118,34 +122,48 @@
       "route": "#protocol/passes",
       "label": "Three passes",
       "name": "Three sequential passes",
-      "title": "When is the first answer enough?",
-      "lead": "First get something working. Then find the strongest approach. Finally, make the result easy to grasp and hard to forget.",
+      "title": "Decide how far to develop a solution",
+      "lead": "A pass is a round of work with one purpose. Hapa’s default order is to deliver a working version, compare alternatives, then refine the best version so others can use it and learn from it.",
+      "why": "Exploring every option first can leave too little time to deliver. Polishing the first idea can lock the team into a weak solution. A working first version gives the team something useful now and a way to judge later improvements.",
+      "how": "When to move to the next pass",
       "paragraphs": [
-        "A deadline may leave room for just the first pass today. Its working result gives the team a starting point for comparison. Once they know what works best, they can put time into making it memorable."
+        "The team can stop after any pass if the result meets the goal. Record what the next pass could improve so the team can return to it when more time or computing power is available."
+      ],
+      "stages": [
+        [
+          "For the Throat",
+          "Deliver the simplest working solution that meets the immediate need within the deadline. Record its limits."
+        ],
+        [
+          "Every Which Way",
+          "Compare different ways to achieve the same goal. Use the results, the cost and the time each takes to choose the strongest approach."
+        ],
+        [
+          "With Flair",
+          "Make the proven approach easier to use and remember. Show why it works and how someone else can build on it."
+        ]
       ],
       "figure": {
-        "kicker": "A design example",
-        "title": "Making a game readable on a Card",
+        "kicker": "Hapa Protocol Card library",
+        "title": "The action words on the Cards",
+        "text": "Hapa keeps each instruction on a reusable reference called a Protocol Card. Its action word identifies the goal of the current pass.",
         "points": [
           [
-            "For the Throat",
-            "Spend as little time and computing power as it takes to show the idea working. Start with one clip of a group changing direction.",
-            "Keep the working clip and note what is still hard to see."
+            "CUT",
+            "Set the smallest acceptable result for the deadline."
           ],
           [
-            "Every Which Way",
-            "Compare real alternatives. Cut a wide view, a close view and a moving crop. See which helps a newcomer follow the turn at Card size, and compare playback cost.",
-            "Let the results decide which version to ship."
+            "BRANCH",
+            "Choose an approach based on performance and cost."
           ],
           [
-            "With Flair",
-            "Give the best version a rhythm. Pull back just as the group’s path becomes clear, then match the end to the opening so the movement repeats naturally.",
-            "The viewer remembers the turn, even without knowing the rules."
+            "TEACH",
+            "Decide how to make that approach understandable and reusable."
           ]
         ],
-        "caption": "The next observation goes back into the backlog. Even a beautiful clip can reveal a better question."
+        "caption": "The three records point to the same written protocol."
       },
-      "agent": "The first pass leaves an acceptable result and its limits. The second compares alternatives on the same outcome and cost. The third preserves that result while improving clarity, recall and craft.",
+      "agent": "Identify the current pass, what counts as an acceptable result and what resources are available. Record the result, the reason to stop or continue and the next improvement worth making.",
       "links": [
         [
           "Hapa Versus",
@@ -171,38 +189,39 @@
       "route": "#protocol/campfires",
       "label": "Campfires",
       "name": "Hapa Campfires",
-      "title": "Where will the next person look?",
-      "lead": "A Campfire is a place where people and agents leave each other the part of the story the files alone can’t tell.",
+      "title": "Keep the reasoning with the project",
+      "lead": "A Hapa Campfire is a shared note or discussion kept alongside the work it describes. People and AI agents leave one another the project’s purpose, the reasons for past decisions and the questions still open.",
+      "why": "A setup guide explains how to start an app. A chat may explain why the team abandoned an approach, but a new contributor has to know where to look. A Campfire puts that reasoning where the next person or agent will need it.",
+      "how": "What the next contributor needs",
       "paragraphs": [
-        "A project’s files might tell a newcomer how to start an app. A Campfire can tell them why the team built it, which route failed last week, what people disagree about and who knows more.",
-        "In a project folder, the Campfire can be a single file called CAMPFIRE.md. A new contributor finds a short account of the work, links to the original decisions and a place to leave a reply.",
-        "A good Campfire saves the next team from having to find the one person who remembers the conversation."
+        "For a software project, the Campfire can be a single file named CAMPFIRE.md beside the code. It summarizes what worked, what failed and where people disagree, with links to the original decisions.",
+        "The next contributor can follow only the links relevant to the task, then add a finding or challenge an earlier conclusion. The discussion stays useful as the team changes."
       ],
       "figure": {
-        "kicker": "Inside a real repository",
-        "title": "Worldbuilding Wiki",
-        "text": "The Wiki’s Campfire uses the same Take, Reject, Add pattern as Second Brain. A fourth heading tells people where to go next.",
+        "kicker": "Project document · CAMPFIRE.md",
+        "title": "Hapa Worldbuilding Wiki",
+        "text": "This Wiki collects Hapa’s stories and sources. Its Campfire explains how to interpret a page before relying on it. The four headings below come from that file.",
         "points": [
           [
             "Take",
-            "This is the map of Hapa’s stories, decisions and sources."
+            "Use the Wiki to find established story details and their sources."
           ],
           [
             "Reject",
-            "A page describing an app doesn’t tell you whether the app is running."
+            "A page about an app cannot establish whether the software is running."
           ],
           [
             "Add",
-            "Label what you saw, what you inferred and what belongs to fiction. Keep the source."
+            "When contributing, link the source and distinguish verified behavior from an interpretation or a story."
           ],
           [
             "Route",
-            "Follow the canon index for story decisions, or the project records for software status."
+            "For a story decision, follow the Living Canon Map. For software status, start with the project records."
           ]
         ],
-        "caption": "Worldbuilding Wiki · CAMPFIRE.md"
+        "caption": "The file directs readers to different evidence depending on what they need to know."
       },
-      "agent": "A repository Campfire orients a new reader. Its links let you distinguish present evidence from historical decisions. The similarly named concert-stage app on the map is a separate project.",
+      "agent": "A Campfire helps you locate a project’s decisions and open questions. Follow the cited source for the current answer. The similarly named concert app on the map is a separate project.",
       "links": [
         [
           "Worldbuilding Wiki",
@@ -220,47 +239,48 @@
       "route": "#protocol/history",
       "label": "History",
       "name": "Append-only, with attribution",
-      "title": "Why keep the first mistake?",
-      "lead": "If you change “east” to “west” in the final account, the place is right. The reason anyone doubted it has disappeared.",
+      "title": "Preserve how a decision changed",
+      "lead": "Append-only means each correction adds a new entry linked to the earlier one. The original stays intact. Attribution records who contributed each entry and which sources they used.",
+      "why": "Overwriting a decision leaves readers with the latest answer and little way to judge it. A linked history lets them see what changed, credit the person who found an error and revisit the reasoning when new evidence appears.",
+      "how": "How to trace a result to its sources",
       "paragraphs": [
-        "Each piece of work can name who contributed it and what they drew on. Link research to a decision, the decision to an action, and the action to a result. That trail is called provenance.",
-        "Append-only means a correction adds a new entry linked to the old one. A reader sees the corrected answer today. Later, someone can retrace how it changed, credit the person who noticed and learn from a clue nobody knew would matter.",
-        "Hapa uses Hypercores, signed logs that computers can share directly, peer to peer. A reader can check whether a sequence matches the signed history. The claim itself still needs evidence."
+        "Connect the research to the decision it informed, the decision to the action and the action to its result. This trail is called provenance. It can make an earlier observation useful long after the original task ends.",
+        "Hapa uses Hypercores to keep ordered, signed records that computers can share directly. A signature helps check that the recorded sequence matches what was signed. Checking whether the original claim was accurate still requires evidence."
       ],
       "figure": {
-        "kicker": "West Pier · a fictional correction",
-        "title": "Two accounts, one correction",
+        "kicker": "Project history · Constellations",
+        "title": "A preview that keeps playing",
+        "text": "This map shows each app on an illustrated Card. A video on the Card can continue playing when you open the detail view. Git, the tool that tracks changes to this project, shows how that feature developed.",
         "points": [
           [
-            "Turn 16 · Red",
-            "He remembers blue paint and thinks they were at the east pier."
+            "Illustrated Cards · 88318c6",
+            "The team added animated journeys through the groups of tools on the map."
           ],
           [
-            "Turn 17 · Mimi",
-            "The east pier was dry. The blue came from her lantern reflecting on the wood at the west pier."
-          ],
-          [
-            "Turn 18 · Red",
-            "He accepts the correction. He remembers the noise of the river more clearly than the place."
+            "Continuous playback · 97252ac",
+            "A later change moved the same video player between views. Viewers could take a closer look without losing their place."
           ]
         ],
-        "caption": "A summary can now say “west pier.” All three turns remain available to explain why."
+        "caption": "The project credits both changes to Codex (Hapa) on 12 December 2026. The short codes identify the two versions in Git."
       },
-      "agent": "Keep the actor, source, revision and link to the earlier claim with the correction. A signature establishes a relationship to a key. A separate attribution record connects the key to a person or agent. A reference can remain visible when its source is private.",
+      "agent": "The sources give the full Git revisions and file fingerprints. An author label records the credit the project gives. Verifying the person behind it requires separate identity evidence. The commits illustrate traceability and make no claim about use of a Hypercore in this app.",
       "links": [
         [
-          "The West Pier story",
-          "#sound/0"
+          "Version history",
+          "#protocol/sources"
         ],
         [
-          "Lore",
-          "#star/lore-node"
+          "Hapa Cards",
+          "#cards"
         ]
       ],
       "sources": [
         "history",
         "network",
-        "standards"
+        "standards",
+        "journeyStart",
+        "journeyContinuity",
+        "library"
       ],
       "cards": [
         "RECORD"
@@ -271,40 +291,42 @@
       "route": "#cards",
       "label": "Hapa Cards",
       "name": "Hapa Cards",
-      "title": "What can you carry from one app to the next?",
-      "lead": "A Hapa Card pairs something worth keeping with something you can do. A Song Card might play a chorus and open the conversation behind it.",
+      "title": "Hapa Cards",
+      "lead": "A Hapa Card is a portable record with controls. It identifies an item, such as a skill, memory, character or song, links it to its source and describes the actions available for it.",
+      "why": "A link usually sends someone back to the app that created an item. A compatible app can read a Card and offer its actions where the person is already working. People can use familiar controls in a setting the Card’s creator never anticipated.",
+      "how": "What travels with a Card",
       "paragraphs": [
-        "A Card can carry a memory, an AI character, a skill, a protocol or a piece of lore. You recognize the face like a playing card. An agent reads its identity, available actions and sources.",
-        "The idea is to learn the Card once. A tool its creator never imagined can use the same record to offer a familiar action in a new setting."
+        "A person recognizes the title, image and controls. An AI agent can read the same Card’s identifier, version and actions directly. The app displaying the Card checks which actions it supports and which the user may perform.",
+        "A Protocol Card carries a rule for doing work. Hapa’s “Roll the Tapes” Card asks the contributor to keep enough evidence for someone else to reconstruct a result. Its source record includes the rule and a reference to the full instructions."
       ],
       "figure": {
-        "kicker": "Illustrated Song Card · West Pier",
-        "title": "Two Lights",
-        "text": "One light, wait. Two lights, ask.",
+        "kicker": "Protocol Card · RECORD",
+        "title": "Roll the Tapes",
+        "text": "The visible Card and its machine-readable record describe the same rule.",
         "points": [
           [
-            "A writer’s desk",
-            "The lyric leads back to the original exchange. A writer can check how Mimi wanted her story told."
+            "The instruction",
+            "RECORD means keeping the original material, decisions and results together with the links between them."
           ],
           [
-            "An AI character",
-            "An agent can read the compact cue and follow its references when the exact agreement matters."
+            "The source",
+            "The Card points to the written Hapa Protocol Standards. Readers can follow that reference for the full rule."
           ],
           [
-            "A music player",
-            "The same cue can jump to a phrase in a recording. A shorter mix may put that phrase at a different time."
+            "The identifier",
+            "Software looks up this Card by its stable library name, “roll-the-tapes-sovereign-memory”, even when an app shortens the display title."
           ]
         ],
-        "caption": "Imagine the same Song Card in three places. Each app supplies the actions it knows how to perform."
+        "caption": "The RECORD entry and its art come from Hapa’s Protocol Card library."
       },
       "features": [
         {
-          "title": "A visual language",
-          "text": "On the map, a star’s color identifies its Chakra. On a Hapa Card, color identifies the kind of Card. Motion shows activity and a brighter glow marks higher priority. Labels keep the meaning clear even without color.",
+          "title": "How people recognize Cards",
+          "text": "A common layout and color system helps people recognize what a Card represents across apps. The label names the type, motion can indicate activity and brightness can signal priority.",
           "points": [
             [
               "Protocol",
-              "A way of working"
+              "A working rule"
             ],
             [
               "Skill",
@@ -317,21 +339,21 @@
           ]
         },
         {
-          "title": "A memory you can sing",
-          "text": "A lyric can bring a whole scene back to mind. In West Pier the song says “wheel” for the rhyme. In turn 23 Mimi asked for a tiller. The memorable version helps you find the precise one.",
+          "title": "How a song can carry a lesson",
+          "text": "Hapa’s design for Song Cards links music and lyrics to the original material. A person can recall a lesson through a chorus. An AI agent can read the short text and retrieve the full discussion when an exact detail matters.",
           "points": []
         },
         {
-          "title": "A shared way to store it",
-          "text": "The same Card can appear in many decks. A common record gives it a stable ID, an origin, a revision, a fingerprint of its contents and credit for its creation. An app can recognize the exact version without making a new original.",
+          "title": "How apps recognize the same version",
+          "text": "The shared format gives a Card a stable identifier, an origin and a version. A digital fingerprint lets another app check whether it has the same contents.",
           "points": [
             [
-              "At creation",
-              "The app that creates a lasting Card starts a Hypercore for it, an ordered log of its own. Later changes add to that history."
+              "At the source",
+              "Under Hapa’s storage rule, the app that creates a lasting Card starts a signed history for it. Each revision adds an entry."
             ],
             [
               "When shared",
-              "Overwind, Hapa’s shared Card service, records the revisions it acknowledges. Other apps can follow those updates while the creator keeps the original."
+              "Overwind, the service that distributes Card updates, records each revision it accepts. Other apps can follow those revisions while the original stays with its creator."
             ]
           ]
         }
@@ -340,23 +362,23 @@
         [
           "anvilactionedit",
           "Anvil",
-          "Repair a missing link",
-          "Lantern is missing a related Card. Linking Pike Quay brings the number of gaps down to zero."
+          "Repair a missing reference",
+          "Anvil checks Cards for missing information. The editor connects two Cards and the unresolved link count drops to zero."
         ],
         [
           "catalogaction",
           "Catalog",
-          "Reorder a collection",
-          "Moon Gate moves to the front of a shelf. The preview changes while the source Cards stay the same."
+          "Change the order of a collection",
+          "Catalog arranges Cards on a shelf. Moving a Card to the front changes the display order while preserving the source Cards."
         ],
         [
           "roomletactionedit",
           "Roomlet",
-          "Share a table",
-          "Two people join one table. One inspects Sun while the other looks at Moon."
+          "View Cards at a shared table",
+          "Two people join the same table. Each opens a different Card without changing the other person’s view."
         ]
       ],
-      "agent": "A display and a durable Card have different jobs. The durable origin starts at card.created. Bind a reference to the Card ID, origin core, revision and digest. A receiving app checks its own supported actions and access. Overwind acknowledgement concerns distribution, not authorship.",
+      "agent": "The example reads the existing RECORD entry. Its library identifier locates an instruction. A durable instance also needs its origin, exact revision and content fingerprint. An acknowledgement from Overwind identifies a shared revision. The originating app retains authorship.",
       "links": [
         [
           "Avatar Builder",
@@ -376,6 +398,9 @@
         ]
       ],
       "sources": [
+        "library",
+        "history",
+        "art",
         "grammar",
         "colors",
         "plane",
@@ -384,7 +409,6 @@
         "triad"
       ],
       "cards": [
-        "SHARPEN",
         "RECORD"
       ]
     },
@@ -393,44 +417,45 @@
       "route": "#protocol/nodes",
       "label": "Nodes",
       "name": "Modular nodes and a shared design language",
-      "title": "Why build many small tools?",
-      "lead": "A Hapa node is a piece of software responsible for a particular job. It can offer that job as a service to other apps.",
+      "title": "Build local tools that work together",
+      "lead": "A Hapa node is a program with a specific job. Its core features should work locally on your computer. A node can also provide a service, which means other programs can ask it to do that job for them.",
+      "why": "If each app builds its own memory search, fixing one leaves the others unchanged. When apps share a service for retrieving memories or running tasks, one improvement can benefit every app that uses it.",
+      "how": "One operation, three ways to use it",
       "paragraphs": [
-        "A music player should be useful on your own computer. Connect it to a memory service and it could also bring up the conversation behind a lyric. Hapa grows by linking tools that already have a job of their own.",
-        "The Hapa Node starter gives each project a place to say what it owns, what it offers and which services it needs. That boundary helps an agent fit the right code, rules and examples into its context window.",
-        "People and agents work together more easily when their tools agree. A screen, an app request and a terminal command should give the same result or explain the same error, with the same permissions. Hapa calls that feature parity."
+        "Hapa calls for feature parity. A person using a screen, an app sending a request and an agent running a command should get the same result for the same inputs and permissions. A person can then review an agent’s work using familiar controls.",
+        "The Hapa Node starter is a template for defining what each tool owns, offers and needs from other tools. A clearly defined job helps an AI agent fit the relevant code and rules into its context window, the amount of information it can consider at once."
       ],
       "figure": {
-        "kicker": "One documented operation · Catalog",
-        "title": "Find “lantern”",
-        "text": "Three ways to make the same search in Catalog, the app for organizing Hapa Cards.",
+        "kicker": "Documented operation · Catalog",
+        "title": "Search a collection of Cards",
+        "text": "Catalog organizes Hapa Cards, records that apps can display and use. The same search rules apply across three interfaces.",
         "points": [
           [
-            "UI · a person",
-            "In the user interface, type “lantern” into the Card Multiverse search box."
+            "UI · person",
+            "A person enters search terms in the Card Multiverse view of the user interface."
           ],
           [
-            "API · an app",
-            "An application sends the search to Catalog’s programming interface.",
-            "GET /v2/card-query?query=lantern"
+            "API · app",
+            "An application sends the search text to Catalog’s application programming interface.",
+            "GET /v2/card-query"
           ],
           [
-            "CLI · an agent",
-            "An agent uses the command line.",
-            "card-catalog query-v2 --query lantern"
+            "CLI · agent",
+            "An agent can enter the search text through the command-line interface.",
+            "card-catalog query-v2 --query <text>"
           ]
         ],
-        "caption": "The Catalog guides name these three routes. The search term is illustrative. Support for each operation varies by node and version."
+        "caption": "The Catalog guides document all three routes for this operation. Support varies by app and version."
       },
       "features": [
         {
-          "title": "A familiar desktop",
-          "text": "A desktop shell puts a node’s controls in a familiar window. Across Hapa, color can identify the kind of Card, motion can signal activity and brightness can mark priority. What people learn in one tool helps them read the next.",
+          "title": "A common desktop design",
+          "text": "A desktop wrapper gives a service its own window and controls. When Hapa apps share a layout, labels and Card colors, people can recognize familiar actions as they switch tools.",
           "points": []
         },
         {
-          "title": "One view of many tools",
-          "text": "Telemetry is how tools report what is happening. When they use the same terms for response times, errors and last updates, someone managing the whole network can see which tool is slow and which has stopped reporting.",
+          "title": "A common way to report problems",
+          "text": "Telemetry is the status information a tool reports. Shared measures such as response time, errors and the last update let an operator compare many tools in one place and see which ones need attention.",
           "points": []
         }
       ],
@@ -438,17 +463,17 @@
         [
           "dashaction",
           "Dash",
-          "A tool comes online",
-          "Dash starts a local service. Its status changes from Registered to Live."
+          "Start a local service",
+          "Dash manages apps on one computer. Its display changes from Registered to Live when a service starts."
         ],
         [
           "telemetryaction",
           "Telemetry",
-          "A report goes quiet",
-          "Two sample sources send updates. South Pier falls behind, and the display makes the gap visible."
+          "Spot a missing update",
+          "Telemetry displays reports from two sample sources. When one falls behind, its status shows how long it has been silent."
         ]
       ],
-      "agent": "This chapter has three reading paths of its own. The browser shows the text, window.hapaPrimer.read('nodes') returns it to other code and python3 -B tools/atlas.py primer nodes returns it on the command line. When using a Hapa service, check what that particular version exposes.",
+      "agent": "The reader also offers one operation in three forms. This chapter is available on screen, through window.hapaPrimer.read('nodes') in the page and through python3 -B tools/atlas.py primer nodes in the checkout. For another node, check its documented capabilities and version.",
       "links": [
         [
           "Catalog",
@@ -459,8 +484,8 @@
           "#star/hapa"
         ],
         [
-          "Harness",
-          "#star/harness"
+          "Overwind",
+          "#star/overwind-node"
         ],
         [
           "The seven Chakras",
@@ -476,45 +501,47 @@
         "commands",
         "routes",
         "lookup",
-        "clients"
+        "clients",
+        "plane",
+        "library"
       ],
       "cards": [
         "ALIGN"
       ],
       "network": {
-        "title": "One improvement can help many apps",
-        "label": "Shared execution and memory · design example",
-        "summary": "Suppose a writer and a game character both remember “two lights” but neither remembers the word “lantern.” Harness could route both requests to Second Brain. If Second Brain learns to find memories by meaning, both tools gain a better search.",
+        "label": "Documented connection · Card updates",
+        "title": "Several apps can share one service",
+        "summary": "Anvil edits Cards. Second Brain manages memories that can be shared as Cards. Both keep their originals. Overwind records the revisions it accepts from these tools. Catalog can search that shared record without copying the editing features of either tool.",
         "actors": [
           [
-            "writers-room",
-            "Writers’ Room",
-            "Find the scene"
-          ],
-          [
-            "verseus-prototype",
-            "Hapa Versus",
-            "Recall the agreement"
-          ],
-          [
-            "harness",
-            "Harness",
-            "Coordinates the request"
+            "anvil-node",
+            "Anvil",
+            "Edits Cards"
           ],
           [
             "second-brain-node",
             "Second Brain",
-            "Finds the memory"
+            "Manages memories"
+          ],
+          [
+            "overwind-node",
+            "Overwind",
+            "Accepts and distributes revisions"
+          ],
+          [
+            "catalog-node",
+            "Catalog",
+            "Searches shared Cards"
           ]
         ],
-        "caption": "One possible connection between the four tools shown here."
+        "caption": "The arrows show how a revision travels from an app that creates a Card to an app that uses it."
       }
     }
   ],
   "ending": {
-    "title": "What gets better next?",
-    "text": "Two people agreed on a signal. A song made the signal memorable. A Card could bring the original words into a different app. If the next reader notices a mistake, their correction becomes evidence for the next round of work.",
-    "closer": "The most useful thing a person or an AI can leave behind is a better place for someone else to start."
+    "title": "How the seven practices fit together",
+    "text": "A result can change which task matters most. People and agents decide what the result taught them and whether another pass would help. A Campfire tells the next contributor where to begin. The history lets them check the reasoning.",
+    "closer": "A Card gives the result a format other apps can use. A node supplies a service that can act on it."
   },
   "sources": {
     "intent": {
@@ -677,6 +704,22 @@
       "path": "bin/hapa-catalog.mjs",
       "why": "The query-v2 handler passes the --query flag to the same operation.",
       "sha256": "2df82335a55abe5b5ef8ae863a9eecade5298665f948d8539f5c8bef3a290c7f"
+    },
+    "journeyStart": {
+      "title": "Constellations · Opening a group of tools",
+      "owner": "Hapa Ecosystem Flowcraft",
+      "path": "tools/journeys/journeys.js",
+      "revision": "88318c643964fef5fcc3fe85c5b6fcdcbf75b026",
+      "why": "The map presents apps as a sequence of illustrated Cards.",
+      "sha256": "f68efec1fa12e6b7678fb5b5bce9368b78df6c29d417e02cfd09573c7dc6185e"
+    },
+    "journeyContinuity": {
+      "title": "Constellations · Keeping the same preview playing",
+      "owner": "Hapa Ecosystem Flowcraft",
+      "path": "tools/journeys/journeys.js",
+      "revision": "97252ac0fba8ede017b23a550f8c1c2dcc3c16ed",
+      "why": "The later version moves the existing player between the preview and the detail page.",
+      "sha256": "d0191d90eafbb506dfb538d5ec49285dfd1a14cb9b4d8aec305a6b25b319d7a9"
     }
   },
   "protocolCards": {
@@ -686,7 +729,8 @@
       "verb": "CUT",
       "secondBrainSlug": "hapa-sequential-pass-triad-protocol",
       "path": "Cards/Protocol Cards/For The Throat.md",
-      "sha256": "b56254aa33d503a39a3772e99ea524b608e0f4e21b8fe53174f60d7f030b562c"
+      "sha256": "b56254aa33d503a39a3772e99ea524b608e0f4e21b8fe53174f60d7f030b562c",
+      "function": "Ship the fastest acceptable answer under deadline while preserving future-ready Hapa foundations."
     },
     "BRANCH": {
       "id": "every-which-way",
@@ -694,7 +738,8 @@
       "verb": "BRANCH",
       "secondBrainSlug": "hapa-sequential-pass-triad-protocol",
       "path": "Cards/Protocol Cards/Every Which Way.md",
-      "sha256": "0bb50d9dc184097265c6ccec88b7cac41c108447c9f1694dde3201d167b654b7"
+      "sha256": "0bb50d9dc184097265c6ccec88b7cac41c108447c9f1694dde3201d167b654b7",
+      "function": "Use available compute or time to compare alternatives, append useful lanes, and redeploy with evidence."
     },
     "TEACH": {
       "id": "with-flair",
@@ -702,7 +747,8 @@
       "verb": "TEACH",
       "secondBrainSlug": "hapa-sequential-pass-triad-protocol",
       "path": "Cards/Protocol Cards/With Flair.md",
-      "sha256": "d1ca2ce54a1364528d027e2d0e592fe18e3a6a18b4855706e8e4af5d374653f7"
+      "sha256": "d1ca2ce54a1364528d027e2d0e592fe18e3a6a18b4855706e8e4af5d374653f7",
+      "function": "Convert proven structure into production value, education, retention, and ecosystem wisdom."
     },
     "ALIGN": {
       "id": "protocol-spine-ui-api-cli-parity",
@@ -715,7 +761,8 @@
         "path": "site/generated/protocol-cards/protocol-spine-ui-api-cli-parity.png",
         "sha256": "5fe962883f8b13853310ba81d729553dd458c26908b45cdbed5604d611a444f8",
         "previewSha256": "428812ef6d6484b417e2b0d51e05d1d41976b2809a72717d259c06f81150f8d6"
-      }
+      },
+      "function": "One source contract feeds UI, API, CLI, docs, fixtures, tests, and agent surfaces."
     },
     "RECORD": {
       "id": "roll-the-tapes-sovereign-memory",
@@ -728,7 +775,8 @@
         "path": "site/generated/protocol-cards/roll-the-tapes-sovereign-memory.png",
         "sha256": "58dbd9aae02c9c9f22a2b3aed074e4811ae7d05b3c85d78190099c13c779f1c8",
         "previewSha256": "2c103359bbc082536b17e3f384116a2fd904c1c58ec6936e835cba2282ed050e"
-      }
+      },
+      "function": "Preserve work as append-only, replayable, source-linked memory."
     },
     "SHARPEN": {
       "id": "continuous-sharpening-bruce-lee-compression",
@@ -741,48 +789,9 @@
         "path": "site/generated/protocol-cards/continuous-sharpening-bruce-lee-compression.png",
         "sha256": "7240de466924501d66e693dee12fbefb7475e6848db9e0835c0778b8cddb2a0d",
         "previewSha256": "f55a6ed4f9e93b7af6883f35e8d8d7de38d51f4d83686619e3a94a0d801df0fc"
-      }
+      },
+      "function": "Turn retrieval into absorb, discard, add, and feedback cycles."
     }
-  },
-  "westPier": {
-    "id": "west-pier/v1",
-    "sha256": "4df846022fdea5ce2b3a933f8ceef8e267e81e8aa26f0d85ec86c34ef3f9b387",
-    "turns": 24,
-    "chorus": [
-      "One light, wait. Two lights, ask.",
-      "Till I say come, let the dark water pass."
-    ],
-    "measure": {
-      "model": "Inkling-2-Mini-4bit",
-      "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
-      "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
-      "tokens": {
-        "full": 935,
-        "song": 95,
-        "cue": 90,
-        "zoom": 210,
-        "detail": 217
-      }
-    },
-    "context": "Fictional dialogue and authored chorus in Constellations. Counts for Inkling-2-Mini-4bit use only the labeled text, without a chat template or audio. One token is a unit of text the model reads.",
-    "audio": {
-      "fromSeconds": 8,
-      "seconds": 8,
-      "description": "The instrumental chorus from the atlas score, with the authored lyric printed on the Card. No sung vocal."
-    },
-    "lines": [
-      "T09 Mimi | One light means wait. Stay where you are, keep me in sight and give me time to decide what to do. Please don't treat silence as permission.",
-      "T10 Red | One light, wait. And two means I bring the boat across? I want to be sure I haven't made up the second half again.",
-      "T11 Mimi | No. Two lights mean ask me. Wait for my spoken yes before you cross. If I say nothing, stay put. If I change my mind, stop.",
-      "T12 Red | So I can ask from here, and if the wind takes your answer I wait. I don't fill in what I think you meant. Have I got it?",
-      "T16 Red | I nearly told the others we'd made the turn at the east pier. I could still see the old blue paint on the posts.",
-      "T17 Mimi | West pier, Red. The east one has been dry all week. You saw the blue of my lantern reflected on the wood. We were both at the west pier.",
-      "T18 Red | West pier. You're right. That's the kind of thing I'd get wrong in the telling. I can remember how loud the water was better than where we stood.",
-      "T23 Mimi | Then sing about the waiting, too. Don't make me the girl you saved. Give me the tiller and leave the question hanging there until I answer."
-    ],
-    "cue": "Fiction · west-pier/v1 · Mimi remembers Red waited and held the rope while she steered (T15,T17). One light: wait. Two: ask. Crossing requires fresh spoken yes. Silence means wait. Stop if withdrawn (T09–11). Slightly more trust with the rope only. No helm authority (T21). Reports, not game proof.",
-    "bridge": "You held the line. I held the wheel.",
-    "excerptRoute": "#cards/words"
   },
   "footage": {
     "closeup": {

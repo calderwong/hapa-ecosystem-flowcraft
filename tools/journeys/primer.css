@@ -56,7 +56,7 @@ header nav a{white-space:nowrap}
 .pr-doc a{color:#f2d49e}
 .pr-doc a:hover{color:#fff6dc}
 .pr-width{width:min(100% - var(--pr-pad) * 2,1180px);margin-inline:auto}
-.pr-label,.pr-kicker,.pr-subline,.pr-refs,.pr-biblio summary>span,.pr-footage,.pr-measure div,.pr-showcase figcaption>a,.pr-doc .pr-types span b{
+.pr-label,.pr-kicker,.pr-subline,.pr-refs,.pr-biblio summary>span,.pr-footage,.pr-showcase figcaption>a,.pr-doc .pr-types span b{
   font:600 11px/1.5 var(--mono);letter-spacing:.125em;text-transform:uppercase}
 .pr-label,.pr-kicker{color:var(--pr-accent)}
 .pr-hero,.pr-cards{position:relative;isolation:isolate;overflow:hidden}
@@ -85,7 +85,7 @@ header nav a{white-space:nowrap}
 .pr-doc .pr-next{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;font-weight:530;font-size:15px;line-height:1.5;border-bottom:1px solid #ebd39c75;padding:5px 0}
 .pr-next span{font-size:18px;line-height:1}
 .pr-doc .pr-next:hover{border-color:var(--gold)}
-/* Three existing protocol illustrations and the original West Pier engraving. */
+/* Existing illustrations from the Hapa Protocol Card library. */
 .pr-plate{position:relative;width:100%;aspect-ratio:1.27;isolation:isolate;color:var(--gold)}
 .pr-orbits{overflow:visible;position:absolute;inset:-5%;width:110%;height:110%;pointer-events:none}
 .pr-glimmer{filter:drop-shadow(0 0 4px currentColor)}
@@ -105,22 +105,16 @@ header nav a{white-space:nowrap}
 .pr-left{transform:translate(-41%,7%) rotate(-16deg) scale(.91)}
 .pr-right{transform:translate(41%,7%) rotate(16deg) scale(.91)}
 .pr-front{transform:translateY(-2%)}
-.pr-waters{background:radial-gradient(ellipse,#4435557a,transparent 68%);aspect-ratio:1.06}
-.pr-waters .pr-orbits{width:121%;left:-10.5%}
-.pr-tarot.pr-song{--pr-type:var(--hapa-type-media);left:21%;width:58%;height:auto;inset-block:auto;top:50%;transform:translateY(-50%);aspect-ratio:244/342;background:linear-gradient(152deg,#33294a,#0c192d 54%,#211a35)}
-.pr-song{padding:0;appearance:none;cursor:pointer;transition:box-shadow .2s ease,border-color .2s ease}
-.pr-song:is(:hover,:focus-visible,[data-state="active"]){box-shadow:0 15px 48px #090514aa,0 0 32px #bd89ff70,inset 0 0 0 3px #251f25,inset 0 0 0 4px #c1954f;border-color:#ffeac7}
-.pr-doc .pr-song:focus-visible{border-radius:6.1%/4.4%;outline-offset:6px}
-.pr-song .hc-art{margin-top:3.6cqi;height:52%;width:83%;aspect-ratio:auto}
-.pr-song .hc-art svg{width:100%;height:100%;display:block}
-.pr-song .pr-tarot-name{margin:2.7cqi 0 0;padding:0;font-size:10.8cqi}
-.pr-song-text{font:italic 5.1cqi/1.3 var(--display);color:#fff0d4;margin-top:1.5cqi}
-.pr-listen{font:530 4.25cqi/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff1cd;border-bottom:1px solid #e7cb9690;letter-spacing:.02em;padding:0 1cqi .8cqi;margin-top:3.2cqi}
-.pr-song[data-state="active"] .pr-listen{color:white}
-.pr-score-status{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:13px;text-align:center;width:80%}
+.pr-library{background:radial-gradient(ellipse,#23366675,transparent 68%);aspect-ratio:1.23}
+.pr-library .pr-orbits{width:111%;left:-5.5%}
+.pr-record{--pr-type:var(--hapa-type-protocol);left:24%;width:52%;height:auto;inset-block:auto;top:50%;transform:translateY(-50%);aspect-ratio:244/342;text-decoration:none}
+.pr-record:is(:hover,:focus-visible){box-shadow:0 15px 48px #090514aa,0 0 32px #77d8ff45,inset 0 0 0 3px #251f25,inset 0 0 0 4px #c1954f;border-color:#ffeac7}
+.pr-doc .pr-record:focus-visible{border-radius:6.1%/4.4%;outline-offset:6px}
+.pr-record .hc-art{width:78%;margin-top:3.6cqi}
+.pr-record .pr-tarot-name{margin:3.2cqi 0 0;padding:0;font-size:10.7cqi}
+.pr-open-record{font:530 4.4cqi/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff1cd;border-bottom:1px solid #e7cb9690;letter-spacing:.02em;padding:0 1cqi .8cqi;margin-top:3.2cqi}
 @media(prefers-reduced-motion:no-preference){
-  .pr-doc:not(.pr-still) .pr-glimmer,.pr-doc:not(.pr-still) .pr-light,.pr-doc:not(.pr-still) .pr-flame{animation:pr-ember 6.8s ease-in-out infinite alternate}
-  .pr-doc:not(.pr-still) .pr-tides{animation:pr-ember 4.2s ease-in-out -2.1s infinite alternate}
+  .pr-doc:not(.pr-still) .pr-glimmer,.pr-doc:not(.pr-still) .pr-flame{animation:pr-ember 6.8s ease-in-out infinite alternate}
   @keyframes pr-ember{0%{opacity:.52}100%{opacity:1}}
 }
 
@@ -137,13 +131,26 @@ header nav a{white-space:nowrap}
 .pr-track .pr-toggle{display:none}
 .pr-toggle b{font-size:18px;color:var(--gold)}
 .pr-doc .pr-top{width:26px;justify-content:center}
-.pr-section{border-bottom:1px solid var(--pr-line);padding-block:clamp(58px,6vw,96px)}
+.pr-section{border-bottom:1px solid var(--pr-line);padding-block:clamp(52px,4.8vw,78px)}
 .pr-section:nth-of-type(even){background:radial-gradient(ellipse at 24% 48%,#13244459,transparent 69%),#0a1220}
 .pr-spread{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(35px,6vw,96px);align-items:center}
 .pr-kicker{display:flex;gap:13px;align-items:center;font-size:12px;letter-spacing:.13em;margin-bottom:18px}
 .pr-kicker span{display:inline-grid;place-items:center;width:39px;height:39px;border-radius:50%;border:1px solid color-mix(in srgb,var(--pr-accent) 52%,transparent);font:normal 20px/1 var(--display);flex:none;letter-spacing:-.02em}
-.pr-doc .pr-lead{font:400 clamp(23px,1.78vw,28px)/1.34 var(--display);color:#e7e4e0;letter-spacing:-.012em;text-wrap:pretty;margin:21px 0 20px}
-.pr-card-context>.pr-next{margin-top:22px}.pr-card-context{margin-top:15px}
+.pr-principle{padding-bottom:clamp(30px,3.1vw,52px);margin-bottom:clamp(32px,3.2vw,52px);border-bottom:1px solid var(--pr-line)}
+.pr-premise{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.92fr);gap:clamp(30px,4.8vw,76px);align-items:end}
+.pr-doc .pr-lead{font:400 clamp(22px,1.72vw,27px)/1.36 var(--display);color:#e8e5e1;letter-spacing:-.009em;text-wrap:pretty;margin-top:17px}
+.pr-principle .pr-display{line-height:1;margin:0}
+.pr-reason{position:relative;align-self:end;border-left:1px solid color-mix(in srgb,var(--pr-accent) 45%,transparent);padding:0 0 0 clamp(18px,2.4vw,40px)}
+.pr-reason:before{position:absolute;content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--pr-accent);left:-4px;top:4px;box-shadow:0 0 13px color-mix(in srgb,var(--pr-accent) 35%,transparent)}
+.pr-reason .pr-label{margin:0 0 10px}
+.pr-reason p{line-height:1.6;color:#d7deeb}
+.pr-copy h3{margin:0 0 16px}
+.pr-card-context>.pr-next{margin-top:22px}
+.pr-cards .pr-credit{border-top:1px solid var(--pr-line);padding:.85em 0 1.9em;color:#acbbce;font-size:14px}
+.pr-cards .pr-travel p{overflow-wrap:anywhere}
+.pr-biblio summary>span{overflow-wrap:anywhere}
+.pr-decision{border-top:1px solid var(--pr-line);padding-top:clamp(30px,3vw,46px);margin-top:36px}
+.pr-passes .pr-sequence{padding:0 0 5px}
 .pr-links{display:flex;flex-wrap:wrap;gap:10px 21px;margin:25px 0 18px;font-size:15px}
 .pr-links a{padding:3px 0}
 .pr-links a span{color:#e7c892;margin-left:1px}
@@ -176,20 +183,12 @@ header nav a{white-space:nowrap}
 .pr-film{width:100%;padding:0;display:block;border-radius:9px;position:relative;overflow:hidden;isolation:isolate;text-align:left;border:1px solid #98835b;aspect-ratio:16/9;background:#080f1d}
 .pr-film:hover{border-color:#f4dbad}
 .pr-film :is(img,.tinyFilm){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.pr-live{margin:0 0 22px}
+.pr-live{margin:21px 0 12px}
 .pr-play{position:absolute;z-index:3;inset:auto auto 10px 11px;padding:6px 11px;display:flex;gap:8px;border:1px solid #ffe3a878;color:#fff3d3;box-shadow:0 2px 6px #05071188;background:#080e19e8;border-radius:30px;font:550 13px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.pr-memory .pr-copy,.pr-campfires .pr-copy{order:2}
-.pr-memory .pr-spread,.pr-campfires .pr-spread{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
-.pr-lyric{padding:6px 0 16px;text-align:center}
-.pr-lyric blockquote{color:var(--vellum);font:italic clamp(27px,2.35vw,36px)/1.16 var(--display);letter-spacing:-.025em;text-wrap:balance}
-.pr-wave{width:96%;height:54px;display:block;margin:2px auto;color:var(--pr-accent)}
-.pr-measure{margin-top:19px;border-top:1px solid var(--pr-line);font-size:13px;color:#b8c6d6;line-height:1.55}
-.pr-measure div{display:grid;text-align:center;grid-template-columns:repeat(3,1fr);color:#dfe3ef;margin:17px 0 12px;font-size:10px;letter-spacing:.09em}
-.pr-measure div span+span{border-left:1px solid var(--pr-line)}
-.pr-measure strong{display:block;margin-bottom:5px;font:400 32px/1 var(--display);color:#f2ddff;letter-spacing:-.025em}
-.pr-tall{max-width:870px;margin:0 auto;text-align:center}
-.pr-tall .pr-kicker{justify-content:center}
-.pr-tall .pr-lead,.pr-tall p{max-width:72ch;margin-inline:auto}
+.pr-section .pr-spread:not(.pr-card-head){align-items:start}
+@media(min-width:871px){
+  .pr-spread:not(.pr-card-head)>.pr-copy{padding-top:clamp(19px,2.3vw,36px)}
+}
 .pr-subline{margin-top:43px;display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:15px;border-block:1px solid var(--pr-line);color:#bfcbdf}
 .pr-subline>span{letter-spacing:normal;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-transform:none;text-align:right}
 .pr-sequence,.pr-travel{display:grid;grid-template-columns:repeat(3,1fr);gap:6%;padding:32px 0;font-size:16px}
@@ -199,7 +198,6 @@ header nav a{white-space:nowrap}
 .pr-emblem{display:flex;align-items:center;gap:14px;color:#8cdde4}
 .pr-emblem b{font:600 13px/1 var(--mono);letter-spacing:.18em;color:var(--gold)}
 .pr-emblem svg{width:82px;height:82px}
-.pr-sequence .pr-effect{font:italic 21px/1.35 var(--display);color:var(--vellum);text-wrap:pretty}
 .pr-doc .pr-final{border-top:1px solid var(--pr-line);padding-top:21px;margin-top:0;font-size:17px;color:#d5e0ec}
 .pr-fire{display:block;width:100%;max-height:130px;margin:0 auto 20px}
 .pr-flame{filter:drop-shadow(0 0 9px #f28743)}
@@ -212,21 +210,6 @@ header nav a{white-space:nowrap}
 .pr-spine h3{margin:10px 0 0}
 .pr-spine .pr-art-align{width:30%;max-width:136px;flex:none;aspect-ratio:1;border:1px solid #c9ae7c7d;border-radius:12px;background-position:center;background-size:cover}
 .pr-nodes .pr-list div{grid-template-columns:116px minmax(0,1fr)}
-.pr-dialogue{margin:18px 0 0;border-top:1px solid var(--pr-line);font-size:15px;line-height:1.55}
-.pr-dialogue summary{color:var(--vellum)}
-.pr-dialogue summary span{font-size:20px;margin-left:auto}
-.pr-dialogue[open] summary span{transform:rotate(45deg)}
-.pr-dialogue .pr-label{margin:6px 0 10px}
-.pr-dialogue dl div{color:var(--pr-body);margin:0 0 14px}
-.pr-dialogue dt{color:#f1e2c9;margin-bottom:4px;font-weight:500}
-.pr-cards .pr-dialogue{margin:0;font-size:16px}
-.pr-cards .pr-dialogue>div{max-width:890px;padding:14px 0 28px}
-.pr-cards .pr-dialogue dl div{display:grid;grid-template-columns:95px minmax(0,1fr)}
-.pr-excerpt{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:22px 0 10px;border-top:1px solid var(--pr-line)}
-.pr-excerpt blockquote{font:italic 22px/1.4 var(--display);color:#f5e0b6}
-.pr-excerpt p{margin:18px 0 10px;font-size:15px}
-.pr-excerpt samp{display:block;font:14px/1.6 var(--mono);color:var(--pr-body)}
-@media(max-width:760px){.pr-excerpt{grid-template-columns:1fr}.pr-cards .pr-dialogue dl div{display:block}}
 .pr-service{display:grid;grid-template-columns:.9fr 1fr;gap:6%;align-items:center;border-block:1px solid var(--pr-line);margin-top:40px;padding:36px 0}
 .pr-service h3{margin:15px 0}
 .pr-service small{display:block;color:#acbbce;font-size:14px;line-height:1.6;margin-top:18px}
@@ -243,9 +226,6 @@ header nav a{white-space:nowrap}
 .pr-cards:before{bottom:auto;height:690px;mask-image:linear-gradient(#000 65%,transparent)}
 .pr-card-head{gap:4%}
 .pr-card-head .pr-copy{position:relative;z-index:2}
-.pr-card-head .pr-display{margin-bottom:22px}
-.pr-card-head .pr-card-question{font:400 clamp(23px,1.8vw,28px)/1.25 var(--display);color:#fff3e1;text-wrap:balance}
-.pr-card-head .pr-copy .pr-lead{font:inherit;margin:14px 0 0;color:var(--pr-body)}
 .pr-travel svg{width:28px;height:28px;color:#e0c6ff}
 .pr-features,.pr-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;padding-top:32px;border-top:1px solid var(--pr-line);font-size:16px}
 .pr-nodes .pr-features{margin-top:46px}
@@ -312,7 +292,6 @@ header nav a{white-space:nowrap}
   .pr-hero .pr-label{font-size:11px}
   .pr-start{gap:9px 16px;font-size:14px}
   .pr-start .pr-next{font-size:14px}
-  .pr-wave{height:40px}
   .pr-nodes .pr-list div{display:block}
   .pr-nodes .pr-list dt{margin-bottom:4px}
   .pr-showcase{gap:17px}
@@ -342,20 +321,23 @@ header nav a{white-space:nowrap}
   .pr-start{margin-top:23px}
   .pr-plate{align-self:center;width:min(100%,500px);margin:14px auto 0}
   .pr-fan{width:min(92%,450px);margin-top:24px}
-  .pr-card-head .pr-waters{width:min(100%,462px);margin:0 auto;order:1}
-  .pr-card-head .pr-copy{display:contents}
-  .pr-card-preface{order:0}
-  .pr-card-context{order:2;margin-top:0}
+  .pr-card-head .pr-library{width:min(100%,485px);margin:0 auto}
+  .pr-premise{grid-template-columns:minmax(0,1fr);gap:25px}
+  .pr-reason{padding-left:20px}
+  .pr-reason .pr-label{margin-bottom:7px}
+  .pr-principle{margin-bottom:32px;padding-bottom:31px}
+  .pr-principle .pr-display{margin:0}
+  .pr-passes .pr-sequence>div:first-child{padding-top:0}
+  .pr-decision{margin-top:0}
+  .pr-card-head .pr-library .pr-record{width:57%;left:21.5%}
   .pr-service{grid-template-columns:1fr;gap:25px}
-  .pr-spread,.pr-features,.pr-source-grid,.pr-sequence,.pr-travel,.pr-memory .pr-spread,.pr-campfires .pr-spread{
+  .pr-spread,.pr-features,.pr-source-grid,.pr-sequence,.pr-travel{
     grid-template-columns:minmax(0,1fr);gap:30px}
   .pr-section{padding-block:54px}
   .pr-section .pr-copy{order:0}
   .pr-doc h2{font-size:clamp(36px,6vw,48px)}
   .pr-kicker{font-size:11.5px;letter-spacing:.1em}
   .pr-illustration{padding:28px clamp(20px,5vw,38px)}
-  .pr-tall{text-align:left}
-  .pr-tall .pr-kicker{justify-content:start}
   .pr-emblem{float:left;margin:0 16px 12px 0;display:grid;text-align:center;gap:4px}
   .pr-emblem svg{width:66px;height:66px}
   .pr-sequence,.pr-travel{gap:0;padding:0;font-size:16px}
@@ -402,12 +384,11 @@ header nav a{white-space:nowrap}
   .pr-subline>span{font-size:15px}
   .pr-bottom{gap:13px;font-size:14px}
   .pr-chain{font-size:14px;gap:6px}
-  .pr-plate.pr-waters{width:105%;margin-inline:-2.5%}
+  .pr-library{aspect-ratio:1.04}
+  .pr-card-head .pr-library .pr-record{width:65%;left:17.5%}
   .pr-card-head.pr-spread{gap:17px}
-  .pr-card-head .pr-song{width:67%;left:16.5%}
   .pr-sharing b{font-size:20px}.pr-sharing a span{font-size:12.5px}
   .pr-service{padding-block:25px}
-  .pr-song{width:62%;left:19%}
 }
 @media(max-width:416px){
   .pr-doors{gap:6px}

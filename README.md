@@ -4,7 +4,7 @@
 
 **[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
 
-**[Hapa Protocol and Hapa Cards](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards)** explain how a team chooses its next task, turns experience into memory and shares it across tools. In the app, select **Protocol** or **Cards**. The illustrated Song Card plays part of the West Pier instrumental and links a lyric to the conversation that inspired it.
+[Hapa Protocol](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards) is a set of working agreements for people and AI agents. It describes how to choose what to do next, preserve the reasons behind decisions and share results between apps. A Hapa Card is a portable record that apps can display and act on. Choose **Protocol** or **Cards** in the map to read the seven principles.
 
 **For agents** — read the [structured edition](tools/journeys/primer.json) or use `python3 -B tools/atlas.py primer nodes` for just one chapter and its sources. [Reading routes and maintenance](docs/TEACHING.md)
 

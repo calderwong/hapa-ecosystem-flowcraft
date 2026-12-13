@@ -3,9 +3,11 @@
 const primerReader=(()=>{
   const book=JSON.parse(document.getElementById('hapa-primer').textContent);
   const chapters=book.chapters;
-  const current=route=>chapters.find(c=>c.route===route);
-  const owns=route=>route===book.westPier.excerptRoute||route===book.index||route===book.sourceIndex||!!current(route);
-  const title=route=>route===book.westPier.excerptRoute?'The West Pier lyric':current(route)?.name||(route===book.sourceIndex?'Sources and agent edition':book.title);
+  // Older links to a retired example open the principle itself.
+  const canonical=route=>route==='#cards/words'?book.cardIndex:route;
+  const current=route=>chapters.find(c=>c.route===canonical(route));
+  const owns=route=>route===book.index||route===book.sourceIndex||!!current(route);
+  const title=route=>current(route)?.name||(route===book.sourceIndex?'Sources and agent edition':book.title);
   const accent={sharpening:'#f2c879',memory:'#cba4ff',passes:'#86d8ef',campfires:'#ffac6e',
     history:'#92c6ff',cards:'#d7bbff',nodes:'#71e9c0'};
   function edition(id){
@@ -18,7 +20,6 @@ const primerReader=(()=>{
     result.sources=only(result.sources,c.sources);
     result.protocolCards=only(result.protocolCards,c.cards);
     result.footage=only(result.footage,[...(c.figure.movies||[]),...(c.showcases||[]).map(s=>s[0])]);
-    if(!['memory','history','cards'].includes(id))delete result.westPier;
     return result
   }
   // A copy of the reading only. No keys, no action dispatcher, no dependency on a server.
@@ -38,6 +39,27 @@ const primerReader=(()=>{
     return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${line}"/></svg>`
   };
   const doors=()=>`<div class="pr-doors"><a href="#protocol">${icon('protocol')} Hapa Protocol <span>↗</span></a><a href="#cards">${icon('cards')} Hapa Cards <span>↗</span></a></div>`;
+  // The first visit describes existing tools. Story studies are optional.
+  const welcome=()=>`<div class="meta"><i></i> Start here · What is Hapa?</div><h2>Tools for <i>shared work</i></h2>
+    <p>Hapa connects apps for writing, music, games and software development. Each star represents a node, a tool with a specific job. People and AI agents use these tools to create, remember and share their work.</p>
+    <a class="primary" href="#index">Browse apps and demos <span>→</span></a>`;
+  const guideIntro=()=>`<p>${esc(book.subtitle)} ${esc(book.introduction)}</p><p>${esc(book.purpose)}</p>${doors()}`;
+  function routes(){
+    const stops=[
+      ['verseus-prototype','Replay a move to see how it changed the game board.'],
+      ['second-brain-node','Find a memory and trace it to the original source.'],
+      ['dreamer','Review past work for lessons worth keeping.'],
+      ['anvil-node','Check a Hapa Card for missing references.'],
+      ['catalog-node','Organize Cards into a collection.']
+    ].map(([id,line])=>[getStar(id),line]).filter(([node])=>node);
+    return `<div class="ribbon">
+     <svg viewBox="0 0 62 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lumen" x1="0" y1="0" x2="0" y2="1">${stops.map(([n],i)=>`<stop offset="${i/Math.max(stops.length-1,1)}" stop-color="${tone(n.center)}"/>`).join('')}</linearGradient></defs>
+     <g fill="none" stroke="url(#lumen)">${repeat(11,i=>`<path d="M31 40 q${i*4-9} 40 0 80 t0 80 t0 80 t0 80 C-9 365 -6 51 31 40" opacity="${i===4?.95:.16}"/>`)}</g></svg>
+     ${stops.map(([n,line])=>`<a href="${esc(n.href)}" style="--tone:${tone(n.center)}"><b aria-hidden="true">${lotus(n.center,tone(n.center))}</b><div><strong>${esc(n.name)}</strong><span>${esc(line)}</span></div></a>`).join('')}</div>
+     <div class="sideNote">Each link opens a tool on the map. Two optional stories illustrate how tools could work together.</div>
+     <a class="jump" href="#loop/avatar/0">Learning loop · story walkthrough <span>↗</span></a>
+     <a class="jump" href="#sound/0">Music and memory · story study <span>↗</span></a>`
+  }
   const cardLink=`<a class="jump" href="#cards">How Hapa Cards work <span>↗</span></a>`;
   function heavens(seed,width,height,n){
     let seq=seed;
@@ -77,55 +99,19 @@ const primerReader=(()=>{
     ${protocolArt('SHARPEN','Continuous<br>Sharpening','pr-front')}</div>
   </div>`;
 
-  // Original atlas illustration for the fictional West Pier study.
-  function pier(){
-    const lamp=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
-      <path d="M-7 -12Q-8 -34 0 -34T7 -12M-12 -12L-8 12H8L12 -12" stroke="#f4c989" stroke-width="1.5" fill="none"/>
-      <circle r="68" fill="url(#pr-glow)" class="pr-light"/>
-      <path d="M-8 -9Q-10 10 0 11Q10 10 8 -9Z" fill="#ffdd86"/>
-      <path d="M-13 -11L-5 -19H5L13 -11ZM-9 12H9L12 16H-12Z" fill="#392746" stroke="#ffde9e" stroke-width=".7"/>
-      <path d="M0 -8Q-10 7 0 9Q7 5 0 -8" fill="#fffee1"/>${diamond(0,1,5)}
-    </g>`;
-    return `<svg viewBox="0 0 340 358" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-      <linearGradient id="pr-twilight" x2="0" y2="1">
-        <stop stop-color="#0a1229"/><stop offset=".35" stop-color="#384189"/><stop offset=".56" stop-color="#d584a0"/><stop offset=".60" stop-color="#ffbe8d"/><stop offset=".61" stop-color="#524d83"/><stop offset=".78" stop-color="#182c51"/><stop offset="1" stop-color="#071227"/>
-      </linearGradient>
-      <radialGradient id="pr-glow"><stop stop-color="#fffde4"/><stop offset=".15" stop-color="#ffda83" stop-opacity=".88"/><stop offset=".5" stop-color="#ed8d39" stop-opacity=".2"/><stop offset="1" stop-color="#e8783b" stop-opacity="0"/></radialGradient>
-      <linearGradient id="pr-gold" x2="1" y2="0"><stop stop-color="#b38559"/><stop offset=".35" stop-color="#fff1ab"/><stop offset="1" stop-color="#dda170"/></linearGradient></defs>
-      <rect width="340" height="358" fill="url(#pr-twilight)"/>
-      <g color="#ffdda0" fill="#ffe7cd">${heavens(92,340,172,119)}</g>
-      <g transform="translate(166 92)" stroke="#ffe5a8" stroke-width=".6">
-      ${ring(58,.42)}${ring(65,.32)}${ring(79,.3,'stroke-dasharray="2 6"')}
-      ${repeat(32,i=>`<path d="M0 -64V${i%4?-58:-49}" transform="rotate(${11.25*i})" opacity=".48"/>`)}
-      <path d="M9 -34 A36 36 0 1 0 32 16 A33 33 0 0 1 9 -34" fill="#ffdfaa"/>
-      ${diamond(14,-7,13)}</g>
-      <path d="M0 131L34 154L52 152L119 188L164 177L184 189L236 162L241 165L288 136L340 145V217H0Z" fill="#342950" opacity=".7"/>
-      <path d="M0 137L78 181L99 184L163 212L218 193L282 177L340 152V216H0Z" fill="#161d40"/>
-      <g fill="#0e1835">${repeat(60,i=>{
-        const x=i*5.9,y=218-Math.abs(x-171)*.24,h=8+(i*37%29);
-        return `<path d="M${x} ${y-h}l-8 ${h}h16Z"/>`
-      })}</g>
-      <path fill="#0e1835" d="M0 169L172 214L340 171V216H0Z"/>
-      <g stroke-linecap="round">${repeat(83,i=>`<path d="M${i*73%334} ${219+i*43%138}h${4+i*17%56}" stroke="#acb5ec" opacity="${.09+i%5*.038}"/>`)}
-      ${repeat(44,i=>`<path d="M${143+(i*19)%35} ${218+i*2.6}h${3+i*13%30}" stroke="#ffe4a6" opacity="${.75-i*.014}" stroke-width="1.7"/>`)}
-      </g><path d="M0 264L90 244L106 254L0 298Z" fill="#070d21" stroke="#ce9f81"/>
-      <path d="M41 277V357M96 248V283" stroke="#0d1329" stroke-width="9"/>
-      <path d="M29 275V102L76 108M307 291V125L262 132" stroke="#0e1326" stroke-width="8" fill="none"/>
-      <path d="M33 265V103L76 109M303 291V126L262 132" stroke="url(#pr-gold)" stroke-width="1.7" fill="none"/>
-      <path d="M66 108V131M273 131V156" stroke="#ffdc91" fill="none"/>
-      <path d="M29 105Q167 205 307 126" stroke="#bea48a" fill="none" opacity=".68"/>
-      <path d="M208 245Q241 251 270 242L257 257H226Z" fill="#080f20" stroke="#e1b788"/>
-      <g stroke="#e8ac79" class="pr-tides">${repeat(21,i=>`<path d="M${48+i*9%29} ${275+i*3.8}h${7+i*7%20} M${253+i*4%28} ${267+i*4}h${8+i*11%25}" opacity="${.8-.032*i}"/>`)}</g>
-      <g color="#fffcbe">${lamp(66,165,1.1)}${lamp(273,183,.82)}</g>
-    </svg>`
+  function recordCard(c){
+    const entry=book.protocolCards.RECORD;
+    return `<div class="pr-plate pr-library">
+      ${orbits()}<a class="pr-tarot pr-record hapa-card" href="#protocol/sources" data-ref="card-RECORD"
+      data-card-type="protocol" data-granularity="standard" data-state="idle" data-priority="2"
+      aria-label="Read the source for ${esc(entry.title)}">
+        ${engraving()}<span class="pr-tarot-type">Protocol · ${esc(entry.verb)}</span>
+        <span class="hc-art pr-art-record"></span>
+        <span class="pr-tarot-name">${esc(c.figure.title)}</span>
+        <span class="pr-open-record">View source record ↗</span>
+      </a>
+    </div>`
   }
-  const songCard=()=>`<div class="pr-plate pr-waters">
-    ${orbits()}<button type="button" class="pr-tarot pr-song hapa-card" data-card-type="media" data-granularity="standard" data-state="idle" data-priority="2" aria-label="Two Lights · Play the eight-second West Pier instrumental chorus" aria-pressed="false">
-    ${engraving()}<span class="pr-tarot-type">VI &nbsp; ✧ &nbsp; Song Card</span><span class="hc-art">${pier()}</span>
-    <span class="pr-tarot-name">${esc(chapters[5].figure.title)}</span><span class="pr-song-text">“${esc(book.westPier.chorus[0])}”</span>
-    <span class="pr-listen">▶ &nbsp; Play instrumental · 8 s</span>
-    </button><span class="pr-score-status" role="status"></span></div>`;
 
   function fire(){
     return `<svg class="pr-fire" aria-hidden="true" viewBox="0 0 360 126" fill="none">
@@ -142,16 +128,24 @@ const primerReader=(()=>{
   const paragraph=s=>`<p>${esc(s)}</p>`;
   const mark=s=>`<div class="pr-label">${esc(s)}</div>`;
   function links(c){
-    return `<div class="pr-links">${c.links.map(([name,href])=>`<a href="${esc(href)}">${esc(name)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`
+    return `<div class="pr-links">${c.links.map(([name,href])=>`<a href="${esc(href)}"${href===book.sourceIndex&&c.id==='history'?' data-ref="journeyStart"':''}>${esc(name)} <span aria-hidden="true">↗</span></a>`).join('')}</div>`
   }
   function pointList(points,variant=''){
     return `<dl class="pr-list ${variant}">${points.map(([key,text,code])=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}${code?`<code>${esc(code)}</code>`:''}</dd></div>`).join('')}</dl>`
   }
+  // Every entry carries the principle and its rationale above the worked material.
   function opening(c){
-    return `<div class="pr-kicker"><span>${major[chapters.indexOf(c)+1]}</span> ${esc(c.name)}</div>
-      <h2 tabindex="-1">${esc(c.title)}</h2>${body(c)}`
+    const card=c.id==='cards';
+    return `<div class="pr-principle">
+      <div class="pr-kicker"><span>${major[chapters.indexOf(c)+1]}</span> ${card?'A common format for people and software':esc(c.name)}</div>
+      <div class="pr-premise">
+        <div><h2 tabindex="-1"${card?' class="pr-display"':''}>${card?'Hapa <i>Cards</i>':esc(c.title)}</h2>
+          <p class="pr-lead">${esc(c.lead)}</p></div>
+        <div class="pr-reason">${mark('Why it matters')}${paragraph(c.why)}</div>
+      </div>
+    </div>`
   }
-  const body=c=>`<p class="pr-lead">${esc(c.lead)}</p>${c.paragraphs.map(paragraph).join('')}`;
+  const body=c=>`<h3>${esc(c.how)}</h3>${c.paragraphs.map(paragraph).join('')}`;
   function reading(c){
     return `<details class="pr-note"><summary>${icon('book')} For agents &amp; sources <span aria-hidden="true">+</span></summary>
       <div>${paragraph(c.agent)}
@@ -178,61 +172,28 @@ const primerReader=(()=>{
   }
   function station(c,detail){
     return `<section id="pr-${c.id}" data-pr-section="${c.route}" class="pr-section pr-${c.id}" style="--pr-accent:${accent[c.id]}">
-      <div class="pr-width">${detail}</div></section>`
+      <div class="pr-width">${opening(c)}${detail}</div></section>`
   }
   function chapter(c){
     const f=c.figure;
 
-    if(c.id==='passes')return station(c,`<div class="pr-tall">${opening(c)}</div>
-      <div class="pr-subline">${mark(f.kicker)}<span>${esc(f.title)}</span></div>
-      <div class="pr-sequence">${f.points.map(([heading,text,result],i)=>`<div>
-        <div class="pr-emblem">${passArt(i)}<b>${c.cards[i]}</b></div><h3>${esc(heading)}</h3>${paragraph(text)}<p class="pr-effect">${esc(result)}</p></div>`).join('')}</div>
-      <p class="pr-final">${esc(f.caption)}</p>${readingFooter(c)}`);
+    if(c.id==='passes')return station(c,`<div class="pr-sequence">${c.stages.map(([name,meaning],i)=>`<div>
+        <div class="pr-emblem">${passArt(i)}<b>${esc(c.cards[i])}</b></div>
+        <h3>${esc(name)}</h3>${paragraph(meaning)}</div>`).join('')}</div>
+      <div class="pr-spread pr-decision">
+        <div class="pr-copy">${body(c)}${readingFooter(c)}</div>
+        <figure class="pr-illustration">${mark(f.kicker)}<h3>${esc(f.title)}</h3>${paragraph(f.text)}
+          ${pointList(f.points)}<figcaption>${esc(f.caption)}</figcaption></figure>
+      </div>`);
     if(c.id==='cards')return cards(c);
     if(c.id==='nodes')return nodes(c);
-    const top=()=>mark(f.kicker)+`<h3>${esc(f.title)}</h3>`+(f.text?paragraph(f.text):'');
-    let scene='';
-    if(c.id==='sharpening')scene=film(f.movies[0],true)+top()+pointList(f.points);
-    if(c.id==='memory')scene=mark(f.kicker)+`<div class="pr-lyric">${wave()}<blockquote>“${esc(f.title)}”</blockquote></div>`+
-      paragraph(f.text)+pointList(f.points);
-    if(c.id==='campfires')scene=fire()+top()+pointList(f.points);
-    if(c.id==='history')scene=top()+pointList(f.points,'pr-lineage');
+    const scene=mark(f.kicker)+`<h3>${esc(f.title)}</h3>`+paragraph(f.text);
+    const illustration=c.id==='sharpening'?film(f.movies[0],true):c.id==='campfires'?fire():'';
+    const list=pointList(f.points,['memory','history'].includes(c.id)?'pr-lineage':'');
     return station(c,`<div class="pr-spread">
-      <div class="pr-copy">${opening(c)}${readingFooter(c)}</div>
-      <figure class="pr-illustration">${scene}<figcaption>${esc(f.caption)}</figcaption>
-        ${c.id==='memory'?measure():c.id==='history'?dialogue(true):''}</figure>
+      <div class="pr-copy">${body(c)}${readingFooter(c)}</div>
+      <figure class="pr-illustration">${scene}${illustration}${list}<figcaption>${esc(f.caption)}</figcaption></figure>
       </div>`)
-  }
-  function dialogue(history=false){
-    const w=book.westPier;
-    const rows=w.lines.filter(line=>/^T1[678] /.test(line)===history).map(line=>{
-      const [who,words]=line.split(' | ');
-      return `<div><dt>${esc(who)}</dt><dd>${esc(words)}</dd></div>`
-    }).join('');
-    return `<details class="pr-dialogue" id="${history?'pr-dispute':'pr-words'}">
-      <summary>${history?'Read the three original turns':'Behind the lyric · West Pier'}<span aria-hidden="true">+</span></summary>
-      <div>${mark('Excerpt from the fictional conversation')}<dl>${rows}</dl>
-        ${history?'':`<div class="pr-excerpt"><div>${mark('From the lyrics')}
-          <blockquote>“${w.chorus.map(esc).join('<br>')}”</blockquote>
-          ${paragraph('A later verse changes the tiller to a wheel.') }
-          <blockquote>“${esc(w.bridge)}”</blockquote></div>
-          <div>${mark('The original short note for an AI')}<samp>${esc(w.cue)}</samp></div></div>`}
-      </div></details>`
-  }
-  function measure(){
-    const s=book.westPier.measure,t=s.tokens;
-    return `<div class="pr-measure"><div>${[['Dialogue',t.full],['Lyrics',t.song],['AI note',t.cue]].map(([k,n])=>
-      `<span><strong>${n}</strong> ${k}</span>`).join('')}</div>
-      Counts in tokens, the pieces of text an AI reads, on ${esc(s.model)}. Other models count differently.</div>`
-  }
-  function wave(){
-    // A decorative score, not an audio meter.
-    return `<svg aria-hidden="true" class="pr-wave" viewBox="0 0 376 62" stroke="currentColor" fill="none">
-      ${repeat(9,i=>`<path opacity=".34" d="M1 31Q40 ${31-i*3} 94 31T188 31T282 31T375 31"/>`)}
-      ${repeat(61,i=>{
-        const n=i+1,k=(.5+Math.abs(Math.sin(n*1.63)*Math.sin(n*.31))*27)*Math.sin(n/62*Math.PI);
-        return `<path d="M${n*6+2} ${31-k}v${2*k}" stroke-linecap="round" stroke-width="2" opacity=".78"/>`
-      })}</svg>`
   }
   function passArt(i){
     const pattern=[`<path d="M-21 15L23 -16L12 6L5 -1L-21 15M23 -16L1 -12L5 -1" stroke-width="1.5"/><path d="M-26 3L1 -12M-9 20L12 6" opacity=".52"/>`,
@@ -244,24 +205,20 @@ const primerReader=(()=>{
   function cards(c){
     const f=c.figure,[visual,song,storage]=c.features;
     return station(c,`<div class="pr-spread pr-card-head">
-      <div class="pr-copy">
-        <div class="pr-card-preface"><div class="pr-kicker"><span>VI</span> A portable interface</div>
-        <h2 tabindex="-1" class="pr-display">Hapa <i>Cards</i></h2>
-        <p class="pr-card-question">${esc(c.title)}</p>
-        <p class="pr-lead">${esc(c.lead)}</p></div>
-        <div class="pr-card-context">${c.paragraphs.map(paragraph).join('')}
-          <a class="pr-next" href="#star/role-cards">Hapa Cards on the star map <span>↗</span></a></div>
-      </div>${songCard()}
+      <div class="pr-copy pr-card-context">
+        ${body(c)}
+        <a class="pr-next" href="#star/role-cards">Hapa Cards on the star map <span>↗</span></a>
+      </div>${recordCard(c)}
       </div>
-      <div class="pr-subline">${mark(f.kicker)}<span>${esc(f.caption)}</span></div>
+      <div class="pr-subline">${mark(f.kicker)}<span>${esc(f.text)}</span></div>
       <div class="pr-travel">${f.points.map(([k,text],i)=>`<div>${icon(['book','star','sound'][i])}
         <h3>${esc(k)}</h3>${paragraph(text)}</div>`).join('')}</div>
-      ${dialogue()}
+      <p class="pr-credit">${esc(f.caption)}</p>
       <div class="pr-features"><div>
         <h3>${esc(visual.title)}</h3>${paragraph(visual.text)}
         <div class="pr-types">${visual.points.map(([kind,meaning])=>`<span data-card-type="${esc(kind.toLowerCase())}"><b>${esc(kind)}</b>${esc(meaning)}</span>`).join('')}</div>
         <h3>${esc(song.title)}</h3>${paragraph(song.text)}
-        <a href="#sound/0" class="pr-next">${icon('sound')} Full West Pier study <span>↗</span></a>
+        <a href="#protocol/memory" class="pr-next">How Hapa uses memory <span>↗</span></a>
         </div><div><h3>${esc(storage.title)}</h3>${paragraph(storage.text)}${pointList(storage.points,'pr-lineage')}
         <div class="pr-chain">${icon('cards')} Origin <span>→</span> Overwind <span>→</span> Other apps</div></div>
       </div>
@@ -276,7 +233,7 @@ const primerReader=(()=>{
     };
     return `<div class="pr-service">
       <div>${mark(data.label)}<h3>${esc(data.title)}</h3>${paragraph(data.summary)}<small>${esc(data.caption)}</small></div>
-      <div class="pr-sharing" role="group" aria-label="Writers’ Room and Hapa Versus could both reach Second Brain through Harness">
+      <div class="pr-sharing" role="group" aria-label="Anvil and Second Brain share Card revisions through Overwind for Catalog to read">
         <div>${star(0)}${star(1)}</div>
         <svg viewBox="0 0 320 42" aria-hidden="true" preserveAspectRatio="none"><path d="M80 1C80 27 160 12 160 38M240 1C240 27 160 12 160 38M156 33L160 39L164 33"/></svg>
         ${star(2)}
@@ -288,7 +245,7 @@ const primerReader=(()=>{
   function nodes(c){
     const f=c.figure;
     return station(c,`<div class="pr-spread">
-      <div class="pr-copy">${opening(c)}</div>
+      <div class="pr-copy">${body(c)}</div>
       <figure class="pr-illustration">
         <div class="pr-spine"><span class="pr-art-align" role="img" aria-label="One light connects three interfaces in the Protocol Spine illustration"></span>
         <div>${mark(f.kicker)}<h3>${esc(f.title)}</h3></div></div>
@@ -308,20 +265,15 @@ const primerReader=(()=>{
      <h2 tabindex="-1">Sources and agent edition</h2>
      <div class="pr-spread">
       <div>${paragraph(book.origin)}
-       <p>The Hapa Protocol Card Library supplies the three opening illustrations and the action words. These chapters explain seven ideas. A single Card can inform several of them.</p>
+       <p>Each Protocol Card names a practice and links to the rule behind it. The library supplies the action words and the three illustrations at the top of the guide.</p>
       </div>
-      <div class="pr-save"><p>The JSON includes the full text, worked examples, source paths, Card identifiers and article names. It opens offline.</p>
+      <div class="pr-save"><p>The JSON file gives software the same seven explanations, including why each practice matters, the supporting examples and their sources. It works offline.</p>
        <button type="button" class="pr-download">Save the reading as JSON <span aria-hidden="true">↓</span></button>
        <small>Hapa Protocol and Cards · ${esc(book.edition)}</small></div>
      </div>
      <div class="pr-source-grid"><div>
        <h3>Protocol Cards</h3>${Object.entries(book.protocolCards).map(([v,f])=>sourceItem('card-'+v,v+' · '+f.title,
-         'Second Brain article · '+f.secondBrainSlug,'Wiki',f.path,f.sha256,`<code>Card · ${esc(f.id)}</code>`)).join('')}
-       <h3>West Pier</h3><p>${esc(book.westPier.context)}</p>
-       <a href="#sound/0" class="pr-next">Listen to the study <span>↗</span></a>
-       <details class="pr-biblio"><summary>Text lengths and sources</summary>
-       ${measure()}<code>${esc(book.westPier.id)}</code><small>Source · ${esc(book.westPier.sha256)}</small>
-       <small>Model revision · ${esc(book.westPier.measure.revision)}</small></details>
+         f.function,'Wiki',f.path,f.sha256,`<code>Library ID · ${esc(f.id)}</code><code>Second Brain article · ${esc(f.secondBrainSlug)}</code>`)).join('')}
        <h3>Recordings in these pages</h3>
        ${Object.entries(book.footage).map(([k,f])=>`<a href="#star/${esc(f.star)}" class="pr-footage">${esc(f.title)} <span aria-hidden="true">↗</span></a>`).join('')}
        <h3>Read from the app</h3><p>The same text is in the <code>hapa-primer</code> JSON script inside this page. In a browser, <code>window.hapaPrimer.read()</code> returns a copy. With the repository, use the read-only command below.</p>
@@ -330,16 +282,16 @@ const primerReader=(()=>{
        <code class="pr-command">python3 -B tools/atlas.py primer nodes</code>
        <p>Chapter IDs</p><code>${chapters.map(c=>esc(c.id)).join(' · ')}</code>
       </div><div><h3>Guides and implementations</h3>
-      ${Object.entries(book.sources).map(([k,s])=>sourceItem(k,s.title,s.why,s.owner,s.path,s.sha256)).join('')}
+      ${Object.entries(book.sources).map(([k,s])=>sourceItem(k,s.title,s.why,s.owner,s.path,s.sha256,s.revision?`<code>Git revision · ${esc(s.revision)}</code>`:'')).join('')}
       </div></div>
       <div class="pr-bottom"><a href="#protocol">↑ &nbsp; Hapa Protocol</a><a href="#cards">Hapa Cards ↗</a><a href="#sky">Star map ↗</a></div>
      </div></section>`
   }
   function contents(){
     const menu=chapters.map((c,i)=>`<a href="${c.route}"><span>${major[i+1]}</span>${esc(c.label)}</a>`).join('');
-    return `<div class="pr-track" role="navigation" aria-label="Seven ideas">
+    return `<div class="pr-track" role="navigation" aria-label="Seven principles">
       <div class="pr-width"><a class="pr-home" href="#sky">${icon('star')} Star map</a>
-      <button class="pr-toggle" aria-expanded="false" aria-controls="pr-chapters"><span>Seven ideas</span><b aria-hidden="true">⌄</b></button>
+      <button class="pr-toggle" aria-expanded="false" aria-controls="pr-chapters"><span>Seven principles</span><b aria-hidden="true">⌄</b></button>
       <div class="pr-menu" id="pr-chapters">${menu}</div>
       <a class="pr-source" href="#protocol/sources" aria-label="Sources and agent edition">${icon('book')} <span>Sources</span></a>
       <a class="pr-top" href="#protocol" aria-label="Top of Hapa Protocol">${icon('up')}</a>
@@ -348,69 +300,24 @@ const primerReader=(()=>{
   function article(){
     return `<article class="pr-doc" aria-label="Hapa Protocol and Hapa Cards">
      <div class="pr-hero" id="pr-top"><div class="pr-width">
-      <div class="pr-declaration">${mark('The Hapa philosophy   ✦   Seven ideas')}
+      <div class="pr-declaration">${mark('Working together   ✦   Seven principles')}
         <h1 tabindex="-1" class="pr-display">Hapa <i>Protocol</i></h1>
         <p class="pr-question">${esc(book.subtitle)}</p>
         ${paragraph(book.introduction)}${paragraph(book.purpose)}
-        <div class="pr-start"><a href="#protocol/sharpening" class="pr-next">Read the seven ideas <span>↓</span></a><a href="#cards">What is a Hapa Card? ↗</a></div>
+        <div class="pr-start"><a href="#protocol/sharpening" class="pr-next">Read the seven principles <span>↓</span></a><a href="#cards">What is a Hapa Card? ↗</a></div>
       </div>${library()}
      </div></div>
      ${contents()}${chapters.map(chapter).join('')}
      <div class="pr-afterword">${lotus(8)}<h2>${esc(book.ending.title)}</h2>${paragraph(book.ending.text)}
        <p class="pr-close">${esc(book.ending.closer)}</p>
-       <a href="#sky" class="pr-next">Explore the star map <span>↗</span></a> <a href="#loop/avatar/0" class="pr-next">Follow the learning loop <span>↗</span></a></div>
+       <a href="#sky" class="pr-next">Explore the star map <span>↗</span></a> <a href="#loop/avatar/0" class="pr-next">Learning loop · story walkthrough <span>↗</span></a></div>
      ${sources()}</article>`
   }
 
   // Chapter links are reading positions, not steps that must be completed.
   let view,ref;
-  // One explicit play of the same PCM as the atlas score. Share the music
-  // context with Resonance. Never start a soundtrack on navigation or hover.
-  function songExcerpt(root,opt){
-    const button=root.querySelector('.pr-song'),status=root.querySelector('.pr-score-status');
-    const label=button.querySelector('.pr-listen'),idle=label.innerHTML;
-    let clip=null;
-    function finish(){
-      if(!clip)return;
-      clip.onended=null;
-      if(clip.context.state!=='closed'&&clip.buffer)clip.stop();
-      clip.disconnect();clip=null;
-      button.dataset.state='idle';button.setAttribute('aria-pressed','false');
-      label.innerHTML=idle
-    }
-    function unavailable(){
-      finish();leaveScore();status.textContent='Audio unavailable. The lyric is printed on the Card.'
-    }
-    button.onclick=()=>{
-      if(clip){finish();return}
-      status.textContent='';
-      try{
-        const {fromSeconds,seconds}=book.westPier.audio;
-        const rate=24000,passage=pcm.subarray(rate*fromSeconds,rate*(fromSeconds+seconds));
-        ctx=ctx||new AudioContext();
-        const audio=ctx;
-        if(audio.state==='suspended')audio.resume().catch(()=>{if(ctx===audio)unavailable()});
-        const b=audio.createBuffer(1,passage.length,rate),samples=b.getChannelData(0);
-        for(let i=0;i<samples.length;i++){
-          const envelope=Math.min(1,i/(rate*.025),(samples.length-1-i)/(rate*.2));
-          samples[i]=passage[i]*envelope*.68
-        }
-        clip=audio.createBufferSource();clip.buffer=b;clip.connect(audio.destination);
-        const playing=clip;
-        clip.onended=()=>{if(clip===playing)finish()};
-        clip.start();
-        button.dataset.state='active';button.setAttribute('aria-pressed','true');
-        label.textContent='■  Stop instrumental'
-      }catch{unavailable()}
-    };
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()},opt);
-    window.addEventListener('pagehide',finish,opt);
-    document.addEventListener('click',e=>{if(e.target.closest('[data-show],#edit'))finish()},opt);
-    return finish
-  }
   function become(root){
     const ac=new AbortController(), opt={signal:ac.signal};
-    const stopExcerpt=songExcerpt(root,opt);
     const bar=root.querySelector('.pr-track'),button=bar.querySelector('.pr-toggle');
     const sections=[...root.querySelectorAll('[data-pr-section]')];
     const markers=[...bar.querySelectorAll('.pr-menu a,.pr-source')];
@@ -434,7 +341,7 @@ const primerReader=(()=>{
         else a.removeAttribute('aria-current')
       }
       const c=current(route);
-      button.querySelector('span').textContent=c?major[chapters.indexOf(c)+1]+' · '+c.label:'Seven ideas';
+      button.querySelector('span').textContent=c?major[chapters.indexOf(c)+1]+' · '+c.label:'Seven principles';
     }
     const toggle=open=>{
       button.setAttribute('aria-expanded',String(open));
@@ -467,8 +374,8 @@ const primerReader=(()=>{
       download('Hapa-'+id+'.json',edition(id))
     });
     function go(route,focus){
-      stopExcerpt();
-      const key=route===book.westPier.excerptRoute?root.querySelector('#pr-words'):ref&&route===book.sourceIndex?document.getElementById('pr-ref-'+ref):null;
+      route=canonical(route);
+      const key=ref&&route===book.sourceIndex?document.getElementById('pr-ref-'+ref):null;
       ref=null;
       if(key)key.open=true;
       const block=sections.find(s=>s.dataset.prSection===route);
@@ -481,7 +388,7 @@ const primerReader=(()=>{
       $('#notice').textContent=document.title;
       highlight()
     }
-    return {go,clear(){stopExcerpt();ac.abort();cancelAnimationFrame(frame);ref=null}};
+    return {go,clear(){ac.abort();cancelAnimationFrame(frame);ref=null}};
   }
   function draw(route){
     if(!owns(route)){
@@ -496,5 +403,5 @@ const primerReader=(()=>{
     }
     view.go(route,true);return true
   }
-  return {draw,owns,title,doors,cardLink}
+  return {draw,owns,title,doors,cardLink,welcome,guideIntro,routes}
 })();

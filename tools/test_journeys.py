@@ -31,6 +31,11 @@ class TestJourney(unittest.TestCase):
         text = guide('## A first visit\n')
         for c in book['chapters']:
             self.assertIn(c['title'], text)
+            self.assertLess(text.index(c['lead']),text.index(c['why']))
+            self.assertLess(text.index(c['why']),text.index(c['figure']['text']))
+            for name,rule in c.get('stages',[]):
+                self.assertIn(name, text)
+                self.assertLess(text.index(rule),text.index(c['figure']['text']))
             self.assertIn(c['agent'], text)
             self.assertIn('index.html'+c['route'], text)
         self.assertEqual({s[0] for c in book['chapters'] for s in c.get('showcases', [])} |

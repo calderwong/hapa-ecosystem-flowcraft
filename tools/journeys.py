@@ -40,6 +40,8 @@ def primer():
     if [c['id'] for c in chapters] != ['sharpening','memory','passes','campfires','history','cards','nodes']:
         raise ValueError('Expected the seven Hapa principles in reading order')
     for c in chapters:
+        if any(not isinstance(c.get(k), str) or not c[k].strip() for k in ('lead','why','how')):
+            raise ValueError('A principle needs a definition, a reason and an explanation')
         if c['route'] != ('#cards' if c['id']=='cards' else '#protocol/'+c['id']):
             raise ValueError('Invalid primer chapter link')
         if any(not re.fullmatch(r'#[a-z0-9/-]+', route) for _,route in c['links']):
@@ -82,6 +84,28 @@ def primer_shell(html, book):
             html = once(html, 'function titleOf(hash){', 'function titleOf(hash){\n if(primerReader.owns(hash))return primerReader.title(hash);')
             html = once(html, "peek.querySelector('.tinyFilm')].filter(Boolean);",
                         "peek.querySelector('.tinyFilm'),app.querySelector('.pr-live .tinyFilm')].filter(Boolean);")
+    # Keep the original sky and its counters. Point the first visit at real
+    # apps and keep the prior story studies on their own, labeled paths.
+    if 'function landing(){' in html and '${primerReader.welcome()}' not in html:
+        html = splice(html, 'const phases=[0,1,2,3,6];', 'function landing(){', '')
+        start = 'return `<aside class="stories welcome" id="panel">'
+        html = splice(html, start, '<div role="navigation" class="skyLegend"', start+'${primerReader.welcome()}')
+        ribbon = '${primerReader.doors()}</div>'
+        html = splice(html, ribbon+'<div class="ribbon">', '</aside>`', ribbon+'${primerReader.routes()}')
+        html = once(html, '${primerReader.doors()}${skyGuide()}', '${primerReader.guideIntro()}${skyGuide()}')
+        html = splice(html, '<h3>Try the example</h3>', '<a class="jump" href="#flow/8/0">',
+                      '<h3>Optional story walkthrough</h3><p>The Red and Mimi diagram uses two fictional characters '
+                      'to illustrate how a game can limit what a character knows.</p>')
+        html = splice(html, '<h2>Light, color and wave</h2>', '<h2>Supporting nodes</h2>',
+                      '<h2>Music and memory</h2><p>A melody can help a person remember a lesson. A short written note '
+                      'leaves more room for an AI agent to work. Both need a link to the original record so a reader '
+                      'can check details that the shorter version leaves out.</p>'
+                      '<div class="intro"><section><h3>Song Cards</h3><p>The Card format connects an item to its '
+                      'source and the actions a tool can offer.</p><a class="jump" href="#cards">About Hapa Cards ↗</a></section>'
+                      '<section><h3>Optional story study</h3><p>Resonance uses a fictional scene to illustrate the '
+                      'difference between lyrics, a short note and the full text.</p>'
+                      '<a class="jump" href="#sound/0">Open Resonance ↗</a>'
+                      '<a class="jump" href="#sound/2">Text lengths ↗</a></section></div>')
     return splice(html, PRIMER_TAG, '</script>', PRIMER_TAG+primer_text(book))
 
 
@@ -115,28 +139,29 @@ def render(html):
 
 def reading_edition(book):
     """Keep the actual philosophy readable in the archive even without a browser."""
-    rows = ['## Hapa Protocol and Hapa Cards','',book['origin'],'',
+    rows = ['## Hapa Protocol and Hapa Cards','',
             '[Hapa Protocol](index.html#protocol) · [Hapa Cards](index.html#cards) · '
             '[Sources and JSON for agents](index.html#protocol/sources)','',
             '**'+book['subtitle']+'**','',book['introduction'],'',book['purpose'],'']
     for i,c in enumerate(book['chapters'],1):
         f = c['figure']
-        rows.extend([f'### {i}. [{c["name"]}](index.html{c["route"]})','',
-                     '**'+c['title']+'** '+c['lead'],''])
+        title = c['title'] if c['name'] == c['title'] else c['name']+' · '+c['title']
+        rows += [f'### {i}. [{title}](index.html{c["route"]})','',c['lead'],'',
+                 '**Why it matters**','',c['why'],'']
+        for name,rule in c.get('stages',[]):
+            rows += ['**'+name+'** — '+rule,'']
+        rows += ['**'+c['how']+'**','']
         for para in c['paragraphs']:
             rows += [para,'']
         for part in [f]+c.get('features',[]):
-            rows += ['**'+part.get('title','')+'**','',part.get('text',''),'']
-            rows += ['- **'+name+'** — '+' '.join(info) for name,*info in part.get('points',[])]
+            title = part['title']
+            if 'kicker' in part:
+                title = part['kicker']+' · '+title
+            rows += ['**'+title+'**','',part.get('text',''),'']
+            for name,detail,*rest in part.get('points',[]):
+                code = ' `'+rest[0]+'`' if rest else ''
+                rows += ['- **'+name+'** — '+detail+code]
             rows += ['',part.get('caption',''),'']
-        if c['id']=='memory':
-            measure = book['westPier']['measure']
-            t = measure['tokens']
-            rows += [f"West Pier on {measure['model']} — {t['full']} tokens of dialogue, "
-                     f"{t['song']} of lyrics, {t['cue']} for the separate reminder. Counts vary by model.",'']
-        if c['id']=='cards':
-            rows += ['[Hear the instrumental chorus on the Two Lights Card](index.html#cards) '
-                     'or [open the full West Pier study](index.html#sound/0).','']
         if 'network' in c:
             example = c['network']
             rows += ['**'+example['title']+'**','',example['summary'],'']
@@ -149,15 +174,10 @@ def reading_edition(book):
                  ' · '.join('['+text+'](index.html'+href+')' for text,href in c['links']),'',
                  'Sources — '+', '.join(book['sources'][key]['title'] for key in c['sources'])+'.','']
     rows += ['### '+book['ending']['title'],'',book['ending']['text'],'',book['ending']['closer'],'',
-             '### Behind the lyric · West Pier','',
-             'Excerpts from the fictional conversation and its separate short reminder.','']
-    rows.extend(['- '+s.replace(' | ', ' — ') for s in book['westPier']['lines']])
-    rows += ['', '> '+' / '.join(book['westPier']['chorus']),'','A later line in the song','',
-             '> '+book['westPier']['bridge'],'','Short note for the AI','',
-             '> '+book['westPier']['cue'],'',
+             '### Sources and the agent edition','',book['origin'],'',
              'The offline page contains this same reading in the `hapa-primer` JSON script. '
-             'Its source notes include relative paths, version fingerprints, Protocol Card IDs, '
-             'Second Brain article names and the West Pier measurement. No live connection is required.']
+             'Its source notes identify file versions, Protocol Card IDs and original project documents. '
+             'No live connection is required.']
     return re.sub(r'\n{3,}', '\n\n', '\n'.join(rows))
 
 

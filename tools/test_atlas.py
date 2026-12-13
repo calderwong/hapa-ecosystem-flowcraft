@@ -17,15 +17,15 @@ class Edition(unittest.TestCase):
     def test_primer_sources_and_per_chapter_reading(self):
         book = a.journeys.primer()
         sky = self.s["data"]
-        song = self.s["meta"]["song"]
-        study = book["westPier"]
-        self.assertEqual(study["sha256"],song["source_sha256"])
-        self.assertEqual(study["measure"],song["measurements"][0])
-        self.assertEqual(study["cue"],song["texts"]["cue"])
-        self.assertEqual(study["chorus"],song["sections"][1]["lines"])
-        self.assertEqual(study["bridge"],song["sections"][2]["lines"][0])
-        for line in study["lines"]:
-            self.assertIn(line,song["turns"])
+        self.assertNotIn("westPier",book)
+        for verb, ref in book["protocolCards"].items():
+            self.assertEqual(verb,ref["verb"])
+            self.assertTrue(ref["id"] and ref["function"] and ref["secondBrainSlug"])
+        for key in ("journeyStart","journeyContinuity"):
+            self.assertRegex(book["sources"][key]["revision"],r"^[a-f0-9]{40}$")
+        for item in book["chapters"]:
+            self.assertTrue(item["lead"] and item["why"])
+            self.assertTrue(item["figure"]["text"])
         for key,ref in book["footage"].items():
             live = sky["clips"][key]
             self.assertEqual((live['appId'],live['digest'],live['name']),

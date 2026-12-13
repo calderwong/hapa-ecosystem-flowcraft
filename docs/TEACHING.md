@@ -1,22 +1,22 @@
 # Hapa Protocol and Hapa Cards
 
-**[Read the seven ideas](../Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards)** · **[Structured text](../tools/journeys/primer.json)**
+**[Read the seven principles](../Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards)** · **[Structured text](../tools/journeys/primer.json)**
 
-Hapa is designed to let a person or agent pick up another’s work and keep learning from it. The Protocol describes how people make decisions together. A Card gives a useful piece of that work a familiar, portable form. Nodes are the tools that can act on it.
+Hapa is a family of apps for people and AI agents working together. Hapa Protocol is the set of agreements they use to choose work, keep the reasons behind decisions and share results between apps. A Hapa Card is a common format for something the apps can display and use.
 
-Open `Hapa-Constellations/index.html` locally and choose **Protocol** or **Cards**. The two links lead into a single illustrated reading. Scroll in either direction or use the chapter names. On a phone, tap the chapter name to open the contents. Sources are optional. No answers, score, login or saved progress are involved.
+Open `Hapa-Constellations/index.html` locally and choose **Protocol** or **Cards**. Each chapter explains a practice, why it matters and how Hapa applies it. On a phone, tap the chapter name to open the contents.
 
-| Idea | Local address | What it explains |
-| --- | --- | --- |
-| Continuous sharpening | [#protocol/sharpening](../Hapa-Constellations/index.html#protocol/sharpening) | Why a working preview can change the priority of the entire backlog |
-| Bruce Lee’s learning loop | [#protocol/memory](../Hapa-Constellations/index.html#protocol/memory) | How useful evidence, discarded noise and a new contribution shape the next search |
-| Three passes | [#protocol/passes](../Hapa-Constellations/index.html#protocol/passes) | When to favor speed, comparison or a memorable result |
-| Campfires | [#protocol/campfires](../Hapa-Constellations/index.html#protocol/campfires) | How a note beside the work helps the next contributor |
-| Attributed history | [#protocol/history](../Hapa-Constellations/index.html#protocol/history) | Why a correction needs the account it corrects |
-| Hapa Cards | [#cards](../Hapa-Constellations/index.html#cards) | How a name, action, memory, source and revision can travel together |
-| Modular nodes | [#protocol/nodes](../Hapa-Constellations/index.html#protocol/nodes) | How people, software and agents can use the same capability through different interfaces |
+| Practice | What it asks people and agents to do |
+| --- | --- |
+| [Continuous Sharpening Loop](../Hapa-Constellations/index.html#protocol/sharpening) | Rank work by its likely contribution to the goal and reconsider that order when evidence or resources change. |
+| [Bruce Lee’s Learning Loop](../Hapa-Constellations/index.html#protocol/memory) | Keep what helped, set aside what does not apply and add what the work taught you. Preserve the original. |
+| [Three sequential passes](../Hapa-Constellations/index.html#protocol/passes) | Deliver a working version, compare alternatives, then refine the strongest one for others to use. |
+| [Hapa Campfires](../Hapa-Constellations/index.html#protocol/campfires) | Keep the reasons behind decisions and open questions beside the work. |
+| [Append-only, with attribution](../Hapa-Constellations/index.html#protocol/history) | Add corrections as linked entries so readers can check who did what and why. |
+| [Hapa Cards](../Hapa-Constellations/index.html#cards) | Give a record a shared format so people and software can recognize and use it in different apps. |
+| [Modular nodes and a shared design language](../Hapa-Constellations/index.html#protocol/nodes) | Build tools that work locally, can offer services to each other and support the same job through multiple interfaces. |
 
-The seven ideas describe a philosophy. The seven Chakras group capabilities on the map. The [node standard](HAPA_NODE.md) addresses engineering requirements and evidence. There is no one-to-one mapping between these lists.
+These principles describe how people and agents work together. The seven Chakras group tools on the map. The [node standard](HAPA_NODE.md) defines separate engineering requirements.
 
 ## Read the same material as an agent
 
@@ -38,17 +38,22 @@ Use `sharpening`, `memory`, `passes`, `campfires`, `history`, `cards` or `nodes`
 
 ## Where the examples come from
 
-- The Hapa front door’s Protocol Card library supplies the verbs SHARPEN, CUT, BRANCH, TEACH, RECORD and ALIGN. The six records inform seven principles. The Campfire chapter uses the actual Worldbuilding Wiki guide. It describes the shared practice of handing off knowledge where people will need it.
-- **[Behind the lyric](../Hapa-Constellations/index.html#cards/words)** contains original lines from the atlas’s fictional West Pier conversation. The Song Card plays the chorus of the existing instrumental score, from 8 to 16 seconds, with an edge fade. The lyric appears as text. The token counts describe three particular texts on the named model. The short note preserves conditions and source turns the lyric omits.
-- The *Two Lights* illustration and the shared-service diagram are teaching examples. The reader creates no durable Card, production event, service connection or memory. The Catalog example traces one documented operation. Its use of “lantern” is illustrative.
-- The six movie buttons open existing separate recordings in the same viewer as the star map. Their application IDs and clip digests come from the current atlas. A recording demonstrates its own action.
-- [Sources and agent edition](../Hapa-Constellations/index.html#protocol/sources) lists owners and relative source paths at the revisions reviewed. A SHA-256 fingerprint identifies bytes for comparison. Source documents stay with their owners.
+- The opening preview comes from the map’s Hapa Versus recording. The memory chapter follows the documented Second Brain search and feedback process.
+- The [Sequential Pass Protocol](../Hapa-Constellations/index.html#protocol/passes) defines the three passes. The Wiki’s own `CAMPFIRE.md` is the source for the four headings in the Campfire example.
+- The history example links two revisions of the map renderer. The first introduced illustrated journeys. The second kept the same player when switching between a Card and the full detail view. The source notes include both Git revisions and file fingerprints.
+- The illustrated RECORD Card uses the existing library entry, rule and artwork. Its source link gives the full name, identifier and Second Brain reference. Song Cards are explained as a design for carrying a lesson in music and words. The guide includes no reconstructed dialogue or invented lyrics.
+- Catalog documents one Card search with three ways to use it. The diagram follows the Universal Hapa Card Plane documentation for how Overwind distributes revisions.
+- The six film buttons open existing recordings. Each illustrates the action described in its caption. The source notes distinguish the recorded examples from the design goals.
 
 ## Update this reading
 
-Edit `tools/journeys/primer.json` for the prose and citations, `primer.js` for the layout and interactions and `primer.css` for the visual treatment. Keep the two entry points, sequence and stable IDs. Make the core explanation readable before opening anything. Use the source note for technical qualifications. Review the rendered example alongside its explanation.
+Start with [the shared text](../tools/journeys/primer.json). Assume a reader can land on any chapter without having seen the map. Define each unfamiliar word where it first matters. The opening `lead` states what the practice asks someone to do. The `why` paragraph names the alternative and the practical consequence. The `how` heading introduces the mechanism. Give every example a source, a purpose and the context needed to interpret the result. Avoid invented conversations, unlabeled hypotheticals and claims that a design works everywhere.
 
-Three 576-pixel display previews come from the existing Protocol Card illustrations for SHARPEN, RECORD and ALIGN. Keep the original PNGs with the Hapa front door. The `art` fields identify original and display digests. The previews are proportional JPEG encodings made with FFmpeg 8.1.1, Lanczos scale, quality 2 and 4:4:4 chroma. Changes to the source text or drawings require a matching reference update. The West Pier art is inline SVG. The reader uses the existing score and movie files.
+The current JSON schema is `hapa.constellations.primer/2`. It contains `lead`, `why`, `how` and the project sources for each chapter. The three pass definitions are in `stages`. The previous dialogue example has been retired from this reading. The separate story studies remain accessible through the map.
+
+Use `primer.js` for the layout and interactions and `primer.css` for the visual treatment. Preserve the chapter IDs, order and direct links. On narrow and wide screens, read the opening before looking at any illustration. A newcomer should already be able to say what changes and why. The browser checks verify placement and parity. Editorial judgement is still needed to tell whether the explanation works.
+
+Three 576-pixel display previews come from the existing Protocol Card illustrations for SHARPEN, RECORD and ALIGN. Keep the original PNGs with the Hapa front door. The `art` fields identify original and display digests. The previews are proportional JPEG encodings made with FFmpeg 8.1.1, Lanczos scale, quality 2 and 4:4:4 chroma. Changes to the source text or drawings require a matching reference update. The reader reuses existing movie files. An older bookmark ending in `#cards/words` now opens the Card definition.
 
 When an example changes, check the actual new cut, title, owner, evidence and result before updating the matching `footage` entry. A stale digest causes the page to link to the app rather than present mismatched footage. Chapter source references must resolve, and the visitor text and JSON must agree. Keep both deliverables together through the existing `journeys.render` and `journeys.guide` steps. The owner installation and restoration procedure remains in the project handoff.
 
@@ -61,4 +66,4 @@ python3 -B tools/atlas.py check
 node tools/check-protocol.cjs .
 ```
 
-The last command uses a locally available Chromium and `playwright-core`. It checks the same HTML that people open, including keyboard operation, chapter jumps, a muted eight-second excerpt, clips, JSON downloads and reduced motion. Set `CHROME_BIN` and `NODE_PATH` if needed. No browser automation runs inside the shipped app.
+The last command uses a locally available Chromium and `playwright-core`. It checks the same HTML that people open, including keyboard operation, chapter jumps, the RECORD source link, reading order, clips, JSON downloads and reduced motion. Set `CHROME_BIN` and `NODE_PATH` if needed. No browser automation runs inside the shipped app.

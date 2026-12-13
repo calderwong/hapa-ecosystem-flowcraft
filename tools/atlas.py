@@ -584,8 +584,6 @@ def chapter_edition(book, chapter):
     clips = c["figure"].get("movies", []) + [s[0] for s in c.get("showcases", [])]
     for name, keys in (("sources", c["sources"]), ("protocolCards", c["cards"]), ("footage", clips)):
         result[name] = {k: book[name][k] for k in keys}
-    if chapter not in ("memory", "history", "cards"):
-        result.pop("westPier")
     return result
 
 
