@@ -1,6 +1,6 @@
 """Offline, invented identity fixtures for the visible node layer."""
 import unittest
-from map_view import layers
+from map_view import layers, link_owner_actions
 
 def fixture(*names):
     data=dict(rows=[],repos={},records={},boards={})
@@ -18,6 +18,29 @@ def fixture(*names):
     return data,policy,labels
 
 class TestMap(unittest.TestCase):
+    def test_role_action_has_one_owner_and_keeps_prior_tour(self):
+        by={'reader':dict(layer='capability',clips=['tour']),
+            'review':dict(layer='role',clips=['verify'])}
+        rows={'review':dict(proofOwner='reader',demoStatus='verified',
+                             selected=dict(key='verify',digest='bytes')),
+              'reader':dict(eligibility='excluded',demoStatus='illustration_only')}
+        clips={'verify':dict(digest='bytes',appId='review')}
+        link_owner_actions(by,rows,clips)
+        self.assertEqual(by['reader']['primaryAction'],'verify')
+        self.assertEqual(by['review']['actionOwner'],'reader')
+        self.assertEqual(by['reader']['clips'],['tour'])
+        self.assertEqual(clips['verify']['appId'],'review')
+        with self.assertRaises(ValueError):
+            link_owner_actions(by,rows,clips)
+        del by['reader']['primaryAction']
+        clips['verify']['digest']='different'
+        with self.assertRaises(ValueError):
+            link_owner_actions(by,rows,clips)
+        clips['verify']['digest']='bytes'
+        rows['reader']['eligibility']='eligible'
+        with self.assertRaises(ValueError):
+            link_owner_actions(by,rows,clips)
+
     def test_duplicate_name(self):
         with self.assertRaises(ValueError):
             layers(*fixture(('Tool','registered','1'),('Hapa Tool','registered','2')))

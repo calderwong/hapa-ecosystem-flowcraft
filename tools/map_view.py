@@ -144,12 +144,45 @@ def balance(sky,roster,decisions):
         filtered['original' if d['legacy'] else 'additional'][r['eligibility']]+=1
     active=[r.get('proofOwner') or r['nodeId'] for r in roster['rows'] if r['eligibility']=='eligible']
     check(len(set(active))==len(active) and set(active)<={n['id'] for n in sky['nodes']},'unbound or duplicate film owner')
+    # Count apps after resolving role-owned receipts. A viewer's old tour and its
+    # source-review action are two records but occupy only one place in the map.
+    native={r['nodeId']:r for r in roster['rows']}
+    actions={r.get('proofOwner') or r['nodeId']:r for r in roster['rows'] if r['eligibility']=='eligible'}
+    counts=dict(action=0,pending=0,card=0,deferred=0)
+    for node in sky['nodes']:
+        uid=node['id']
+        if uid in actions:
+            state='action' if actions[uid]['demoStatus']=='verified' else 'pending'
+        else:
+            state='deferred' if native[uid]['eligibility']=='deferred' else 'card'
+        node['demoCoverage']=state
+        counts[state]+=1
+    check(counts['action']==status['verified'] and sum(counts.values())==len(sky['nodes']),'node coverage')
     roster['counts']=dict(all=len(decisions),current=status,scope=scope,**filtered)
     check(len(sky['nodes'])==layer['capability'] and len(sky['annotations'])==layer['role']
           and len(sky['inventory'])+layer['capability']+layer['role']==len(decisions),'layer totals')
     sky['coverage']=dict(verifiedUniqueNodesShown=layer['capability'],annotations=layer['role'],
                          reviewInventory=len(sky['inventory']),flagged=layer['hold'],legacy=legacy,added=added,
-                         dispositions=layer,filming=roster['counts'])
+                         dispositions=layer,filming=roster['counts'],nodeDemos=counts)
+
+def link_owner_actions(by,rs,clips):
+    """Route a role's verified action to its app, retaining both quest receipts."""
+    for source,r in rs.items():
+        owner=r.get('proofOwner')
+        if not owner or r['demoStatus']!='verified':
+            continue
+        role,app=by[source],by.get(owner)
+        check(role['layer']=='role' and app and app['layer']=='capability' and
+              rs[owner]['eligibility']!='eligible' and not app.get('primaryAction'),
+              'ambiguous demo owner '+source)
+        sel=r['selected']
+        key=sel['key']
+        check(role.get('clips')==[key] and clips[key]['appId']==source and
+              clips[key]['digest']==sel['digest'],'incorrect role proof '+source)
+        check(not app.get('clips') or (len(app['clips'])==1 and
+              rs[owner]['demoStatus']=='illustration_only'),'would cover another action '+owner)
+        app.update(primaryAction=key,actionFrom=source)
+        role.update(actionOwner=owner)
 
 def render(h,meta):
     sky=meta['sky']
@@ -158,6 +191,7 @@ def render(h,meta):
     a=c['annotations']
     i=c['reviewInventory']
     f=c['filming']
+    demos=c['nodeDemos']
     # Reuse the original editorial renderer with the full source index for receipts.
     allrows=sky['nodes']+sky['annotations']+sky['inventory']
     legacy=c['legacy']
@@ -169,6 +203,20 @@ def render(h,meta):
     patch('starById=new Map(allStars.map(n=>[n.id,n])),getStar=id=>starById.get(id)',
         """allRecords=[...allStars,...field.annotations,...field.inventory],starById=new Map(allRecords.map(n=>[n.id,n])),canonical=id=>Object.hasOwn(field.redirects,id)?field.redirects[id]:id,getStar=id=>starById.get(canonical(id))""")
     patch('const reelOrder=field.nodes.flatMap','const reelOrder=allRecords.flatMap')
+    # The player indexes each physical clip once. Change only the card presentation.
+    patch('const reelOrder=allRecords.flatMap(n=>n.clips||[]);',"""const reelOrder=allRecords.flatMap(n=>n.clips||[]);
+for(const n of allRecords){
+ if(n.primaryAction){n.priorTour=n.clips?.[0];n.clips=[n.primaryAction];n.filmStatus='verified'}
+ if(n.actionOwner)n.clips=[];
+}""")
+    patch('getStar(info?.appId||id)','getStar(getStar(info?.appId)?.actionOwner||info?.appId||id)')
+    patch("deckData[k].appId!==n.id?'Related clip", "deckData[k].appId!==n.id&&k!==n.primaryAction?'Related clip")
+    patch('return fieldset+(clips?',"""const owner=getStar(n.actionOwner),origin=getStar(n.actionFrom);
+ const destination=owner? `<a class="jump" href="${owner.href}">Watch in ${esc(owner.name)} ↗</a>` :
+    origin? `<a class="jump" href="${origin.href}">How ${esc(origin.name)} works ↗</a>` : '';
+ const tour=n.priorTour?`<details class="ioLine"><summary>Earlier browsing tour</summary>
+   <button class="strip" data-show="${n.priorTour}" data-for="${n.id}">▶ ${esc(deckData[n.priorTour].name)}</button></details>`:'';
+ return destination+fieldset+tour+(clips?""")
     patch('Recorded ${esc(info.capture.capturedAt.slice(0,10))}',
           """${typeof info.capture.capturedAt==='string' && info.capture.capturedAt.length>=10 ? 'Recorded '+esc(info.capture.capturedAt.slice(0,10)) : 'Recording date unavailable'}""")
     patch('function constellation(c){',"""const roleGem='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 30 16 16 30 2 16Z" stroke="#f4cc89" stroke-width="2.4" fill="#122035"/><circle cx="16" cy="16" r="3" fill="#f4cc89"/></svg>';
@@ -198,12 +246,17 @@ function constellation(c){""")
     patch('Review unresolved records ↗','Review inventory ↗')
     patch('../exceptions.json','#index/inventory')
     patch('<h2>What would you like to do?</h2>',f"""<div role="navigation" class="skyLegend" aria-label="Directory layers"><a href="#index/nodes">✧ {n} verified unique nodes shown</a><a href="#index/roles">◇ {a} role annotations</a><a href="#index/inventory">{i} inventory records</a><a href="#index/hold">{c['flagged']} awaiting review</a></div>
-<p>Filming covers {f['scope']['eligible']} targets, one per distinct owner. {f['current']['verified']} have action demos. {c["illustrationClips"]} tours and {c["relatedClips"]} related clips are preserved separately. Of the other records, {f['scope']['deferred']} await evidence and {f['scope']['excluded']} are excluded. Wrapper interfaces, repeated entries and recordings never add a node.</p>
+<p>Watch a tool change something on screen. <a class="jump" href="#index/action">{demos['action']} action demos ↗</a> ·
+<a class="jump" href="#index/card">{demos['card']} cards without an action demo</a> ·
+<a class="jump" href="#index/deferred">{demos['deferred']} waiting for evidence</a>{' · '+str(demos['pending'])+' in production' if demos['pending'] else ''}.
+The player also keeps {c["illustrationClips"]} tours and {c["relatedClips"]} related clips. These extras never count as action demos.</p>
 <h2>What would you like to do?</h2>""")
     start=raw.index('<select id="vis"')
     end=raw.index('</select>',start)
     choices=[('all',f'Nodes · {n}'),('roles',f'Roles · {a}'),('inventory',f'Inventory · {i}'),
-        ('film','With a clip in this atlas'),('demo','Nodes with demos'),('public','Public repository'),('private','Private repository'),('other','No linked repository')]
+        ('action',f"Action demos · {demos['action']}"),('card',f"Cards without an action demo · {demos['card']}"),
+        ('deferred',f"Waiting for evidence · {demos['deferred']}"),
+        ('film','With a clip in this atlas'),('demo','Apps with a demo link'),('public','Public repository'),('private','Private repository'),('other','No linked repository')]
     choices.extend((k,title+' · '+str(c['dispositions'][k])) for k,title in
         [('hold','Awaiting review'),('alias','Aliases'),('child','Dependent records'),('reference','References'),('workstream','Workstreams'),('evidence','Other evidence')]
         if k in c['dispositions'])
@@ -211,8 +264,8 @@ function constellation(c){""")
     raw=raw[:start]+'<select id="vis" aria-label="Map layer or source">'+''.join(f'<option value="{k}">{text}</option>' for k,text in choices)+raw[end:]
     patch('const result=allStars.filter(n=>',"""const subset=f==='roles'?field.annotations:f==='inventory'?field.inventory:f==='film'?allRecords:f==='evidence'?field.inventory.filter(n=>n.layer==='inventory'):['alias','child','reference','workstream','hold'].includes(f)?field.inventory.filter(n=>n.layer===f):allStars;
  const result=subset.filter(n=>""")
-    patch("f==='all'||n.kind===f","f==='all'||(subset!==allStars&&f!=='film')||n.kind===f")
-    patch("$('#query').oninput=", """if(!restore&&['nodes','roles','inventory','hold'].includes(a)){
+    patch("f==='all'||n.kind===f","f==='all'||(subset!==allStars&&f!=='film')||n.demoCoverage===f||n.kind===f")
+    patch("$('#query').oninput=", """if(!restore&&['nodes','roles','inventory','hold','action','card','deferred'].includes(a)){
      $('#query').value='';$('#centerSelect').value='all';$('#vis').value=a==='nodes'?'all':a;
    }
    $('#query').oninput=""")
@@ -291,6 +344,11 @@ def film_list(h,sky,rows,films,by,roster):
                 item=item[:item.index('<h3>')]+'<h3>'+escape(node['name'])+'</h3><h4>'+escape(clip['name'])+'</h4><p>'+escape(clip['description'])+'</p>'+item[end:]
                 item=re.sub(r'<details><summary>[^<]*</summary>.*?<code>film-[^<]*</code></details>','',item,count=1,flags=re.S)
             item=item.replace('Open the card ↗','Watch the action ↗')
+            if node.get('actionOwner'):
+                app=by[node['actionOwner']]
+                item=item.replace('index.html#star/'+node['id']+'"','index.html#star/'+app['id']+'"')
+                item=item.replace('<h3>'+escape(node['name'])+'</h3>',
+                                  '<h3>'+escape(app['name'])+' · '+escape(node['name'])+'</h3>')
         if status in ('evidence_needed','out_of_video_scope','illustration_only') and not r.get('selected'):
             return item.split('</h3>',1)[0]+'</h3><p>'+escape(r['reason'])+'</p><p>'+escape(r['nextAction'])+'</p><a href="Hapa-Constellations/index.html#star/'+r['nodeId']+'">Inspect record ↗</a></article>'
         return item
@@ -431,6 +489,7 @@ def build(root,edition):
             clip['classification']=r['demoStatus']
             if r['demoStatus']!='verified':
                 clip['kind']=('Illustration only' if r['demoStatus']=='illustration_only' else 'Related proof')+' · '+clip['kind']
+    link_owner_actions(by,rs,sky['clips'])
     sky['coverage']['retainedClips']=len(chosen)
     sky['coverage']['illustrationClips']=sum(bool(r['selected']) and r['demoStatus']=='illustration_only' for r in rs.values())
     sky['coverage']['relatedClips']=sum(bool(r['selected']) and r['demoStatus']=='related_proof' for r in rs.values())
