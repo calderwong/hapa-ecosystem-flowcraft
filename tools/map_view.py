@@ -270,6 +270,13 @@ def film_list(h,sky,rows,films,by,roster):
         item=re.sub('data-stage="[^"]+"',attr,item,1)
         item=re.sub('<em>.*?</em>',lambda _: '<em>'+labels[status]+'</em>',item,count=1)
         node=by[r['nodeId']]
+        if status in ('open','reserved','staged_review_pending') and r.get('priorAction') and r.get('action'):
+            # Propagate the editor's revised brief to both the card and its recording directions.
+            # The original stays on the board and in the revision history.
+            current='<p>'+escape(r['action'])+'</p><details><summary>What to verify</summary><p>'+escape(r['reason'])+'</p><p>'+escape(r['nextAction'])+'</p><code>'+escape(r['filmId'])+'</code></details>'
+            item,n=re.subn(r'(<h3>.*?</h3>).*?<details>.*?<code>film-[^<]*</code></details>',
+                           lambda found: found[1]+current,item,count=1,flags=re.S)
+            check(n==1,'missing updated brief slot '+r['filmId'])
         if status in ('illustration_only','related_proof') and r.get('selected'):
             item=item.replace('</h3>','</h3><p>'+escape(r['reason'])+'</p>',1)
             item=item.replace('Verified clip',labels[status]).replace('Watch clip','Watch example')
