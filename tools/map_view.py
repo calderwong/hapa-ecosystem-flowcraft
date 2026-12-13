@@ -10,6 +10,7 @@ from html import escape
 from pathlib import Path
 import identity
 import projection
+import journeys
 
 def check(condition, message):
     if not condition:
@@ -300,7 +301,8 @@ The player also keeps {c["illustrationClips"]} tours and {c["relatedClips"]} rel
 .orrery .speck[data-role]:focus-visible{outline:2px solid #fff;border-radius:6px;outline-offset:3px}
 .stories .sourceHint{font-size:14px;color:#ffdc9d;line-height:1.5}.directory .skyLegend{display:flex;grid-template-columns:none}
 </style></head>""")
-    return re.sub(r'(<script id="atlas-data" type="application/json">).*?</script>',lambda m:m[1]+projection.serialize(meta)+'</script>',raw,count=1,flags=re.S)
+    page=re.sub(r'(<script id="atlas-data" type="application/json">).*?</script>',lambda m:m[1]+projection.serialize(meta)+'</script>',raw,count=1,flags=re.S)
+    return journeys.render(page)
 
 def film_list(h,sky,rows,films,by,roster):
     # Pair every historic route, filter out inactive targets by default.
@@ -509,7 +511,7 @@ def build(root,edition):
     guide=(baseline/BASE/'README.md').read_text().replace('Each of the 179 stars includes','Each node includes')
     guide=guide.replace('Each card and the demo gallery show one selected clip per filmed node.', 'Action demos, UI tours and supporting examples are labeled separately. Only one action demo per verified owner counts.')
     guide=guide.replace('## A first visit',summary+'\n\nGold diamonds explain roles. Select a role, such as [Hapa Cards](index.html#star/role-cards), to follow its connections. The [inventory](index.html#index/inventory) preserves evidence and earlier names. The original board cohort and repository counts below are historical.\n\n## A first visit')
-    save(dest/'README.md',guide)
+    save(dest/'README.md',journeys.guide(guide))
     lines=['# Hapa directory',summary,'[Map](index.html#sky) · [Evidence](index.html#index/inventory)']
     for name,items in [('Verified nodes',sky['nodes']),('Role annotations',sky['annotations']),('Other records',sky['inventory'])]:
         lines.append('## '+name)
