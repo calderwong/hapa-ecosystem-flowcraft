@@ -117,6 +117,52 @@ class Story(unittest.TestCase):
         new['nodes'].append(dict(star,id='duplicate-source'))
         self.assertIn('ambiguous',{r['reason'] for r in o.binding(new,self.packet)['unmatched']})
 
+    def test_live_versions_are_separate_from_cached_and_deployed(self):
+        anchor=self.index['source']['revision']
+        args=SimpleNamespace(source='sample',github=False,pages=False)
+        local=dict(head=anchor,main=anchor,cachedMain=anchor,clean=True)
+        with patch.object(o,'owner_checkout',return_value='sample'), \
+             patch.object(o,'local_versions',return_value=local), \
+             patch.object(o,'published_main',return_value=anchor) as api, \
+             patch.object(o,'capture',return_value=self.packet), \
+             patch.object(o,'published_pages',return_value={'verified':False}) as pages:
+            self.assertIsNone(o.compare(self.base,args)['sourceAgreement'])
+            api.assert_not_called()
+            args.pages=True
+            api.return_value='c'*40
+            self.assertFalse(o.compare(self.base,args)['sourceAgreement'])
+            api.return_value=anchor
+            local['clean']=False
+            self.assertFalse(o.compare(self.base,args)['sourceAgreement'])
+            pages.assert_not_called()
+            local['clean']=True
+            verified=o.compare(self.base,args)
+            self.assertTrue(verified['sourceAgreement'])
+            self.assertFalse(verified['pages']['verified'])
+            api.side_effect=TimeoutError()
+            self.assertIsNone(o.compare(self.base,args)['mapMatchesGitHub'])
+            pages.assert_called_once()
+
+    def test_public_comparison_checks_bytes_and_partial_evidence(self):
+        fixture={'files':{'index.html':{'sha256':o.sha(b'first'),'bytes':5},
+                          'next.json':{'sha256':o.sha(b'next'),'bytes':4},
+                          'demo.mp4':{'bytes':350}}}
+        with patch.object(o,'public_read',side_effect=[b'first',b'next']) as get:
+            result=o.published_pages(fixture,10)
+            self.assertTrue(result['verified'])
+            self.assertEqual(get.call_count,2)
+        with patch.object(o,'public_read',side_effect=[b'first',b'else']):
+            result=o.published_pages(fixture,10)
+            self.assertFalse(result['verified'])
+            self.assertEqual(result['different'],['next.json'])
+        with patch.object(o,'public_read',side_effect=[b'first',OSError()]):
+            result=o.published_pages(fixture,10)
+            self.assertIsNone(result['verified'])
+            self.assertEqual(result['matched'],1)
+        with patch.object(o,'public_read',return_value=o.encode({'id':1})):
+            with self.assertRaisesRegex(ValueError,'unexpected public repository'):
+                o.published_main(10)
+
     def test_pre_reader_restore_preserves_staging_and_foreign_files(self):
         """Use an isolated, already reviewed edit to test only the install switch."""
         import install_map as installer

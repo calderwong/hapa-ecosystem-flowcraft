@@ -1,7 +1,7 @@
-"""Offline contributor commands for the checked-in Constellations application.
+"""Contributor commands for the checked-in Constellations application.
 
-No discovery, capture, board writes, network or background work.
-Only refresh-origin reads Git metadata, in a specified local published checkout.
+Offline by default. Only compare-origin with --github or --pages reads the public source.
+No discovery, recording, board writes or background work. Git checks use the supplied checkout.
 A single edition can be previewed without installing it. A reviewed change is
 applied only to the checkout containing this file, never the owner's live app.
 """
@@ -643,6 +643,8 @@ def execute(args):
     s = read_edition(ROOT,updating=args.command=="refresh-origin")
     d = s["data"]
     info = dict(owner=OWNER,base=s["pin"],counts=report(d),linkedFiles=s["linked"])
+    if args.command == "compare-origin":
+        return origins.compare(s,args)
     if args.command == "origins":
         return origins.result(args,s,journeys.primer())
     if args.command == "refresh-origin":
@@ -701,6 +703,10 @@ def main():
     query.add_argument('--pointer',default='',help='JSON pointer within a document')
     query.add_argument('--offset',type=int,default=0)
     query.add_argument('--limit',type=int)
+    compare=subs.add_parser('compare-origin',help='Check pinned, local and optionally public résumé revisions without syncing')
+    compare.add_argument('--source',type=Path,help='local Living Résumé checkout')
+    compare.add_argument('--github',action='store_true',help='read the public GitHub repository ID and main commit')
+    compare.add_argument('--pages',action='store_true',help='also compare deployed text to a clean matching checkout')
     update=subs.add_parser('refresh-origin',help='Compare a local, clean Living Résumé at a published pin')
     update.add_argument('--source',type=Path,required=True)
     update.add_argument('--revision',required=True)

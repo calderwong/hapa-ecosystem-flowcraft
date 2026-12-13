@@ -38,6 +38,7 @@ For any adoption claim, use the [conformance guide](standards/base-hapa-node/0.1
 | --- | --- | --- | --- |
 | Find a tool or concept | `#sky`, `#star/ID`, `#index/roles` | `tools/atlas.py show ID` reads the snapshot | Local read. Check the canonical ID and role before interpreting it. |
 | Read the work behind Hapa | `#origins`, `#origins/proof` and `#origins/agents` | `window.hapaOrigins` and `tools/atlas.py origins` | Dated public source records and a private combined edition. Check document, pointer, revision and claim scope. |
+| Check public and local revisions | Source dates and history links on the agent page | `tools/atlas.py compare-origin` | Local by default. `--github` reads the public main commit. `--pages` compares deployed text against its verified checkout. No uploads or branch changes. |
 | Refresh the reading edition | Review the generated preview | `tools/atlas.py refresh-origin` | Compares a clean published checkout and the source index. Apply requires a matching reviewed digest. |
 | Follow a journey | `#cluster/7`, `#intro`, `#loop` | `window.hapaJourney` in the local page | Presentation only. Check return to sky and muted replay. |
 | Propose or update a Card | Inspect the separate preview | `plan`, `preview`, `apply` | Local filesystem and contributor branch. Exact edition, content checks and human review are separate. |

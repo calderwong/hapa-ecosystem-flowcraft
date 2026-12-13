@@ -1,11 +1,15 @@
 """Import the complete published Living Résumé reading edition into Constellations.
 
-The only Git operation is local readback of a previously verified published tree.
+Git reads stay local. Only compare-origin with --github or --pages contacts the public source.
 No code from that tree runs. The site and its deliberately dated documents remain
 separate from the atlas identity graph. Paths and JSON pointers always name the
 source, including where a personal snapshot differs from the current directory.
 """
 import base64
+import http.client
+from contextlib import closing
+from datetime import datetime, timezone
+import time
 import collections
 import io
 import gzip
@@ -130,12 +134,143 @@ class Reading(HTMLParser):
             self.flush()
 
 
-def capture(checkout, revision):
-    root = Path(checkout).expanduser().resolve(strict=True)
-    require(re.fullmatch('[0-9a-f]{40}',revision),'use a full published commit')
+def owner_checkout(checkout):
+    root=Path(checkout).expanduser().resolve(strict=True)
     require(Path(git(root,'rev-parse','--show-toplevel').decode().strip()).resolve()==root,'use the checkout root')
-    remote = git(root,'remote','get-url','origin').decode().strip().removesuffix('.git')
-    require(remote.lower() in (GIT.lower(),'git@github.com:'+REPO),'unexpected résumé owner')
+    remote=git(root,'remote','get-url','origin').decode().strip().removesuffix('.git').lower()
+    require(remote in (GIT.lower(),'git@github.com:'+REPO),'unexpected résumé owner')
+    return root
+
+
+def local_versions(root):
+    def revision(ref):
+        # There may be no local main or cached remote, even in a valid checkout.
+        value=git(root,'for-each-ref','--format=%(objectname)',ref).decode().strip()
+        return value if re.fullmatch('[0-9a-f]{40}',value) else None
+    return dict(head=git(root,'rev-parse','HEAD').decode().strip(),
+                main=revision('refs/heads/main'),cachedMain=revision('refs/remotes/origin/main'),
+                clean=not git(root,'status','--porcelain','--untracked-files=normal'))
+
+
+def public_read(connection,path,limit,deadline):
+    """Fixed public host, no redirects, credentials, local payloads or automatic retries."""
+    def bound():
+        remaining=deadline-time.monotonic()
+        require(remaining>0,'public check time limit')
+        return min(12,remaining)
+    connection.timeout=bound()
+    if connection.sock is not None:
+        connection.sock.settimeout(connection.timeout)
+    connection.request('GET',path,headers={'User-Agent':'Hapa-Constellations/1',
+                       'Accept-Encoding':'identity','Cache-Control':'no-cache'})
+    with connection.getresponse() as r:
+        expected=r.length
+        require(r.status==200,'HTTP '+str(r.status))
+        require(r.length is None or r.length<=limit,'oversize public response')
+        chunks=[]
+        count=0
+        while True:
+            timeout=bound()
+            if connection.sock is not None:
+                connection.sock.settimeout(timeout)
+            block=r.read1(min(65536,limit-count+1))
+            if not block:
+                break
+            count+=len(block)
+            require(count<=limit,'oversize public response')
+            chunks.append(block)
+        require(expected is None or count==expected,'incomplete public response')
+        return b''.join(chunks)
+
+
+def published_main(deadline):
+    # The two URLs depend only on the public repository, never a local pin or path.
+    with closing(http.client.HTTPSConnection('api.github.com',timeout=12)) as conn:
+        base='/repos/'+REPO
+        owner=parse(public_read(conn,base,128*1024,deadline))
+        require(owner['id']==SOURCE_ID and owner['full_name'].lower()==REPO and
+                owner['private'] is False and owner['default_branch']=='main','unexpected public repository')
+        ref=parse(public_read(conn,base+'/git/ref/heads/main',16*1024,deadline))
+        require(ref['ref']=='refs/heads/main' and ref['object']['type']=='commit' and
+                re.fullmatch('[a-f0-9]{40}',ref['object']['sha']),'unexpected GitHub ref')
+        return ref['object']['sha']
+
+
+def published_pages(packet,deadline):
+    # Only call this with the clean tree already proven to match public main.
+    site=urlsplit(SITE)
+    members={name:item for name,item in packet['files'].items() if 'sha256' in item}
+    result=dict(verified=None,expected=len(members),matched=0,different=[])
+    with closing(http.client.HTTPSConnection(site.hostname,timeout=12)) as conn:
+        for name,item in members.items():
+            try:
+                b=public_read(conn,site.path+quote(name),item['bytes']+64*1024,deadline)
+            except (ValueError,OSError,http.client.HTTPException) as err:
+                result.update(stoppedAt=name,reason=str(err) if isinstance(err,ValueError) else type(err).__name__)
+                break
+            if sha(b)==item['sha256']:
+                result['matched']+=1
+            else:
+                result['different'].append(name)
+        else:
+            result['verified']=result['matched']==result['expected']
+    if result['different']:
+        result['verified']=False
+    return result
+
+
+def compare(s,args):
+    """Read-only. Unknown remote or deployment evidence never becomes a match."""
+    require(args.source or args.github or args.pages,'supply --source or --github')
+    require(not args.pages or args.source,'--pages needs a clean published checkout via --source')
+    anchor=s['data']['origins']['source']['revision']
+    root=owner_checkout(args.source) if args.source else None
+    local=local_versions(root) if root else None
+    result=dict(mapResume=anchor,mapBase=s['pin'],checkout=local,githubMain=None,
+                observedAt=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                pages={'verified':None},mapMatchesGitHub=None,sourceAgreement=None,
+                next='Request --github for the public main commit. Cached origin/main is not a live check.')
+    if not (args.github or args.pages):
+        return result
+    deadline=time.monotonic()+75
+    try:
+        live=published_main(deadline)
+    except (ValueError,KeyError,OSError,http.client.HTTPException,TypeError,AttributeError) as err:
+        result.update(githubUnavailable=str(err) if isinstance(err,ValueError) else type(err).__name__,
+                      next='Verify access to the public repository and its main branch. Keep the last checked edition.')
+        return result
+    result.update(githubMain=live,mapMatchesGitHub=live==anchor)
+    if not local:
+        result['next']='Use --source with --pages to check the local résumé and its deployed text.'
+        return result
+    ready=local['clean'] and all(local[key]==live for key in ('head','main','cachedMain'))
+    result['sourceAgreement']=ready and anchor==live
+    if not local['clean']:
+        result['next']='Preserve and review local edits before reconciling with GitHub.'
+    elif not ready:
+        result['next']='Refresh the tracked refs on the owner lane, compare both tips, preserve unique work and reconcile on a named branch.'
+    elif not args.pages:
+        result['next']='Compare deployed text with --pages before importing a changed source.'
+    else:
+        try:
+            candidate=capture(root,live)
+        except (ValueError,KeyError,OSError,TypeError,subprocess.TimeoutExpired) as err:
+            result['pages']['reason']=str(err) if isinstance(err,ValueError) else type(err).__name__
+            result['next']='Resolve the source capture check before comparing deployed records.'
+            return result
+        result['pages']=published_pages(candidate,deadline)
+        if result['pages']['verified'] is not True:
+            result['next']='Check the deployment of this exact commit and the listed differences before refreshing.'
+        elif anchor!=live:
+            result['next']='Preview refresh-origin using githubMain as --revision, then review the changed links.'
+        else:
+            result['next']='The map, checkout and GitHub agree on the résumé revision. All deployed text matched. Keep the current edition.'
+    return result
+
+
+def capture(checkout, revision):
+    require(re.fullmatch('[0-9a-f]{40}',revision),'use a full published commit')
+    root=owner_checkout(checkout)
     for ref in ('HEAD','refs/remotes/origin/main'):
         require(git(root,'rev-parse',ref).decode().strip()==revision,'stale or unmerged Living Résumé '+ref)
     require(not git(root,'status','--porcelain','--untracked-files=normal'),'use a clean résumé checkout')

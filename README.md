@@ -39,7 +39,7 @@ The atlas contains a dated selection of examples. A star identifies a tool. A go
 | Pick up an assigned task | [Agents](AGENTS.md) · [Editorial board](docs/BOARD.md) |
 | See which Hapa requirements this edition covers | [Protocol review and recovery](docs/HAPA_NODE.md) · [Draft standard](docs/standards/base-hapa-node/0.1.0-draft.1/STANDARD.md) |
 
-From this checkout with Python 3.9 or newer, run `python3 -B tools/atlas.py check`. Try `python3 -B tools/atlas.py preview docs/examples/first-contribution.json`. Open the returned `data.open` path to explore the practice Cards without changing the original. The CLI works offline.
+From this checkout with Python 3.9 or newer, run `python3 -B tools/atlas.py check`. Try `python3 -B tools/atlas.py preview docs/examples/first-contribution.json`. Open the returned `data.open` path to explore the practice Cards without changing the original. The editor works offline. For an optional live comparison of the bundled résumé with public GitHub, run `python3 -B tools/atlas.py compare-origin --github`. [Check the local checkout and deployed files too](docs/ORIGINS.md#refresh-either-source).
 
 ## Flowcraft ownership charts
 
