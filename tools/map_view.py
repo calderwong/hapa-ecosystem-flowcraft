@@ -169,6 +169,8 @@ def render(h,meta):
     patch('starById=new Map(allStars.map(n=>[n.id,n])),getStar=id=>starById.get(id)',
         """allRecords=[...allStars,...field.annotations,...field.inventory],starById=new Map(allRecords.map(n=>[n.id,n])),canonical=id=>Object.hasOwn(field.redirects,id)?field.redirects[id]:id,getStar=id=>starById.get(canonical(id))""")
     patch('const reelOrder=field.nodes.flatMap','const reelOrder=allRecords.flatMap')
+    patch('Recorded ${esc(info.capture.capturedAt.slice(0,10))}',
+          """${typeof info.capture.capturedAt==='string' && info.capture.capturedAt.length>=10 ? 'Recorded '+esc(info.capture.capturedAt.slice(0,10)) : 'Recording date unavailable'}""")
     patch('function constellation(c){',"""const roleGem='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 30 16 16 30 2 16Z" stroke="#f4cc89" stroke-width="2.4" fill="#122035"/><circle cx="16" cy="16" r="3" fill="#f4cc89"/></svg>';
 function constellation(c){""")
     patch('let a=region(c),feature=',"let a=region(c).concat(field.annotations.filter(n=>n.center===c)),feature=")
