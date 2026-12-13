@@ -9,6 +9,10 @@ Gold diamonds explain roles. Select a role, such as [Hapa Cards](index.html#star
 
 ## Seven Chakra journeys
 
+**New to Hapa?** [Hapa Protocol](index.html#protocol) explains seven ideas behind the work. [Hapa Cards](index.html#cards) shows how a person and an AI agent can use the same Card. The illustrated *Two Lights* Card plays eight seconds of the West Pier instrumental. [Behind the lyric](index.html#cards/words) pairs the original fictional exchange with the lyric and a short note for an AI.
+
+The [reading edition](#hapa-protocol-and-hapa-cards) is below. In the app, **Sources** offers the entire guide as JSON. Each **For agents & sources** section also offers its own chapter.
+
 Open the [star map](index.html#sky). Choose a Chakra name or the flower beside it. Its stars light up, the camera follows the light and a Tarot Card opens. **Star map** takes you back. **Replay** repeats the entrance.
 
 While you explore, light rises through the seven flowers and flows out to the stars. The stars stay in place. Select **Motion on** below the map to switch to a still view.
@@ -32,6 +36,270 @@ Click the Card to enlarge its loop or read an illustrated example. **Explore** o
 [An introduction to Hapa](index.html#intro) visits seven Chakras through fourteen selected Cards in 3 minutes 15 seconds. Play it from the title page or select **Play all seven** inside a Chakra. Turn on **Fiddle Wobble** to hear the original soundtrack. Select a Chakra along the timeline to jump to that chapter. Pause or use the timeline to revisit a moment. The film finishes on the interactive map.
 
 The examples come from different tools. The animated connections explain ideas. They do not show a single live session passing data from app to app.
+
+## Hapa Protocol and Hapa Cards
+
+These seven ideas come from CJ’s brief for Constellations, December 2026. The examples draw on Hapa’s own Protocol Cards, guides, software and recordings.
+
+[Hapa Protocol](index.html#protocol) · [Hapa Cards](index.html#cards) · [Sources and JSON for agents](index.html#protocol/sources)
+
+**What should survive the end of a conversation?**
+
+A teammate signs off. An AI agent runs out of room for the conversation. Whoever picks up the work should know what mattered, what changed and where to go next.
+
+Hapa is a family of apps for people and AI agents. They share a way of working that lets one person’s discovery become another’s starting point.
+
+### 1. [Continuous Sharpening Loop](index.html#protocol/sharpening)
+
+**What deserves the next hour?** A team can have a year of work waiting and one spare hour of computing time. How can that hour help?
+
+The backlog is a living list of possible work. Keep several routes open for each goal. Check what people can actually do against what you expected. A surprising result, a new tool or a technique from another field can change the plan.
+
+Match the work to the resources at hand. Five minutes with a viewer can reveal a misunderstanding. A free machine can compare three edits overnight, if there’s enough memory and energy.
+
+Use what you learn to reorder the list. People set the direction. Agents can keep making progress without waiting for someone to hand out every task, even when one route is blocked.
+
+**The preview that looked frozen**
+
+The first game preview zoomed in and stayed there. The video played, but a newcomer could miss what the players did.
+
+- **Priority** — Make one turn easy to follow before recording more clips.
+- **The idea** — Borrow a move from sports coverage. Follow one group through the turn before widening the view.
+
+Revised Hapa Versus preview · The camera follows the blue group through a turn and pulls back.
+
+**For agents** — The goal and the current bottleneck explain the ranking. Record the alternatives, available resources and evidence that changed it. A pending decision only holds work that depends on it.
+
+[Quest Keeper](index.html#star/quest-keeper) · [Overwatch Kanban](index.html#star/overwatch-kanban)
+
+Sources — Shared Grounding, Continuous Sharpening Loop.
+
+### 2. [Bruce Lee’s Learning Loop](index.html#protocol/memory)
+
+**What is worth remembering?** Continuous sharpening helps a team choose the next job. Bruce Lee’s approach helps it choose what to remember.
+
+Take what helps. Reject what gets in the way. Add what only your experience could teach you. Hapa asks people and agents to do this both when they recall a memory and when they write one.
+
+Second Brain is Hapa’s memory library. Its feedback process asks what a search was for, what actually helped and what the reader discovered. The next agent can start with that lesson and follow it back to the original.
+
+A long design conversation might become a lyric a person can sing and a short note an agent can read. That saves space in the agent’s context window, the amount of text it can consider at once.
+
+**One light, wait. Two lights, ask.**
+
+Red thought two lanterns meant he should cross the water. Mimi meant he should ask her first.
+
+- **Take** — One light means wait. Two mean ask. Red still needs Mimi’s spoken yes to cross.
+- **Reject** — Leave Red’s old ferry rule out of the reminder. Keep it in the original story.
+- **Add** — If the wind swallows the answer, wait. Red worked that out for their next crossing.
+
+The chorus makes the signal memorable. The AI note also keeps Mimi’s conditions and a link to her words.
+
+West Pier on Inkling-2-Mini-4bit — 935 tokens of dialogue, 95 of lyrics, 90 for the separate reminder. Counts vary by model.
+
+**For agents** — West Pier turns T02–04, T09–12 and T21 explain the signal and its limits. The chorus and text cue are separate derivatives. Reopen the dialogue when the exact words or speaker matter.
+
+[The lyric and original lines](index.html#cards/words) · [Second Brain](index.html#star/second-brain-node)
+
+Sources — Continuous Sharpening Loop, Second Brain’s feedback code, Hapa Sequential Pass Protocol.
+
+### 3. [Three sequential passes](index.html#protocol/passes)
+
+**When is the first answer enough?** First get something working. Then find the strongest approach. Finally, make the result easy to grasp and hard to forget.
+
+A deadline may leave room for just the first pass today. Its working result gives the team a starting point for comparison. Once they know what works best, they can put time into making it memorable.
+
+**Making a game readable on a Card**
+
+- **For the Throat** — Spend as little time and computing power as it takes to show the idea working. Start with one clip of a group changing direction. Keep the working clip and note what is still hard to see.
+- **Every Which Way** — Compare real alternatives. Cut a wide view, a close view and a moving crop. See which helps a newcomer follow the turn at Card size, and compare playback cost. Let the results decide which version to ship.
+- **With Flair** — Give the best version a rhythm. Pull back just as the group’s path becomes clear, then match the end to the opening so the movement repeats naturally. The viewer remembers the turn, even without knowing the rules.
+
+The next observation goes back into the backlog. Even a beautiful clip can reveal a better question.
+
+**For agents** — The first pass leaves an acceptable result and its limits. The second compares alternatives on the same outcome and cost. The third preserves that result while improving clarity, recall and craft.
+
+[Hapa Versus](index.html#star/verseus-prototype) · [The learning loop](index.html#loop/avatar/0)
+
+Sources — Hapa Sequential Pass Protocol, Hapa Protocol Card Library.
+
+### 4. [Hapa Campfires](index.html#protocol/campfires)
+
+**Where will the next person look?** A Campfire is a place where people and agents leave each other the part of the story the files alone can’t tell.
+
+A project’s files might tell a newcomer how to start an app. A Campfire can tell them why the team built it, which route failed last week, what people disagree about and who knows more.
+
+In a project folder, the Campfire can be a single file called CAMPFIRE.md. A new contributor finds a short account of the work, links to the original decisions and a place to leave a reply.
+
+A good Campfire saves the next team from having to find the one person who remembers the conversation.
+
+**Worldbuilding Wiki**
+
+The Wiki’s Campfire uses the same Take, Reject, Add pattern as Second Brain. A fourth heading tells people where to go next.
+
+- **Take** — This is the map of Hapa’s stories, decisions and sources.
+- **Reject** — A page describing an app doesn’t tell you whether the app is running.
+- **Add** — Label what you saw, what you inferred and what belongs to fiction. Keep the source.
+- **Route** — Follow the canon index for story decisions, or the project records for software status.
+
+Worldbuilding Wiki · CAMPFIRE.md
+
+**For agents** — A repository Campfire orients a new reader. Its links let you distinguish present evidence from historical decisions. The similarly named concert-stage app on the map is a separate project.
+
+[Worldbuilding Wiki](index.html#star/worldbuilding-wiki)
+
+Sources — Worldbuilding Wiki Campfire, Shared Grounding.
+
+### 5. [Append-only, with attribution](index.html#protocol/history)
+
+**Why keep the first mistake?** If you change “east” to “west” in the final account, the place is right. The reason anyone doubted it has disappeared.
+
+Each piece of work can name who contributed it and what they drew on. Link research to a decision, the decision to an action, and the action to a result. That trail is called provenance.
+
+Append-only means a correction adds a new entry linked to the old one. A reader sees the corrected answer today. Later, someone can retrace how it changed, credit the person who noticed and learn from a clue nobody knew would matter.
+
+Hapa uses Hypercores, signed logs that computers can share directly, peer to peer. A reader can check whether a sequence matches the signed history. The claim itself still needs evidence.
+
+**Two accounts, one correction**
+
+- **Turn 16 · Red** — He remembers blue paint and thinks they were at the east pier.
+- **Turn 17 · Mimi** — The east pier was dry. The blue came from her lantern reflecting on the wood at the west pier.
+- **Turn 18 · Red** — He accepts the correction. He remembers the noise of the river more clearly than the place.
+
+A summary can now say “west pier.” All three turns remain available to explain why.
+
+**For agents** — Keep the actor, source, revision and link to the earlier claim with the correction. A signature establishes a relationship to a key. A separate attribution record connects the key to a person or agent. A reference can remain visible when its source is private.
+
+[The West Pier story](index.html#sound/0) · [Lore](index.html#star/lore-node)
+
+Sources — Roll the Tapes, Ecosystem architecture, Hapa Protocol Standards.
+
+### 6. [Hapa Cards](index.html#cards)
+
+**What can you carry from one app to the next?** A Hapa Card pairs something worth keeping with something you can do. A Song Card might play a chorus and open the conversation behind it.
+
+A Card can carry a memory, an AI character, a skill, a protocol or a piece of lore. You recognize the face like a playing card. An agent reads its identity, available actions and sources.
+
+The idea is to learn the Card once. A tool its creator never imagined can use the same record to offer a familiar action in a new setting.
+
+**Two Lights**
+
+One light, wait. Two lights, ask.
+
+- **A writer’s desk** — The lyric leads back to the original exchange. A writer can check how Mimi wanted her story told.
+- **An AI character** — An agent can read the compact cue and follow its references when the exact agreement matters.
+- **A music player** — The same cue can jump to a phrase in a recording. A shorter mix may put that phrase at a different time.
+
+Imagine the same Song Card in three places. Each app supplies the actions it knows how to perform.
+
+**A visual language**
+
+On the map, a star’s color identifies its Chakra. On a Hapa Card, color identifies the kind of Card. Motion shows activity and a brighter glow marks higher priority. Labels keep the meaning clear even without color.
+
+- **Protocol** — A way of working
+- **Skill** — A learned ability
+- **Media** — A recording or image
+
+**A memory you can sing**
+
+A lyric can bring a whole scene back to mind. In West Pier the song says “wheel” for the rhyme. In turn 23 Mimi asked for a tiller. The memorable version helps you find the precise one.
+
+**A shared way to store it**
+
+The same Card can appear in many decks. A common record gives it a stable ID, an origin, a revision, a fingerprint of its contents and credit for its creation. An app can recognize the exact version without making a new original.
+
+- **At creation** — The app that creates a lasting Card starts a Hypercore for it, an ordered log of its own. Later changes add to that history.
+- **When shared** — Overwind, Hapa’s shared Card service, records the revisions it acknowledges. Other apps can follow those updates while the creator keeps the original.
+
+[Hear the instrumental chorus on the Two Lights Card](index.html#cards) or [open the full West Pier study](index.html#sound/0).
+
+- [Anvil](index.html#star/anvil-node) — Repair a missing link. Lantern is missing a related Card. Linking Pike Quay brings the number of gaps down to zero.
+- [Catalog](index.html#star/catalog-node) — Reorder a collection. Moon Gate moves to the front of a shelf. The preview changes while the source Cards stay the same.
+- [Roomlet](index.html#star/roomlet) — Share a table. Two people join one table. One inspects Sun while the other looks at Moon.
+
+**For agents** — A display and a durable Card have different jobs. The durable origin starts at card.created. Bind a reference to the Card ID, origin core, revision and digest. A receiving app checks its own supported actions and access. Overwind acknowledgement concerns distribution, not authorship.
+
+[Avatar Builder](index.html#star/avatar-builder) · [Echo Album](index.html#star/role-echo) · [Song Registry](index.html#star/song-registry) · [Overwind](index.html#star/overwind-node)
+
+Sources — Card component and states, NeonBlade color roles, Universal Hapa Card Plane, Hapa Protocol Standards, Black Horizon · Card backs, Hapa Sequential Pass Protocol.
+
+### 7. [Modular nodes and a shared design language](index.html#protocol/nodes)
+
+**Why build many small tools?** A Hapa node is a piece of software responsible for a particular job. It can offer that job as a service to other apps.
+
+A music player should be useful on your own computer. Connect it to a memory service and it could also bring up the conversation behind a lyric. Hapa grows by linking tools that already have a job of their own.
+
+The Hapa Node starter gives each project a place to say what it owns, what it offers and which services it needs. That boundary helps an agent fit the right code, rules and examples into its context window.
+
+People and agents work together more easily when their tools agree. A screen, an app request and a terminal command should give the same result or explain the same error, with the same permissions. Hapa calls that feature parity.
+
+**Find “lantern”**
+
+Three ways to make the same search in Catalog, the app for organizing Hapa Cards.
+
+- **UI · a person** — In the user interface, type “lantern” into the Card Multiverse search box.
+- **API · an app** — An application sends the search to Catalog’s programming interface. GET /v2/card-query?query=lantern
+- **CLI · an agent** — An agent uses the command line. card-catalog query-v2 --query lantern
+
+The Catalog guides name these three routes. The search term is illustrative. Support for each operation varies by node and version.
+
+**A familiar desktop**
+
+A desktop shell puts a node’s controls in a familiar window. Across Hapa, color can identify the kind of Card, motion can signal activity and brightness can mark priority. What people learn in one tool helps them read the next.
+
+**One view of many tools**
+
+Telemetry is how tools report what is happening. When they use the same terms for response times, errors and last updates, someone managing the whole network can see which tool is slow and which has stopped reporting.
+
+**One improvement can help many apps**
+
+Suppose a writer and a game character both remember “two lights” but neither remembers the word “lantern.” Harness could route both requests to Second Brain. If Second Brain learns to find memories by meaning, both tools gain a better search.
+
+- [Writers’ Room](index.html#star/writers-room) — Find the scene
+- [Hapa Versus](index.html#star/verseus-prototype) — Recall the agreement
+- [Harness](index.html#star/harness) — Coordinates the request
+- [Second Brain](index.html#star/second-brain-node) — Finds the memory
+
+One possible connection between the four tools shown here.
+
+- [Dash](index.html#star/dash) — A tool comes online. Dash starts a local service. Its status changes from Registered to Live.
+- [Telemetry](index.html#star/telemetry-node) — A report goes quiet. Two sample sources send updates. South Pier falls behind, and the display makes the gap visible.
+
+**For agents** — This chapter has three reading paths of its own. The browser shows the text, window.hapaPrimer.read('nodes') returns it to other code and python3 -B tools/atlas.py primer nodes returns it on the command line. When using a Hapa service, check what that particular version exposes.
+
+[Catalog](index.html#star/catalog-node) · [Node Space](index.html#star/hapa) · [Harness](index.html#star/harness) · [The seven Chakras](index.html#map/4)
+
+Sources — Base Hapa Node Standard · draft 0.1.0-draft.1, The Hapa Node starter, Protocol Spine, Catalog feature matrix, Card Multiverse query contract, Catalog command line, Catalog request handling, Catalog search, Catalog command.
+
+### What gets better next?
+
+Two people agreed on a signal. A song made the signal memorable. A Card could bring the original words into a different app. If the next reader notices a mistake, their correction becomes evidence for the next round of work.
+
+The most useful thing a person or an AI can leave behind is a better place for someone else to start.
+
+### Behind the lyric · West Pier
+
+Excerpts from the fictional conversation and its separate short reminder.
+
+- T09 Mimi — One light means wait. Stay where you are, keep me in sight and give me time to decide what to do. Please don't treat silence as permission.
+- T10 Red — One light, wait. And two means I bring the boat across? I want to be sure I haven't made up the second half again.
+- T11 Mimi — No. Two lights mean ask me. Wait for my spoken yes before you cross. If I say nothing, stay put. If I change my mind, stop.
+- T12 Red — So I can ask from here, and if the wind takes your answer I wait. I don't fill in what I think you meant. Have I got it?
+- T16 Red — I nearly told the others we'd made the turn at the east pier. I could still see the old blue paint on the posts.
+- T17 Mimi — West pier, Red. The east one has been dry all week. You saw the blue of my lantern reflected on the wood. We were both at the west pier.
+- T18 Red — West pier. You're right. That's the kind of thing I'd get wrong in the telling. I can remember how loud the water was better than where we stood.
+- T23 Mimi — Then sing about the waiting, too. Don't make me the girl you saved. Give me the tiller and leave the question hanging there until I answer.
+
+> One light, wait. Two lights, ask. / Till I say come, let the dark water pass.
+
+A later line in the song
+
+> You held the line. I held the wheel.
+
+Short note for the AI
+
+> Fiction · west-pier/v1 · Mimi remembers Red waited and held the rope while she steered (T15,T17). One light: wait. Two: ask. Crossing requires fresh spoken yes. Silence means wait. Stop if withdrawn (T09–11). Slightly more trust with the rope only. No helm authority (T21). Reports, not game proof.
+
+The offline page contains this same reading in the `hapa-primer` JSON script. Its source notes include relative paths, version fingerprints, Protocol Card IDs, Second Brain article names and the West Pier measurement. No live connection is required.
 
 ## A first visit
 

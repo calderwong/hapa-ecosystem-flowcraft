@@ -1,6 +1,7 @@
 """Exercise the offline composition boundary with no atlas, owners or media."""
+import json
 import unittest
-from journeys import render, guide, JS_TAG, JS_END, CSS_TAG
+from journeys import render, guide, JS_TAG, JS_END, CSS_TAG, primer, primer_text, PRIMER_TAG
 
 DATA = '<script id="atlas-data" type="application/json">{"fixture": "moon"}</script>'
 PAGE = """<html><head></head><body>""" + DATA + """<script>
@@ -20,6 +21,23 @@ draw()</script></body>"""
 
 
 class TestJourney(unittest.TestCase):
+    def test_primer_and_offline_reading_share_all_chapters(self):
+        book = primer()
+        page = render(PAGE)
+        self.assertEqual(page.count(PRIMER_TAG), 1)
+        self.assertEqual(json.loads(page.split(PRIMER_TAG)[1].split('</script>')[0]), book)
+        self.assertNotIn('</script', primer_text({'label': '</script><script>'}))
+        self.assertEqual(page.count('if(primerReader.draw(route))return;'), 1)
+        text = guide('## A first visit\n')
+        for c in book['chapters']:
+            self.assertIn(c['title'], text)
+            self.assertIn(c['agent'], text)
+            self.assertIn('index.html'+c['route'], text)
+        self.assertEqual({s[0] for c in book['chapters'] for s in c.get('showcases', [])} |
+                         set(book['chapters'][0]['figure']['movies']), set(book['footage']))
+        self.assertEqual(set(book['protocolCards']), {'CUT','BRANCH','TEACH','SHARPEN','RECORD','ALIGN'})
+        self.assertNotIn('/Users/', primer_text(book))
+
     def test_upgrade_once(self):
         page = render(PAGE)
         self.assertEqual(render(page), page)

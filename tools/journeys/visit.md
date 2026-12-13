@@ -1,5 +1,9 @@
 ## Seven Chakra journeys
 
+**New to Hapa?** [Hapa Protocol](index.html#protocol) explains seven ideas behind the work. [Hapa Cards](index.html#cards) shows how a person and an AI agent can use the same Card. The illustrated *Two Lights* Card plays eight seconds of the West Pier instrumental. [Behind the lyric](index.html#cards/words) pairs the original fictional exchange with the lyric and a short note for an AI.
+
+The [reading edition](#hapa-protocol-and-hapa-cards) is below. In the app, **Sources** offers the entire guide as JSON. Each **For agents & sources** section also offers its own chapter.
+
 Open the [star map](index.html#sky). Choose a Chakra name or the flower beside it. Its stars light up, the camera follows the light and a Tarot Card opens. **Star map** takes you back. **Replay** repeats the entrance.
 
 While you explore, light rises through the seven flowers and flows out to the stars. The stars stay in place. Select **Motion on** below the map to switch to a still view.

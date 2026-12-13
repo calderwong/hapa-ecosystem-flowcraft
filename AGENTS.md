@@ -8,6 +8,8 @@ On a Hapa installation follow [Hapa Start](https://github.com/calderwong/hapa/bl
 
 ## Maintain the atlas
 
+For Hapa’s working philosophy, read the [seven short chapters](docs/TEACHING.md) or run `python3 -B tools/atlas.py primer`. Add a chapter ID such as `nodes` to read only the relevant part. These are explanations. Use the current owner contract for an actual operation.
+
 ```sh
 python3 -B tools/atlas.py check
 python3 -B tools/atlas.py groups

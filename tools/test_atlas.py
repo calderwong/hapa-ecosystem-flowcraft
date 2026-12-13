@@ -14,6 +14,36 @@ class Edition(unittest.TestCase):
         cls.s = a.read_edition(a.ROOT)
         cls.practice = a.parse((a.ROOT/"docs/examples/first-contribution.json").read_bytes())
 
+    def test_primer_sources_and_per_chapter_reading(self):
+        book = a.journeys.primer()
+        sky = self.s["data"]
+        song = self.s["meta"]["song"]
+        study = book["westPier"]
+        self.assertEqual(study["sha256"],song["source_sha256"])
+        self.assertEqual(study["measure"],song["measurements"][0])
+        self.assertEqual(study["cue"],song["texts"]["cue"])
+        self.assertEqual(study["chorus"],song["sections"][1]["lines"])
+        self.assertEqual(study["bridge"],song["sections"][2]["lines"][0])
+        for line in study["lines"]:
+            self.assertIn(line,song["turns"])
+        for key,ref in book["footage"].items():
+            live = sky["clips"][key]
+            self.assertEqual((live['appId'],live['digest'],live['name']),
+                             (ref['star'],ref['sha256'],ref['title']))
+        for c in book["chapters"]:
+            part = a.chapter_edition(book,c["id"])
+            self.assertEqual(part["chapters"],[c])
+            self.assertEqual(list(part["sources"]),c["sources"])
+            self.assertEqual(list(part["protocolCards"]),c["cards"])
+            for _,link in c["links"]:
+                if link.startswith("#star/"):
+                    self.assertIn(link[6:],self.s["by"])
+            for sid,name,_ in c.get("network",{}).get("actors",[]):
+                self.assertEqual(self.s["by"][sid]["name"],name)
+        self.assertEqual(len(book["chapters"]),7)
+        with self.assertRaisesRegex(ValueError,"Unknown chapter ID"):
+            a.chapter_edition(book,"not-a-heading")
+
     def test_two_layers_one_new_tool(self):
         s = copy.deepcopy(self.s)
         before = a.report(s["data"])

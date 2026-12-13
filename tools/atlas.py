@@ -573,7 +573,30 @@ def candidate_digest(files):
     return digest(compact({name:digest(content) for name,content in files.items()}))
 
 
+def chapter_edition(book, chapter):
+    """Keep the chapter's sources together for readers with limited context."""
+    if chapter is None:
+        return book
+    c = next((item for item in book["chapters"] if item["id"] == chapter), None)
+    check(c is not None, "Unknown chapter ID")
+    result = {**book, "chapters": [c]}
+    result.pop("ending")
+    clips = c["figure"].get("movies", []) + [s[0] for s in c.get("showcases", [])]
+    for name, keys in (("sources", c["sources"]), ("protocolCards", c["cards"]), ("footage", clips)):
+        result[name] = {k: book[name][k] for k in keys}
+    if chapter not in ("memory", "history", "cards"):
+        result.pop("westPier")
+    return result
+
+
 def execute(args):
+    if args.command == "primer":
+        # An agent can read the same guide even without the media archive.
+        page = reads(ROOT/BASE/"index.html", 25*MB).decode()
+        check(page.count(journeys.PRIMER_TAG)==1, "missing or duplicate guide")
+        embedded = parse(page.split(journeys.PRIMER_TAG,1)[1].split("</script>",1)[0])
+        check(embedded == journeys.primer(), "guide differs from source")
+        return chapter_edition(embedded, args.chapter)
     s = read_edition(ROOT)
     d = s["data"]
     info = dict(owner=OWNER,base=s["pin"],counts=report(d),linkedFiles=s["linked"])
@@ -609,8 +632,10 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("check","groups","show","draft-demo","plan","preview","apply"):
+    for cmd in ("check","primer","groups","show","draft-demo","plan","preview","apply"):
         p = subs.add_parser(cmd)
+        if cmd == "primer":
+            p.add_argument("chapter", nargs="?", help="optional chapter ID, e.g. nodes")
         if cmd in ("show","draft-demo"):
             p.add_argument("star",help="exact star ID from #star/ID")
         if cmd in ("plan","preview","apply"):

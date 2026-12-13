@@ -4,6 +4,10 @@
 
 **[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
 
+**[Hapa Protocol and Hapa Cards](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards)** explain how a team chooses its next task, turns experience into memory and shares it across tools. In the app, select **Protocol** or **Cards**. The illustrated Song Card plays part of the West Pier instrumental and links a lyric to the conversation that inspired it.
+
+**For agents** — read the [structured edition](tools/journeys/primer.json) or use `python3 -B tools/atlas.py primer nodes` for just one chapter and its sources. [Reading routes and maintenance](docs/TEACHING.md)
+
 Explore Hapa through seven groups of tools. Choose **Soul** to trace a memory to its source. Pick a star to see a Tarot Card, open **All stars** to browse the group, or choose **Play all seven** for a 3:15 introduction.
 
 **[Map sounds](docs/SOUND.md)** begin with your first map selection, or click the waveform first and hover over the stars. Click it again to mute. The arrow beside it adjusts the volume independently of the music.

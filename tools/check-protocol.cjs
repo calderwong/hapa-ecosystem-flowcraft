@@ -1,0 +1,241 @@
+// One offline Chromium session on the actual file entry. No service or account access.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core');
+const base=path.resolve(process.argv[2]||'.'),proof=process.argv[3]&&path.resolve(process.argv[3]);
+const entry=path.join(base,'Hapa-Constellations/index.html'),url=pathToFileURL(entry).href;
+const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const source=JSON.parse(fs.readFileSync(path.join(__dirname,'journeys/primer.json')));
+const result={html:hash(entry),errors:[],widths:[],reading:[],issues:[],mode:process.argv[4]||'check'};
+const start=Date.now();
+process.umask(0o077);
+if(proof)fs.mkdirSync(proof,{recursive:true});
+let browser;
+async function run(){
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,timeout:12000,
+    args:['--mute-audio','--disable-background-networking','--disable-component-update','--disable-sync',
+      '--no-first-run','--disable-gpu','--disk-cache-size=1048576','--media-cache-size=1048576']});
+  const p=await browser.newPage({offline:true,viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  p.setDefaultTimeout(5200);
+  p.on('pageerror',e=>{result.errors.push(e.message);console.error(e.stack?.slice(0,400))});
+  p.on('request',r=>{if(/^https?:/.test(r.url()))result.errors.push('Unexpected network request')});
+  let bytes=0;
+  const snap=async name=>{
+    if(!proof||result.mode==='readback')return;
+    const buffer=await p.screenshot({type:'jpeg',quality:87});
+    bytes+=buffer.length;assert(bytes<7*1024**2);
+    fs.writeFileSync(path.join(proof,name+'.jpg'),buffer)
+  };
+  const settled=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const route=async(hash,sel)=>{
+    if(sel)await p.locator(sel).first().click();else await p.evaluate(h=>location.hash=h,hash);
+    await p.waitForFunction(h=>location.hash===h&&document.querySelector('.pr-doc')&&
+      document.title===((h==='#protocol'?'Hapa Protocol':h==='#cards/words'?'The West Pier lyric':h==='#protocol/sources'?'Sources and agent edition':
+        window.hapaPrimer.read().chapters.find(c=>c.route===h).name)+' · Hapa'),hash);
+    await settled()
+  };
+  const resize=async(width,height)=>{await p.setViewportSize({width,height});await settled()};
+  const section=async (hash,pic)=>{
+    await route(hash);
+    const metrics=await p.evaluate(h=>{
+      const box=s=>s.getBoundingClientRect(),bar=box(document.querySelector('.pr-track'));
+      const root=document.querySelector('[data-pr-section="'+h+'"]');
+      return [innerWidth,h,Math.round(box(root).top),Math.round(bar.bottom),
+        Math.round(box(root).height),document.documentElement.scrollWidth-innerWidth,
+        document.activeElement.nodeName,
+        document.querySelector('.pr-track [aria-current]')?.hash];
+    },hash);
+    if(Math.abs(metrics[2]-metrics[3])>2||metrics[5]>0||metrics[6]!=='H2'||(hash!=='#protocol/sources'&&hash!==metrics[7]))result.issues.push(metrics);
+    result.reading.push(metrics);
+    if(pic)await snap(pic)
+  };
+  const header=async width=>{
+    await resize(width,Math.min(900,width+445));
+    const m=await p.evaluate(()=>{
+      const box=sel=>document.querySelector(sel).getBoundingClientRect();
+      const row=[...document.querySelectorAll('header nav a')],last=row.at(-1);
+      const a=box('header .brand'),b=box('header nav'),c=box('.j-head-tools'),d=box('header');
+      const collide=(x,y)=>x.right>y.left+1&&x.bottom>y.top+1&&y.right>x.left+1&&y.bottom>x.top+1;
+      const bad=row.some(r=>r.scrollWidth>r.clientWidth+1||r.getBoundingClientRect().right>innerWidth+1);
+      return [innerWidth,Math.round(d.height),document.documentElement.scrollWidth-innerWidth,
+        collide(a,c)||collide(a,b)||collide(c,b),bad,Math.round(last.getBoundingClientRect().bottom-d.bottom)];
+    });
+    result.widths.push(m);if(m[2]>0||m[3]||m[4]||m[5]>1)result.issues.push(m);
+  };
+  await p.goto(url+'#sky',{waitUntil:'load'});
+  await p.waitForSelector('.welcome .pr-doors');
+  assert.equal(await p.locator('header nav a').count(),8);
+  await snap('home');
+  await route('#protocol','.welcome .pr-doors a[href="#protocol"]');
+  const sample=await p.evaluate(()=>window.hapaPrimer.read());
+  assert.deepEqual(sample,source);
+  result.agentMatches=true;
+  await snap('protocol');
+  const content=await p.locator('.pr-doc').innerText();
+  for(const c of source.chapters)assert.ok(content.includes(c.title),c.id+' missing heading');
+  assert.equal(await p.locator('.pr-doc form,.pr-doc input,.pr-doc textarea').count(),0);
+  for(const c of source.chapters){
+    await section(c.route,c.id);
+    if(c.id==='sharpening'){
+      await p.waitForFunction(()=>document.querySelector('.pr-live .tinyFilm')?.motion?.playState==='running');
+      await p.click('.pr-live');
+      await p.waitForFunction(()=>document.querySelector('#bigClip')?.currentTime>.06);
+      assert(await p.evaluate(()=>document.querySelector('#bigClip').loop));
+      await p.keyboard.press('Escape');await p.waitForSelector('#bigClip',{state:'detached'})
+    }
+    if(c.id==='cards'||c.id==='nodes'){
+      await p.evaluate(id=>{document.querySelector('#pr-'+id+' .pr-examples').scrollIntoView();window.scrollBy(0,-80)},c.id);
+      await settled();await snap(c.id+'-examples')
+    }
+  }
+  await section('#protocol/sources','source-notes');
+  for(const width of [1536,1421,1350,1261,1181,1180,1070,1041,940,871,870,768,682,681,510,480,430,390,375,360,320]){
+    await header(width)
+  }
+  await resize(390,844);await route('#protocol');await snap('intro-phone');
+  for(const c of source.chapters)await section(c.route,['cards','campfires','nodes','passes'].includes(c.id)?c.id+'-phone':null);
+  await p.evaluate(()=>document.querySelector('.pr-card-head .pr-plate').scrollIntoView({block:'center'}));
+  await settled();await snap('two-lights-phone');
+  result.bytes=bytes;
+
+  if(result.mode!=='layout'){
+    // Narrow reader navigation, actual file downloads and the three read surfaces.
+    await p.evaluate(()=>scrollTo(0,document.querySelector('#pr-cards').offsetTop));await settled();
+    await p.locator('.pr-toggle').click();assert(await p.locator('.pr-menu').isVisible());
+    await p.keyboard.press('Escape');assert(!(await p.locator('.pr-menu').isVisible()));
+    await p.locator('.pr-toggle').click();
+    await route('#protocol/memory','.pr-menu a[href="#protocol/memory"]');
+    await route('#cards/words','#pr-memory .pr-links a[href="#cards/words"]');
+    await p.waitForSelector('#pr-words[open]');
+    assert.equal(await p.locator('#pr-words dd').count(),5);
+    assert.equal(await p.locator('#pr-dispute dd').count(),3);
+    assert.equal(await p.locator('#pr-words samp').textContent(),source.westPier.cue);
+    await snap('words-phone');
+    await p.locator('.pr-toggle').click();
+    await route('#protocol/memory','.pr-menu a[href="#protocol/memory"]');
+    await p.click('#pr-memory summary');
+    await route('#protocol/sources','#pr-memory [data-ref="card-SHARPEN"]');
+    assert(await p.locator('#pr-ref-card-SHARPEN').getAttribute('open')!==null);
+    assert(await p.locator('#pr-ref-card-SHARPEN summary').evaluate(e=>e===document.activeElement));
+    assert(await p.locator('#pr-ref-card-SHARPEN').evaluate(el=>el.getBoundingClientRect().top>=50));
+    await snap('card-reference-phone');
+    const readDownload=async sel=>{
+      const [file]=await Promise.all([p.waitForEvent('download'),p.locator(sel).click()]);
+      const parsed=JSON.parse(fs.readFileSync(await file.path(),'utf8'));await file.delete();
+      return parsed
+    };
+    assert.deepEqual(await readDownload('.pr-download'),source);
+    await resize(1366,820);await route('#protocol/nodes');
+    const focusNetwork=async()=>{
+      await p.evaluate(()=>document.querySelector('.pr-service').scrollIntoView({block:'center'}));
+      await settled()
+    };
+    await focusNetwork();await snap('shared-memory');
+    await p.click('#pr-nodes .pr-note summary');
+    const part=await readDownload('#pr-nodes .pr-extract');
+    assert.deepEqual(part,await p.evaluate(()=>hapaPrimer.read('nodes')));
+    result.chapterHash={};
+    for(const c of source.chapters){
+      const edition=await p.evaluate(k=>window.hapaPrimer.read(k),c.id);
+      assert.deepEqual(edition.chapters,[c]);
+      assert.deepEqual(Object.keys(edition.sources),c.sources);
+      assert.deepEqual(Object.keys(edition.protocolCards),c.cards);
+      const keys=[...(c.figure.movies||[]),...(c.showcases||[]).map(row=>row[0])];
+      assert.deepEqual(Object.keys(edition.footage),keys);
+      result.chapterHash[c.id]=crypto.createHash('sha256').update(JSON.stringify(edition)).digest('hex')
+    }
+    assert(await p.evaluate(()=>{try{window.hapaPrimer.read('missing');return false}catch(e){return e.name==='RangeError'}}));
+    assert.deepEqual(await p.evaluate(()=>{hapaPrimer.read().chapters[6].id='wrong';return hapaPrimer.read()}),source);
+    result.chapterDownload=true;
+    // Click an app link, use the atlas's existing return route, then visit the Card role.
+    await p.click('.pr-sharing a[href="#star/harness"]');await p.waitForSelector('.starData');
+    assert.equal(await p.locator('.returnView').first().getAttribute('href'),'#protocol/nodes');
+    await p.keyboard.press('Escape');await p.waitForSelector('.pr-doc');await settled();
+    assert.equal(await p.evaluate(()=>location.hash),'#protocol/nodes');
+    await route('#cards','.pr-menu a[href="#cards"]');
+    await p.click('.pr-card-context a[href="#star/role-cards"]');await p.waitForSelector('.starData');
+    assert.equal(await p.locator('.starData a[href="#cards"]').count()>0,true);
+    await route('#cards','.starData a[href="#cards"]');
+    await p.locator('#pr-words summary').click();await settled();await snap('words');
+    await p.locator('#pr-words summary').click();
+    await p.evaluate(()=>document.querySelector('.pr-features .pr-types').scrollIntoView({block:'center'}));
+    await settled();await snap('cards-carry');
+    const appKeys=await p.locator('.pr-doc [data-show]').evaluateAll(els=>els.map(e=>e.dataset.show));
+    assert.deepEqual(new Set(appKeys),new Set(Object.keys(source.footage)));
+    result.clips=[];
+    for(const k of appKeys.filter(k=>k!=='closeup')){
+      await p.click('.pr-doc [data-show="'+k+'"]');
+      await p.waitForFunction(()=>document.querySelector('#bigClip')?.currentTime>.05);
+      const played=await p.evaluate(()=>{const v=document.querySelector('#bigClip');return{muted:v.muted,loop:v.loop,width:v.videoWidth,title:document.querySelector('#filmTitle').textContent}});
+      assert(played.width>0&&played.muted&&played.loop);
+      assert.equal(played.title,source.footage[k].title);
+      result.clips.push(k);
+      await p.keyboard.press('Escape');await p.waitForSelector('#bigClip',{state:'detached'})
+    }
+    // Check a real eight-second passage in muted Chromium. Source samples are
+    // inspected in memory only, without recording any system or microphone audio.
+    await p.evaluate(()=>{
+      window.cueProof=[];
+      const original=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        if(this.buffer?.length===8*24000){
+          const bins=this.buffer.getChannelData(0);let peak=0,diff=0;
+          for(let i=0;i<bins.length;i++){
+            const exp=pcm[i+8*24000]*Math.min(1,i/600,(bins.length-1-i)/4800)*.68;
+            peak=Math.max(peak,Math.abs(bins[i]));diff=Math.max(diff,Math.abs(bins[i]-exp))
+          }
+          window.cueProof.push({duration:this.buffer.duration,peak,diff})
+        }
+        return original.apply(this,args)
+      }
+    });
+    await route('#protocol');await route('#cards','header nav a[href="#cards"]');
+    assert.equal(await p.evaluate(()=>cueProof.length),0);
+    await p.focus('.pr-song');await p.keyboard.press('Enter');
+    await p.waitForSelector('.pr-song[data-state="active"]');await snap('listening');
+    await p.waitForSelector('.pr-song[data-state="idle"]',{timeout:10200});
+    const cue=await p.evaluate(()=>cueProof);
+    assert.equal(cue.length,1);assert(cue[0].duration===8&&cue[0].peak>0.01&&cue[0].peak<.95&&cue[0].diff<.00001);
+    result.chorus=cue[0];
+    await p.click('.pr-song');await p.waitForSelector('.pr-song[data-state="active"]');
+    await p.click('.pr-song');await p.waitForSelector('.pr-song[data-state="idle"]');
+    await p.click('.pr-song');await route('#protocol/passes','.pr-menu a[href="#protocol/passes"]');
+    assert(await p.evaluate(()=>!ctx&&document.querySelector('.pr-song').dataset.state==='idle'));
+    await p.click('.pr-home');await p.waitForSelector('.welcome');
+    assert.equal(await p.locator('.pr-doc').count(),0);
+    await p.click('header nav a[href="#guide"]');await p.waitForSelector('.guide .pr-doors');
+    await route('#protocol','.guide a[href="#protocol"]');
+    await p.click('.pr-home');await p.waitForSelector('.welcome');
+    await p.click('#quiet');
+    await route('#cards','.welcome .pr-doors a[href="#cards"]');
+    assert(await p.locator('.pr-still').count());
+    // Direct entry, including browser settings without any click.
+    await p.emulateMedia({reducedMotion:'reduce'});await p.reload({waitUntil:'load'});await settled();
+    assert(await p.locator('.pr-still').count());
+    assert.equal(await p.evaluate(()=>document.querySelector('.pr-doc').getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0);
+    await p.evaluate(()=>location.hash='#protocol/sharpening');await p.reload({waitUntil:'load'});await settled();
+    assert(await p.evaluate(()=>document.querySelector('.pr-live .tinyFilm')?.motion?.playState!=='running'));
+    await p.emulateMedia({reducedMotion:'no-preference'});await p.reload({waitUntil:'load'});await settled();
+    await p.waitForFunction(()=>document.querySelector('.pr-live .tinyFilm')?.motion?.playState==='running');
+    const routes=await p.evaluate(()=>[...new Set(Array.from(document.querySelectorAll('.pr-doc a[href^="#"]'),t=>t.hash))]);
+    for(const route of routes){
+      if(route.startsWith('#star/'))assert(await p.evaluate(id=>getStar(id)?.href==='#star/'+id,route.slice(6)),route);
+      else assert(['#protocol','#protocol/sources','#cards/words','#map/4','#sky','#sound/0','#loop/avatar/0',...source.chapters.map(c=>c.route)].includes(route),route)
+    }
+    result.links=routes.length;
+    await resize(320,660);await route('#protocol/nodes');await focusNetwork();await snap('small-network');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    result.calm=true;result.buttons=true;
+  }
+  assert.deepEqual(result.errors,[]);assert.deepEqual(result.issues,[]);
+  result.ok=true;
+}
+const bail=setTimeout(async()=>{await browser?.close().catch(()=>{});process.exit(1)},102000);
+run().catch(e=>{console.error(e.stack?.slice(0,800));process.exitCode=1}).finally(async()=>{
+  await browser?.close();clearTimeout(bail);
+  result.durationMs=Date.now()-start;
+  if(proof)fs.writeFileSync(path.join(proof,result.mode+'.json'),JSON.stringify(result,null,2)+'\n');
+  console.log(JSON.stringify({ok:result.ok,issues:result.issues.slice(0,10),durationMs:result.durationMs,bytes:result.bytes,errors:result.errors}))
+});

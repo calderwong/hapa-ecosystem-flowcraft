@@ -6,6 +6,8 @@
 
 ## Purpose and boundaries
 
+The [seven ideas in the reader](TEACHING.md) explain Hapa’s philosophy. The [seven Chakras](../Hapa-Constellations/README.md#seven-chakra-journeys) group the tools on the map. The seven pillars below are the separate engineering standard. The new reading operation is available in the page, through its read-only JavaScript interface and through the local CLI. The Catalog example describes another node’s documented interfaces.
+
 A newcomer can choose a Chakra, see what a tool does and follow a relationship to its neighbor. A maintainer can add a reviewed capability or role, or replace an ordinary action recording without rediscovering the entire fleet. The map owns its explanation and selected examples. It cannot start a represented app, write an Avatar memory, certify an event, approve rights or establish that a service is live. The older diagram dataset is a separate dated view.
 
 The [manifest](../hapa-node.json) keeps the host identity. This edition adds no second registration for the map. Second Brain owns source-linked memory, the Wiki owns curated canon and Overwatch owns work events. Quest Keeper reads board state. Links and example handoffs convey no access.
