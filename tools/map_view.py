@@ -220,7 +220,6 @@ function constellation(c){""")
     raw=raw.replace("e.source===n.id?", "canonical(e.source)===n.id?").replace("item.e.source===obj.id?", "canonical(item.e.source)===obj.id?")
     patch("const titleFor=k=>deckData[k].name", """const titleFor=k=>(deckData[k].classification==='illustration_only'?'Tour · ':deckData[k].classification==='related_proof'?'Related · ':'')+deckData[k].name""")
     patch("const nearby=n=>field.edges.filter(e=>canonical(e.source)===n.id||canonical(e.target)===n.id)", "const nearby=n=>field.edges.filter(e=>canonical(e.source)!==canonical(e.target)&&(canonical(e.source)===n.id||canonical(e.target)===n.id))")
-    patch("if(!n.staged&&!mains.length)", "if(!n.staged&&!mains.length)")
     patch('neighbors:allStars.filter','neighbors:allRecords.filter')
     patch('${nodeExamples(n)}${go}',"""${go}${!n.repo&&n.layer==='capability'?' <p class="sourceHint">No separate GitHub repository verified. See the source evidence below.</p>':''}
  ${n.dependencies?.length?'<div class="ioLine"><h4>Services used by '+esc(n.name)+'</h4>'+n.dependencies.map(k=>{const x=getStar(k);return '<a class="pin" href="'+x.href+'">'+esc(x.name)+' ↗</a><p>'+esc(x.summary)+'</p>'}).join('')+'</div>':''}
@@ -276,9 +275,13 @@ def film_list(h,sky,rows,films,by,roster):
             item=item.replace('Verified clip',labels[status]).replace('Watch clip','Watch example')
         if status=='verified':
             clip=sky['clips'][r['selected']['key']]
-            item=item.replace('data-source="Review scope"','data-source="Verified clip"')
-            if r['origin']!='original':
-                item=re.sub(r'<h3>.*?<details>',lambda _: '<h3>'+escape(node['name'])+'</h3><h4>'+escape(clip['name'])+'</h4><p>'+escape(clip['description'])+'</p><details>',item,count=1,flags=re.S)
+            item=re.sub('data-source="[^"]+"','data-source="Verified clip"',item,count=1)
+            # Keep the historic planning intent under its own caption rather than issuing a second shoot.
+            end=item.find('<details>')
+            if end>0:
+                item=item[:item.index('<h3>')]+'<h3>'+escape(node['name'])+'</h3><h4>'+escape(clip['name'])+'</h4><p>'+escape(clip['description'])+'</p>'+item[end:]
+                item=re.sub(r'<details><summary>[^<]*</summary>.*?<code>film-[^<]*</code></details>','',item,count=1,flags=re.S)
+            item=item.replace('Open the card ↗','Watch the action ↗')
         if status in ('evidence_needed','out_of_video_scope','illustration_only') and not r.get('selected'):
             return item.split('</h3>',1)[0]+'</h3><p>'+escape(r['reason'])+'</p><p>'+escape(r['nextAction'])+'</p><a href="Hapa-Constellations/index.html#star/'+r['nodeId']+'">Inspect record ↗</a></article>'
         return item
@@ -312,7 +315,7 @@ def link_tree(src,dst):
 def build(root,edition):
     cfg=read(root/'inputs.json')
     policy=read(root/'review.private.json')
-    baseline=root/'rollback'
+    baseline=Path(cfg['editorialInput']) if 'editorialInput' in cfg else root/'rollback'
     out=root/'staged'
     dest=out/BASE
     check(sha(edition/'crosswalk.json')==policy['snapshot'],'stale decisions')
@@ -325,6 +328,13 @@ def build(root,edition):
     films=indexed(screen['films'],'node')
     roster=read(Path(cfg['roster']))
     rs=indexed(roster['rows'],'nodeId')
+    check(sha(Path(cfg['roster']))==cfg['rosterSha'],'roster changed')
+    for p in policy['adoptions']:
+        pick=read(Path(p))['clip']
+        record=rs[pick['appId']]
+        if record['demoStatus']=='verified':
+            check(record['selected']['digest']==pick['digest'],'prior adoption mismatch')
+            record.update(demoStatus='staged_review_pending',selected=None)
     indexed(roster['rows'],'filmId')
     sky=read(edition/BASE/'ecosystem.json')
     by=indexed(sky['nodes'],'id')
