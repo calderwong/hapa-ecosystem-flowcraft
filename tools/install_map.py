@@ -8,6 +8,12 @@ archive=BASE+'-Private.zip'
 guide=BASE+'-Quests.html'
 queue='demo-roster.private.json'
 
+def archive_budget(config):
+    """Require an explicit incremental allocation for a larger private preview set."""
+    mib=config.get('archiveMiB',36)
+    check(type(mib) is int and 0<mib<=48,'invalid archive allocation')
+    return mib*1024**2
+
 def replace(src,dst,expected):
     check(sha(src)==expected,'changed source '+str(src.name))
     tmp=dst.with_name('.'+dst.name+'.install')
@@ -42,10 +48,13 @@ def cut(root,restore):
         files=sorted([f.relative_to(stage).as_posix() for f in (stage/BASE).rglob('*') if f.is_file()])+[Demos]
         check(sum((stage/f).stat().st_size for f in files if prior.get(f)!=sha(stage/f))<=31*1024**2,'staging budget')
         assets={f:sha(stage/f) for f in files}
+        limit=archive_budget(cfg)
         with ZipFile(stage/archive,'w',ZIP_DEFLATED,compresslevel=6) as z:
-            for k in files: z.write(stage/k,k)
+            for k in files:
+                z.write(stage/k,k)
+                check(z.fp.tell()<limit,'archive budget')
             z.write(back/guide,guide)
-        check((stage/archive).stat().st_size<36*1024**2,'archive budget')
+        check((stage/archive).stat().st_size<limit,'archive budget')
         with ZipFile(stage/archive) as z:
             check(set(z.namelist())==set(files)|{guide},'archive coverage')
             for k,h in {**assets,guide:prior[guide]}.items():
