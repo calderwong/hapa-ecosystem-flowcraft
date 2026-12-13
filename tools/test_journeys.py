@@ -24,6 +24,7 @@ class TestJourney(unittest.TestCase):
         page = render(PAGE)
         self.assertEqual(render(page), page)
         for part in (DATA, JS_TAG, JS_END, CSS_TAG, 'function port(g){return g}',
+                     'function breatheSky(map)', 'get sky(){return skyBreath?.director||null}', '.j-breathing #spark',
                      'return chakra.view(c,b)', 'const flight=chakra.leave(', 'chakra.enter(flight)'):
             self.assertEqual(page.count(part), 1, part)
         self.assertNotIn('old view', page)

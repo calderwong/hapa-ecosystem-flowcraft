@@ -78,6 +78,8 @@ The [visitor guide](tools/journeys/visit.md) accompanies the installed map. The 
 
 ### Directing a shot
 
+On the opening map the figure takes one breath every 9.6 seconds. The visitor’s **Motion off** control and reduced motion keep the sky still. To frame a silent shot with motion enabled, open `#sky`, call `window.hapaJourney.sky.sample(4)` to hold the fourth second and `window.hapaJourney.sky.resume()` to continue. The [light and movement](tools/journeys/breath.js) follow the illustrated contours and the existing paths. The learning loop follows its own musical clock.
+
 Open `#cluster/7` for Soul or use any Chakra number from 1 to 7. Wait for `window.hapaJourney.shot` to match. Pass the animation a phase from 0 (sky) to 1 (deck). Hold time advances the light field. Clip and score time are independent absolute seconds. A reverse shot samples descending phases with the caption suppressed. Reuse the same viewport, fonts and motion settings when matching shots.
 
 ```js
@@ -101,10 +103,13 @@ umask 077
 python3 -B tools/test_journeys.py
 python3 -B tools/journeys.py "$previous" "$next"
 node tools/check-journeys.cjs "$next" verify
+node tools/check-breath.cjs "$next/staged" "$next/breathing-proof"
 node tools/check-journeys.cjs "$next" watch
 ```
 
 `verify` checks every star and seven return trips. `watch` plays the entire scored introduction and records media progression. Review the picture and the receipts. For an optional motion study set `ATLAS_VOLUME` to the mounted external store and `FFMPEG_BIN` to the absolute encoder path. Run `node tools/render-journey-preview.cjs "$next" --probe` before using `--preview`. The preview streams frames, creates no frame directory and refuses to replace a finished film.
+
+To export one silent breath from the opening sky, add `--sky` after both `--probe` and `--preview`. The shot captures the map without the sidebar at 30 frames per second. It omits the repeated end frame so it can loop.
 
 For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the old ledger and the new browser receipt, verifies every member of the offline ZIP, then switches the entry last. Use `node tools/check-journeys.cjs "$next" readback "$outputs"` with the directory containing the installed Hapa-Constellations folder. To undo that cutover before any further changes use `python3 -B tools/install_map.py "$next" --restore`. Keep both ledgers. The reviewed distributable, including playback assets, belongs in this repository. Keep original takes, machine settings, working ledgers and scratch reports outside Git.
 

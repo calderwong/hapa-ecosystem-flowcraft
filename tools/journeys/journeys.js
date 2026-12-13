@@ -431,6 +431,12 @@ const chakra = (()=>{
     if(!manual)schedule(rt);
   }
   const hashSky=h=>h==='#sky'||h==='#'||!h;
+  let skyBreath=null;
+  function openSky(hash){
+    if(!hashSky(hash))return;
+    const map=app.querySelector('.universe:not(.tracing) .orrery');
+    if(map)skyBreath=breatheSky(map);
+  }
   function origin(incoming){
     const card=current&&$in(current.root,'.j-card:not(.leaving)');
     if(!card||incoming!==current.m.order[current.m.pos].href)return null;
@@ -458,6 +464,8 @@ const chakra = (()=>{
     next.replaceWith(previous);filmWake();
   }
   function leave(from,to,back){
+    skyBreath?.freeze();
+    skyBreath=null;
     const wasTour=!!tour;
     if(tour){tour.close();tour=null}
     ensureArrival();
@@ -484,6 +492,7 @@ const chakra = (()=>{
   }
   function enter(flight){
     const {from,to,key,back,departing,retained,relay}=flight;
+    openSky(to);
     if(departing&&!relay){
       begin(departing,app.firstElementChild,true);
       return true;
@@ -532,6 +541,7 @@ const chakra = (()=>{
     return true;
   }
   function first(){
+    openSky(location.hash);
     if(chapter(location.hash)||location.hash==='#intro') enter({to:location.hash,from:'',back:false});
   }
   function motion(rt,value){
@@ -666,6 +676,7 @@ const chakra = (()=>{
   }
   const director=Object.freeze({
     timings:shots,
+    get sky(){return skyBreath?.director||null},
     get introduction(){return tour?.status()||null},
     get shot(){return current?.m.c||null},
     get frame(){return runningShot?.rt.p??current?.p??0},

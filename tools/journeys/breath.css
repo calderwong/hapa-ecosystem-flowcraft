@@ -1,0 +1,10 @@
+/* A single 9.6-second clock replaces the original independent sky loops.
+   Place the idle light behind each link, label and focus ring. */
+.orrery.j-breathing #spark{z-index:1}
+.orrery.j-breathing .threads g,.orrery.j-breathing .speck svg{animation:none}
+.orrery.j-breathing .threads g{opacity:.8}
+.orrery.j-breathing .speck[data-star] svg{filter:drop-shadow(0 0 3px var(--tone)) brightness(1.08)}
+.orrery.j-breathing .speck.major svg{opacity:.97;filter:drop-shadow(0 0 6px var(--tone)) brightness(1.11)}
+/* Composite the figure consistently while its contour changes, separate from
+   the screen-blended backlight and the cached constellation dust. */
+.orrery.j-breathing .seer .cosmos{will-change:opacity}

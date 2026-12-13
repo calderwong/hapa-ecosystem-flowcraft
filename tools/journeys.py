@@ -31,8 +31,8 @@ def once(text, old, new):
 
 def render(html):
     """Use the existing hash router, single card viewer and motion preference."""
-    css = '\n'.join((ART/name).read_text() for name in ('journeys.css','sonic.css'))
-    js = '\n'.join((ART/name).read_text() for name in ('chapters.js','light.js','introduction.js','sonic.js','journeys.js'))
+    css = '\n'.join((ART/name).read_text() for name in ('journeys.css','sonic.css','breath.css'))
+    js = '\n'.join((ART/name).read_text() for name in ('chapters.js','light.js','introduction.js','sonic.js','breath.js','journeys.js'))
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
     if JS_TAG not in html:

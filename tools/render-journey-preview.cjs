@@ -10,10 +10,13 @@ process.umask(0o077);
 const base=path.resolve(process.argv[2]);
 const proof=process.argv[3]==='--probe';
 assert(proof||process.argv[3]==='--preview');
-const cap=10.5*1024**2;
+const sky=process.argv[4]==='--sky';
+assert(!process.argv[4]||sky);
+const cap=(sky?10:10.5)*1024**2;
 const source=path.join(base,'staged','Hapa-Constellations','index.html');
-const filename='Hapa-Constellations-Motion.mp4';
-const pending=path.join(base,'preview.pending.mp4');
+const filename=sky?'Hapa-Constellations-Breath.mp4':'Hapa-Constellations-Motion.mp4';
+const label=sky?'sky-preview':'preview';
+const pending=path.join(base,label+'.pending.mp4');
 const destination=path.join(base,filename);
 const previews=path.join(base,'previews');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -25,7 +28,7 @@ assert(master&&fs.statSync(master).dev!==fs.statSync(path.dirname(master)).dev,'
 const volumeId=fs.statSync(master).dev;
 assert(proof||(!fs.existsSync(pending)&&!fs.existsSync(destination)),'Preserve the prior render');
 assert(path.isAbsolute(process.env.FFMPEG_BIN));
-const w=1280,h=800,fps=30,seconds=48,total=fps*seconds,offset=6.28;
+const w=sky?1840:1280,h=sky?1120:800,fps=30,seconds=48,total=fps*seconds,offset=6.28;
 const cuts=[
   [7,'second-brain-node',2.56],
   [6,'avatar-builder',1.23],
@@ -47,6 +50,22 @@ function sample(i){
   return {c,id,phase,hold,clipTime,scoreTime:offset+i/fps,reverse:t>=5.41};
 }
 let browser,encoder,timeout,done;
+// One silent cycle of the actual interactive map, framed without the sidebar.
+// Keep the camera fixed and leave the duplicate endpoint out of the movie.
+async function skyShot(p,url){
+  await p.goto(url+'#sky');
+  await p.waitForFunction(()=>window.hapaJourney?.sky?.playing);
+  const period=await p.evaluate(async()=>{await document.fonts.ready;return window.hapaJourney.sky.duration});
+  const count=Math.round(period*fps);
+  assert(count>0&&count<=450&&Math.abs(count/fps-period)<1e-6);
+  const b=await p.locator('.orrery').boundingBox();
+  const width=1230,height=820;
+  const clip={x:Math.round(b.x+(b.width-width)/2),y:Math.round(b.y+(b.height-height)/2),width,height};
+  assert(b.width<=width&&b.height<=height&&clip.x>=0&&clip.y>=0&&clip.x+width<=w&&clip.y+height<=h);
+  const frames=proof?[0,1,Math.round(count*.38),Math.round(count*.68),count-1]:
+    Array.from({length:count},(_,i)=>i);
+  return {frames,period,clip};
+}
 async function main(){
   const url=pathToFileURL(source).href;
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,timeout:13000,
@@ -57,31 +76,47 @@ async function main(){
   p.setDefaultTimeout(6000);
   p.on('pageerror',e=>bugs.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))bugs.push('Unplanned network request')});
-  const bytes=fs.readFileSync(source,'utf8');
-  const at=bytes.indexOf('const fiddle=');
-  assert(at>0);
-  const score=JSON.parse(bytes.slice(at+'const fiddle='.length,bytes.indexOf('\n',at)).trim().replace(/;$/, ''));
-  const audio=Buffer.from(score.audio,'base64');
-  assert.equal(sha(audio),score.encodedSha256);
-  const frames=proof?cuts.flatMap((_,j)=>[0,54,132,168,198].map(k=>Math.ceil(j*total/7)+k)):Array.from({length:total},(_,i)=>i);
+  const still=sky?await skyShot(p,url):null;
+  let score,audio;
+  if(!sky){
+    const bytes=fs.readFileSync(source,'utf8');
+    const at=bytes.indexOf('const fiddle=');
+    assert(at>0);
+    score=JSON.parse(bytes.slice(at+'const fiddle='.length,bytes.indexOf('\n',at)).trim().replace(/;$/, ''));
+    audio=Buffer.from(score.audio,'base64');
+    assert.equal(sha(audio),score.encodedSha256);
+  }
+  const frames=sky?still.frames:proof?cuts.flatMap((_,j)=>[0,54,132,168,198].map(k=>Math.ceil(j*total/7)+k)):Array.from({length:total},(_,i)=>i);
   const duration=frames.length/fps;
   const args=['-nostdin','-hide_banner','-v','error','-n','-filter_threads','1','-f','image2pipe','-framerate',String(fps),
-    '-threads','1','-c:v','mjpeg','-i','pipe:0','-f','mp3','-i','pipe:3','-map','0:v:0','-map','1:a:0',
+    '-threads','1','-c:v',sky?'png':'mjpeg','-i','pipe:0',
+    ...(sky?['-an']:['-f','mp3','-i','pipe:3','-map','0:v:0','-map','1:a:0']),
     '-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
-    '-af','atrim=start='+offset+':duration='+duration+',asetpts=PTS-STARTPTS,afade=in:st=0:d=0.52,afade=out:st='+Math.max(0,duration-1.45)+':d=1.45',
-    '-c:v','libx264','-preset','fast','-threads','2','-b:v','1470k','-maxrate','1600k','-bufsize','2100k',
-    '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','112k','-t',String(duration),
+    ...(sky?[]:['-af','atrim=start='+offset+':duration='+duration+',asetpts=PTS-STARTPTS,afade=in:st=0:d=0.52,afade=out:st='+Math.max(0,duration-1.45)+':d=1.45','-c:a','aac','-b:a','112k']),
+    '-c:v','libx264','-preset','fast','-threads','2',
+    ...(sky?['-crf','13','-g',String(frames.length),'-maxrate','4900k','-bufsize','5400k']:
+      ['-b:v','1470k','-maxrate','1600k','-bufsize','2100k']),
+    '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-t',String(duration),
     ...(proof?['-f','null','-']:['-movflags','+faststart','-fs',String(cap-65536),pending])];
-  encoder=spawn(process.env.FFMPEG_BIN,args,{stdio:['pipe','ignore','pipe','pipe']});
+  encoder=spawn(process.env.FFMPEG_BIN,args,{env:{LANG:'C'},stdio:['pipe','ignore','pipe',sky?'ignore':'pipe']});
   done=once(encoder,'close');
   let log='';
   encoder.stderr.on('data',data=>{log=(log+data).slice(-1800)});
-  encoder.stdio[3].on('error',e=>{if(e.code!=='EPIPE')bugs.push(e.code)});
+  encoder.stdio[3]?.on('error',e=>{if(e.code!=='EPIPE')bugs.push(e.code)});
   encoder.stdin.on('error',e=>bugs.push(e.code));
-  encoder.stdio[3].end(audio);
+  if(!sky)encoder.stdio[3].end(audio);
   let current=0;
   const chapterShots=[];
   for(const i of frames){
+    if(sky){
+      if(i%fps===0)assert.equal(fs.statSync(master).dev,volumeId);
+      assert.equal(await p.evaluate(t=>window.hapaJourney.sky.sample(t),i/fps),i/fps);
+      assert.deepEqual(bugs,[]);
+      const png=await p.screenshot({type:'png',clip:still.clip,timeout:5200});
+      assert(png.length<3*1024**2);
+      if(!encoder.stdin.write(png))await once(encoder.stdin,'drain');
+      continue;
+    }
     const spec=sample(i);
     if(spec.c!==current){
       assert.equal(fs.statSync(master).dev,volumeId);
@@ -105,18 +140,19 @@ async function main(){
   assert.equal(code,0,log);
   assert.deepEqual(bugs,[]);
   assert.equal(hash,sha(fs.readFileSync(source)));
-  const report={html:hash,generator:sha(fs.readFileSync(__filename)),score:score.encodedSha256,
-    cues:cuts.map(([c,id,t])=>({c,id,t})),chapterShots,w,h,fps,offset,frames:frames.length,duration,probe:proof};
+  const report={html:hash,generator:sha(fs.readFileSync(__filename)),w,h,fps,frames:frames.length,duration,probe:proof,
+    ...(sky?{clip:still.clip,period:still.period,silent:true}:
+      {score:score.encodedSha256,cues:cuts.map(([c,id,t])=>({c,id,t})),chapterShots,offset})};
   if(!proof){
     const length=fs.statSync(pending).size;
-    assert(length>1048576&&length<=cap);
+    assert(length>(sky?65536:1048576)&&length<=cap);
     report.media={filename,bytes:length,digest:sha(fs.readFileSync(pending))};
     fs.renameSync(pending,destination);
   }
-  fs.writeFileSync(path.join(base,proof?'preview-probe.json':'preview.json'),JSON.stringify(report,null,2));
+  fs.writeFileSync(path.join(base,label+(proof?'-probe':'')+'.json'),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report.media||{probe:report.frames}));
 }
-timeout=setTimeout(()=>{process.exitCode=1;encoder?.kill('SIGTERM');browser?.close().catch(()=>{})},proof?65000:420000);
+timeout=setTimeout(()=>{process.exitCode=1;encoder?.kill('SIGTERM');browser?.close().catch(()=>{})},proof?65000:sky?150000:420000);
 main().catch(e=>{console.error(String(e.stack).slice(0,1100));process.exitCode=1})
   .finally(async()=>{
     clearTimeout(timeout);
