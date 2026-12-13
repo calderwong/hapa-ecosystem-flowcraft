@@ -224,7 +224,7 @@ const primerReader=(()=>{
       </div>
       ${examples(c)}${readingFooter(c)}`)
   }
-  function readingFooter(c){return links(c)+reading(c)}
+  function readingFooter(c){return links(c)+(typeof originsReader==="undefined"?"":originsReader.principle(c.id))+reading(c)}
   function network(data){
     const star=i=>{
       const [id,name,task]=data.actors[i],node=getStar(id);

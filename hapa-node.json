@@ -13,6 +13,9 @@
     "protocol": "docs/HAPA_NODE.md",
     "editorialBoard": ".hapa/board.json",
     "chartIndex": "docs/chart-index.md",
-    "evidence": "docs/EVIDENCE.md"
+    "evidence": "docs/EVIDENCE.md",
+    "origins": "docs/ORIGINS.md",
+    "directoryData": "Hapa-Constellations/ecosystem.json",
+    "livingResume": "Hapa-Constellations/Living-Resume.json"
   }
 }

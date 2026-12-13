@@ -46,7 +46,11 @@ def cut(root,restore):
         result=read(root/'visual.json')
         check(result['html']==sha(stage/entry),'need fresh browser receipt')
         files=sorted([f.relative_to(stage).as_posix() for f in (stage/BASE).rglob('*') if f.is_file()])+[Demos]
-        check(sum((stage/f).stat().st_size for f in files if prior.get(f)!=sha(stage/f))<=31*1024**2,'staging budget')
+        source=BASE+'/Living-Resume.json'
+        if source in files:
+            from atlas import read_edition
+            read_edition(stage)  # check the digest and all record links before installation
+        check(sum((stage/f).stat().st_size for f in files if f!=source and prior.get(f)!=sha(stage/f))<=31*1024**2,'staging budget')
         assets={f:sha(stage/f) for f in files}
         limit=archive_budget(cfg)
         with ZipFile(stage/archive,'w',ZIP_DEFLATED,compresslevel=6) as z:
@@ -62,7 +66,7 @@ def cut(root,restore):
         assets[archive]=sha(stage/archive)
         assets[queue]=sha(stage/queue)
         changes={k:h for k,h in assets.items() if prior.get(k)!=h}
-        check(all(k in prior or k.startswith(BASE+'/Clips/') for k in changes),'unexpected addition')
+        check(all(k in prior or k==source or k.startswith(BASE+'/Clips/') for k in changes),'unexpected addition')
         save(intent,dict(changes=changes,assets=assets,prior=prior))
     job=read(intent)
     check(job['prior']==prior,'wrong rollback edition')

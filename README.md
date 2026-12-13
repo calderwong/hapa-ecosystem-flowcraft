@@ -4,6 +4,14 @@
 
 **[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
 
+**The work behind Hapa**
+
+Open [Calder Wong’s Living Résumé](Hapa-Constellations/index.html#origins) from the star map or directory. Follow a decision from a professional role to a related build. Browse the original work history, Proof Map, learning catalog and source evidence in the same app. [The human and agent guide](docs/ORIGINS.md) explains the full offline edition and how to refresh it.
+
+**One entry point for agents**
+
+Search with `python3 -B tools/atlas.py origins --query "second brain"` or take the entire map, protocol and published résumé with `python3 -B tools/atlas.py origins --full`. The [map and source index](Hapa-Constellations/ecosystem.json) points into the [complete reading edition](Hapa-Constellations/Living-Resume.json). Keep the combined map export private.
+
 [Hapa Protocol](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards) is a set of working agreements for people and AI agents. It describes how to choose what to do next, preserve the reasons behind decisions and share results between apps. A Hapa Card is a portable record that apps can display and act on. Choose **Protocol** or **Cards** in the map to read the seven principles.
 
 **For agents** — read the [structured edition](tools/journeys/primer.json) or use `python3 -B tools/atlas.py primer nodes` for just one chapter and its sources. [Reading routes and maintenance](docs/TEACHING.md)
@@ -25,6 +33,7 @@ The atlas contains a dated selection of examples. A star identifies a tool. A go
 
 | I want to… | Start here |
 | --- | --- |
+| Read or refresh the published work history | [Living Résumé and source updates](docs/ORIGINS.md) |
 | Add an app, service, role or concept | [Try a fictional star and a gold diamond in a separate preview](docs/CONTRIBUTING.md) |
 | Replace a looping Tarot preview | [Record and check one meaningful action](docs/DEMO_UPDATES.md) |
 | Pick up an assigned task | [Agents](AGENTS.md) · [Editorial board](docs/BOARD.md) |
@@ -122,6 +131,7 @@ For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the o
 | Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
+| Trace a build through the Living Résumé | Career, Proof Map and evidence | `window.hapaOrigins` | `python3 -B tools/atlas.py origins` | Published résumé revision and current map | Private combined edition | `tools/check-origins.cjs` | Offline records and optional hosted original |
 | Explore seven Chakras and loop Tarot Cards | Offline star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed private edition | Local owner | `tools/check-journeys.cjs` | Private interactive atlas |
 
 ## Historical reconstruction with owner inputs

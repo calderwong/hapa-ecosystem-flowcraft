@@ -239,6 +239,17 @@ async function run(){
     const routes=await p.evaluate(()=>[...new Set(Array.from(document.querySelectorAll('.pr-doc a[href^="#"]'),t=>t.hash))]);
     for(const route of routes){
       if(route.startsWith('#star/'))assert(await p.evaluate(id=>getStar(id)?.href==='#star/'+id,route.slice(6)),route);
+      else if(route.startsWith('#origins/')){
+        const expected=await p.evaluate(async()=>{
+          const index=hapaOrigins.index(),records=await hapaOrigins.read('hapa-architecture-timeline.json','/entries');
+          return Object.values(index.principles).flatMap(a=>a.steps.map(name=>{
+            const step=records.find(r=>r.name===name);
+            if(!step||index.chapters[step.order-1]?.name!==step.name)throw Error('Missing linked build');
+            return '#origins/builds/'+step.order
+          }))
+        });
+        assert(expected.includes(route),route)
+      }
       else assert(['#protocol','#protocol/sources','#cards/words','#map/4','#sky','#loop/avatar/0',...source.chapters.map(c=>c.route)].includes(route),route)
     }
     result.links=routes.length;

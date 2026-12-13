@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import origins
 from pathlib import Path
 
 ART = Path(__file__).with_name('journeys')
@@ -109,12 +110,17 @@ def primer_shell(html, book):
     return splice(html, PRIMER_TAG, '</script>', PRIMER_TAG+primer_text(book))
 
 
-def render(html):
+def render(html, sources=None):
     """Use the existing hash router, single card viewer and motion preference."""
     book = primer()
     css = '\n'.join((ART/name).read_text() for name in ('journeys.css','sonic.css','breath.css','primer.css'))
     css += '\n'+primer_art(book)
     js = '\n'.join((ART/name).read_text() for name in ('chapters.js','light.js','introduction.js','sonic.js','breath.js','journeys.js','primer.js'))
+    if origins.KEY in html and '<nav aria-label="Atlas">' in html:
+        if sources is None:
+            _,sources = origins.packet_at(origins.ROOT/'Hapa-Constellations'/origins.FILE)
+        css += '\n'+origins.css()+'\n'+(ART/'origins.css').read_text()
+        js += '\n'+(ART/'origins.js').read_text()
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
     if JS_TAG not in html:
@@ -134,7 +140,8 @@ def render(html):
         html = once(html, 'draw()</script></body>', JS_TAG+JS_END+'\ndraw();chakra.first()</script></body>')
     html = primer_shell(html, book)
     html = splice(html, CSS_TAG, '</style>', CSS_TAG+'\n'+css)
-    return splice(html, JS_TAG, JS_END, JS_TAG+'\n'+js+'\n')
+    html = splice(html, JS_TAG, JS_END, JS_TAG+'\n'+js+'\n')
+    return origins.inject(html,sources,once,splice) if sources is not None else html
 
 
 def reading_edition(book):
@@ -185,6 +192,13 @@ def guide(doc):
     start = '## Seven Chakra journeys'
     end = '## A first visit'
     instructions = (ART/'visit.md').read_text().strip()+'\n\n'+reading_edition(primer())+'\n\n'
+    instructions += ('## The work behind Hapa\n\n'
+        '[Explore Calder Wong’s Living Résumé](index.html#origins) inside the map. '
+        'Start with a job or a project. Follow a design decision into the build journal and check its sources. '
+        'The [record library](index.html#origins/library) includes all published text and data. '
+        'The [agent view](index.html#origins/agents) combines the map, principles, sources and reading edition. '
+        'Use [Living-Resume.json](Living-Resume.json) with the origins index in [ecosystem.json](ecosystem.json). '
+        'Dates belong to the individual sources. External links and the original website need a connection.\n\n')
     if start in doc:
         return splice(doc, start, end, instructions)
     return once(doc, end, instructions+end)
@@ -220,7 +234,7 @@ def stage(previous, root):
         if not dst.exists():
             os.link(src,dst)
         check(not dst.is_symlink() and sha(dst) == expected, 'changed rollback '+key)
-    cfg = dict(archiveMiB=44, out=str(output), rollback=parent, roster=str(back/queue),
+    cfg = dict(archiveMiB=48, out=str(output), rollback=parent, roster=str(back/queue),
                rosterSha=parent[queue], parent=receipt['ledger'])
     if (root/'inputs.json').exists():
         check(read(root/'inputs.json') == cfg, 'wrong prior snapshot')
@@ -231,18 +245,31 @@ def stage(previous, root):
         if not (staged/name).exists():
             os.link(back/name,staged/name)
     before = (back/entry).read_text()
-    after = render(before)
-    payload = '<script id="atlas-data" type="application/json">'
-    check(after.split(payload)[1].split('</script>')[0] == before.split(payload)[1].split('</script>')[0],
-          'embedded records changed')
+    import atlas
+    supplied = root/origins.FILE
+    packet,body = origins.packet_at(supplied if supplied.exists() else origins.ROOT/BASE/origins.FILE)
+    after = render(before,body)
+    def metadata(h):
+        return origins.parse(h.split(origins.KEY)[1].split('</script>')[0])
+    expected = metadata(before)
+    origins.attach(expected['sky'],packet,body)
+    check(metadata(after)==expected, 'unrelated embedded records changed')
+    sky = expected['sky']
+    target = staged/BASE/origins.FILE
+    if not target.exists() or sha(target)!=origins.sha(body):
+        save(target,body.decode())
+    save(staged/BASE/'ecosystem.json',sky)
+    save(staged/BASE/'Directory.md',atlas.render_directory(sky))
     check(len(after.encode()) < 25*1024**2, 'HTML preview budget')
     save(staged/entry,after)
     doc = BASE+'/README.md'
     save(staged/doc,guide((back/doc).read_text()))
     for key, expected in parent.items():
-        if key not in (doc,entry,'board.json',quests,archive):
+        if key not in (doc,entry,'board.json',quests,archive,BASE+'/ecosystem.json',BASE+'/Directory.md',BASE+'/'+origins.FILE):
             check(sha(staged/key)==expected, 'unexpected staged asset '+key)
-    result = dict(html=sha(staged/entry),prior=parent[entry],guide=sha(staged/doc),
+    edition = atlas.read_edition(staged)
+    result = dict(packet=origins.sha(body),sourceCommit=packet['source']['revision'],atlas=edition['pin'],
+                  html=sha(staged/entry),prior=parent[entry],guide=sha(staged/doc),
                   source={x.name:sha(x) for x in sorted(ART.iterdir()) if x.is_file()},
                   generator=sha(Path(__file__)))
     save(root/'staging.json',result)

@@ -1,0 +1,225 @@
+// One bounded browser, one tab, no service or external request. All navigation is local.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core');
+process.umask(0o077);
+const dir=path.join(path.resolve(process.argv[2]||'.'),'Hapa-Constellations');
+const proof=process.argv[3]&&path.resolve(process.argv[3]),mode=process.argv[4]||'check';
+const entry=path.join(dir,'index.html'),url=pathToFileURL(entry).href;
+const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const edition=JSON.parse(fs.readFileSync(path.join(dir,'ecosystem.json')));
+const source=JSON.parse(fs.readFileSync(path.join(dir,'Living-Resume.json')));
+const result={html:hash(entry),packet:hash(path.join(dir,'Living-Resume.json')),revision:source.source.revision,mode,routes:[],errors:[],overflow:[]};
+const start=Date.now();
+let browser,bytes=0;
+async function run(){
+  if(proof)fs.mkdirSync(proof,{recursive:true,mode:0o700});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,timeout:12000,
+    args:['--mute-audio','--disable-background-networking','--disable-component-update','--disable-sync',
+      '--no-first-run','--disable-gpu','--disk-cache-size=1048576','--media-cache-size=1048576']});
+  const p=await browser.newPage({offline:true,viewport:{width:1410,height:900},reducedMotion:'reduce'});
+  p.setDefaultTimeout(4200);
+  p.on('pageerror',e=>{result.errors.push(e.message);console.error(e.stack?.slice(0,380))});
+  p.on('console',m=>{if(m.type()==='error'){result.errors.push(m.text().slice(0,165));console.error(m.text().slice(0,165))}});
+  p.on('request',r=>{if(/^https?:/.test(r.url()))result.errors.push('Unexpected network request')});
+  const snap=async name=>{
+    if(!proof||mode==='readback')return;
+    const b=await p.screenshot({type:'jpeg',quality:86});bytes+=b.length;assert(bytes<5*1024**2);
+    fs.writeFileSync(path.join(proof,name+'.jpg'),b)
+  };
+  const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+  async function observe(name,pic=true){
+    await settle();
+    const [w,dx,title,bad]=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth-innerWidth,document.querySelector('#app h1')?.textContent||document.title,/\b(?:undefined|NaN|Invalid Date)\b|\[object Object\]/.test(document.querySelector('.or-doc')?.innerText||'')]);
+    result.routes.push([name,w,title]);
+    if(dx>1)result.overflow.push([name,w,dx]);
+    if(bad)result.errors.push('Missing rendered values on '+name);
+    if(pic)await snap(name)
+  }
+  const go=async (route,sel,selector='.or-doc h1')=>{
+    if(sel)await p.locator(sel).first().click();
+    else await p.evaluate(route=>{location.hash=route},route);
+    await p.waitForFunction(([part,s])=>location.hash===part&&document.querySelector(s),[route,selector]);
+    await settle();
+    if(result.errors.length)throw Error(result.errors.join(', '))
+  };
+  await p.goto(url+'#sky',{waitUntil:'domcontentloaded',timeout:12500});
+  await p.locator('#panel .or-door').waitFor();
+  await observe('home');
+  await go('#origins','#panel .or-door');
+  await observe('sheet');
+  assert.equal(await p.locator('.or-hero h1').innerText(),'Calder Wong');
+  assert.equal(await p.locator('.or-paths section').count(),3);
+  await p.locator('[data-or-art]').click();
+  assert(await p.locator('.or-dialog').isVisible());
+  await p.keyboard.press('Escape');
+  assert(!(await p.locator('.or-dialog').isVisible()));
+  if(mode==='cover'){
+    await p.setViewportSize({width:390,height:844});
+    await observe('phone');return
+  }
+  await p.locator('#or-everywhere').fill('second brain');
+  await p.keyboard.press('Enter');
+  await p.locator('.or-browser').waitFor();
+  assert.equal(await p.locator('#or-query').inputValue(),'second brain');
+  result.crossSearch=await p.evaluate(async()=>{
+    const r=await hapaOrigins.search('second brain',{limit:500});
+    const layers=new Set(r.records.map(x=>x.document));
+    return [r.total,...['ecosystem.json','hapa-primer','atlas-data','hapa-architecture-timeline.json'].map(k=>layers.has(k))]
+  });
+  assert(result.crossSearch[0]>4&&result.crossSearch.slice(1).every(Boolean));
+  await go('#origins','.or-tabs a[href="#origins"]');
+  await go('#origins/work','.or-actions a[href="#origins/work"]');
+  assert.equal(await p.locator('.or-job').count(),source.records['index.html#calder-profile-data'].experience.length);
+  await observe('career');
+  await go('#origins/work/becu','.or-pick a[href="#origins/work/becu"]');
+  assert.match(await p.locator('.or-job').innerText(),/confirm/i);
+  await go('#origins/builds/1','.or-job .or-bridge a[href="#origins/builds/1"]');
+  await observe('build');
+  await go('#origins/project/cardappprototype','.or-build .or-mini a[href="#origins/project/cardappprototype"]');
+  await observe('project');
+  await go('#origins/record/journal-cardapp-prototype.json','.or-event a[href="#origins/record/journal-cardapp-prototype.json"]');
+  await observe('journal');
+  assert.match(await p.locator('.or-reading').textContent(),/mock/i);
+  assert.match(await p.locator('.or-reading').innerText(),/prototype/i);
+  await go('#origins/record/case-studies%2Fcardapp-prototype%2Findex.html');
+  await observe('case',false);
+  assert.match(await p.locator('.or-transcript').innerText(),/should not be presented as employer work, a production financial service/i);
+  await go('#origins/builds');
+  assert.equal(await p.locator('.or-sequence a').count(),source.records['hapa-architecture-timeline.json'].entries.length);
+  await go('#origins/builds/5','.or-sequence a[href="#origins/builds/5"]');
+  await observe('catalog');
+  await p.locator('.or-screen').first().click();
+  await p.waitForFunction(()=>document.querySelector('dialog[open] video')?.readyState>1);
+  await p.keyboard.press('Escape');
+  await go('#origins/builds/14');
+  assert(await p.locator('.or-linkage').filter({hasText:/coverage gap/i}).count());
+  await go('#origins/projects');
+  await observe('projects');
+  await p.fill('#or-query','verseus');
+  await p.waitForFunction(()=>document.querySelector('.or-results').textContent.includes('Hapa Versus')&&document.querySelectorAll('.or-entry').length<5);
+  await go('#origins/project/verseus-prototype','.or-results a[href="#origins/project/verseus-prototype"]');
+  assert.match(await p.locator('.or-build').innerText(),/replay/i);
+  await observe('versus');
+  await go('#origins/skills');
+  await observe('skills');
+  await go('#origins/skills/1','.or-results a');
+  await observe('pattern',false);
+  await go('#origins/proof');
+  await observe('proof');
+  await p.locator('.or-dot').last().click();
+  await p.waitForFunction(()=>location.hash.includes('&app=')&&document.activeElement.matches('.or-focus'));
+  await observe('trail');
+  assert.equal(await p.locator('.or-dot[aria-current]').textContent(),await p.locator('.or-dot').last().textContent());
+  const chosen='Knowledge Graph Modeling',topic=edition.origins.topics.labels[chosen];
+  await p.selectOption('select[data-or-move]',{label:chosen});
+  await p.waitForFunction(()=>document.querySelector('.or-proof h2').textContent.includes(window.hapaOrigins.index().topics.labels['Knowledge Graph Modeling'].mediaCount.toLocaleString('en-US')));
+  const graph=await p.evaluate(async key=>{const v=await hapaOrigins.topic(key);return [v.apps.length,v.media.length,v.skills.length]},chosen);
+  assert.deepEqual(graph,[topic.apps.length,topic.mediaCount,topic.skills.length]);
+  await go('#origins/learning?skill=Knowledge%20Graph%20Modeling','.or-proof a[href*="learning?skill"]');
+  assert((await p.locator('.or-status').innerText()).includes(topic.mediaCount.toLocaleString('en-US')));
+  await p.locator('.or-reset').click();
+  assert((await p.locator('.or-status').innerText()).includes(edition.origins.counts.media.toLocaleString('en-US')));
+  await p.locator('[data-or-page="2"]').click();
+  await p.waitForFunction(()=>location.hash.includes('page=2'));
+  await observe('learning');
+  const last=source.records['public-media-catalog.json'].items.at(-1);
+  await p.fill('#or-query',last.id);
+  const lastLink='.or-results a[href$="'+(edition.origins.counts.media-1)+'"]';
+  await p.locator(lastLink).first().click();
+  await p.locator('.or-reading').waitFor();
+  assert((await p.locator('.or-reading').innerText()).includes(last.id));
+  await go('#origins/library');
+  await p.fill('#or-query','wibble-no-such-record');
+  await p.locator('.or-status').filter({hasText:/No matching/}).waitFor();
+  await p.fill('#or-query','hapa-verseus-evidence');
+  await p.locator('.or-results a[href*="claims.json"]').first().waitFor();
+  await observe('search');
+  await go('#origins/library?tab=documents');
+  assert.equal(await p.locator('.or-books a').count(),Object.keys(source.records).length);
+  await observe('sources');
+  await go('#origins/library?tab=claims');
+  assert.equal(await p.locator('.or-claim').count(),source.records['claims.json'].claims.length);
+  assert.equal(await p.locator('.or-claim .or-warn').count(),source.records['claims.json'].claims.filter(x=>x.confirmBeforeQuoting).length);
+  await observe('claims');
+  await go('#origins/agents');
+  await observe('agents');
+  const stats=await p.evaluate(async()=>{
+    const complete=await hapaOrigins.context();
+    const r=await hapaOrigins.star('verseus-prototype');
+    const slice=await hapaOrigins.read('hapa-skill-codex.json','/skills/296');
+    const roster=await hapaOrigins.files();
+    return [complete.map.sky.nodes.length,complete.map.sky.edges.length,complete.map.contracts.length,complete.protocol.chapters.length,
+      Object.keys(complete.work.records).length,complete.work.records['public-media-catalog.json'].items.length,
+      r.records.length,!!r.readings['journal-hapa-verseus.json'],slice.label,roster.documents.length];
+  });
+  assert.deepEqual(stats,[edition.nodes.length,edition.edges.length,32,7,Object.keys(source.records).length,edition.origins.counts.media,edition.origins.byStar['verseus-prototype'].length,true,source.records['hapa-skill-codex.json'].skills[296].label,Object.keys(source.records).length]);
+  result.agent=stats;
+  if(mode==='check'){
+    for(const kind of ['packet','full']){
+      const promise=p.waitForEvent('download');
+      await p.locator('[data-or-save="'+kind+'"]').click();
+      const file=await promise,where=await file.path();
+      assert(fs.statSync(where).size<21*1024**2);
+      if(kind==='packet')assert.equal(hash(where),result.packet);
+      else{
+        const d=JSON.parse(fs.readFileSync(where));assert.deepEqual(d.map.sky,edition);assert.deepEqual(d.work,source);
+        assert.deepEqual(d.protocol,JSON.parse(fs.readFileSync(path.join(__dirname,'journeys/primer.json'))));
+      }
+      await file.delete();
+    }
+    result.downloads=true
+  }
+  await go('#star/living-resume',null,'.starData .or-door');
+  await observe('star');
+  assert(await p.locator('.or-plate').count());
+  await go('#origins','.starData .or-door');
+  await go('#index',null,'.directory .or-door');
+  await observe('directory',false);
+  await p.fill('#query','Calder Wong');
+  assert(await p.locator('#app a[href="#star/living-resume"]').count());
+  await go('#origins','.directory .or-door');
+  await go('#protocol',null,'.pr-doc');
+  assert.equal(await p.locator('.or-practice').count(),7);
+  await go('#origins/builds/19','.or-practice a[href="#origins/builds/19"]');
+  await observe('protocol',false);
+  if(mode!=='readback'){
+    for(const width of [375,820,1030]){
+      await p.setViewportSize({width,height:828});
+      for(const id of ['','/proof','/work','/projects','/builds/5','/project/catalog-node','/skills','/learning','/library','/record/claims.json','/agents']){
+        await go('#origins'+id);
+        const n=id.slice(1).replaceAll('/','-')||'sheet';
+        await observe(n+width,width===375&&['sheet','proof','builds-5','learning'].includes(n))
+      }
+    }
+  }
+  result.agentTopic=graph;
+  if(mode==='check'){
+    // Start directly at a saved hash without interacting with the home page.
+    await p.setViewportSize({width:1320,height:825});
+    await go('#origins/project/second-brain-node');
+    await p.reload({waitUntil:'domcontentloaded'});
+    await p.locator('.or-event').first().waitFor();
+    assert((await p.locator('.or-build h1').innerText()).includes('Second Brain'));
+    const checked=await p.evaluate(async()=>{
+      const index=hapaOrigins.index(),source=await hapaOrigins.files();
+      let citations=0;
+      for(const [sid,rows] of Object.entries(index.byStar)){
+        const record=await hapaOrigins.star(sid);
+        if(record.star.id!==sid||record.records.length!==rows.length)throw Error('Wrong ID or sources');
+        for(const r of rows){const value=await hapaOrigins.read(r.document,r.pointer);if(!value)throw Error('Unresolved evidence');citations++}
+      }
+      return {citations,documents:source.documents.length};
+    });
+    result.links=checked;
+    assert.equal(checked.citations,Object.values(edition.origins.byStar).flat().length)
+  }
+}
+const clock=setTimeout(()=>{process.exitCode=1;browser?.close().catch(()=>{})},85000);
+run().then(()=>{
+  assert.deepEqual(result.overflow,[]);assert.deepEqual(result.errors,[]);assert.equal(result.html,hash(entry));
+  result.ok=true;result.elapsed=Date.now()-start;
+  if(proof)fs.writeFileSync(path.join(proof,mode+'.json'),JSON.stringify(result,null,2));
+  console.log(JSON.stringify({...result,routes:result.routes.length}))
+}).catch(e=>{console.error(String(e.stack).slice(0,670),result.routes.slice(-2),result.overflow.slice(0,10),result.errors.slice(0,4));process.exitCode=1}).finally(async()=>{clearTimeout(clock);await browser?.close()})

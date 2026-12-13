@@ -317,6 +317,10 @@ These seven principles follow CJ’s description of how Hapa works. The examples
 
 The offline page contains this same reading in the `hapa-primer` JSON script. Its source notes identify file versions, Protocol Card IDs and original project documents. No live connection is required.
 
+## The work behind Hapa
+
+[Explore Calder Wong’s Living Résumé](index.html#origins) inside the map. Start with a job or a project. Follow a design decision into the build journal and check its sources. The [record library](index.html#origins/library) includes all published text and data. The [agent view](index.html#origins/agents) combines the map, principles, sources and reading edition. Use [Living-Resume.json](Living-Resume.json) with the origins index in [ecosystem.json](ecosystem.json). Dates belong to the individual sources. External links and the original website need a connection.
+
 ## A first visit
 
 - [Star map](index.html#sky) · Select a Chakra or its name for related capabilities. Select an individual star for its purpose, neighboring nodes, evidence and links. The brightest star introduces the area.

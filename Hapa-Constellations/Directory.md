@@ -4,9 +4,15 @@
 
 [Map](index.html#sky) · [Evidence](index.html#index/inventory)
 
+## The work behind Hapa
+
+[Calder Wong’s full Living Résumé](index.html#origins) · [Professional experience](index.html#origins/work) · [Build history](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · [Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · [For agents](index.html#origins/agents)
+
+Use [the reading edition](Living-Resume.json) with the star links in [ecosystem.json](ecosystem.json). The résumé source is [revision b279675dca](https://github.com/calderwong/hapa-living-resume/commit/b279675dcaaed0cef0f377494ec888db7194be7e). Each source keeps its own date. The record of a project is distinct from its current status.
+
 ## Verified nodes
 
-[Agent Registry](index.html#star/agent-registry-node) · [Repository](https://github.com/calderwong/hapa-agent-registry-node)  
+[Agent Registry](index.html#star/agent-registry-node) · [Repository](https://github.com/calderwong/hapa-agent-registry-node) · [Project record](index.html#origins/project/agent-registry-node)  
 A directory that helps apps address work to the right AI assistant.
 
 [Aholo Viewer](index.html#star/aholo-viewer) · [Repository](https://github.com/calderwong/hapa-aholo-viewer)  
@@ -33,13 +39,13 @@ A local sound workshop for creating effects, music and background atmosphere.
 [Audio Atlas](index.html#star/role-audio-atlas) · [Watch](index.html#star/role-audio-atlas)  
 A listening tool for finding the exact moment a song changes and hearing which instrument caused it.
 
-[Avatar &amp; Phamiliar](index.html#star/avatar-node) · [Repository](https://github.com/calderwong/hapa-avatar-node)  
+[Avatar &amp; Phamiliar](index.html#star/avatar-node) · [Repository](https://github.com/calderwong/hapa-avatar-node) · [Project record](index.html#origins/project/avatar-node)  
 An image workshop that develops a starting portrait into related looks and poses for an Avatar or companion.
 
-[Avatar Bank](index.html#star/cardappprototype) · [Repository](https://github.com/calderwong/CardAppPrototype) · [Demo](https://calderwong.github.io/CardAppPrototype/)  
+[Avatar Bank](index.html#star/cardappprototype) · [Repository](https://github.com/calderwong/CardAppPrototype) · [Demo](https://calderwong.github.io/CardAppPrototype/) · [Project record](index.html#origins/project/cardappprototype)  
 A web prototype for exploring how a banking app could organize credit, debit and virtual cards.
 
-[Avatar Builder](index.html#star/avatar-builder) · [Repository](https://github.com/calderwong/hapa-avatar-builder) · [Demo](https://calderwong.github.io/hapa-avatar-builder/) · [Watch](index.html#star/avatar-builder)  
+[Avatar Builder](index.html#star/avatar-builder) · [Repository](https://github.com/calderwong/hapa-avatar-builder) · [Demo](https://calderwong.github.io/hapa-avatar-builder/) · [Watch](index.html#star/avatar-builder) · [Project record](index.html#origins/project/avatar-builder)  
 A studio for designing a recurring AI character, from its portrait and personality to its music and skills.
 
 [Avatar Dashboard](index.html#star/avatar-dashboard) · [Repository](https://github.com/calderwong/hapa-avatar-dashboard)  
@@ -51,7 +57,7 @@ An editor for choosing which saved instructions each AI character should have.
 [Avatar Sorter](index.html#star/neon-avatar-sorter) · [Repository](https://github.com/calderwong/hapa-neon-avatar-sorter) · [Watch](index.html#star/neon-avatar-sorter)  
 A desktop sorting tray for artists reviewing batches of character images and motion clips.
 
-[Black Horizon](index.html#star/space) · [Repository](https://github.com/calderwong/hapa-space)  
+[Black Horizon](index.html#star/space) · [Repository](https://github.com/calderwong/hapa-space) · [Project record](index.html#origins/project/space)  
 A game prototype that turns software projects into ships and their development activity into a fleet.
 
 [Brochure](index.html#star/brochure-node) · [Repository](https://github.com/calderwong/hapa-brochure-node)  
@@ -69,13 +75,13 @@ A workbench for checking why two fictional Cards are connected.
 [Card Table](index.html#star/card-table-prototype) · [Repository](https://github.com/calderwong/hapa-card-table-prototype)  
 An early web table for exploring how Cards and a Black Horizon game demo fit on one screen.
 
-[Catalog](index.html#star/catalog-node) · [Repository](https://github.com/calderwong/hapa-catalog-node) · [Demo](https://calderwong.github.io/hapa-catalog-node/) · [Watch](index.html#star/catalog-node)  
+[Catalog](index.html#star/catalog-node) · [Repository](https://github.com/calderwong/hapa-catalog-node) · [Demo](https://calderwong.github.io/hapa-catalog-node/) · [Watch](index.html#star/catalog-node) · [Project record](index.html#origins/project/catalog-node)  
 A catalog editor for people deciding which Hapa Cards belong in a collection or shop.
 
-[Character Sheet](index.html#star/character-sheet) · [Repository](https://github.com/calderwong/hapa-character-sheet)  
+[Character Sheet](index.html#star/character-sheet) · [Repository](https://github.com/calderwong/hapa-character-sheet) · [Project record](index.html#origins/project/character-sheet)  
 A professional profile that connects your skills to the work that demonstrates them.
 
-[Chat](index.html#star/chat-app) · [Repository](https://github.com/calderwong/hapa-chat-app)  
+[Chat](index.html#star/chat-app) · [Repository](https://github.com/calderwong/hapa-chat-app) · [Project record](index.html#origins/project/chat-app)  
 A local chat room where people and AI assistants can take part in the same discussion.
 
 [Chronicle](index.html#star/chronicle) · [Repository](https://github.com/calderwong/hapa-chronicle) · [Watch](index.html#star/chronicle)  
@@ -87,13 +93,13 @@ A studio that turns a written video brief into a scene drawn and animated by cod
 [Consul](index.html#star/consul-node-proto) · [Repository](https://github.com/calderwong/consul-node-proto)  
 A prototype for saving a decision alongside the question, evidence and people involved.
 
-[Crypto](index.html#star/crypto-node) · [Repository](https://github.com/calderwong/hapa-crypto-node)  
+[Crypto](index.html#star/crypto-node) · [Repository](https://github.com/calderwong/hapa-crypto-node) · [Project record](index.html#origins/project/crypto-node)  
 A signing and encryption service for apps exchanging messages or files.
 
 [Cultivation Duel](index.html#star/cultivation-duel) · [Repository](https://github.com/calderwong/hapa-cultivation-duel) · [Watch](index.html#star/cultivation-duel)  
 A real-time arena experiment for players trying movement and timing against an opponent.
 
-[Cultivation Suite](index.html#star/cultivation-suite) · [Repository](https://github.com/calderwong/hapa-cultivation-suite)  
+[Cultivation Suite](index.html#star/cultivation-suite) · [Repository](https://github.com/calderwong/hapa-cultivation-suite) · [Project record](index.html#origins/project/cultivation-suite)  
 A developer workspace for experiments with small apps and the rules that govern growth over time.
 
 [Cylinder Time Studio](index.html#star/ref-eacec14bde3d2ef5) · [Repository](https://github.com/calderwong/cylinder-time-studio) · [Watch](index.html#star/ref-eacec14bde3d2ef5)  
@@ -108,22 +114,22 @@ A small desktop control panel for adding, starting and watching Hapa apps on you
 [Demo Library](index.html#star/ref-44f1b69fc288651b) · [Repository](https://github.com/calderwong/hapa-demo-library)  
 Check which app build a demo came from and whether the saved recording still matches its evidence.
 
-[Design System](index.html#star/design-system) · [Repository](https://github.com/calderwong/hapa-design-system)  
+[Design System](index.html#star/design-system) · [Repository](https://github.com/calderwong/hapa-design-system) · [Project record](index.html#origins/project/design-system)  
 A shared design guide for people building Hapa screens, controls and Cards.
 
-[Dev Proto](index.html#star/dev-proto) · [Repository](https://github.com/calderwong/hapa-dev-proto) · [Watch](index.html#star/dev-proto)  
+[Dev Proto](index.html#star/dev-proto) · [Repository](https://github.com/calderwong/hapa-dev-proto) · [Watch](index.html#star/dev-proto) · [Project record](index.html#origins/project/dev-proto)  
 A workspace for chatting with AI models and collecting useful answers as reusable Hapa Cards.
 
-[Drama](index.html#star/drama) · [Repository](https://github.com/calderwong/hapa-drama) · [Watch](index.html#star/drama)  
+[Drama](index.html#star/drama) · [Repository](https://github.com/calderwong/hapa-drama) · [Watch](index.html#star/drama) · [Project record](index.html#origins/project/drama)  
 A narration studio for turning a written scene into an expressive spoken take on a Mac.
 
-[Dreamer](index.html#star/dreamer) · [Repository](https://github.com/calderwong/hapa-dreamer) · [Demo](https://calderwong.github.io/hapa-dreamer/) · [Watch](index.html#star/dreamer)  
+[Dreamer](index.html#star/dreamer) · [Repository](https://github.com/calderwong/hapa-dreamer) · [Demo](https://calderwong.github.io/hapa-dreamer/) · [Watch](index.html#star/dreamer) · [Project record](index.html#origins/project/dreamer)  
 A review tool that looks across past conversations and activity for lessons worth remembering.
 
 [Echo Island](index.html#star/echo-island) · [Repository](https://github.com/calderwong/hapa-echo-island) · [Watch](index.html#star/echo-island)  
 An island exploration game where songs become encounters with fire, water and light.
 
-[Ecosystem Explorer](index.html#star/ecosystem-explorer) · [Repository](https://github.com/calderwong/hapa-ecosystem-explorer)  
+[Ecosystem Explorer](index.html#star/ecosystem-explorer) · [Repository](https://github.com/calderwong/hapa-ecosystem-explorer) · [Project record](index.html#origins/project/ecosystem-explorer)  
 A public directory that lets you inspect Hapa workflow diagrams in your browser.
 
 [Emoji Keyboard](index.html#star/emoji-keyboard) · [Repository](https://github.com/calderwong/hapa-emoji-keyboard) · [Watch](index.html#star/emoji-keyboard)  
@@ -153,25 +159,25 @@ A developer tool for turning a written game idea into a first scene or game prop
 [Global Installer](index.html#star/global-installer) · [Repository](https://github.com/calderwong/hapa-global-installer)  
 A setup tool for people who want to run the Bonsai AI model on a Mac.
 
-[Graphify](index.html#star/graphify) · [Repository](https://github.com/calderwong/hapa-graphify)  
+[Graphify](index.html#star/graphify) · [Repository](https://github.com/calderwong/hapa-graphify) · [Project record](index.html#origins/project/graphify)  
 An interactive map for tracing links among documents, tasks and memories.
 
 [H3 Dashboard](index.html#star/h3-dashboard) · [Repository](https://github.com/calderwong/hapa-h3-dashboard)  
 A progress viewer for teams turning songs into illustrated Tarot sequences.
 
-[Hapa Language](index.html#star/language) · [Repository](https://github.com/calderwong/hapa-language) · [Demo](https://calderwong.github.io/hapa-language/)  
+[Hapa Language](index.html#star/language) · [Repository](https://github.com/calderwong/hapa-language) · [Demo](https://calderwong.github.io/hapa-language/) · [Project record](index.html#origins/project/language)  
 A language-learning world where you practice expressions in scenes and save what they mean on Cards.
 
 [Hapa NPC](index.html#star/role-npc)  
 The role an AI character plays in a particular game. It limits what the character can see, say and try.
 
-[Hapa Versus](index.html#star/verseus-prototype) · [Repository](https://github.com/calderwong/hapa-verseUs-prototype) · [Demo](https://calderwong.github.io/hapa-verseUs-prototype/) · [Watch](index.html#star/verseus-prototype)  
+[Hapa Versus](index.html#star/verseus-prototype) · [Repository](https://github.com/calderwong/hapa-verseUs-prototype) · [Demo](https://calderwong.github.io/hapa-verseUs-prototype/) · [Watch](index.html#star/verseus-prototype) · [Project record](index.html#origins/project/verseus-prototype)  
 A strategy game where you direct groups on a board and replay what happened after a move.
 
 [Harbor Storefront](index.html#star/harbor-storefront) · [Repository](https://github.com/calderwong/hapa-harbor-storefront) · [Watch](index.html#star/harbor-storefront)  
 A 2D harbor shop where visitors can talk to a shopkeeper, read a story and bookmark it.
 
-[Harness](index.html#star/harness) · [Repository](https://github.com/calderwong/hapa-harness) · [Demo](https://calderwong.github.io/hapa-harness/) · [Watch](index.html#star/harness)  
+[Harness](index.html#star/harness) · [Repository](https://github.com/calderwong/hapa-harness) · [Demo](https://calderwong.github.io/hapa-harness/) · [Watch](index.html#star/harness) · [Project record](index.html#origins/project/harness)  
 Harness runs an AI character’s turn. It brings the chosen model, character and permitted memories together.
 
 [Image Forge](index.html#star/ref-b54216f84b512a39) · [Repository](https://github.com/calderwong/hapa-image-forge) · [Watch](index.html#star/ref-b54216f84b512a39)  
@@ -183,16 +189,16 @@ A playable maritime version of Papa’s Island built with the Godot game engine.
 [Island · Viewer](index.html#star/papas-island-progress-viewer) · [Repository](https://github.com/calderwong/papas-island-progress-viewer) · [Watch](index.html#star/papas-island-progress-viewer)  
 A viewer for walking through saved stages of an island’s 3D artwork without changing the model.
 
-[Janus World](index.html#star/janus-world-node) · [Repository](https://github.com/calderwong/hapa-janus-world-node)  
+[Janus World](index.html#star/janus-world-node) · [Repository](https://github.com/calderwong/hapa-janus-world-node) · [Project record](index.html#origins/project/janus-world-node)  
 A record of changes to a game world that lets a developer reconstruct an earlier moment.
 
-[Keys](index.html#star/keys-node) · [Repository](https://github.com/calderwong/hapa-keys-node)  
+[Keys](index.html#star/keys-node) · [Repository](https://github.com/calderwong/hapa-keys-node) · [Project record](index.html#origins/project/keys-node)  
 A local key store for apps that need permission to use a service.
 
 [Krea 2 Identity](index.html#star/krea2-identity-node) · [Repository](https://github.com/calderwong/hapa-krea2-identity-node)  
 A local image-editing prototype for artists making variations of a specific character’s portrait.
 
-[Lance](index.html#star/lance-node) · [Repository](https://github.com/calderwong/hapa-lance-node)  
+[Lance](index.html#star/lance-node) · [Repository](https://github.com/calderwong/hapa-lance-node) · [Project record](index.html#origins/project/lance-node)  
 A search tool that helps apps find related passages, Cards and media even when the wording differs.
 
 [Library Viewer](index.html#star/ref-0ac0a0ebf4729d5c)  
@@ -204,13 +210,13 @@ Pick the source to show as a presenter. A companion view called Subscriber follo
 [Lived-In Worlds](index.html#star/ref-28f380e3bbca50c1)  
 Find the tuning reed on a music teacher’s worktable. Switch from the floor plan to a 3D view and check the same spot beside the lamp.
 
-[Living Comic](index.html#star/living-comic) · [Repository](https://github.com/calderwong/hapa-living-comic)  
+[Living Comic](index.html#star/living-comic) · [Repository](https://github.com/calderwong/hapa-living-comic) · [Project record](index.html#origins/project/living-comic)  
 A desktop comic prototype for combining illustrated panels with supporting media.
 
-[Living Résumé](index.html#star/living-resume) · [Repository](https://github.com/calderwong/hapa-living-resume) · [Demo](https://calderwong.github.io/hapa-living-resume/)  
-Choose a skill and follow it to a project that demonstrates it. The same evidence is organized for software that helps people research a candidate.
+[Living Résumé](index.html#star/living-resume) · [Repository](https://github.com/calderwong/hapa-living-resume) · [Demo](https://calderwong.github.io/hapa-living-resume/) · [Project record](index.html#origins/project/living-resume)  
+Explore Calder Wong’s work history, the skills he developed and the Hapa projects where you can inspect the results.
 
-[Lore](index.html#star/lore-node) · [Repository](https://github.com/calderwong/hapa-lore-node)  
+[Lore](index.html#star/lore-node) · [Repository](https://github.com/calderwong/hapa-lore-node) · [Project record](index.html#origins/project/lore-node)  
 A story search service for writers and apps looking for passages about a person, place or event.
 
 [LTC Dao Lab](index.html#star/ref-985f9c33f481d148)  
@@ -219,7 +225,7 @@ Compare the evidence behind an advisory decision as new observations arrive.
 [LTX Node](index.html#star/ltx-node) · [Repository](https://github.com/calderwong/hapa-ltx-node)  
 Save a video recipe and reuse it for another shot. The workspace groups each job with the files it produces.
 
-[LuminaStem](index.html#star/luminastem-station) · [Repository](https://github.com/calderwong/hapa-luminastem-station)  
+[LuminaStem](index.html#star/luminastem-station) · [Repository](https://github.com/calderwong/hapa-luminastem-station) · [Project record](index.html#origins/project/luminastem-station)  
 A 3D listening room for exploring the separate recordings inside a song, called stems.
 
 [Luminati](index.html#star/lumina-hapa) · [Repository](https://github.com/calderwong/lumina-hapa) · [Watch](index.html#star/lumina-hapa)  
@@ -243,7 +249,7 @@ An art tool for making a flat character drawing move by separating it into parts
 [Mesh2Motion](index.html#star/mesh2motion) · [Repository](https://github.com/calderwong/hapa-mesh2motion)  
 A preparation tool for artists who want an existing 3D model to move.
 
-[MLX Station](index.html#star/mlx-station) · [Repository](https://github.com/calderwong/hapa-mlx-station) · [Watch](index.html#star/mlx-station)  
+[MLX Station](index.html#star/mlx-station) · [Repository](https://github.com/calderwong/hapa-mlx-station) · [Watch](index.html#star/mlx-station) · [Project record](index.html#origins/project/mlx-station)  
 Prepare media jobs on a Mac. In the H3 editor you can use a saved video to guide motion in your next shot.
 
 [Motion Controller](index.html#star/motion-controller-agent) · [Repository](https://github.com/calderwong/hapa-motion-controller-agent)  
@@ -261,10 +267,10 @@ A show designer’s console for arranging visual effects to happen at chosen mom
 [Native Album Visualizer](index.html#star/dear-papa-native-viz) · [Repository](https://github.com/calderwong/dear-papa-native-viz) · [Watch](index.html#star/dear-papa-native-viz)  
 A Mac album player and planning workspace for exploring visuals alongside music.
 
-[Node Atlas](index.html#star/node-atlas) · [Repository](https://github.com/calderwong/hapa-node-atlas) · [Demo](https://calderwong.github.io/hapa-node-atlas/)  
+[Node Atlas](index.html#star/node-atlas) · [Repository](https://github.com/calderwong/hapa-node-atlas) · [Demo](https://calderwong.github.io/hapa-node-atlas/) · [Project record](index.html#origins/project/node-atlas)  
 A visual introduction to Hapa apps for visitors deciding what to explore first.
 
-[Node Space](index.html#star/hapa) · [Repository](https://github.com/calderwong/hapa) · [Watch](index.html#star/hapa)  
+[Node Space](index.html#star/hapa) · [Repository](https://github.com/calderwong/hapa) · [Watch](index.html#star/hapa) · [Project record](index.html#origins/project/hapa)  
 A map and workbench for people connecting the Hapa tools on their computer.
 
 [Novel-to-RPG Fieldbook](index.html#star/ref-19b89b742e8dcac7)  
@@ -273,16 +279,16 @@ Play a scene from a book, make a choice and try the scene again. This standalone
 [Open Notebook · Hapa Cards](index.html#star/open-notebook) · [Repository](https://github.com/calderwong/open-notebook)  
 Import Hapa Cards as notebook sources. When you bring in an edited Card, its original ID tells the notebook which record to update.
 
-[Open Tasks](index.html#star/open-tasks-node) · [Repository](https://github.com/calderwong/hapa-open-tasks-node)  
+[Open Tasks](index.html#star/open-tasks-node) · [Repository](https://github.com/calderwong/hapa-open-tasks-node) · [Project record](index.html#origins/project/open-tasks-node)  
 A shared list for people looking for unfinished jobs and the person coordinating each one.
 
 [Opportunity](index.html#star/opportunity-node) · [Repository](https://github.com/calderwong/hapa-opportunity-node)  
 A planning tool for people weighing programs, deadlines and applications.
 
-[Overwatch Kanban](index.html#star/overwatch-kanban) · [Repository](https://github.com/calderwong/hapa-overwatch-kanban) · [Watch](index.html#star/overwatch-kanban)  
+[Overwatch Kanban](index.html#star/overwatch-kanban) · [Repository](https://github.com/calderwong/hapa-overwatch-kanban) · [Watch](index.html#star/overwatch-kanban) · [Project record](index.html#origins/project/overwatch-kanban)  
 The board behind one project. It keeps the sequence of changes to each task so a team can retrace a decision.
 
-[Overwind](index.html#star/overwind-node) · [Repository](https://github.com/calderwong/hapa-overwind-node)  
+[Overwind](index.html#star/overwind-node) · [Repository](https://github.com/calderwong/hapa-overwind-node) · [Project record](index.html#origins/project/overwind-node)  
 A delivery service that tracks revisions of shared Hapa Cards and which apps received them.
 
 [P2P Web](index.html#star/p2p-poc-web-react) · [Repository](https://github.com/calderwong/hapa-p2p-poc-web-react)  
@@ -303,7 +309,7 @@ A reusable presentation format for turning a sequence of ideas into a short narr
 [Productivity](index.html#star/productivity-metrics-dashboard) · [Repository](https://github.com/calderwong/hapa-productivity-metrics-dashboard)  
 A project dashboard for reviewing development activity, effort and how much information has accumulated.
 
-[Quest Keeper](index.html#star/quest-keeper) · [Repository](https://github.com/calderwong/hapa-quest-keeper) · [Watch](index.html#star/quest-keeper)  
+[Quest Keeper](index.html#star/quest-keeper) · [Repository](https://github.com/calderwong/hapa-quest-keeper) · [Watch](index.html#star/quest-keeper) · [Project record](index.html#origins/project/quest-keeper)  
 A dashboard for people and AI agents working across projects. Find the boards that need attention.
 
 [Qwen Writer](index.html#star/qwen-creative-writer-agent) · [Repository](https://github.com/calderwong/qwen-creative-writer-agent)  
@@ -315,22 +321,22 @@ A reference library where researchers can open the original files behind quotes 
 [Reality Dashboard](index.html#star/reality-dashboard) · [Repository](https://github.com/calderwong/hapa-reality-dashboard)  
 A planning dashboard that compares Hapa’s ambitions with what teams can actually demonstrate.
 
-[Red Team](index.html#star/red-team) · [Repository](https://github.com/calderwong/hapa-red-team)  
+[Red Team](index.html#star/red-team) · [Repository](https://github.com/calderwong/hapa-red-team) · [Project record](index.html#origins/project/red-team)  
 A defensive review tool for teams checking their own approved Hapa services.
 
 [Repo Observatory](index.html#star/repository-observatory) · [Repository](https://github.com/calderwong/hapa-repository-observatory) · [Watch](index.html#star/repository-observatory)  
 A read-only comparison of code projects for maintainers checking what each one documents.
 
-[Roomlet](index.html#star/roomlet) · [Repository](https://github.com/calderwong/hapa-roomlet) · [Watch](index.html#star/roomlet)  
+[Roomlet](index.html#star/roomlet) · [Repository](https://github.com/calderwong/hapa-roomlet) · [Watch](index.html#star/roomlet) · [Project record](index.html#origins/project/roomlet)  
 A companion for joining an invited Tarot table from another device or window.
 
-[Sailing Duel](index.html#star/sailing-duel) · [Repository](https://github.com/calderwong/hapa-sailing-duel)  
+[Sailing Duel](index.html#star/sailing-duel) · [Repository](https://github.com/calderwong/hapa-sailing-duel) · [Project record](index.html#origins/project/sailing-duel)  
 A sailing game where wind, sail position and the movement of the hull shape a duel on the water.
 
-[Scroll Site](index.html#star/scroll-site) · [Repository](https://github.com/calderwong/hapa-scroll-site) · [Demo](https://calderwong.github.io/hapa-scroll-site/)  
+[Scroll Site](index.html#star/scroll-site) · [Repository](https://github.com/calderwong/hapa-scroll-site) · [Demo](https://calderwong.github.io/hapa-scroll-site/) · [Project record](index.html#origins/project/scroll-site)  
 A tour of Hapa that uses scrolling to guide you through connected video scenes.
 
-[Second Brain](index.html#star/second-brain-node) · [Repository](https://github.com/calderwong/hapa-second-brain-node) · [Watch](index.html#star/second-brain-node)  
+[Second Brain](index.html#star/second-brain-node) · [Repository](https://github.com/calderwong/hapa-second-brain-node) · [Watch](index.html#star/second-brain-node) · [Project record](index.html#origins/project/second-brain-node)  
 A private memory library for people and AI characters. Return to an experience and see where it came from.
 
 [Ship](index.html#star/ship-node) · [Repository](https://github.com/calderwong/hapa-ship-node)  
@@ -342,10 +348,10 @@ A production queue for artists preparing spaceship motion and lighting shots.
 [Skills App](index.html#star/skills-app) · [Repository](https://github.com/calderwong/hapa-skills-app)  
 A library of reusable instructions for people and AI assistants. Each procedure lives on a Skill Card.
 
-[Song Registry](index.html#star/song-registry) · [Repository](https://github.com/calderwong/hapa-song-registry) · [Watch](index.html#star/song-registry)  
+[Song Registry](index.html#star/song-registry) · [Repository](https://github.com/calderwong/hapa-song-registry) · [Watch](index.html#star/song-registry) · [Project record](index.html#origins/project/song-registry)  
 A local catalog that matches each recording to its own lyrics and timing notes.
 
-[Spaceship Desktop](index.html#star/spaceship-desktop-hijack) · [Repository](https://github.com/calderwong/hapa-spaceship-desktop-hijack)  
+[Spaceship Desktop](index.html#star/spaceship-desktop-hijack) · [Repository](https://github.com/calderwong/hapa-spaceship-desktop-hijack) · [Project record](index.html#origins/project/spaceship-desktop-hijack)  
 A desktop experiment that makes your computer’s workspace look like the interior of a spaceship.
 
 [Sprite](index.html#star/sprite) · [Repository](https://github.com/calderwong/hapa-sprite)  
@@ -369,7 +375,7 @@ A strategy game where each major Tarot piece carries its own four-by-four arrang
 [Tech Inbox](index.html#star/tech-inbox) · [Repository](https://github.com/calderwong/hapa-tech-inbox)  
 A shared inbox where collaborators can collect technical leads for later review.
 
-[Telemetry](index.html#star/telemetry-node) · [Repository](https://github.com/calderwong/hapa-telemetry-node) · [Watch](index.html#star/telemetry-node)  
+[Telemetry](index.html#star/telemetry-node) · [Repository](https://github.com/calderwong/hapa-telemetry-node) · [Watch](index.html#star/telemetry-node) · [Project record](index.html#origins/project/telemetry-node)  
 A local service that collects status reports from Hapa tools so operators can spot trouble.
 
 [The Living Atlas](index.html#star/ref-d9e4d76694ae8bce) · [Watch](index.html#star/ref-d9e4d76694ae8bce)  
@@ -378,7 +384,7 @@ Play four notes in reverse to teach Leo a listening skill. Use it with Mimi to f
 [Transcribe](index.html#star/transcribe) · [Repository](https://github.com/calderwong/hapa-transcribe)  
 A desktop tool that records speech, turns it into text and keeps the transcript in a local library.
 
-[Trellis](index.html#star/trellis) · [Repository](https://github.com/calderwong/hapa-trellis)  
+[Trellis](index.html#star/trellis) · [Repository](https://github.com/calderwong/hapa-trellis) · [Project record](index.html#origins/project/trellis)  
 A workspace for requesting a 3D model from a picture and keeping both linked on an Asset Card.
 
 [Turn Ledger](index.html#star/turn-ledger) · [Repository](https://github.com/calderwong/hapa-turn-ledger)  
@@ -402,22 +408,22 @@ A preview desk for comparing several visual effects against the same song.
 [VoiceStudio](index.html#star/voicestudio) · [Repository](https://github.com/calderwong/hapa-voicestudio)  
 Type a line, make a voice recording and transcribe the result in one workspace. Save the audio with a record of how it was made.
 
-[Wiki Growth](index.html#star/wiki-growth-agent) · [Repository](https://github.com/calderwong/hapa-wiki-growth-agent)  
+[Wiki Growth](index.html#star/wiki-growth-agent) · [Repository](https://github.com/calderwong/hapa-wiki-growth-agent) · [Project record](index.html#origins/project/wiki-growth-agent)  
 A writing assistant that turns gaps in the worldbuilding wiki into draft articles with sources.
 
-[Wiki Viewer](index.html#star/wiki-viewer) · [Repository](https://github.com/calderwong/hapa-wiki-viewer) · [Watch](index.html#star/wiki-viewer)  
+[Wiki Viewer](index.html#star/wiki-viewer) · [Repository](https://github.com/calderwong/hapa-wiki-viewer) · [Watch](index.html#star/wiki-viewer) · [Project record](index.html#origins/project/wiki-viewer)  
 Read linked wiki pages and flag a source for review before you change the story.
 
 [Windows Media](index.html#star/windows-media-node) · [Repository](https://github.com/calderwong/hapa-windows-media-node)  
 A Windows worker that runs image and video generation jobs on a compatible graphics card.
 
-[Wisdom Studio](index.html#star/wisdom-studio) · [Repository](https://github.com/calderwong/hapa-wisdom-studio) · [Demo](https://calderwong.github.io/hapa-wisdom-studio/)  
+[Wisdom Studio](index.html#star/wisdom-studio) · [Repository](https://github.com/calderwong/hapa-wisdom-studio) · [Demo](https://calderwong.github.io/hapa-wisdom-studio/) · [Project record](index.html#origins/project/wisdom-studio)  
 A revision desk where writers can try a storytelling principle on a specific line of prose.
 
 [Worldweaver](index.html#star/worldweaver) · [Repository](https://github.com/calderwong/hapa-worldweaver)  
 A world design workspace for planning places and how a game could use them.
 
-[Writers’ Room](index.html#star/writers-room) · [Repository](https://github.com/calderwong/hapa-writers-room) · [Demo](https://calderwong.github.io/hapa-writers-room/) · [Watch](index.html#star/writers-room)  
+[Writers’ Room](index.html#star/writers-room) · [Repository](https://github.com/calderwong/hapa-writers-room) · [Demo](https://calderwong.github.io/hapa-writers-room/) · [Watch](index.html#star/writers-room) · [Project record](index.html#origins/project/writers-room)  
 A writing workspace for developing scenes, dialogue and lyrics with AI collaborators.
 
 ## Role annotations
@@ -467,7 +473,7 @@ The storage role for large originals such as recordings and AI models. Other too
 [Video Generation](index.html#star/role-vidgen)  
 A separate Mac workspace for requesting short AI video clips and following the queue.
 
-[Worldbuilding Wiki](index.html#star/worldbuilding-wiki) · [Repository](https://github.com/calderwong/hapa-worldbuilding-wiki) · [Watch](index.html#star/worldbuilding-wiki)  
+[Worldbuilding Wiki](index.html#star/worldbuilding-wiki) · [Repository](https://github.com/calderwong/hapa-worldbuilding-wiki) · [Watch](index.html#star/worldbuilding-wiki) · [Project record](index.html#origins/project/worldbuilding-wiki)  
 Writers keep agreed details about people, places and events in linked pages. Follow a place name to check earlier decisions before writing a new scene.
 
 ## Other records
@@ -544,7 +550,7 @@ Persona board
 [Bo · Work Board](index.html#star/ref-a04f6f4f4b205dab)  
 Persona board
 
-[Brain · earlier UI](index.html#star/second-brain) · [Repository](https://github.com/calderwong/hapa-second-brain)  
+[Brain · earlier UI](index.html#star/second-brain) · [Repository](https://github.com/calderwong/hapa-second-brain) · [Project record](index.html#origins/project/second-brain)  
 Shared hapa-second-brain declaration. Keep both repository IDs and earlier UI history.
 
 [Caitlyn · Work Board](index.html#star/ref-8a5e890a93e687e4)  
@@ -610,7 +616,7 @@ Resolve the source link to an existing owner before claiming another capability.
 [Domina · Work Board](index.html#star/ref-ebdba00edd09601f)  
 Persona board
 
-[Early Visualizer](index.html#star/proto0.00.00.7-visualizer) · [Repository](https://github.com/calderwong/hapa-proto0.00.00.7-visualizer) · [Demo](https://calderwong.github.io/hapa-proto0.00.00.7-visualizer/)  
+[Early Visualizer](index.html#star/proto0.00.00.7-visualizer) · [Repository](https://github.com/calderwong/hapa-proto0.00.00.7-visualizer) · [Demo](https://calderwong.github.io/hapa-proto0.00.00.7-visualizer/) · [Project record](index.html#origins/project/proto0.00.00.7-visualizer)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [Echo Album Music Video Direction](index.html#star/ref-d3d14e0dd142482c)  
@@ -727,7 +733,7 @@ Exact lookup key. Cross-reference only, never an automatic merge.
 [Hapa Avatars - Pose Reference Sheets for 3D Generative AI](index.html#star/ref-a52b355bf1874e40)  
 Resolve the source link to an existing owner before claiming another capability.
 
-[Hapa Awesome](index.html#star/awesome) · [Repository](https://github.com/calderwong/hapa-awesome)  
+[Hapa Awesome](index.html#star/awesome) · [Repository](https://github.com/calderwong/hapa-awesome) · [Project record](index.html#origins/project/awesome)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [Hapa Black Horizon MVP](index.html#star/ref-ab84ee388e52a8a4)  
@@ -1069,7 +1075,7 @@ Persona board
 [Lira · Work Board](index.html#star/ref-80039fca4784370b)  
 Persona board
 
-[LiTo](index.html#star/lito) · [Repository](https://github.com/calderwong/hapa-lito)  
+[LiTo](index.html#star/lito) · [Repository](https://github.com/calderwong/hapa-lito) · [Project record](index.html#origins/project/lito)  
 Check whether this build adds an independently maintained workflow beyond its host or upstream.
 
 [Little Toe · Work Board](index.html#star/ref-13b0d3d1cd39ec8f)  
@@ -1078,7 +1084,7 @@ Persona board
 [Live Context Surfacing Node](index.html#star/ref-cd9a337cb518eece)  
 Resolve the source link to an existing owner before claiming another capability.
 
-[LLaDA](index.html#star/llada-node) · [Repository](https://github.com/calderwong/hapa-llada-node)  
+[LLaDA](index.html#star/llada-node) · [Repository](https://github.com/calderwong/hapa-llada-node) · [Project record](index.html#origins/project/llada-node)  
 Check whether this build adds an independently maintained workflow beyond its host or upstream.
 
 [lobe-chat](index.html#star/ref-a0945ed56c8a7a46) · [Repository](https://github.com/calderwong/lobe-chat)  
@@ -1132,7 +1138,7 @@ Resolve the source link to an existing owner before claiming another capability.
 [Molly · Work Board](index.html#star/ref-4f617d46c2f7ba11)  
 Persona board
 
-[MTPLX](index.html#star/mtplx) · [Repository](https://github.com/calderwong/mtplx)  
+[MTPLX](index.html#star/mtplx) · [Repository](https://github.com/calderwong/mtplx) · [Project record](index.html#origins/project/mtplx)  
 Check whether this build adds an independently maintained workflow beyond its host or upstream.
 
 [mtplx](index.html#star/ref-86f525942150dd0c)  
@@ -1189,10 +1195,10 @@ Resolve the source link to an existing owner before claiming another capability.
 [Ophelia · Work Board](index.html#star/ref-8e4eb3f15c03ab4a)  
 Persona board
 
-[Overcard](index.html#star/overcard) · [Repository](https://github.com/calderwong/hapa-overcard)  
+[Overcard](index.html#star/overcard) · [Repository](https://github.com/calderwong/hapa-overcard) · [Project record](index.html#origins/project/overcard)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
-[Overwatch](index.html#star/overwatch) · [Repository](https://github.com/calderwong/overwatch)  
+[Overwatch](index.html#star/overwatch) · [Repository](https://github.com/calderwong/overwatch) · [Project record](index.html#origins/project/overwatch)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [Overwatch Node](index.html#star/ref-a72e4bb79f9a333c)  
@@ -1237,7 +1243,7 @@ Resolve the source link to an existing owner before claiming another capability.
 [Project Cymatica_Vision](index.html#star/ref-6d3091288549cc98)  
 Resolve the source link to an existing owner before claiming another capability.
 
-[Prototype Gallery](index.html#star/prototype-demos) · [Repository](https://github.com/calderwong/hapa-prototype-demos)  
+[Prototype Gallery](index.html#star/prototype-demos) · [Repository](https://github.com/calderwong/hapa-prototype-demos) · [Project record](index.html#origins/project/prototype-demos)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [pulse-node-proto-dev](index.html#star/ref-acebf98f858003cd)  
@@ -1285,7 +1291,7 @@ Persona board
 [Sasha · Work Board](index.html#star/ref-c070d6301305c0de)  
 Persona board
 
-[Scratchpad](index.html#star/scratchpad) · [Repository](https://github.com/calderwong/hapa-scratchpad)  
+[Scratchpad](index.html#star/scratchpad) · [Repository](https://github.com/calderwong/hapa-scratchpad) · [Project record](index.html#origins/project/scratchpad)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [scripts](index.html#star/ref-33b9b61ec9b8b3e8)  
@@ -1309,13 +1315,13 @@ Persona board
 [Spatial Reference](index.html#star/zerbini-spatial-reference) · [Repository](https://github.com/calderwong/hapa-zerbini-spatial-reference)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
-[Spec Scaffold](index.html#star/spec-scaffold) · [Repository](https://github.com/calderwong/hapa-spec-scaffold)  
+[Spec Scaffold](index.html#star/spec-scaffold) · [Repository](https://github.com/calderwong/hapa-spec-scaffold) · [Project record](index.html#origins/project/spec-scaffold)  
 Documentation, scaffold, example, configuration, content or historical reference. Preserve links and clips.
 
 [src](index.html#star/ref-97cdc53e81408024)  
 Resolve the source link to an existing owner before claiming another capability.
 
-[Subscriber](index.html#star/subscriber-app) · [Repository](https://github.com/calderwong/hapa-subscriber-app)  
+[Subscriber](index.html#star/subscriber-app) · [Repository](https://github.com/calderwong/hapa-subscriber-app) · [Project record](index.html#origins/project/subscriber-app)  
 Subscriber displays the Live operator’s broadcast in another browser view. It has no separate subscription or access records.
 
 [System](index.html#star/system) · [Repository](https://github.com/calderwong/hapa-system)  
@@ -1363,7 +1369,7 @@ Resolve the source link to an existing owner before claiming another capability.
 [wikidict-zh](index.html#star/ref-1b1cf1c88ad871bd) · [Repository](https://github.com/calderwong/wikidict-zh)  
 Resolve the source link to an existing owner before claiming another capability.
 
-[Worlds Upon the Wind](index.html#star/wutw-public-hapa-proto) · [Repository](https://github.com/calderwong/wutw-public-hapa-proto)  
+[Worlds Upon the Wind](index.html#star/wutw-public-hapa-proto) · [Repository](https://github.com/calderwong/wutw-public-hapa-proto) · [Project record](index.html#origins/project/wutw-public-hapa-proto)  
 Check whether this build adds an independently maintained workflow beyond its host or upstream.
 
 [Wormhole Ingestion Node](index.html#star/ref-f292916cc372ac04)  

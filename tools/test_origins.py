@@ -1,0 +1,176 @@
+"""Checks for source preservation, exact links and two independent update paths."""
+import copy
+import hashlib
+import os
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import sys
+import atlas as a
+import journeys
+import origins as o
+
+
+def relink(from_root,to_root):
+    """Link the test baseline only. The editor replaces files atomically."""
+    # The owner's staging step reuses the adjacent quest page unchanged.
+    quests=from_root/a.PROOF
+    os.link(quests if quests.exists() else a.ROOT/a.PROOF,to_root/a.PROOF)
+    for p in [from_root/a.Demos,*(from_root/a.BASE).rglob('*')]:
+        if p.is_file():
+            target=to_root/p.relative_to(from_root)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            os.link(p,target)
+
+
+class Story(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.root=Path(sys.argv[1]) if len(sys.argv)>1 and Path(sys.argv[1]).is_dir() else a.ROOT
+        cls.base=a.read_edition(cls.root)
+        cls.packet,cls.body=o.packet_at(cls.root/a.BASE/o.FILE)
+        cls.sky=cls.base['data']
+        cls.index=cls.sky['origins']
+
+    def test_complete_record_and_idempotence(self):
+        self.assertEqual(o.encode(self.packet),self.body)
+        self.assertEqual(journeys.render(self.base['raw'],self.body),self.base['raw'])
+        self.assertEqual(o.sha(self.body),self.index['digest'])
+        self.assertEqual(self.index['source']['githubId'],1328170781)
+        for f,m in self.packet['files'].items():
+            if m['kind'] in ('structured data','source text'):
+                self.assertIn(f,self.packet['records'])
+            else:
+                self.assertNotIn(f,self.packet['records'])
+            self.assertIn(self.index['source']['revision'],m['url'])
+        for key,html in self.packet['readings'].items():
+            content=o.Reading()
+            content.feed(self.packet['records'][key]);content.close();content.flush()
+            self.assertEqual(html['text'],'\n\n'.join(content.lines))
+            for name,record in content.data.items():
+                self.assertEqual(record,self.packet['records'][key+'#'+name])
+        self.assertEqual(len(self.sky['nodes']),len(set(r['id'] for r in self.sky['nodes'])))
+        self.assertEqual([n['id'] for n in self.sky['nodes'] if n.get('githubId')==str(o.SOURCE_ID)],['living-resume'])
+
+    def test_citations_and_coverage(self):
+        for sid,refs in self.index['byStar'].items():
+            item=o.star_evidence(self.sky,self.packet,sid)
+            self.assertEqual(item['star']['id'],sid)
+            for r in refs:
+                doc,ptr=r['document'],r['pointer']
+                v=o.select(self.packet,doc,ptr)
+                if r['basis']=='same GitHub repository':
+                    source=v.get('source') or 'https://github.com/calderwong/'+v['repo']
+                    self.assertEqual(o.repo(source),o.repo(item['star']['repoLink']))
+        for key,name in ((o.PORT,'projects'),(o.PAPER,'portfolio'),(o.LATEST,'entries'),(o.ARCH,'entries')):
+            covered={v['pointer'] for group in [*self.index['byStar'].values(),self.index['unmatched']]
+                     for v in group if v['document']==key}
+            self.assertEqual(covered,{'/'+name+'/'+str(i) for i in range(len(self.packet['records'][key][name]))})
+        for i in self.index['chapters']:
+            self.assertEqual(self.packet['records'][o.ARCH]['entries'][i['order']-1]['name'],i['name'])
+        self.assertEqual(set(self.index['principles']),{r['id'] for r in journeys.primer()['chapters']})
+        self.assertGreater(sum(row['confirmBeforeQuoting'] for row in self.packet['records']['claims.json']['claims']),0)
+        self.assertEqual(len(self.base['by']),sum(len(self.sky[k]) for k in a.DEPARTMENTS))
+        self.assertNotIn('alias',set(row['layer'] for row in self.sky['nodes']))
+
+    def test_topic_precision_and_search(self):
+        args=SimpleNamespace(query=None,star=None,topic='Knowledge Graph Modeling',full=False,document=None)
+        result=o.result(args,self.base,journeys.primer())
+        self.assertEqual(len(result['media']),result['association']['mediaCount'])
+        self.assertTrue(all(args.topic in r['minedSkills'] for r in result['apps']))
+        self.assertTrue(all(r['label'].split(': ',1)[-1]==args.topic for r in result['skills']))
+        self.assertTrue(all(r.get('name') for r in result['builds']))
+        data=o.search(self.base,journeys.primer(),self.packet,'second brain',0,500)
+        self.assertTrue({'ecosystem.json','hapa-primer','atlas-data',o.ARCH}<={x['document'] for x in data['records']})
+        sample=o.search(self.base,journeys.primer(),self.packet,'second brain',5,4)
+        self.assertEqual(sample['records'],data['records'][5:9])
+        with self.assertRaises(ValueError):
+            o.search(self.base,journeys.primer(),self.packet,' ',0,1)
+        with self.assertRaises(ValueError):
+            o.select(self.packet,o.CODEX,'/skills/-1')
+
+    def test_incomplete_changed_and_ambiguous(self):
+        data=self.packet['records']
+        with patch.dict(data[o.CAT],itemCount=0),self.assertRaisesRegex(ValueError,'inventory mismatch'):
+            o.validate(self.packet)
+        with patch.dict(data['profile.json']['identity'],name='Unrelated'),self.assertRaisesRegex(ValueError,'unexpected profile'):
+            o.validate(self.packet)
+        with patch.dict(self.index,digest='0'*64),self.assertRaisesRegex(ValueError,'digest'):
+            o.check_pair(self.base['raw'],self.sky,self.body)
+        with self.assertRaises(ValueError):
+            o.parse('{"name":1,"name":2}')
+        with self.assertRaises(ValueError):
+            o.capture(self.root,'main')
+        with self.assertRaisesRegex(ValueError,'unexpected résumé owner'):
+            o.capture(a.ROOT,'0'*40)
+        self.assertIsNone(o.repo('https://github.com.example.org/calderwong/hapa-living-resume'))
+        self.assertIsNone(o.repo('https://github.com/calderwong/hapa-living-resume/issues'))
+        bad=dict(data[o.PORT]['projects'][0],id='unbound-test',name='Living Résumé',
+                 source='https://github.com/fiction/other')
+        with patch.dict(data[o.PORT],projects=[*data[o.PORT]['projects'],bad]):
+            new=o.binding(self.sky,self.packet)
+            self.assertEqual(new['unmatched'][-1]['reason'],'no exact directory repository')
+        new=copy.deepcopy(self.sky)
+        star=next(n for n in new['nodes'] if n['id']=='catalog-node')
+        new['nodes'].append(dict(star,id='duplicate-source'))
+        self.assertIn('ambiguous',{r['reason'] for r in o.binding(new,self.packet)['unmatched']})
+
+    def test_map_update_preserves_published_packet(self):
+        state=copy.deepcopy(self.base)
+        spec=a.parse((a.ROOT/'docs/examples/first-contribution.json').read_bytes())
+        _,files=a.plan(state,spec,a.ROOT)
+        page=files[a.BASE+'/index.html'].decode()
+        sky=o.parse(files[a.BASE+'/ecosystem.json'])
+        self.assertEqual(len(sky['nodes']),len(self.sky['nodes'])+1)
+        self.assertEqual(sky['origins']['digest'],self.index['digest'])
+        o.check_pair(page,sky,self.body)
+        self.assertNotIn(a.BASE+'/'+o.FILE,files)
+
+    def test_next_revision_and_reviewed_application(self):
+        # An in-memory substitute for the Git capture only. The candidate, digest,
+        # preview and apply steps are the actual contributor path on disposable files.
+        source=self.packet
+        new=copy.copy(source)
+        new['source']=dict(source['source'],revision='a'*40,tree='b'*40)
+        new['files']={k:{**v,'url':v['url'].replace(source['source']['revision'],'a'*40)}
+                      for k,v in source['files'].items()}
+        new['records']=dict(source['records'])
+        doc=source['records'][o.PORT]
+        rec=dict(doc['projects'][0],id='future-test',name='Future <test> </script>',
+                 source='https://github.com/fiction/other')
+        new['records'][o.PORT]=dict(doc,projects=[*doc['projects'],rec])
+        b=o.encode(new['records'][o.PORT])
+        new['files'][o.PORT].update(sha256=o.sha(b),bytes=len(b),blob=hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest())
+        args=SimpleNamespace(revision=new['source']['revision'],source=None,preview=False,reviewed=None)
+        with tempfile.TemporaryDirectory() as temp,patch.object(o,'capture',return_value=new):
+            place=Path(temp)
+            relink(self.root,place)
+            state=a.read_edition(place)
+            plan=a.refresh(state,args)
+            self.assertEqual(plan['changed'],[o.PORT])
+            self.assertEqual(plan['counts']['projects'],self.index['counts']['projects']+1)
+            self.assertEqual(len(plan['review']),len(self.index['unmatched'])+1)
+            args.preview=True
+            plan=a.refresh(state,args)
+            self.assertEqual(plan['status'],'preview')
+            self.assertNotIn('Future <test> </script>',(place/plan['open']).read_text())
+            args.preview=False
+            args.reviewed='c'*64
+            with self.assertRaisesRegex(ValueError,'digest'):
+                a.refresh(state,args)
+            args.reviewed=plan['candidate']
+            applied=a.refresh(state,args)
+            self.assertEqual(applied['status'],'applied to checkout')
+            revised=a.read_edition(place)
+            self.assertEqual(a.refresh(revised,args)['status'],'unchanged')
+            self.assertEqual(revised['data']['clips'],self.sky['clips'])
+            self.assertEqual(revised['data']['edges'],self.sky['edges'])
+            self.assertEqual(revised['queue'],self.base['queue'])
+            self.assertEqual(revised['by'].keys(),self.base['by'].keys())
+        self.assertEqual(self.body,(self.root/a.BASE/o.FILE).read_bytes())
+
+
+if __name__=='__main__':
+    unittest.main(argv=sys.argv[:1])

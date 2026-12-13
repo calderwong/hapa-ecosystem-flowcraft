@@ -1,6 +1,7 @@
 """Offline contributor commands for the checked-in Constellations application.
 
-No discovery, capture, board writes, Git operations, network or background work.
+No discovery, capture, board writes, network or background work.
+Only refresh-origin reads Git metadata, in a specified local published checkout.
 A single edition can be previewed without installing it. A reviewed change is
 applied only to the checkout containing this file, never the owner's live app.
 """
@@ -23,6 +24,7 @@ import time
 
 import identity
 import journeys
+import origins
 from map_view import BASE, Demos, check, label, media
 from projection import serialize
 
@@ -195,7 +197,7 @@ def validate_media(d, reels, folder, pending=None):
     return len(linked)
 
 
-def read_edition(root):
+def read_edition(root,updating=False):
     place = root/BASE
     check(not place.is_symlink() and not (place/"Clips").is_symlink(), "linked app directory")
     page = reads(place/"index.html", 25*MB)
@@ -205,6 +207,9 @@ def read_edition(root):
     meta = parse(raw.split(KEY,1)[1].split("</script>",1)[0])
     check(d == meta["sky"], "ecosystem.json and embedded sky differ")
     meta["sky"] = d
+    if 'origins' in d or origins.TAG in raw or (place/origins.FILE).exists():
+        check('origins' in d, 'partial résumé edition')
+        origins.check_pair(raw,d,reads(place/origins.FILE,origins.BUDGET),updating)
     by = metadata(d)
     start, reels, stop = media(raw)
     linked = validate_media(d,reels,place)
@@ -258,6 +263,7 @@ def replace_metrics(page, previous, current):
 
 def render_directory(d):
     lines = ['# Hapa directory',summary(d),'[Map](index.html#sky) · [Evidence](index.html#index/inventory)']
+    lines.extend(origins.listing(d))
     for name, key in zip(('Verified nodes','Role annotations','Other records'),DEPARTMENTS):
         lines.append('## '+name)
         for n in sorted(d[key],key=lambda n:n['name'].casefold()):
@@ -265,6 +271,8 @@ def render_directory(d):
             links = ' · [Repository]('+n['repoLink']+')' if n.get('repoLink') else ''
             links += ' · [Demo]('+n['demo']+')' if n.get('demo') else ''
             links += ' · [Watch](index.html'+n['href']+')' if n.get('clips') else ''
+            if n['id'] in d.get('origins',{}).get('byStar',{}):
+                links += ' · [Project record](index.html#origins/project/'+n['id']+')'
             lines.append('['+title+'](index.html'+n['href']+')'+links+'  \n'+
                          html.escape(n['disposition'] if n['staged'] else n['summary']))
     return '\n\n'.join(lines)+'\n'
@@ -483,6 +491,9 @@ def plan(s, spec, parent):
             raise ValueError("unknown edit")
     receipt = dict(base=s["pin"], editor=spec["editor"], example=sample, digest=digest(compact(spec)),changes=history)
     d.setdefault("editorialChanges",[]).append(receipt)
+    if 'origins' in d:
+        packet,body=origins.packet_at(s["root"]/BASE/origins.FILE)
+        origins.attach(d,packet,body)
     metadata(d)
     validate_media(d,s["reels"],s["root"]/BASE,pending)
     raw = s["raw"]
@@ -519,7 +530,7 @@ def preview(root, files, key):
     check(not any(cache.glob("building-*")), "a preview is being prepared")
     bundle = root/BASE
     unchanged = [p for p in bundle.rglob("*") if str(p.relative_to(root)) not in files]
-    unchanged.append(root/PROOF)
+    unchanged.extend(root/name for name in (PROOF,Demos) if name not in files)
     check(all(not f.is_symlink() and (f.is_file() or f.is_dir()) for f in unchanged),
           "unexpected app member")
     check(sum(f.stat().st_size for f in unchanged)+sum(map(len,files.values())) <= 76*MB,
@@ -549,7 +560,7 @@ def accept(root, spec, receipt, files, reviewed):
     check(not place.is_symlink() and not place.parent.is_symlink() and place.is_dir(), "preview first")
     ready = read_edition(place)
     check(all(reads(place/n,25*MB) == blob for n,blob in files.items()),"preview changed")
-    check(read_edition(root)["pin"] == receipt["base"], "base changed")
+    check(read_edition(root,updating=spec.get("refresh",False))["pin"] == receipt["base"], "base changed")
     for name,body in files.items():
         path = root/name
         check(not path.is_symlink(), "linked target")
@@ -587,6 +598,40 @@ def chapter_edition(book, chapter):
     return result
 
 
+def refresh(s,args):
+    """Preview a full revision pair. Reuse the ordinary review and apply path."""
+    old=s['data']['origins']
+    packet=origins.capture(args.source,args.revision)
+    body=origins.encode(packet)
+    page=journeys.render(s['raw'],body)
+    d=parse(page.split(KEY,1)[1].split('</script>',1)[0])['sky']
+    new=d['origins']
+    before=set(old['byStar'])
+    after=set(new['byStar'])
+    old_packet,_=origins.packet_at(s['root']/BASE/origins.FILE)
+    changed=[p for p in sorted(set(packet['files'])|set(old_packet['files']))
+             if old_packet['files'].get(p,{}).get('blob')!=packet['files'].get(p,{}).get('blob')]
+    check(args.revision!=old['source']['revision'] or not changed,
+          'source differs under the same pin')
+    files={BASE+'/index.html':page.encode(), BASE+'/'+origins.FILE:body,
+           BASE+'/README.md':journeys.guide(s['guide']).encode(),
+           BASE+'/Directory.md':render_directory(d).encode(),
+           BASE+'/ecosystem.json':json.dumps(d,ensure_ascii=False,indent=1).encode()}
+    key=candidate_digest(files)
+    result=dict(base=s['pin'],previous=old['source']['revision'],source=new['source']['revision'],
+                changed=changed,addedLinks=sorted(after-before),removedLinks=sorted(before-after),
+                review=new['unmatched'],counts=new['counts'],digest=new['digest'],candidate=key)
+    if all((s['root']/name).read_bytes()==v for name,v in files.items()):
+        return dict(result,status='unchanged')
+    if args.preview:
+        root=preview(s['root'],files,key)
+        return dict(result,status='preview',open=str((root/BASE/'index.html').relative_to(s['root'])))
+    if args.reviewed:
+        pin=accept(s['root'],{'example':False,'refresh':True},{'base':s['pin']},files,args.reviewed)
+        return dict(result,status='applied to checkout',newBase=pin)
+    return dict(result,status='review changes')
+
+
 def execute(args):
     if args.command == "primer":
         # An agent can read the same guide even without the media archive.
@@ -595,10 +640,16 @@ def execute(args):
         embedded = parse(page.split(journeys.PRIMER_TAG,1)[1].split("</script>",1)[0])
         check(embedded == journeys.primer(), "guide differs from source")
         return chapter_edition(embedded, args.chapter)
-    s = read_edition(ROOT)
+    s = read_edition(ROOT,updating=args.command=="refresh-origin")
     d = s["data"]
     info = dict(owner=OWNER,base=s["pin"],counts=report(d),linkedFiles=s["linked"])
+    if args.command == "origins":
+        return origins.result(args,s,journeys.primer())
+    if args.command == "refresh-origin":
+        return refresh(s,args)
     if args.command == "check":
+        if 'origins' in d:
+            info['origins']={k:d['origins'][k] for k in ('source','counts','digest')}
         return info
     if args.command == "groups":
         return {g:dict(center=v["center"], title=v["title"],question=v["question"]) for g,v in d["groups"].items()}
@@ -640,6 +691,22 @@ def main():
             p.add_argument("file",type=Path)
         if cmd == "apply":
             p.add_argument("--reviewed",required=True,help="complete candidate digest from preview")
+    query=subs.add_parser('origins',help='Full résumé and ecosystem context with source links')
+    which=query.add_mutually_exclusive_group()
+    which.add_argument('--query',help='search the map, activities, protocol and public records')
+    which.add_argument('--topic',help='exact evidence topic from the origins index')
+    which.add_argument('--star',help='stable atlas ID')
+    which.add_argument('--document',help='exact document key from the index')
+    which.add_argument('--full',action='store_true',help='return the entire private context')
+    query.add_argument('--pointer',default='',help='JSON pointer within a document')
+    query.add_argument('--offset',type=int,default=0)
+    query.add_argument('--limit',type=int)
+    update=subs.add_parser('refresh-origin',help='Compare a local, clean Living Résumé at a published pin')
+    update.add_argument('--source',type=Path,required=True)
+    update.add_argument('--revision',required=True)
+    mode=update.add_mutually_exclusive_group()
+    mode.add_argument('--preview',action='store_true')
+    mode.add_argument('--reviewed',help='digest of the reviewed preview to apply')
     args = parser.parse_args()
     start = time.monotonic()
     try:

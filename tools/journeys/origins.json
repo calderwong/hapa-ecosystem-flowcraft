@@ -1,0 +1,359 @@
+{
+  "portrait": {
+    "path": "assets/avatar-cast/cj-operator.png",
+    "blob": "20a515d96c631f1d6b220b3df5113828f609a820",
+    "preview": "317b48f9e42857a8052607162e1dd2b52cf6f1d55e330f85b466f11f2b7eb845",
+    "caption": "Calder’s illustrated operator sheet from the Living Résumé. The three views depict one person."
+  },
+  "star": {
+    "summary": "Explore Calder Wong’s work history, the skills he developed and the Hapa projects where you can inspect the results.",
+    "question": "What did Calder build, and what evidence can I check?",
+    "why": "Follow a claim to a project, a dated account of the work and the source it cites. The same records are available to people and AI agents.",
+    "example": {
+      "input": "The résumé describes a card management app built in a day.",
+      "output": "The build journal links the requirements, design work and working interface. Its transactions use mock data."
+    },
+    "illustration": [
+      "Career record",
+      "Build evidence"
+    ],
+    "next": {
+      "id": "character-sheet",
+      "reason": "See how a professional profile connects a skill with the work behind it."
+    },
+    "disposition": "Calder’s published résumé, build journal and structured evidence for people and AI agents.",
+    "exampleKind": "documented"
+  },
+  "boundaries": [
+    "The professional record is Calder’s account. Preserve the date, attribution, scope and confirmation requirements of each claim.",
+    "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
+    "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
+    "The older character sheet, project history and current map describe different editions. Keep their measures separate. Historical entries do not add nodes to the map.",
+    "The connections between career experience and design questions are editorial comparisons. Only the linked records speak for their authors."
+  ],
+  "profiles": {
+    "vbelt": [
+      "What belongs in a product record?",
+      "Calder operated an online store selling mechanical components. A product listing had to refer to the same item that the warehouse would ship. Hapa Catalog lets you examine how an item connects to inventory, prices and publication.",
+      "Hapa Catalog"
+    ],
+    "quidsi": [
+      "How do separate tools share work?",
+      "At Quidsi, Calder connected Amazon tools to ordering, returns and inventory workflows. Hapa’s node standard tackles a related problem. Each program needs to say what it can accept, what it returns and how another program can check the result.",
+      "Base Hapa Node Standard"
+    ],
+    "amazon": [
+      "What changes when stock moves?",
+      "Calder worked on inbound inventory at Amazon and later on livestream shopping. The Catalog prototype makes the connection between an internal inventory record and a product someone sees in a store easier to inspect.",
+      "Hapa Catalog"
+    ],
+    "becu": [
+      "Where does a screen stop and a banking service begin?",
+      "Calder’s BECU work covered digital banking and the systems behind it. His separate CardAppPrototype shows the customer experience using mock transactions. Its journal identifies which integrations were hypothetical.",
+      "CardAppPrototype"
+    ],
+    "paramation": [
+      "What should change when an assumption fails?",
+      "Calder describes changing direction after the Trenzi marketplace beta. His Hapa work makes that question inspectable. In Versus, a replay can establish how a match ran while leaving the strength of a strategy open.",
+      "Hapa Versus release and evaluation"
+    ]
+  },
+  "steps": {
+    "CardAppPrototype": {
+      "title": "Design a card manager in one day",
+      "stars": [
+        "cardappprototype"
+      ],
+      "links": [
+        "journal-cardapp-prototype.json",
+        "case-studies/cardapp-prototype/index.html"
+      ],
+      "context": "A product requirements document, or PRD, described what a customer should be able to do with a payment card. In a day, Calder turned it into screens people could click through. The transaction list used sample data. Connecting to a bank was outside the build."
+    },
+    "Hapa Dev Proto": {
+      "title": "Give people and agents a shared workspace",
+      "stars": [
+        "dev-proto"
+      ],
+      "links": [],
+      "context": "An agent can answer a question in chat, but the next person still needs to find the files, tools and earlier decisions. Dev Proto brought those pieces into one workspace so they could be inspected together."
+    },
+    "Hapa Telemetry": {
+      "title": "See which tools are running",
+      "stars": [
+        "telemetry-node"
+      ],
+      "links": [],
+      "context": "A directory can list an app even when the app is offline. Telemetry separates the tools a computer knows about from the ones it has actually heard from. That matters when one tool needs another to finish a job."
+    },
+    "Hapa Second Brain": {
+      "title": "Carry a decision into the next session",
+      "stars": [
+        "second-brain-node"
+      ],
+      "links": [
+        "sharpening-loop.json",
+        "living-resume-update-loop.json"
+      ],
+      "context": "A search result is more useful when the next person can see where it came from and what decision it helped someone make. Second Brain keeps that context with a saved memory so another session can pick up the work."
+    },
+    "Hapa Catalog": {
+      "title": "Connect a product listing to inventory",
+      "stars": [
+        "catalog-node"
+      ],
+      "links": [],
+      "context": "A store needs the listing, stock count and price to refer to the same item. Catalog models those connections so a person using the screen and a program using the interface can work with the same product record."
+    },
+    "Hapa Avatar Builder": {
+      "title": "Connect an avatar’s appearance and skills",
+      "stars": [
+        "avatar-builder"
+      ],
+      "links": [],
+      "context": "An avatar can appear in more than one app. The builder brings together the artwork, skills and identity that belong to it. The source of each piece matters when a collaborator reuses it."
+    },
+    "Hapa Overcard": {
+      "title": "Keep a Card’s identity when its contents change",
+      "stars": [
+        "overcard"
+      ],
+      "links": [
+        "hapa-node-map.json"
+      ],
+      "context": "If two tools exchange a skill, both need to know which version they received, who maintains it and what it permits. Overcard proposed a common way to carry those details with the content."
+    },
+    "Hapa Overwind": {
+      "title": "Keep the history behind a current view",
+      "stars": [
+        "overwind-node"
+      ],
+      "links": [],
+      "context": "A search page can change every time a record is corrected. Overwind keeps the changes in order so a fast search view can be rebuilt without losing the older versions."
+    },
+    "Hapa Quest Keeper": {
+      "title": "Follow tasks across projects",
+      "stars": [
+        "quest-keeper"
+      ],
+      "links": [],
+      "context": "One project might be waiting for another team to finish a tool. Quest Keeper makes it possible to follow the task, its owner and the evidence behind a status change across projects."
+    },
+    "Hapa Red Team": {
+      "title": "Separate a reported issue from a verified fix",
+      "stars": [
+        "red-team"
+      ],
+      "links": [],
+      "context": "A reported issue, a confirmed problem and a verified repair describe three different states. Red Team records those distinctions so a reviewer can see which steps are still open."
+    },
+    "Hapa Wisdom Studio": {
+      "title": "Compare a revision with the original text",
+      "stars": [
+        "wisdom-studio"
+      ],
+      "links": [],
+      "context": "A writer needs to see the exact passage behind an editing suggestion. Wisdom Studio keeps the source text available for comparison while the author considers a change."
+    },
+    "Hapa Language": {
+      "title": "Preserve differences in meaning between languages",
+      "stars": [
+        "language"
+      ],
+      "links": [],
+      "context": "A word in one language can have several meanings in another. Meaning Cards keep the context and the differences together so a learner can compare ways to express the same idea."
+    },
+    "NeonBlade Design System": {
+      "title": "Make a familiar control work across apps",
+      "stars": [
+        "design-system"
+      ],
+      "links": [],
+      "context": "A control should behave consistently when someone moves from one Hapa app to another. NeonBlade describes shared controls, colors and motion. Each app still needs to check how people use them."
+    },
+    "Black Horizon Fleet + Sailing Duel": {
+      "title": "Explore relationships through movement",
+      "stars": [
+        "space",
+        "sailing-duel"
+      ],
+      "links": [],
+      "apps": [
+        "Black Horizon Fleet",
+        "Sailing Duel"
+      ],
+      "context": "Black Horizon represents software projects as ships. Sailing Duel explores movement and control on the water. The journal groups them as experiments in representing relationships and motion. A ship’s position cannot tell you whether a service is running."
+    },
+    "Hapa Scroll Site": {
+      "title": "Tell a story with source material",
+      "stars": [
+        "scroll-site"
+      ],
+      "links": [],
+      "context": "A moving scene can introduce an idea quickly. The Scroll Site pairs it with readable text and source references so someone can pause and check the account after the scene moves on."
+    },
+    "Hapa Character Sheet": {
+      "title": "Show the work behind a skill",
+      "stars": [
+        "character-sheet"
+      ],
+      "links": [
+        "character-sheet.json",
+        "hapa-skill-codex.json"
+      ],
+      "context": "The character sheet groups recurring work by skill and offers a path back to examples. The ranks come from the records selected for that edition. No employer assigned those ranks."
+    },
+    "Hapa Living Resume + Build Journal": {
+      "title": "Make a professional record readable by agents",
+      "stars": [
+        "living-resume"
+      ],
+      "links": [
+        "profile.json",
+        "claims.json",
+        "build-journal.json",
+        "agent-discovery.json"
+      ],
+      "apps": [
+        "Living Resume + Build Journal"
+      ],
+      "context": "An ordinary résumé lists a result. The Living Résumé also records why the work began, what changed and where to check it. People can read the journal. Agents can retrieve the same evidence as structured data."
+    },
+    "Base Hapa Node Standard": {
+      "title": "Define what a Hapa node has to demonstrate",
+      "stars": [
+        "verseus-prototype"
+      ],
+      "links": [
+        "recent-work.json"
+      ],
+      "context": "A tool can list the rules it plans to support before anyone has checked its behavior. The draft standard describes what an app should accept and return, and how someone could verify it."
+    },
+    "Hapa Versus release and evaluation": {
+      "title": "Check what a replay can establish",
+      "stars": [
+        "verseus-prototype"
+      ],
+      "links": [
+        "journal-hapa-verseus.json"
+      ],
+      "context": "The public game uses an opponent that follows programmed rules. A replay lets someone check how a match unfolded. Whether a different strategy helps people play better requires separate evidence."
+    },
+    "Second Brain and Card Plane": {
+      "title": "Share a Card while its source stays private",
+      "stars": [
+        "second-brain-node"
+      ],
+      "links": [
+        "recent-work.json"
+      ],
+      "context": "Second Brain can keep the original record with its owner while a selected Card travels to another tool. The part that serves the Card can rebuild a searchable view without carrying the entire source collection."
+    },
+    "Hapa Ecosystem Explorer": {
+      "title": "Connect a directory entry to its source",
+      "stars": [
+        "ecosystem-explorer"
+      ],
+      "links": [
+        "github-portfolio.json"
+      ],
+      "context": "A link on the map helps a reader find the code or demonstration for a tool. It says where to look. Whether the tool is currently running is a separate question."
+    },
+    "Original Hapa prototype front ends": {
+      "title": "Show an original interface without a live service",
+      "stars": [
+        "dreamer",
+        "harness",
+        "writers-room",
+        "language",
+        "wisdom-studio"
+      ],
+      "links": [
+        "recent-work.json"
+      ],
+      "context": "The public gallery lets people use the original screens for five Hapa apps with the live data connections removed. The previews show the interaction design and leave the services behind those screens untested."
+    }
+  },
+  "principles": {
+    "sharpening": {
+      "title": "A playable game still left a question open",
+      "text": "The Versus journal separates proof that the game runs from the question of whether a strategy improves. That difference determines what to investigate next.",
+      "steps": [
+        "Hapa Versus release and evaluation"
+      ]
+    },
+    "memory": {
+      "title": "How a previous session becomes useful",
+      "text": "Second Brain keeps a source alongside a reusable idea. The résumé’s skill records show what people can learn from an earlier session while the original exchange stays with its owner.",
+      "steps": [
+        "Hapa Second Brain",
+        "Hapa Character Sheet"
+      ]
+    },
+    "passes": {
+      "title": "What one day could establish",
+      "text": "CardAppPrototype started with a product brief and reached an interactive interface in a day. Its journal describes the parts that changed during development and the work a real banking connection would still require.",
+      "steps": [
+        "CardAppPrototype"
+      ]
+    },
+    "campfires": {
+      "title": "The questions worth leaving behind",
+      "text": "Calder’s build journal preserves why the team made a choice, what it learned, what can be reused and what should change. Those four answers can orient the next collaborator even when the original conversation is unavailable.",
+      "steps": [
+        "CardAppPrototype",
+        "Hapa Living Resume + Build Journal"
+      ]
+    },
+    "history": {
+      "title": "From a current result back to an earlier decision",
+      "text": "Overwind keeps changes in order so a reader can reconstruct an earlier state. The résumé keeps dated figures side by side, so a reader can tell which version a claim describes.",
+      "steps": [
+        "Hapa Overwind",
+        "Hapa Living Resume + Build Journal"
+      ]
+    },
+    "cards": {
+      "title": "How a record can travel",
+      "text": "Overcard describes how an item keeps its identity and revision. The later Second Brain record explains how to publish a Card while keeping its source material under separate control.",
+      "steps": [
+        "Hapa Overcard",
+        "Second Brain and Card Plane"
+      ]
+    },
+    "nodes": {
+      "title": "How to tell whether two tools can work together",
+      "text": "The node standard describes the inputs and outputs to check. The Versus project records which requirements it targets and which results still need testing.",
+      "steps": [
+        "Base Hapa Node Standard",
+        "Hapa Versus release and evaluation"
+      ]
+    }
+  },
+  "paths": [
+    [
+      "becu",
+      "Digital banking",
+      "Where does the app end and the bank begin?",
+      "CardAppPrototype",
+      "cardappprototype",
+      "Read the prototype’s scope"
+    ],
+    [
+      "quidsi",
+      "Commerce operations",
+      "How does a product listing stay in step with inventory?",
+      "Hapa Catalog",
+      "catalog-node",
+      "Watch a catalog change"
+    ],
+    [
+      "paramation",
+      "Changing direction",
+      "What evidence would justify a different decision?",
+      "Hapa Versus release and evaluation",
+      "verseus-prototype",
+      "Inspect the replay evidence"
+    ]
+  ]
+}

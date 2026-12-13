@@ -1,0 +1,532 @@
+"""Import the complete published Living Résumé reading edition into Constellations.
+
+The only Git operation is local readback of a previously verified published tree.
+No code from that tree runs. The site and its deliberately dated documents remain
+separate from the atlas identity graph. Paths and JSON pointers always name the
+source, including where a personal snapshot differs from the current directory.
+"""
+import base64
+import collections
+import io
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import unicodedata
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, quote
+
+ROOT = Path(__file__).resolve().parents[1]
+FILE = 'Living-Resume.json'
+COVER = ROOT/'tools/journeys/origins-cj.jpg'
+RULES = COVER.with_name('origins.json')
+REPO = 'calderwong/hapa-living-resume'
+SITE = 'https://calderwong.github.io/hapa-living-resume/'
+GIT = 'https://github.com/'+REPO
+SOURCE_ID = 1328170781
+FORMAT = 'hapa.origins.sources/1'
+TAG = '<script id="hapa-records" type="application/octet-stream">'
+MB = 1024**2
+BUDGET = 21*MB
+KEY = '<script id="atlas-data" type="application/json">'
+TEXT = {'.json','.html','.md','.xml','.txt'}
+MEDIA = {'.mp4','.webp','.jpg','.jpeg','.gif','.png','.svg','.webm'}
+PAPER = 'index.html#calder-profile-data'
+ARCH = 'hapa-architecture-timeline.json'
+APPS = 'hapa-app-turn-skill-layer.json'
+CAT = 'public-media-catalog.json'
+CODEX = 'hapa-skill-codex.json'
+PORT = 'github-portfolio.json'
+LATEST = 'recent-work.json'
+
+
+def require(cond, msg):
+    if not cond:
+        raise ValueError(msg)
+
+
+def unique(pairs):
+    obj = dict(pairs)
+    require(len(obj)==len(pairs), 'ambiguous JSON object')
+    return obj
+
+
+def parse(data):
+    return json.loads(data,object_pairs_hook=unique)
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, separators=(',',':'), allow_nan=False).encode()
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git(root, *args):
+    cmd = ['git','--no-optional-locks','-c','core.fsmonitor=false','-c','core.hooksPath=/dev/null',*args]
+    result = subprocess.run(cmd,cwd=root,capture_output=True,timeout=15,
+                            env={'PATH':'/usr/bin:/bin','GIT_TERMINAL_PROMPT':'0','GIT_NO_LAZY_FETCH':'1'})
+    require(result.returncode==0,'Cannot verify source with local git '+args[0])
+    return result.stdout
+
+
+class Reading(HTMLParser):
+    """Extract text and data islands for offline reading. Never render imported HTML."""
+    def __init__(self):
+        super().__init__()
+        self.hidden = 0
+        self.island = None
+        self.data = {}
+        self.lines = []
+        self.links = []
+        self.buf = []
+        self.mark = ''
+        self.pending = []
+
+    def flush(self):
+        text = ' '.join(''.join(self.pending).split())
+        if text:
+            self.lines.append(self.mark+text)
+        self.pending.clear()
+        self.mark = ''
+
+    def handle_starttag(self,tag,attrs):
+        a = dict(attrs)
+        if tag in ('script','style','svg'):
+            self.hidden += 1
+            if tag=='script' and a.get('type','').endswith(('json','text/plain')):
+                self.island = a.get('id') or a.get('type')
+                self.buf = []
+            return
+        if self.hidden:
+            return
+        if tag in ('br','section','h1','h2','h3','h4','h5','p','li','div','article','tr','button','aside','summary','header','footer'):
+            self.flush()
+            if tag in ('h1','h2','h3','h4','h5'):
+                self.mark = '#'*int(tag[1])+' '
+        if tag=='a' and a.get('href'):
+            self.links.append(a['href'])
+        if tag=='img' and a.get('alt'):
+            self.pending.append(a['alt']+' ')
+
+    def handle_data(self,data):
+        if self.island:
+            self.buf.append(data)
+        elif not self.hidden:
+            self.pending.append(data)
+
+    def handle_endtag(self,tag):
+        if tag in ('script','style','svg'):
+            if tag=='script' and self.island:
+                text = ''.join(self.buf)
+                require(self.island not in self.data,'duplicate embedded source')
+                self.data[self.island] = text if self.island=='llms-txt' else parse(text)
+                self.island = None
+            self.hidden -= 1
+        elif not self.hidden and tag in ('li','p','h1','h2','h3','h4','h5','div','section','button','article','td','tr'):
+            self.flush()
+
+
+def capture(checkout, revision):
+    root = Path(checkout).expanduser().resolve(strict=True)
+    require(re.fullmatch('[0-9a-f]{40}',revision),'use a full published commit')
+    require(Path(git(root,'rev-parse','--show-toplevel').decode().strip()).resolve()==root,'use the checkout root')
+    remote = git(root,'remote','get-url','origin').decode().strip().removesuffix('.git')
+    require(remote.lower() in (GIT.lower(),'git@github.com:'+REPO),'unexpected résumé owner')
+    for ref in ('HEAD','refs/remotes/origin/main'):
+        require(git(root,'rev-parse',ref).decode().strip()==revision,'stale or unmerged Living Résumé '+ref)
+    require(not git(root,'status','--porcelain','--untracked-files=normal'),'use a clean résumé checkout')
+    source = dict(owner=REPO,githubId=SOURCE_ID,revision=revision,repository=GIT,site=SITE,
+                  committed=git(root,'show','-s','--format=%cI',revision).decode().strip(),
+                  tree=git(root,'rev-parse',revision+'^{tree}').decode().strip())
+    records, files, readings = {}, {}, {}
+    used = 0
+    for line in git(root,'ls-tree','-rlz',revision).rstrip(b'\0').split(b'\0'):
+        meta,key = line.decode().split('\t',1)
+        mode,kind,blob,size = meta.split()
+        p = root/key
+        require(mode in ('100644','100755') and kind=='blob' and not p.is_symlink() and
+                p.resolve().is_relative_to(root) and p.is_file() and len(files)<320 and
+                re.fullmatch(r'[A-Za-z0-9_./ -]+',key) and '..' not in key.split('/'),'unexpected source member '+key)
+        files[key] = dict(blob=blob,bytes=int(size),url=GIT+'/blob/'+revision+'/'+quote(key))
+        if p.suffix not in TEXT:
+            require(p.suffix in MEDIA or key in ('.gitignore','scripts/verify-discovery.mjs'),
+                    'classify new source type before importing '+key)
+            files[key]['kind'] = 'media reference' if p.suffix in MEDIA else 'tooling reference'
+            continue
+        used += int(size)
+        require(used<=BUDGET and p.stat().st_size==int(size),'text budget or size drift')
+        b = p.read_bytes()
+        require(hashlib.sha1(b'blob '+size.encode()+b'\0'+b).hexdigest()==blob,'source changed '+key)
+        files[key].update(sha256=sha(b),kind='source text' if p.suffix!='.json' else 'structured data')
+        raw = b.decode()
+        records[key] = parse(raw) if p.suffix=='.json' else raw
+        if p.suffix=='.html':
+            reading = Reading()
+            reading.feed(raw)
+            reading.close()
+            reading.flush()
+            readings[key] = dict(text='\n\n'.join(reading.lines),links=reading.links)
+            for name,item in reading.data.items():
+                records[key+'#'+name] = item
+    packet = dict(schema=FORMAT,source=source,files=files,records=records,readings=readings)
+    validate(packet)
+    require(len(encode(packet))<=BUDGET,'reading edition exceeds text budget')
+    return packet
+
+
+def validate(packet):
+    src = packet['source']
+    require(packet['schema']==FORMAT and src['owner']==REPO and src['githubId']==SOURCE_ID and
+            src['site']==SITE and src['repository']==GIT and re.fullmatch('[0-9a-f]{40}',src['revision']),
+            'unexpected source identity')
+    data = packet['records']
+    require({f for f,v in packet['files'].items() if 'sha256' in v} ==
+            {f for f in data if '#' not in f},'missing source documents')
+    require(data['hapa-node.json']['id']=='hapa-living-resume' and
+            data['profile.json']['identity']['name']=='Calder Wong','unexpected profile')
+    for name,array,count in ((CAT,'items','itemCount'),(CODEX,'skills','skillCount'),
+                             ('hapa-node-timeline.json','entries','nodeCount'),
+                             ('hapa-ecosystem-inventory.json','nodes','nodeCount'),
+                             ('hapa-ecosystem-architect-projection.json','entries','entryCount')):
+        obj = data[name]
+        require(len(obj[array])==obj[count] and obj[count]>0,'inventory mismatch '+name)
+    for name,attr in ((PAPER,'experience'),(PAPER,'portfolio'),(PAPER,'skills'),(PAPER,'roleClusters'),
+                      (PORT,'projects'),('claims.json','claims'),(LATEST,'entries')):
+        items = data[name][attr]
+        require(items and len(items)==len({s['id'] for s in items}),'duplicate or empty '+attr)
+    require(all(type(r['confirmBeforeQuoting']) is bool for r in data['claims.json']['claims']),
+            'quotation rules missing')
+    require(all(x.get('order')==i and all(x.get(k) for k in ('name','when','why','learned','reusable','improve'))
+                for i,x in enumerate(data[ARCH]['entries'],1)),'timeline order or fields changed')
+    rules = parse(RULES.read_bytes())
+    require(packet['files'][rules['portrait']['path']]['blob']==rules['portrait']['blob'] and
+            sha(COVER.read_bytes())==rules['portrait']['preview'],'review the new character art')
+    return data
+
+
+def repo(url):
+    if not isinstance(url,str):
+        return None
+    u = urlsplit(url)
+    if u.scheme!='https' or u.netloc.lower()!='github.com' or not re.fullmatch('/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?',u.path):
+        return None
+    return u.path.strip('/').removesuffix('.git').lower()
+
+
+def guide():
+    return parse(RULES.read_bytes())
+
+
+def topics(data,chapters):
+    """Only exact labels link records. A link makes no causal assertion."""
+    graph = {}
+    def node(k):
+        require(isinstance(k,str) and k.strip(),'skill label missing')
+        return graph.setdefault(k,dict(skills=[],apps=[],builds=[],mediaCount=0,families=[]))
+    for i,skill in enumerate(data[CODEX]['skills']):
+        label=skill['label']
+        _,sep,suffix=label.partition(': ')
+        node(suffix if sep else label)['skills'].append(i)
+    for i,family in enumerate(data[PAPER]['skills']):
+        node(family['top'])['families'].append(i)
+    for i,app in enumerate(data[APPS]['entries']):
+        for label in dict.fromkeys(app['minedSkills']):
+            link=node(label)
+            link['apps'].append(i)
+            for c in chapters:
+                if i in c['apps'] and c['order'] not in link['builds']:
+                    link['builds'].append(c['order'])
+    for entry in data[CAT]['items']:
+        for label in {s['label'] for s in entry['skills']}:
+            node(label)['mediaCount']+=1
+    return dict(method='Exact topic labels in items[].skills[].label and entries[].minedSkills. '
+                'For a Codex action, compare the topic after the first colon and space. '
+                'Indexes are zero-based except for build order. A shared topic does not establish causation.',
+                source=dict(media=CAT,skills=CODEX,apps=APPS,builds=ARCH,families=PAPER),
+                labels=dict(sorted(graph.items())))
+
+
+def binding(sky,packet,body=None):
+    data = validate(packet)
+    book = guide()
+    rows = sky['nodes']+sky['annotations']+sky['inventory']
+    by = {n['id']:n for n in rows}
+    require(str(by['living-resume']['githubId'])==str(SOURCE_ID) and
+            repo(by['living-resume']['repoLink'])==REPO,'wrong Living Résumé star')
+    evidence = collections.defaultdict(list)
+    seen = set()
+
+    def add(sid,key,prop,index,why,record):
+        require(sid in by and data[key][prop][index]==record,'invalid source link')
+        ident = sid,key,prop,index
+        require(ident not in seen,'repeated source link')
+        seen.add(ident)
+        evidence[sid].append(dict(document=key,pointer='/'+prop+'/'+str(index),
+                                  basis=why,title=record.get('name') or record.get('title') or record.get('app') or record.get('id')))
+
+    unmatched = []
+    for key,prop in ((PAPER,'portfolio'),(PORT,'projects'),(LATEST,'entries')):
+        for i,r in enumerate(data[key][prop]):
+            slug = repo(GIT.rsplit('/',1)[0]+'/'+r['repo'] if key==LATEST else r.get('source'))
+            matches = [n for n in rows if slug and repo(n.get('repoLink'))==slug]
+            live = [n for n in matches if n['layer'] in ('capability','role')]
+            eligible = live or matches
+            if len(eligible)==1:
+                add(eligible[0]['id'],key,prop,i,'same GitHub repository',r)
+            else:
+                unmatched.append(dict(document=key,pointer='/'+prop+'/'+str(i),reason='ambiguous' if eligible else 'no exact directory repository'))
+
+    history = data[ARCH]['entries']
+    apps = data[APPS]['entries']
+    app_labels = [a['app'] for a in apps]
+    require(len(set(app_labels))==len(app_labels),'duplicate application evidence')
+    chapters = []
+    for index,milestone in enumerate(history):
+        step = book['steps'].get(milestone['name'])
+        if step is None:
+            unmatched.append(dict(document=ARCH,pointer='/entries/'+str(index),reason='new milestone needs review'))
+            chapters.append(dict(order=index+1,name=milestone['name'],stars=[],apps=[],links=[],title=milestone['name']))
+            continue
+        sids = step['stars']
+        related = step.get('apps',[milestone['name']] if milestone['name'] in app_labels else [])
+        require(len(set(sids))==len(sids) and all(sid in by for sid in sids),'review renamed stars')
+        for sid in sids:
+            add(sid,ARCH,'entries',index,'reviewed historical connection',milestone)
+            for label in related:
+                if len(sids)>1 and len(sids)==len(related) and sids.index(sid)!=related.index(label):
+                    continue
+                ix = app_labels.index(label)
+                add(sid,APPS,'entries',ix,'reviewed application record',apps[ix])
+        chapters.append(dict(order=index+1,name=milestone['name'],stars=sids,apps=[app_labels.index(s) for s in related],
+                             links=step.get('links',[]),title=step['title'],context=step['context']))
+    require(set(book['steps']).issubset({x['name'] for x in history}),'review renamed build records')
+    require(set(book['profiles']).issubset(s['id'] for s in data[PAPER]['experience']),'review the career connections')
+    for entry in book['profiles'].values():
+        require(entry[2] in book['steps'],'review linked career question')
+    for sid,_,_,name,star,_ in book['paths']:
+        require(sid in book['profiles'] and star in book['steps'][name]['stars'],'review project reading path')
+    for order,step in enumerate(chapters,1):
+        require(all(k in data for k in step['links']),'missing reading for build '+str(order))
+    for route in book['principles'].values():
+        require(all(k in book['steps'] for k in route['steps']),'unknown principle example')
+    return dict(schema='hapa.origins.index/1',source=packet['source'],file=FILE,
+                digest=sha(body if body is not None else encode(packet)),route='#origins',
+                paths=book['paths'],profiles=book['profiles'],principles=book['principles'],chapters=chapters,
+                byStar=dict(evidence),unmatched=unmatched,topics=topics(data,chapters),
+                rules=book['boundaries'],portrait=book['portrait'],
+                counts=dict(documents=len(data),files=len(packet['files']),media=len(data[CAT]['items']),
+                            skills=len(data[CODEX]['skills']),builds=len(history),projects=len(data[PORT]['projects']),
+                            experience=len(data[PAPER]['experience']),claims=len(data['claims.json']['claims']),
+                            history=len(data['hapa-node-timeline.json']['entries']),apps=len(apps),
+                            connectedNodes=sum(n['id'] in evidence for n in sky['nodes'])))
+
+
+def attach(sky,packet,body=None):
+    meta = binding(sky,packet,body)
+    star = next(n for n in sky['nodes'] if n['id']=='living-resume')
+    star.update(guide()['star'])
+    star['lookup'] = star.get('lookup','').split(' · Calder Wong · CJ Wong')[0]+' · Calder Wong · CJ Wong · resume · résumé · work history · Skill Codex · proof map'
+    star.update(sourceHash=packet['source']['revision'],demoReadme=packet['files']['README.md']['blob'])
+    sky['origins'] = meta
+    return sky
+
+
+def embedded(body):
+    require(len(body)<=BUDGET,'oversize source')
+    return base64.b64encode(gzip.compress(body,compresslevel=7,mtime=0)).decode()
+
+
+def check_pair(page,sky,body,updating=False):
+    require(len(body)<=BUDGET and page.count(TAG)==1,'missing or large reading edition')
+    value = page.split(TAG,1)[1].split('</script>',1)[0]
+    with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(value,validate=True))) as gz:
+        require(gz.read(BUDGET+1)==body,'the embedded reading edition differs from the packet')
+    packet = parse(body)
+    old=sky['origins']
+    require(sha(body)==old['digest'] and old['source']==packet['source'] and packet['schema']==FORMAT,
+            'source edition digest or revision mismatch')
+    if not updating:
+        require(old==binding(sky,packet,body),'stale source links or editorial guide')
+    else:
+        # A new portrait or renamed milestone can require an accompanying guide change.
+        # Verify the prior snapshot using its own links. The preview checks the new guide.
+        for refs in old['byStar'].values():
+            for ref in refs:
+                select(packet,ref['document'],ref['pointer'])
+    return packet
+
+
+def attach_page(page,packet,body):
+    """Regenerate embedded links on either a map update or a new résumé edition."""
+    from projection import serialize
+    require(page.count(KEY)==1,'missing atlas')
+    pre,rest = page.split(KEY)
+    raw,tail = rest.split('</script>',1)
+    meta = parse(raw)
+    sky = attach(meta['sky'],packet,body)
+    return pre+KEY+serialize(meta)+'</script>'+tail, sky
+
+
+def packet_at(path):
+    require(not path.is_symlink() and 0<path.stat().st_size<=BUDGET,'unexpected source file')
+    raw = path.read_bytes()
+    return parse(raw),raw
+
+
+def select(packet,document,pointer=''):
+    obj = packet['records'][document]
+    for part in pointer.strip('/').split('/') if pointer else ():
+        if isinstance(obj,list):
+            require(part.isdecimal(),'invalid list offset')
+            obj = obj[int(part)]
+        else:
+            obj = obj[part.replace('~1','/').replace('~0','~')]
+    return obj
+
+
+def star_evidence(sky,packet,sid):
+    row = next((r for k in ('nodes','annotations','inventory') for r in sky[k] if r['id']==sid),None)
+    require(row is not None,'unknown star')
+    links = sky['origins']['byStar'].get(sid,[])
+    readings=list(dict.fromkeys(k for step in sky['origins']['chapters'] if sid in step['stars'] for k in step['links']))
+    return dict(star=row,source=packet['source'],rules=sky['origins']['rules'],
+                readings={k:packet['records'][k] for k in readings},
+                connections=[r for r in sky['edges'] if sid in (r['source'],r['target'])],
+                records=[dict(**s,record=select(packet,s['document'],s['pointer'])) for s in links],
+                claims=packet['records']['claims.json']['claims'])
+
+
+def inject(html, body, once, splice):
+    # Keep this seam repeatable even after a contributor has added another star.
+    packet = parse(body)
+    html,sky = attach_page(html,packet,body)
+    if TAG not in html:
+        html = once(html,KEY,TAG+'</script>\n'+KEY)
+        html = once(html,'<title>Hapa · Ecosystem</title>','<title>Hapa · Ecosystem</title>\n'
+                    '<link rel="alternate" type="application/json" href="ecosystem.json" title="Map, origin index and project links">\n'
+                    '<link rel="alternate" type="application/json" href="Living-Resume.json" title="Living Résumé records and source manifest">\n'
+                    '<meta name="description" content="Explore the Hapa ecosystem, its principles, projects and Calder Wong’s published work. Open #origins/agents for the complete context.">')
+        hooks = [
+            ('if(primerReader.draw(route))return;','if(primerReader.draw(route))return;if(originsReader.draw(route))return;'),
+            ('function titleOf(hash){','function titleOf(hash){\n if(originsReader.owns(hash))return "Calder’s work";'),
+            ('${primerReader.routes()}</aside>','${originsReader.door()}${primerReader.routes()}</aside>'),
+            ('<section class="tourGuides"><p><a href="../Hapa-Constellations-Demos.html">',
+             '${originsReader.door("directory")}<section class="tourGuides"><p><a href="../Hapa-Constellations-Demos.html">'),
+            ("${go}${!n.repo", "${originsReader.links(n)}${go}${!n.repo"),
+            ('function constellationArt(n){','function constellationArt(n){\n if(n.id==="living-resume")return originsReader.art();'),
+            ('function vignette(n){','function vignette(n){\n if(n.id==="living-resume")return originsReader.caseLink();'),
+            ('${primerReader.guideIntro()}${skyGuide()}', '${primerReader.guideIntro()}${originsReader.door("directory")}${skyGuide()}'),
+        ]
+        for old,new in hooks:
+            html = once(html,old,new)
+    html = splice(html,TAG,'</script>',TAG+embedded(body))
+    require(len(html.encode())<=25*MB,'atlas page budget exceeded')
+    return html
+
+
+def css():
+    thumb = base64.b64encode(COVER.read_bytes()).decode()
+    return ':root{--cj-sheet:url("data:image/jpeg;base64,'+thumb+'")}'
+
+
+def listing(sky):
+    if 'origins' not in sky:
+        return []
+    o = sky['origins']
+    return ['## The work behind Hapa',
+            '[Calder Wong’s full Living Résumé](index.html#origins) · [Professional experience](index.html#origins/work) · '
+            '[Build history](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · '
+            '[Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · '
+            '[For agents](index.html#origins/agents)',
+            f'Use [the reading edition]({FILE}) with the star links in [ecosystem.json](ecosystem.json). '
+            f'The résumé source is [revision {o["source"]["revision"][:10]}]({GIT}/commit/{o["source"]["revision"]}). '
+            'Each source keeps its own date. The record of a project is distinct from its current status.']
+
+
+def context(s,primer,packet):
+    return dict(schema='hapa.origins.context/1',map=s['meta'],protocol=primer,work=packet)
+
+
+def result(args,s,primer):
+    index = s['data']['origins']
+    packet,_ = packet_at(s['root']/'Hapa-Constellations'/FILE)
+    if args.query is not None:
+        return search(s,primer,packet,args.query,args.offset,args.limit or 20)
+    if args.star:
+        return star_evidence(s['data'],packet,args.star)
+    if args.topic:
+        graph=index['topics']
+        link=graph['labels'][args.topic]
+        return dict(source=index['source'],topic=args.topic,association=link,method=graph['method'],
+                    skills=[packet['records'][CODEX]['skills'][i] for i in link['skills']],
+                    apps=[packet['records'][APPS]['entries'][i] for i in link['apps']],
+                    builds=[packet['records'][ARCH]['entries'][i-1] for i in link['builds']],
+                    media=[r['id'] for r in packet['records'][CAT]['items']
+                           if any(s['label']==args.topic for s in r['skills'])])
+    if args.full:
+        return context(s,primer,packet)
+    if args.document:
+        doc = args.document
+        require(doc in packet['records'],'unknown source')
+        value = select(packet,doc,args.pointer)
+        if args.limit is not None:
+            require(1<=args.limit<=500 and args.offset>=0 and isinstance(value,list),'give an array pointer and valid page')
+            return dict(source=index['source'],rules=index['rules'],document=doc,pointer=args.pointer,
+                        total=len(value),offset=args.offset,records=value[args.offset:args.offset+args.limit])
+        return dict(source=index['source'],rules=index['rules'],document=doc,pointer=args.pointer,record=value)
+    require(not args.pointer and not args.offset and not args.limit,'supply a document')
+    return dict(index=index,documents=list(packet['records']),files=packet['files'])
+
+
+def searchable(s,primer,packet):
+    """Yield the same search units and addresses as the atlas, without a disk index."""
+    sky = s['data']
+    for group in ('nodes','annotations','inventory'):
+        for i,node in enumerate(sky[group]):
+            yield ('ecosystem.json','/'+group+'/'+str(i),node['name'],node['href'],node)
+    for i,c in enumerate(primer['chapters']):
+        yield ('hapa-primer','/chapters/'+str(i),c['title'],c['route'],c)
+    for i,c in enumerate(s['meta']['contracts']):
+        yield ('atlas-data','/contracts/'+str(i),c['title'],'#io/'+c['id'],c)
+    for i,c in enumerate(s['meta']['charts']):
+        yield ('atlas-data','/charts/'+str(i),c['d']['title'],'#flow/'+str(c['i'])+'/0',c['d'])
+    for i,x in enumerate(sky['edges']):
+        yield ('ecosystem.json','/edges/'+str(i),x['label'],'#star/'+x['source'],x)
+    for sid,x in sky['clips'].items():
+        yield ('ecosystem.json','/clips/'+sid,x['name'],'#star/'+x['appId'],x)
+    for key,x in packet['records'].items():
+        url='#origins/record/'+quote(key,safe='')
+        body=packet['readings'][key]['text'] if key in packet['readings'] else x
+        if isinstance(body,dict):
+            header={}
+            for name,child in body.items():
+                if isinstance(child,list) and any(isinstance(it,dict) for it in child):
+                    for i,item in enumerate(child):
+                        p='/'+name.replace('~','~0').replace('/','~1')+'/'+str(i)
+                        title=next((item.get(k) for k in ('name','title','label','company','app','statement','id','family')
+                                    if item.get(k)),key) if isinstance(item,dict) else key
+                        yield (key,p,title,url+'/'+quote(p,safe=''),item)
+                else:
+                    header[name]=child
+            body=header
+        yield (key,'',key,url,body)
+
+
+def search(s,primer,packet,query,offset,limit):
+    require(query.strip() and 1<=limit<=500 and offset>=0,'provide search terms and a valid page')
+    def fold(text):
+        return ''.join(c for c in unicodedata.normalize('NFKD',text) if not '\u0300'<=c<='\u036f').lower()
+    words=fold(query).split()
+    found=[]
+    total=0
+    for key,ptr,title,route,body in searchable(s,primer,packet):
+        text=fold(key+' '+str(title)+' '+encode(body).decode())
+        if all(word in text for word in words):
+            if offset<=total<offset+limit:
+                found.append(dict(document=key,pointer=ptr,title=title,route=route))
+            total+=1
+    return dict(source=packet['source'],rules=s['data']['origins']['rules'],query=query,offset=offset,total=total,records=found)
