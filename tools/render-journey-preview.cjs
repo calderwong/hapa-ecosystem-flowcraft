@@ -12,7 +12,7 @@ const proof=process.argv[3]==='--probe';
 assert(proof||process.argv[3]==='--preview');
 const sky=process.argv[4]==='--sky';
 assert(!process.argv[4]||sky);
-const cap=(sky?10:10.5)*1024**2;
+const cap=(sky?7:10.5)*1024**2;
 const source=path.join(base,'staged','Hapa-Constellations','index.html');
 const filename=sky?'Hapa-Constellations-Breath.mp4':'Hapa-Constellations-Motion.mp4';
 const label=sky?'sky-preview':'preview';
@@ -88,19 +88,23 @@ async function main(){
   }
   const frames=sky?still.frames:proof?cuts.flatMap((_,j)=>[0,54,132,168,198].map(k=>Math.ceil(j*total/7)+k)):Array.from({length:total},(_,i)=>i);
   const duration=frames.length/fps;
-  const args=['-nostdin','-hide_banner','-v','error','-n','-filter_threads','1','-f','image2pipe','-framerate',String(fps),
+  const args=['-nostdin','-hide_banner','-v','error','-n','-nostats','-progress','pipe:1',
+    '-filter_threads','1','-f','image2pipe','-framerate',String(fps),
     '-threads','1','-c:v',sky?'png':'mjpeg','-i','pipe:0',
     ...(sky?['-an']:['-f','mp3','-i','pipe:3','-map','0:v:0','-map','1:a:0']),
     '-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
     ...(sky?[]:['-af','atrim=start='+offset+':duration='+duration+',asetpts=PTS-STARTPTS,afade=in:st=0:d=0.52,afade=out:st='+Math.max(0,duration-1.45)+':d=1.45','-c:a','aac','-b:a','112k']),
     '-c:v','libx264','-preset','fast','-threads','2',
-    ...(sky?['-crf','13','-g',String(frames.length),'-maxrate','4900k','-bufsize','5400k']:
+    // Match quantization across picture types to keep very faint stars and
+    // dark gradient detail stable as playback returns to the first frame.
+    ...(sky?['-qp','6','-g',String(frames.length),'-x264-params','ipratio=1:pbratio=1:psy=0:aq-mode=0']:
       ['-b:v','1470k','-maxrate','1600k','-bufsize','2100k']),
     '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-t',String(duration),
     ...(proof?['-f','null','-']:['-movflags','+faststart','-fs',String(cap-65536),pending])];
-  encoder=spawn(process.env.FFMPEG_BIN,args,{env:{LANG:'C'},stdio:['pipe','ignore','pipe',sky?'ignore':'pipe']});
+  encoder=spawn(process.env.FFMPEG_BIN,args,{env:{LANG:'C'},stdio:['pipe','pipe','pipe',sky?'ignore':'pipe']});
   done=once(encoder,'close');
-  let log='';
+  let log='',progress='';
+  encoder.stdout.on('data',data=>{progress=(progress+data).slice(-3000)});
   encoder.stderr.on('data',data=>{log=(log+data).slice(-1800)});
   encoder.stdio[3]?.on('error',e=>{if(e.code!=='EPIPE')bugs.push(e.code)});
   encoder.stdin.on('error',e=>bugs.push(e.code));
@@ -138,6 +142,8 @@ async function main(){
   encoder.stdin.end();
   const [code]=await done;
   assert.equal(code,0,log);
+  assert.match(progress,/progress=end/);
+  assert.equal(Number([...progress.matchAll(/^frame=(\d+)$/gm)].at(-1)?.[1]),frames.length,'incomplete export');
   assert.deepEqual(bugs,[]);
   assert.equal(hash,sha(fs.readFileSync(source)));
   const report={html:hash,generator:sha(fs.readFileSync(__filename)),w,h,fps,frames:frames.length,duration,probe:proof,
