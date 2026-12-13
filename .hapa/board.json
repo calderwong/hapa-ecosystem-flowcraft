@@ -1,0 +1,28 @@
+{
+  "schema": "hapa.repository-board-binding/v1",
+  "nodeId": "hapa-ecosystem-flowcraft",
+  "appPath": "Hapa-Constellations",
+  "projectId": "hapa-constellations-editorial",
+  "recordOwner": "hapa-overwatch-kanban",
+  "repository": "calderwong/hapa-ecosystem-flowcraft",
+  "repositoryId": "1477367327",
+  "visibility": "private",
+  "boardRepository": "calderwong/hapa-tech-inbox",
+  "boardRepositoryId": "1477215226",
+  "boardBranch": "main",
+  "boardUrl": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-constellations-editorial.md",
+  "stateUrl": "https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-constellations-editorial.json",
+  "projectionSchema": "hapa-overwatch/board@2",
+  "policy": "hapa.repository-board-policy/v1",
+  "updateMode": "existing-owner-read-only-mirror",
+  "publisherEnabled": false,
+  "freshness": "Compare the latest mirror with Overwatch before relying on it. This binding starts no publisher.",
+  "privacy": "The mirror has its own access rules. Only the editorial app is bound here.",
+  "writeRoute": "Append work at the existing Overwatch project. Do not edit its GitHub mirror.",
+  "verifiedSnapshot": {
+    "commit": "f456ebaefebfb975096ed021c72170cad8d79305",
+    "stateBlob": "d1c194c27cbda0f006b4277d52b8adc5112c65d2",
+    "pageBlob": "778db06523002473250666cd41e63a2558072190",
+    "scope": "Editorial project ID and aggregate status matched at review. 370 tasks, 236 done, 134 backlog. No claim about per-task or live reader parity."
+  }
+}

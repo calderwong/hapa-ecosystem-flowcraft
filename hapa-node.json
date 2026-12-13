@@ -1,10 +1,17 @@
 {
   "id": "hapa-ecosystem-flowcraft",
   "name": "Hapa Ecosystem Flowcraft Atlas",
-  "intention": "Map Hapa ownership, relationships and evidence boundaries in versioned charts.",
+  "intention": "Explain Hapa tools and their relationships through an offline star map, looping Tarot examples and editable ownership charts.",
   "source": "https://github.com/calderwong/hapa-ecosystem-flowcraft",
   "documentation": {
     "entry": "README.md",
+    "agents": "AGENTS.md",
+    "app": "Hapa-Constellations/index.html",
+    "visitor": "Hapa-Constellations/README.md",
+    "editor": "docs/CONTRIBUTING.md",
+    "demos": "docs/DEMO_UPDATES.md",
+    "protocol": "docs/HAPA_NODE.md",
+    "editorialBoard": ".hapa/board.json",
     "chartIndex": "docs/chart-index.md",
     "evidence": "docs/EVIDENCE.md"
   }

@@ -1,0 +1,50 @@
+{
+  "schema": "hapa.constellations.edit/1",
+  "example": true,
+  "base": "practice",
+  "editor": "Practice editor",
+  "changes": [
+    {
+      "op": "add-node",
+      "id": "tide-log",
+      "name": "Tide Log",
+      "manifest": "lesson-tide-log",
+      "family": "tide-log",
+      "subtype": "prototype",
+      "distinct": "Records water levels at a single pier and compares two readings. The general archive stores the resulting report.",
+      "group": "remember",
+      "summary": "A notebook for comparing water levels at the same pier over time.",
+      "question": "Did the water reach the stairs last night?",
+      "why": "A timestamped reading lets the harbor crew check an eyewitness report against the height of the lowest step.",
+      "before": "A crew member recorded 1.3 m at dusk and 1.9 m at midnight.",
+      "after": "The comparison shows a rise of 60 cm. The first step is only 1.6 m above the gauge.",
+      "labels": [
+        "Two readings",
+        "Up 60 cm"
+      ],
+      "next": "second-brain-node",
+      "reason": "See how to preserve the original readings and who took them.",
+      "evidence": "Fictional exercise only · no deployed tool",
+      "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "op": "add-role",
+      "id": "role-gauge-reader",
+      "name": "Gauge reader",
+      "group": "remember",
+      "summary": "The person who checks the height of the water and records when and where they took the reading.",
+      "question": "Who can confirm the number?",
+      "why": "Two people can use the same notebook. The reader’s name tells you who actually saw the gauge.",
+      "before": "The night crew finds a note that says 1.9 m.",
+      "after": "A signed reading ties that number to the north pier at midnight.",
+      "labels": [
+        "Loose note",
+        "Signed reading"
+      ],
+      "next": "tide-log",
+      "reason": "Compare the reading with an earlier entry in Tide Log.",
+      "evidence": "Fictional exercise only · role in the harbor example",
+      "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

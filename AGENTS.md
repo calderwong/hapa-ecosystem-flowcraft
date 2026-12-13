@@ -1,15 +1,39 @@
 # Working on Hapa Ecosystem Flowcraft Atlas
 
-Read the [project guide](README.md) and inspect the files in this checkout before making changes. The [Hapa front door](https://github.com/calderwong/hapa) describes shared conventions.
+Read [README](README.md) and [the node review](docs/HAPA_NODE.md) first. This repository owns **two views**. `Hapa-Constellations/index.html` is the current interactive atlas. `overview.flowcraft.html` and `diagrams/` are the earlier ownership charts. Choose the right source before editing.
 
-## Scope
+## Start with the owner's task
 
-This edition covers the editable Hapa ownership diagrams.
+On a Hapa installation follow [Hapa Start](https://github.com/calderwong/hapa/blob/main/docs/HAPA_START.md), [Git Remote First](https://github.com/calderwong/hapa/blob/main/docs/GIT_REMOTE_FIRST.md) and the [board binding](.hapa/board.json). Verify node `hapa-ecosystem-flowcraft`, GitHub repository `1477367327`, the task, remote base and named branch containing this edition. Record your result and next action on the existing task. Use the [editorial project](docs/BOARD.md) for Constellations work. A count or a board title alone cannot establish a binding. Preserve unrelated edits and the original history.
+
+## Maintain the atlas
+
+```sh
+python3 -B tools/atlas.py check
+python3 -B tools/atlas.py groups
+python3 -B tools/atlas.py show anvil-node
+```
+
+Commands run from the root. A nonzero exit means stop that edit and report the specific mismatch. The JSON envelope has `ok`, `command`, `duration_ms`, `error` and `data`. Successful `draft-demo` emits the editable object directly. For an unfamiliar edition never transfer a base pin, change ID or approval from a different checkout.
+
+1. **New star or role** — follow [the worked contribution](docs/CONTRIBUTING.md). Use the exact source ID, evidence and nearest existing match. Nodes own independent actions. Roles remain visible diamonds. Exclude unsupported forks, avatars, boards, checkouts and media derivatives from node totals. A recommendation is not runtime evidence.
+2. **Changed recording** — follow [the demo guide](docs/DEMO_UPDATES.md). Capture a real action on the latest checked build. Show cause and result at small size and loop. Preserve one selection per owner, dated takes, old links and fixture boundaries. No tour as an action, no silent promotion from role to app.
+3. **Change review** — `plan`, then `preview`. Review the actual output, captions, other impacted screens and links. `apply` requires the paired reviewed digest and rewrites only the current contributor checkout. Never apply fictional examples. Scope code, media and board writes separately.
+4. **Scene changes** — edit `tools/journeys/`, then embed with `journeys.render`. Keep the animated opening and return frame, reduced motion, keyboard focus, seven lead sets and clip ownership. Changes to the render source alone do not update a downloaded HTML file. The separate owner installation uses its own manifest and restore procedure.
+5. **Historical collection** — the earlier data collectors require owner-local inputs and may target an older cohort. Never use them as an ordinary edit or overwrite a newer edition. Reconcile later decisions at their source.
 
 ## Verification
 
-Open `overview.flowcraft.html` and compare one labeled edge with `overview.svg` and the committed data. Check `node --check tools/build.mjs` before using the renderer pinned in the guide.
+```sh
+python3 -B tools/test_atlas.py
+python3 -B tools/atlas.py check
+node tools/check-maintenance.cjs .
+```
 
-## Data and ownership
+The browser check uses an existing `playwright-core` and Chromium, with `NODE_PATH` and `CHROME_BIN` when needed. It runs one offline headless tab. Pass a preview directory and two exact IDs to exercise a change, e.g. `node tools/check-maintenance.cjs .atlas-work/preview-EXACT_SUFFIX tide-log role-gauge-reader`. Check the status of any skipped FFmpeg test. For a changed clip watch two complete loops and consider the first-time visitor's interpretation. Check the affected mobile and keyboard paths. A structural pass is not acceptance.
 
-The diagram describes evidence and relationships. Rerunning collection reads separate owner sources and requires explicit scope. Preserve unrelated edits. Keep credentials, private records and generated working data out of Git. Report what you checked, what changed and any steps you could not verify.
+For chart edits, compare a labeled edge between `overview.flowcraft.html`, `overview.svg` and its committed source. Run `node --check tools/build.mjs` before using the pinned renderer. That renderer does not rebuild the star map.
+
+## Handoff
+
+Stage only reviewed app members and source. Keep scratch previews, raw material, credentials, owner configuration and private operating logs outside Git. Verify the same task branch SHA remotely. Report the exact evidence boundary, previous and new pins, changed counts, affected actions, remaining gap and next step. Keep the [standard target](hapa-standard.json) separate from conformance. No automatic publisher or live deployment is authorized by these files.

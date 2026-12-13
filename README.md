@@ -15,6 +15,17 @@ cd hapa-ecosystem-flowcraft
 
 The atlas contains a dated selection of examples. A star identifies a tool. A gold diamond explains a role or concept. The diagrams below are an earlier, separate view of who owns which records.
 
+## Maintain the star map
+
+| I want to… | Start here |
+| --- | --- |
+| Add an app, service, role or concept | [Try a fictional star and a gold diamond in a separate preview](docs/CONTRIBUTING.md) |
+| Replace a looping Tarot preview | [Record and check one meaningful action](docs/DEMO_UPDATES.md) |
+| Pick up an assigned task | [Agents](AGENTS.md) · [Editorial board](docs/BOARD.md) |
+| See which Hapa requirements this edition covers | [Protocol review and recovery](docs/HAPA_NODE.md) · [Draft standard](docs/standards/base-hapa-node/0.1.0-draft.1/STANDARD.md) |
+
+From this checkout with Python 3.9 or newer, run `python3 -B tools/atlas.py check`. Try `python3 -B tools/atlas.py preview docs/examples/first-contribution.json`. Open the returned `data.open` path to explore the practice Cards without changing the original. The CLI works offline.
+
 ## Flowcraft ownership charts
 
 **Start here:** [Visual overview](overview.svg) · [Offline editable overview](overview.flowcraft.html) · [All 29 native charts](docs/chart-index.md) · [Evidence and boundaries](docs/EVIDENCE.md)
@@ -77,7 +88,9 @@ scene.resume()
 
 Change [chapter examples](tools/journeys/chapters.js), [procedural light](tools/journeys/light.js), [Card staging](tools/journeys/journeys.js) and the [introduction edit](tools/journeys/introduction.js) at their source. Every featured ID must be an existing member of that group. Keep demo, tour, illustration and role labels intact.
 
-### Reproduce an owner-approved edition
+### Owner installation with a previous delivery ledger
+
+This is an optional installation workflow for the original editor. A contributor with just this checkout should use [the standalone guide](docs/CONTRIBUTING.md) above.
 
 Use the existing private staging root outside Git. Set `previous` to the last installed edition with its original ledger and `next` to a fresh sibling on the same volume. The parent must retain the screening directory. Reuse the reviewed media in place. Set `NODE_PATH` and `CHROME_BIN` as below. The tests use one headless Chromium tab offline. Run them sequentially.
 
@@ -91,7 +104,7 @@ node tools/check-journeys.cjs "$next" watch
 
 `verify` checks every star and seven return trips. `watch` plays the entire scored introduction and records media progression. Review the picture and the receipts. For an optional motion study set `ATLAS_VOLUME` to the mounted external store and `FFMPEG_BIN` to the absolute encoder path. Run `node tools/render-journey-preview.cjs "$next" --probe` before using `--preview`. The preview streams frames, creates no frame directory and refuses to replace a finished film.
 
-For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the old ledger and the new browser receipt, verifies every member of the offline ZIP, then switches the entry last. Use `node tools/check-journeys.cjs "$next" readback "$outputs"` with the directory containing the installed Hapa-Constellations folder. To undo that cutover before any further changes use `python3 -B tools/install_map.py "$next" --restore`. Keep both ledgers. Keep the atlas, clips, recordings, generated files and reports outside Git.
+For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the old ledger and the new browser receipt, verifies every member of the offline ZIP, then switches the entry last. Use `node tools/check-journeys.cjs "$next" readback "$outputs"` with the directory containing the installed Hapa-Constellations folder. To undo that cutover before any further changes use `python3 -B tools/install_map.py "$next" --restore`. Keep both ledgers. The reviewed distributable, including playback assets, belongs in this repository. Keep original takes, machine settings, working ledgers and scratch reports outside Git.
 
 ## Interface coverage
 
@@ -100,7 +113,9 @@ For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the o
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
 | Explore seven Chakras and loop Tarot Cards | Offline star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed private edition | Local owner | `tools/check-journeys.cjs` | Private interactive atlas |
 
-## Reconcile a private Constellations edition
+## Historical reconstruction with owner inputs
+
+**For earlier editions only.** The procedures below describe the source collection and original reconciliation. They require an existing editor workspace. The early recorder assumed a fixed order of 179 entries. Do not use these commands as the starting point for adding stars or updating a clip on the current map.
 
 Use Python 3.9+, authenticated GitHub CLI, the existing Second Brain database and both running board services. The original Flowcraft chart collector remains a historical chart tool. Run the following in this repository for the private Constellations directory and demo queue.
 
@@ -121,7 +136,7 @@ The single foreground collector owns one sequential GitHub client at a time, no 
 
 ### Editor pickup
 
-The working source remains the editor’s stellar.mjs, screening/quests.mjs and screening/snapshot.py. They read and write the original ecosystem.json and screening/board.json. Complete the existing screening/finish.md steps through shotlist-check.cjs before selecting an edition. Reconcile downstream of the checks. Keep the packager, queue and clip custody upstream. The editor keeps writing to the same output paths. Never run a writer through the private editor link.
+The original editor used stellar.mjs, screening/quests.mjs and screening/snapshot.py. They read and write the earlier ecosystem.json and screening/board.json. Those files belong to a separate owner workspace. Never run a writer through the private editor link.
 
 The reconciliation also reads editorial/render.json, screening/catalog.json and screening/list-check.json. Compare status.json inputs.edition.ownerChecks with the active files. An advanced board can still support a private preview when every finished film agrees. The select command requires all three checks and the same edition bytes. Owners.json documents local exceptions with native source links and observed hashes. No GitHub identity is inherited.
 
