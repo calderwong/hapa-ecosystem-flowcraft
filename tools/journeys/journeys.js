@@ -227,6 +227,7 @@ const chakra = (()=>{
     oldExample.outerHTML=focusDetail(m);
     selectionLabel(rt);
     const direction=pos===old-1?-1:pos===old+1?1:pos>old?1:-1;
+    if(manual)mapSounds.turn(n,direction);
     deal(front,n,direction,!calm&&manual);
     if(!calm&&manual){
       $in(root,'.j-example').animate([{opacity:.14,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:370});
@@ -322,6 +323,7 @@ const chakra = (()=>{
       if(shoot){
         runningShot.t+=Math.min(110,gap);
         const {t,ms,to,start}=runningShot;
+        runningShot.sounds?.advance(t/ms);
         if(t>=ms) finishShot();
         else sample(rt,start+(to-start)*(t/ms));
       }else{
@@ -374,6 +376,7 @@ const chakra = (()=>{
     const shot=runningShot;
     if(!shot)return;
     runningShot=null;
+    shot.sounds?.end();
     const {rt,to,after}=shot;
     const {root,key}=rt;
     if(key){
@@ -404,6 +407,7 @@ const chakra = (()=>{
   }
   function ensureArrival(){
     if(!runningShot)return;
+    mapSounds.stop();
     runningShot.rt.manual=false;
     finishShot();
     // A Chakra-to-Chakra trip has at most one connecting leg via the map.
@@ -422,6 +426,7 @@ const chakra = (()=>{
     const skip=$in(root,'.j-skip');
     skip.hidden=outgoing||!!tour||manual;
     runningShot={rt,ms:ms||(outgoing?shots.out:shots.in),start:outgoing?1:0,to:outgoing?0:1,t:0,after};
+    if(!manual&&!tour&&!calm)runningShot.sounds=mapSounds.scene(rt.m.c,outgoing,runningShot.ms);
     sample(rt,outgoing?1:0);
     if(!manual)schedule(rt);
   }
@@ -456,6 +461,7 @@ const chakra = (()=>{
     const wasTour=!!tour;
     if(tour){tour.close();tour=null}
     ensureArrival();
+    mapSounds.stop();
     let key=null,departing=null;
     const retained=keepCard(from,to);
     const relay=chapter(from)&&chapter(to)&&chapter(from)!==chapter(to)&&groupIndex(to)==null;
@@ -490,6 +496,7 @@ const chakra = (()=>{
     const root=app.querySelector('.j-universe');
     if(!root){
       key?.remove();
+      mapSounds.route(from,to,back);
       if(retained)transplant(retained,$in(app,'.focusCard'));
       return false;
     }
@@ -511,6 +518,7 @@ const chakra = (()=>{
     const backToSpread=from.startsWith('#star/')&&back;
     const skip=backToSpread||retained||calm||groupIndex(to)!=null||from.startsWith('#index');
     if(skip){
+      mapSounds.route(from,to,back);
       key?.remove();root.dataset.phase='rest';rt.paint();filmWake();schedule(rt);
       if(retained){
         const face=$in(root,'.j-card');
@@ -666,6 +674,7 @@ const chakra = (()=>{
       const rt=current;
       if(!rt||tour||cinema.open||!Number.isFinite(position)||!Number.isFinite(seconds)||position<0||position>1||seconds<0)throw Error('Expected a Chakra, a normalized position and nonnegative seconds');
       if(!rt.manual){
+        mapSounds.stop();
         ensureArrival();pauseClock(rt);begin(rt,null,false,null,true);
       }
       rt.elapsed=seconds;sample(rt,position);

@@ -4,7 +4,9 @@
 
 **[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
 
-Explore Hapa through seven groups of tools. Choose **Soul** to trace a memory to its source. Pick a star to see a Tarot Card, open **All stars** to browse the group, or choose **Play all seven** for a 3:15 introduction. Sound is optional.
+Explore Hapa through seven groups of tools. Choose **Soul** to trace a memory to its source. Pick a star to see a Tarot Card, open **All stars** to browse the group, or choose **Play all seven** for a 3:15 introduction.
+
+**[Map sounds](docs/SOUND.md)** begin with your first map selection, or click the waveform first and hover over the stars. Click it again to mute. The arrow beside it adjusts the volume independently of the music.
 
 Download this branch as a ZIP and extract it, or clone the branch below. Open `Hapa-Constellations/index.html` in a browser. GitHub displays source when you click an HTML file. Keep the folder and its two sibling HTML files together for the demos and quest history. The app needs no server, login, installation or running Hapa node.
 

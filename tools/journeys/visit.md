@@ -2,6 +2,8 @@
 
 Open the [star map](index.html#sky). Choose a Chakra name or the flower beside it. Its stars light up, the camera follows the light and a Tarot Card opens. **Star map** takes you back. **Replay** repeats the entrance.
 
+**Map sounds.** Click the waveform in the header or interact with the map once to enable sound. Hover over a star or focus it with the keyboard. A gold diamond plays a softer pair of notes. Each Chakra has its own pitch, and the notes descend as you return. Listen for the soft shuffle as a Tarot Card turns. Click the waveform to mute. The arrow beside it adjusts the volume. This setting is separate from the music in the introduction and learning loop.
+
 - [Soul](index.html#cluster/7) traces a memory back to a source.
 - [Mind](index.html#cluster/6) asks which lessons should change an AI character.
 - [Voice](index.html#cluster/5) shows how people and characters share a message, sound or gesture.

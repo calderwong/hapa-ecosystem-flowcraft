@@ -1,0 +1,42 @@
+
+/* Compact control next to Flowcraft. It never covers the seven anchors. */
+.j-head-tools,.j-sound,#j-cues,#j-volume{display:flex;align-items:center}
+.j-head-tools{justify-self:end;gap:16px}
+.j-sound{position:relative;color:#b7c6d9;isolation:isolate;z-index:80;white-space:nowrap}
+.j-sound button{color:inherit;padding:0;border:0;background:transparent;justify-content:center;min-height:40px}
+#j-cues{gap:8px;min-width:116px;justify-content:flex-start;font-size:13px}
+#j-cues svg{width:21px;overflow:visible}
+#j-cues svg path:first-child{stroke:var(--gold)}
+#j-volume{width:26px}
+#j-volume[aria-expanded="true"] svg{transform:rotate(180deg)}
+.j-sound button:hover,.j-sound button:focus-visible,.j-sound[data-state="on"] #j-cues{color:#ffde9e}
+.j-sound :focus-visible{outline:2px solid #ffda8a;outline-offset:2px;border-radius:5px}
+.j-sound .j-slash{display:none}
+.j-sound:is([data-state="muted"],[data-state="unavailable"]) .j-slash{display:inline;color:#c6d1e4;stroke-width:2}
+.j-sound:is([data-state="muted"],[data-state="unavailable"]) #j-cues svg path:first-child{opacity:.43;stroke:currentColor}
+#j-mix{position:absolute;top:calc(100% + 7px);right:0;width:238px;background:#101d31;border-radius:12px;
+  color:#fcf6e7;box-shadow:0 10px 42px #020510aa;border:1px solid #62583f;padding:16px 17px;white-space:normal}
+#j-mix[hidden]{display:none!important}
+#j-mix label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+#j-mix output{color:#ffde9e;font-variant-numeric:tabular-nums}
+#j-mix input{padding:0;display:block;width:100%;accent-color:#f5cf83;margin:5px 0;height:32px;cursor:pointer}
+#j-mix p{font:400 13px/1.45 var(--sans,system-ui);color:#becde3;margin:0}
+@media(min-width:871px) and (max-width:1260px), (max-width:570px) {
+ #j-cues span{display:none}
+ #j-cues{min-width:32px;justify-content:center}
+ .j-head-tools{gap:9px}
+}
+@media(max-width:870px) {
+ #j-mix{right:-80px}
+}
+@media(max-width:480px) {
+ header>.brand span:last-child{display:none}
+ .j-head-tools{gap:6px}
+ #j-volume{width:36px}
+ #j-cues{min-width:38px}
+}
+@media(max-width:370px) {
+ .j-head-tools .edit{padding:9px}
+ .j-head-tools .edit svg{display:none}
+ #j-mix{right:-65px}
+}
