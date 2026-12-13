@@ -1,0 +1,253 @@
+{
+  "id": "hapa-constellation-wisdom",
+  "name": "Story · Learning loop",
+  "summary": "You turn back for an AI teammate. Follow what you said afterward into a new game, a Card, a song or a story.",
+  "color": 8837832,
+  "steps": [
+    {
+      "source": "role-player",
+      "target": "role-engine",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "In Hapa Versus, players give orders and the game shows what happens.",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-turn",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "What happens to a conversation when the game ends?",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-turn",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Harness brings the exchange into a match review.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Second Brain can keep an approved memory with the words behind it.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "dreamer",
+      "layer": "DATA",
+      "label": "Find a connection",
+      "caption": "Dreamer looks across saved experiences for a connection you might have missed.",
+      "demo": "compare",
+      "screen": "Dreamer shows how it processes an example. Each step has inputs and a proposed result.",
+      "shownBy": "dreamer",
+      "focus": "dreamer",
+      "explanation": [
+        "Dreamer compares experiences you select. In a writing session, you also waited for a partner to finish a scene. What do the two moments share?",
+        "Maybe you enjoy reaching a milestone with someone else. Or maybe you simply had time to spare. Dreamer can show both sources so you can judge its suggestion."
+      ],
+      "record": "Second Brain supplies selected records. Dreamer connects them and offers an interpretation for someone to check.",
+      "hold": "The writing session is another fictional example. A pattern is a suggestion, even when it sounds convincing.",
+      "beat": 3,
+      "status": "proposed"
+    },
+    {
+      "source": "dreamer",
+      "target": "wisdom-studio",
+      "layer": "DATA",
+      "label": "Write the moment",
+      "caption": "Wisdom Studio helps a writer test a principle on a specific sentence.",
+      "demo": "revision",
+      "screen": "Wisdom Studio puts a suggested edit beside the original wording.",
+      "shownBy": "wisdom-studio",
+      "focus": "wisdom-studio",
+      "explanation": [
+        "Draft a scene in Writers’ Room. In Wisdom Studio, compare “They were friends” with “She stopped a step from the finish and turned around.”",
+        "An editing principle becomes useful when a writer can see what it changes. Here the reader can infer friendship from a choice that costs someone time."
+      ],
+      "record": "Writers’ Room supports dialogue and scenes. Wisdom Studio compares a passage with a proposed edit. A writer decides which words to keep.",
+      "hold": "The writer is free to invent a scene. That invention belongs to the story.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "wisdom-studio",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Whose story is it?",
+      "caption": "Second Brain can keep the writer’s reasoning alongside the original account.",
+      "demo": "revision",
+      "screen": "Wisdom Studio puts a suggested edit beside the original wording.",
+      "shownBy": "wisdom-studio",
+      "focus": "wisdom-studio",
+      "explanation": [
+        "For the player, turning back felt natural. For the teammate, someone came back when they expected to be left behind. Both views can shape the story.",
+        "An editor can keep the draft, the original conversation and the reason for a change together. The invented point of view gives the writer a possibility to explore."
+      ],
+      "record": "Second Brain can keep the source and the writer’s reasoning. A world editor decides which fictional events belong in the Worldbuilding Wiki.",
+      "hold": "An invented feeling belongs to the character in the story. The player’s account stays separate.",
+      "beat": 5,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "avatar-builder",
+      "layer": "DATA",
+      "label": "Give the promise weight",
+      "caption": "A writer can choose a memory that matters to the fictional character.",
+      "demo": "stage",
+      "screen": "Blue’s profile includes a rule about tracing claims to their source. The habit in this story is another example.",
+      "shownBy": "avatar-builder",
+      "focus": "harness",
+      "explanation": [
+        "What if this character once crossed a finish line alone? A writer could give them a reason to look back. Avatar Builder can carry that motive into a new role.",
+        "“I used to count wins. Now I count who made it home.” A line like this gives the character a reason to notice the last person in a group."
+      ],
+      "record": "A writer proposes a backstory. A designer decides whether to add it to the character. Harness uses the version chosen for the scene.",
+      "hold": "The backstory is written fiction. It cannot serve as evidence of an earlier game.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "avatar-builder",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Give the promise weight",
+      "caption": "Harness can use that motive when a new scene begins.",
+      "demo": "stage",
+      "screen": "Blue’s profile includes a rule about tracing claims to their source. The habit in this story is another example.",
+      "shownBy": "avatar-builder",
+      "focus": "harness",
+      "explanation": [
+        "What if this character once crossed a finish line alone? A writer could give them a reason to look back. Avatar Builder can carry that motive into a new role.",
+        "“I used to count wins. Now I count who made it home.” A line like this gives the character a reason to notice the last person in a group."
+      ],
+      "record": "A writer proposes a backstory. A designer decides whether to add it to the character. Harness uses the version chosen for the scene.",
+      "hold": "The backstory is written fiction. It cannot serve as evidence of an earlier game.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "role-npc",
+      "layer": "API",
+      "label": "Give the line a voice",
+      "caption": "The character brings a motive to a new role.",
+      "demo": "roster",
+      "screen": "Harness shows which character occupies each seat. The dialogue is an example.",
+      "shownBy": "harness",
+      "focus": "role-npc",
+      "explanation": [
+        "In a later game, the character is guarding a gate. “Is everyone through?” The same promise now sounds like someone doing their job.",
+        "A companion might say “I’ll wait here.” A gatekeeper could ask the group to count who is missing. The same priority changes shape with the role."
+      ],
+      "record": "Hapa NPC supplies the character’s role and what it can see. Harness drafts a line. The game decides whether the character can speak here.",
+      "hold": "The roster shows role assignment. The gatekeeper line is invented for this scene.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-npc",
+      "target": "role-engine",
+      "layer": "API",
+      "label": "Give the line a voice",
+      "caption": "The game checks what that role can see and say.",
+      "demo": "roster",
+      "screen": "Harness shows which character occupies each seat. The dialogue is an example.",
+      "shownBy": "harness",
+      "focus": "role-npc",
+      "explanation": [
+        "In a later game, the character is guarding a gate. “Is everyone through?” The same promise now sounds like someone doing their job.",
+        "A companion might say “I’ll wait here.” A gatekeeper could ask the group to count who is missing. The same priority changes shape with the role."
+      ],
+      "record": "Hapa NPC supplies the character’s role and what it can see. Harness drafts a line. The game decides whether the character can speak here.",
+      "hold": "The roster shows role assignment. The gatekeeper line is invented for this scene.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-player",
+      "layer": "UI",
+      "label": "Let the player answer",
+      "caption": "A new reply gives the writer a place to begin again.",
+      "demo": "resolve",
+      "screen": "The game replays a turn. Watch where each group ends up.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "“Someone stayed behind to help me.” Now the writer has a new scene to tell. A line of dialogue has changed what the next player noticed.",
+        "Try telling the next scene from the missing player’s point of view. The next match might give the writer a very different ending."
+      ],
+      "record": "The player owns their account. A writer can draft a new scene from material shared for that purpose.",
+      "hold": "An imagined scene can inspire another conversation. The two keep their own sources.",
+      "beat": 8,
+      "status": "proposed"
+    }
+  ],
+  "card": {
+    "verb": "LEARN",
+    "type": "Flow study",
+    "rank": "Draft",
+    "grade": "Unrated",
+    "description": "A scene that shows why the player turned back.",
+    "effect": "A reply that can open another chapter.",
+    "risk": "Confusing a story with a witnessed fact.",
+    "stats": {
+      "impact": null,
+      "reliability": null,
+      "complexity": null,
+      "cost": null,
+      "speed": null,
+      "teaching": null
+    }
+  }
+}

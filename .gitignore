@@ -1,0 +1,13 @@
+# Scratch and local credentials never form part of the offline edition.
+.DS_Store
+.env
+.env.*
+__pycache__/
+*.pyc
+node_modules/
+*.sqlite*
+*.private.json
+*.zip
+.atlas-work/
+*.pending
+*.tmp

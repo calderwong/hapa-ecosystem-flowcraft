@@ -1,0 +1,310 @@
+[
+  {
+    "name": "Admit",
+    "title": "Mount a private Self",
+    "chart": "04-execution.flowcraft.json",
+    "steps": [
+      {
+        "from": "Human & trust",
+        "to": "Harness",
+        "protocol": "P01",
+        "action": "Issue a scoped session",
+        "detail": "CJ is the authenticated player. Resolve Red and Mimi independently and keep the two actor grants distinct.",
+        "reply": false
+      },
+      {
+        "from": "Creative sources",
+        "to": "Builder",
+        "protocol": "P02",
+        "action": "Pin the deck & score",
+        "detail": "Asset owners supply licensed references. Builder chooses which editions belong to the character.",
+        "reply": false
+      },
+      {
+        "from": "Builder",
+        "to": "Harness",
+        "protocol": "P03",
+        "action": "Supply the identity",
+        "detail": "Use the reviewed identity and role digest. Keep the unfiltered Mind in the owner store.",
+        "reply": false
+      },
+      {
+        "from": "Engine",
+        "to": "Harness",
+        "protocol": "P05",
+        "action": "Report the seat view",
+        "detail": "Engine supplies a match fingerprint, role and options. No out-of-view data enters the turn.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Second Brain",
+        "protocol": "P04",
+        "action": "Request permitted recall",
+        "detail": "The acting Avatar and exact role constrain the read before the owner ranks sources.",
+        "reply": false
+      },
+      {
+        "from": "Second Brain",
+        "to": "Harness",
+        "protocol": "P04",
+        "action": "Return allowed sources",
+        "detail": "Only selected references and permitted context return. An inaccessible source stays unknown.",
+        "reply": true
+      },
+      {
+        "from": "Harness",
+        "to": "NPC",
+        "protocol": "P06",
+        "action": "Create a Self",
+        "detail": "One instance per role, world, player and branch. Repeat the admission independently for a second actor.",
+        "reply": false
+      },
+      {
+        "from": "NPC",
+        "to": "Harness",
+        "protocol": "P07",
+        "action": "Return a local intent",
+        "detail": "The instance can now choose how to respond. This has no game effect yet.",
+        "reply": false
+      }
+    ]
+  },
+  {
+    "name": "Speak",
+    "title": "A private exchange",
+    "chart": "05-voice.flowcraft.json",
+    "steps": [
+      {
+        "from": "Player",
+        "to": "Voice",
+        "protocol": "P19",
+        "action": "Address Mimi",
+        "detail": "Bind the input to the current session. Keep partial speech separate from a final request.",
+        "reply": false
+      },
+      {
+        "from": "Voice",
+        "to": "Harness",
+        "protocol": "P22",
+        "action": "Pass a final utterance",
+        "detail": "Pass the authorized player input to the active turn. Reject microphone echo and stale generations.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Second Brain",
+        "protocol": "P04",
+        "action": "Check her view",
+        "detail": "Resolve only Mimi’s visible memories, source pins and reviewed direction toward Red.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "NPC",
+        "protocol": "P06",
+        "action": "Supply context",
+        "detail": "Bind the exact current Self to the question and the allowed audience.",
+        "reply": false
+      },
+      {
+        "from": "NPC",
+        "to": "Harness",
+        "protocol": "P07",
+        "action": "Choose the addressee",
+        "detail": "Mimi may address Red, reply to the player or decline. A reply to Red has a different audience.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Model worker",
+        "protocol": "P08",
+        "action": "Request wording",
+        "detail": "Give one permitted local model only the context needed for this line.",
+        "reply": false
+      },
+      {
+        "from": "Model worker",
+        "to": "Harness",
+        "protocol": "P08",
+        "action": "Return a candidate",
+        "detail": "An answer is pending until the current rights, position and listener checks pass.",
+        "reply": true
+      },
+      {
+        "from": "Harness",
+        "to": "Voice",
+        "protocol": "P09",
+        "action": "Present once",
+        "detail": "Present the line only to the intended endpoint. Red can hear a permitted line without gaining Mimi’s sources.",
+        "reply": false
+      },
+      {
+        "from": "Voice",
+        "to": "Harness",
+        "protocol": "P10",
+        "action": "Interrupt or settle",
+        "detail": "For an interruption, invalidate the old generation and record confirmed playout. Never promote an unheard line.",
+        "reply": false
+      }
+    ]
+  },
+  {
+    "name": "Act",
+    "title": "From choice to world effect",
+    "chart": "01-world.flowcraft.json",
+    "steps": [
+      {
+        "from": "Engine",
+        "to": "Harness",
+        "protocol": "P05",
+        "action": "Describe the position",
+        "detail": "Supply the authoritative seat view with options and current state digest.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "NPC",
+        "protocol": "P06",
+        "action": "Scope the options",
+        "detail": "The NPC sees the choices for this seat and this turn only.",
+        "reply": false
+      },
+      {
+        "from": "NPC",
+        "to": "Harness",
+        "protocol": "P07",
+        "action": "Prefer an option",
+        "detail": "NPC owns the motive and local game logic. A choice is still pending.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Engine",
+        "protocol": "P11",
+        "action": "Ask for a preview",
+        "detail": "Preview the selected keys through the trusted host adapter.",
+        "reply": false
+      },
+      {
+        "from": "Engine",
+        "to": "Harness",
+        "protocol": "P11",
+        "action": "Issue one ticket",
+        "detail": "Bind the preview digest and expiry to this position. Stop or a changed state cancels it.",
+        "reply": true
+      },
+      {
+        "from": "Harness",
+        "to": "Engine",
+        "protocol": "P12",
+        "action": "Confirm the preview",
+        "detail": "After review, send only the request ID and digest. The Engine rechecks legality and may refuse.",
+        "reply": false
+      },
+      {
+        "from": "Engine",
+        "to": "Harness",
+        "protocol": "P12",
+        "action": "Return the replay",
+        "detail": "A confirmed tick belongs to the game. On a lost acknowledgment, inspect the same replay before proceeding.",
+        "reply": true
+      },
+      {
+        "from": "Engine",
+        "to": "NPC",
+        "protocol": "P13",
+        "action": "Filter each witness",
+        "detail": "The Engine’s observer view reaches the eligible Self through Harness. Absent actors get no fact.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "I/O Bar",
+        "protocol": "P17",
+        "action": "Report stage status",
+        "detail": "Use timing and outcome only. A telemetry failure cannot repeat the move.",
+        "reply": false
+      }
+    ]
+  },
+  {
+    "name": "Remember",
+    "title": "One direction of trust",
+    "chart": "07-soul.flowcraft.json",
+    "steps": [
+      {
+        "from": "Engine",
+        "to": "NPC",
+        "protocol": "P13",
+        "action": "Offer a witness receipt",
+        "detail": "The Engine establishes what Mimi could see. Harness mediates a filtered observation for her instance.",
+        "reply": false
+      },
+      {
+        "from": "NPC",
+        "to": "Harness",
+        "protocol": "P07",
+        "action": "Propose a belief",
+        "detail": "Mimi’s interpretation is a candidate with an exact source. Red makes no reciprocal claim.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Builder",
+        "protocol": "P14",
+        "action": "Prepare a diff",
+        "detail": "Show the experience and the separate Mimi → Red relationship proposal.",
+        "reply": false
+      },
+      {
+        "from": "Human & trust",
+        "to": "Builder",
+        "protocol": "P20",
+        "action": "Approve exact scope",
+        "detail": "The authorized reviewer may approve either, both or neither. This path assumes both decisions were made.",
+        "reply": false
+      },
+      {
+        "from": "Harness",
+        "to": "Second Brain",
+        "protocol": "P21",
+        "action": "Write the experience",
+        "detail": "With the speaker’s own grant and the reviewed intent, submit the approved experience once.",
+        "reply": false
+      },
+      {
+        "from": "Second Brain",
+        "to": "Harness",
+        "protocol": "P21",
+        "action": "Resolve the receipt",
+        "detail": "Recover the sequence and digest before preparing the linked edit. Never infer success from silence.",
+        "reply": true
+      },
+      {
+        "from": "Builder",
+        "to": "Second Brain",
+        "protocol": "P15",
+        "action": "Apply the bond edit",
+        "detail": "Builder references the confirmed source, checks the freshly reviewed base and writes one direction through the owner.",
+        "reply": false
+      },
+      {
+        "from": "Second Brain",
+        "to": "Builder",
+        "protocol": "P15",
+        "action": "Return a new revision",
+        "detail": "Read back the committed direction. If the edit failed, preserve the accepted experience and resolve the conflict.",
+        "reply": true
+      },
+      {
+        "from": "Second Brain",
+        "to": "Harness",
+        "protocol": "P16",
+        "action": "Invalidate on change",
+        "detail": "A subsequent withdrawal blocks future dependent recall and pending delivery. It cannot erase a listener’s past experience.",
+        "reply": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "source": "Hapa Flowcraft · 0843d89",
+  "engineSHA256": "86e45ce46b98dc5afc493f324a66cec4942047d70f8d4ba8145d8006d47126ff",
+  "sourceHTML": "67dab201653544126309b93382e42353bbf14f8b745f46a5d61ad1c4ad95d10e",
+  "noticeIncludedHTML": "a8fb9b16183524e0d7c41312e3122cf160b4f1693b6e9e131ee33382acf92de1",
+  "inventory": [
+    {
+      "file": "00-system.flowcraft.json",
+      "sha256": "9d730a1b62dec8069878db58c30742846dfb80b5fdd072ea0d57589071f5886e",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "01-world.flowcraft.json",
+      "sha256": "133bb2b76c59fefd4276064e9a3d160654af433c40609ecd2c825b90ddf6568c",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "02-creation.flowcraft.json",
+      "sha256": "5696dbb62a7a2325f25ed32e4367488a08d86533d57841dff6e7a3e0f7d45349",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "03-self.flowcraft.json",
+      "sha256": "b870cd7915bbb8ff5a2bc5e3753ef3093e586dd370713c30eba451e2f0c6df52",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "04-execution.flowcraft.json",
+      "sha256": "655dd4a5f6d62bf184f56e16298afc91d9c656b2678272ec8edddc35d063a983",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "05-voice.flowcraft.json",
+      "sha256": "a41ffa0f323302b8a08d37ec90689132d49afbdbed710c7be8f86b15eb877360",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "06-mind.flowcraft.json",
+      "sha256": "3dfeb279c2e2e5d27a6d3dc009a4d7a0e061950d802fba2cce3575ef408f1335",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "07-soul.flowcraft.json",
+      "sha256": "5f2fbee0b3231a6c7e8d2950e75a5e84288e73e10cd7a0c762c799314b7ea0de",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "08-encounter.flowcraft.json",
+      "sha256": "bfdef63efe57ddb656449d952834e90ab0b17da39e657c0e68669661d7c622ff",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "09-crossing.flowcraft.json",
+      "sha256": "9dd5c1247f6d36db1574a319b004c7e3808e5e660f54222ce2f3c7e056caaa05",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "10-memory-song.flowcraft.json",
+      "sha256": "25ce3499085d24fd11fc24fc8efd6ea2c8db95f91720426e10f6c48ef28c770b",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "11-listening.flowcraft.json",
+      "sha256": "ec5f54f111e6fe89dcae1dde4b0687d61e575f24ccf0e014403ae334bff46da2",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "12-context.flowcraft.json",
+      "sha256": "4fb507477bb32f6bb0876fd0191edaf330ee70c1c6135b99a50b773d5d88275c",
+      "nodes": 9,
+      "connections": 9
+    },
+    {
+      "file": "13-learning-loop.flowcraft.json",
+      "sha256": "cbdc552dff6c9d8a5c2e5a22e3fc04ab63f700e333ad55fe94d4a30b50666843",
+      "nodes": 9,
+      "connections": 10
+    }
+  ]
+}

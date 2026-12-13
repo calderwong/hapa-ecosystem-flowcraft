@@ -1,0 +1,272 @@
+{
+  "id": "hapa-constellation-card",
+  "name": "Card · Learning loop",
+  "summary": "You turn back for an AI teammate. Follow what you said afterward into a new game, a Card, a song or a story.",
+  "color": 8837832,
+  "steps": [
+    {
+      "source": "role-player",
+      "target": "role-engine",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "In Hapa Versus, players give orders and the game shows what happens.",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-turn",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "What happens to a conversation when the game ends?",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-turn",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Harness brings the exchange into a match review.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Second Brain can keep an approved memory with the words behind it.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "dreamer",
+      "layer": "DATA",
+      "label": "Find a connection",
+      "caption": "Dreamer looks across saved experiences for a connection you might have missed.",
+      "demo": "compare",
+      "screen": "Dreamer shows how it processes an example. Each step has inputs and a proposed result.",
+      "shownBy": "dreamer",
+      "focus": "dreamer",
+      "explanation": [
+        "Dreamer compares experiences you select. In a writing session, you also waited for a partner to finish a scene. What do the two moments share?",
+        "Maybe you enjoy reaching a milestone with someone else. Or maybe you simply had time to spare. Dreamer can show both sources so you can judge its suggestion."
+      ],
+      "record": "Second Brain supplies selected records. Dreamer connects them and offers an interpretation for someone to check.",
+      "hold": "The writing session is another fictional example. A pattern is a suggestion, even when it sounds convincing.",
+      "beat": 3,
+      "status": "proposed"
+    },
+    {
+      "source": "dreamer",
+      "target": "anvil-node",
+      "layer": "DATA",
+      "label": "Make a playable question",
+      "caption": "Anvil checks the parts of a Card that another app will need.",
+      "demo": "forge",
+      "screen": "Anvil checks a draft Card and previews missing details.",
+      "shownBy": "anvil-node",
+      "focus": "anvil-node",
+      "explanation": [
+        "A Hapa Card carries something you can reuse. Put “Would you turn back?” on the front. On the back, reveal why the player did. Anvil checks the draft.",
+        "Give the Card a title, an author and a link to the example. Anvil can flag a missing field while the creator still has the chance to fix it."
+      ],
+      "record": "Dreamer suggests a question. A creator chooses the wording. Anvil checks the Card before a deck uses it.",
+      "hold": "The creator still decides whether the story is fair to the people involved.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "anvil-node",
+      "target": "role-cards",
+      "layer": "DATA",
+      "label": "Make a playable question",
+      "caption": "A question and its answer can now travel together.",
+      "demo": "forge",
+      "screen": "Anvil checks a draft Card and previews missing details.",
+      "shownBy": "anvil-node",
+      "focus": "anvil-node",
+      "explanation": [
+        "A Hapa Card carries something you can reuse. Put “Would you turn back?” on the front. On the back, reveal why the player did. Anvil checks the draft.",
+        "Give the Card a title, an author and a link to the example. Anvil can flag a missing field while the creator still has the chance to fix it."
+      ],
+      "record": "Dreamer suggests a question. A creator chooses the wording. Anvil checks the Card before a deck uses it.",
+      "hold": "The creator still decides whether the story is fair to the people involved.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "role-cards",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Build a deck",
+      "caption": "The deck carries the question while Second Brain keeps the history behind it.",
+      "demo": "gallery",
+      "screen": "Avatar Builder shows the Cards available for a deck.",
+      "shownBy": "avatar-builder",
+      "focus": "role-cards",
+      "explanation": [
+        "In Avatar Builder, put The Last Crossing in a character’s deck. Keep a link to the match so an editor can check why the answer was written that way.",
+        "A reader could get the question and an illustrated answer. An editor with access could also check the original exchange in Second Brain."
+      ],
+      "record": "The Card carries the illustration and credits. Second Brain keeps the source conversation and determines who can open it.",
+      "hold": "Sharing the Card does not share someone’s private conversation.",
+      "beat": 5,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "avatar-builder",
+      "layer": "DATA",
+      "label": "Let the player decide",
+      "caption": "A player can say when they like to see a clue.",
+      "demo": "context",
+      "screen": "Avatar Builder groups a tabletop arrangement into one Card.",
+      "shownBy": "avatar-builder",
+      "focus": "avatar-builder",
+      "explanation": [
+        "The moment before the answer is the point. A curious player may want to guess. Someone who feels stuck might ask to see the scene first.",
+        "Imagine a guide that remembers you like puzzles. It offers the question first and lets you turn the Card over when you are ready."
+      ],
+      "record": "Builder supplies the deck. Harness can consider the player’s stated preference when introducing the Card.",
+      "hold": "Only the player can explain what made a challenge fun or frustrating.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "avatar-builder",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Let the player decide",
+      "caption": "The guide can introduce the Card in the order that player prefers.",
+      "demo": "context",
+      "screen": "Avatar Builder groups a tabletop arrangement into one Card.",
+      "shownBy": "avatar-builder",
+      "focus": "avatar-builder",
+      "explanation": [
+        "The moment before the answer is the point. A curious player may want to guess. Someone who feels stuck might ask to see the scene first.",
+        "Imagine a guide that remembers you like puzzles. It offers the question first and lets you turn the Card over when you are ready."
+      ],
+      "record": "Builder supplies the deck. Harness can consider the player’s stated preference when introducing the Card.",
+      "hold": "Only the player can explain what made a challenge fun or frustrating.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "role-npc",
+      "layer": "API",
+      "label": "Deal a new scene",
+      "caption": "A character can choose a Card from its deck.",
+      "demo": "stargate",
+      "screen": "The pink and yellow Cards trade places. Avatar Builder groups the new order into one proposed Context Card.",
+      "shownBy": "avatar-builder",
+      "focus": "role-cards",
+      "explanation": [
+        "Put a teammate, a closing gate and a promise on the table. The order changes the story. An Avatar could ask, “Would you still turn back?”",
+        "The Tarot table shows Cards combining into a scene. In a game, a host could present the same dilemma as a decision with consequences for each choice."
+      ],
+      "record": "Harness selects a prompt the character may use. Hapa NPC proposes when to offer it. The game chooses what can appear.",
+      "hold": "The Tarot demonstration is a creative tool. The in-game question is a proposed use.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-npc",
+      "target": "role-engine",
+      "layer": "API",
+      "label": "Deal a new scene",
+      "caption": "A game could use the question to put you in a new situation.",
+      "demo": "stargate",
+      "screen": "The pink and yellow Cards trade places. Avatar Builder groups the new order into one proposed Context Card.",
+      "shownBy": "avatar-builder",
+      "focus": "role-cards",
+      "explanation": [
+        "Put a teammate, a closing gate and a promise on the table. The order changes the story. An Avatar could ask, “Would you still turn back?”",
+        "The Tarot table shows Cards combining into a scene. In a game, a host could present the same dilemma as a decision with consequences for each choice."
+      ],
+      "record": "Harness selects a prompt the character may use. Hapa NPC proposes when to offer it. The game chooses what can appear.",
+      "hold": "The Tarot demonstration is a creative tool. The in-game question is a proposed use.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-player",
+      "layer": "UI",
+      "label": "Another answer",
+      "caption": "A different player can give an old question a new answer.",
+      "demo": "supply",
+      "screen": "The camera reveals which characters are still together.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "Another player says, “I’d go first so I could hold the gate open.” Now the Card has two ways to show someone you care. Which ending would you add?",
+        "Give the Card to a new group. If people keep finding new ways to help, the next edition could invite them to write their own endings."
+      ],
+      "record": "A player supplies a response. The author chooses what to add and keeps the earlier edition for comparison.",
+      "hold": "A new response leaves the original match intact.",
+      "beat": 8,
+      "status": "proposed"
+    }
+  ],
+  "card": {
+    "verb": "LEARN",
+    "type": "Flow study",
+    "rank": "Draft",
+    "grade": "Unrated",
+    "description": "A draft Card called The Last Crossing.",
+    "effect": "A new answer the author can use in the next edition.",
+    "risk": "Confusing a story with a witnessed fact.",
+    "stats": {
+      "impact": null,
+      "reliability": null,
+      "complexity": null,
+      "cost": null,
+      "speed": null,
+      "teaching": null
+    }
+  }
+}

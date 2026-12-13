@@ -1,0 +1,291 @@
+{
+  "id": "hapa-constellation-song",
+  "name": "Song · Learning loop",
+  "summary": "You turn back for an AI teammate. Follow what you said afterward into a new game, a Card, a song or a story.",
+  "color": 8837832,
+  "steps": [
+    {
+      "source": "role-player",
+      "target": "role-engine",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "In Hapa Versus, players give orders and the game shows what happens.",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-turn",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "What happens to a conversation when the game ends?",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-turn",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Harness brings the exchange into a match review.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Second Brain can keep an approved memory with the words behind it.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "dreamer",
+      "layer": "DATA",
+      "label": "Find a connection",
+      "caption": "Dreamer looks across saved experiences for a connection you might have missed.",
+      "demo": "compare",
+      "screen": "Dreamer shows how it processes an example. Each step has inputs and a proposed result.",
+      "shownBy": "dreamer",
+      "focus": "dreamer",
+      "explanation": [
+        "Dreamer compares experiences you select. In a writing session, you also waited for a partner to finish a scene. What do the two moments share?",
+        "Maybe you enjoy reaching a milestone with someone else. Or maybe you simply had time to spare. Dreamer can show both sources so you can judge its suggestion."
+      ],
+      "record": "Second Brain supplies selected records. Dreamer connects them and offers an interpretation for someone to check.",
+      "hold": "The writing session is another fictional example. A pattern is a suggestion, even when it sounds convincing.",
+      "beat": 3,
+      "status": "proposed"
+    },
+    {
+      "source": "dreamer",
+      "target": "writers-room",
+      "layer": "DATA",
+      "label": "Write a chorus",
+      "caption": "Writers’ Room gives the conversation a line you can sing.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "writers-room",
+      "explanation": [
+        "In Writers’ Room, turn a conversation into a refrain. “We left as two, we’ll finish side by side.” Echo Album keeps the recording with the character.",
+        "The chorus carries the pleasure of arriving together. The original conversation also says there are times when one of you should go ahead."
+      ],
+      "record": "A writer drafts the words. A musician records a version. Echo Album, inside Avatar Builder, organizes the recording and its credits.",
+      "hold": "The lyric and short tune here are original examples. Fiddle Wobble is the soundtrack for the map.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "writers-room",
+      "target": "role-echo",
+      "layer": "DATA",
+      "label": "Write a chorus",
+      "caption": "Echo Album keeps versions of the song with the Avatar.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "writers-room",
+      "explanation": [
+        "In Writers’ Room, turn a conversation into a refrain. “We left as two, we’ll finish side by side.” Echo Album keeps the recording with the character.",
+        "The chorus carries the pleasure of arriving together. The original conversation also says there are times when one of you should go ahead."
+      ],
+      "record": "A writer drafts the words. A musician records a version. Echo Album, inside Avatar Builder, organizes the recording and its credits.",
+      "hold": "The lyric and short tune here are original examples. Fiddle Wobble is the soundtrack for the map.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "role-echo",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "What the song leaves out",
+      "caption": "Second Brain connects a short reminder to the longer conversation behind it.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "role-echo",
+      "explanation": [
+        "You can hum the chorus. An AI can start with a short note and follow its link to the original conversation when it needs a missing detail.",
+        "The note might read “We like to finish together. Ask before waiting.” In the longer West Pier example below, see how much text a short note can save."
+      ],
+      "record": "Echo Album identifies the song. Second Brain keeps the source and the note. An AI can read the note first to save space in the text it can process at once.",
+      "hold": "The lyric leaves out the instruction to ask first. Check the source when a missing detail matters.",
+      "beat": 5,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "avatar-builder",
+      "layer": "DATA",
+      "label": "Hear it two ways",
+      "caption": "The listener decides which feeling belongs with this memory.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "role-audio-atlas",
+      "explanation": [
+        "Audio Atlas lets you inspect a passage inside Echo Album. Speed up the tune for a race. Slow it down for a welcome home.",
+        "Which arrangement brings back the feeling of returning for a friend? Your answer could help choose the music an Avatar associates with this memory."
+      ],
+      "record": "The listener names the feeling. Builder can link a chosen recording to a character. Harness can offer it when that memory matters again.",
+      "hold": "Sound levels describe the recording. Only the listener can tell us how a passage felt.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "avatar-builder",
+      "target": "role-echo",
+      "layer": "DATA",
+      "label": "Hear it two ways",
+      "caption": "An editor can choose a particular recording in Echo Album.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "role-audio-atlas",
+      "explanation": [
+        "Audio Atlas lets you inspect a passage inside Echo Album. Speed up the tune for a race. Slow it down for a welcome home.",
+        "Which arrangement brings back the feeling of returning for a friend? Your answer could help choose the music an Avatar associates with this memory."
+      ],
+      "record": "The listener names the feeling. Builder can link a chosen recording to a character. Harness can offer it when that memory matters again.",
+      "hold": "Sound levels describe the recording. Only the listener can tell us how a passage felt.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "role-echo",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Hear it two ways",
+      "caption": "Harness can offer that version when the player returns.",
+      "demo": "album",
+      "screen": "Echo Album in Avatar Builder shows a recording and its timeline.",
+      "shownBy": "avatar-builder",
+      "focus": "role-audio-atlas",
+      "explanation": [
+        "Audio Atlas lets you inspect a passage inside Echo Album. Speed up the tune for a race. Slow it down for a welcome home.",
+        "Which arrangement brings back the feeling of returning for a friend? Your answer could help choose the music an Avatar associates with this memory."
+      ],
+      "record": "The listener names the feeling. Builder can link a chosen recording to a character. Harness can offer it when that memory matters again.",
+      "hold": "Sound levels describe the recording. Only the listener can tell us how a passage felt.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "role-npc",
+      "layer": "API",
+      "label": "A signal in the game",
+      "caption": "The character could ask to play the tune you chose.",
+      "demo": "sound",
+      "screen": "The Versus board lights up with the music. A listener supplies the meaning.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "Imagine hearing the first few notes at the last gate. You recognize the promise before anyone has to explain it. Do you still want to finish together?",
+        "Versus shows light reacting to music. A game could also offer a familiar melody at the point where a player has a choice to make."
+      ],
+      "record": "Harness could suggest a cue for this encounter. The game controls playback and the player can decline it.",
+      "hold": "Music can remind you of a decision. It cannot make a decision for you.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-npc",
+      "target": "role-engine",
+      "layer": "API",
+      "label": "A signal in the game",
+      "caption": "The game decides when music and lighting can change.",
+      "demo": "sound",
+      "screen": "The Versus board lights up with the music. A listener supplies the meaning.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "Imagine hearing the first few notes at the last gate. You recognize the promise before anyone has to explain it. Do you still want to finish together?",
+        "Versus shows light reacting to music. A game could also offer a familiar melody at the point where a player has a choice to make."
+      ],
+      "record": "Harness could suggest a cue for this encounter. The game controls playback and the player can decline it.",
+      "hold": "Music can remind you of a decision. It cannot make a decision for you.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-player",
+      "layer": "UI",
+      "label": "What came back?",
+      "caption": "What the listener forgot gives the writer a reason to revise the song.",
+      "demo": "resolve",
+      "screen": "The game replays a turn. Watch where each group ends up.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "The melody reminded you of the finish line. Did you also remember “Ask me first”? If that part disappeared, a songwriter has a reason to write another line.",
+        "Try a second verse. “Call my name before you wait for me.” Compare the two lines with what the player actually said."
+      ],
+      "record": "The listener describes what came to mind. A songwriter can revise the lyric and preserve the earlier version in Echo Album.",
+      "hold": "A song can make something memorable and still leave out an important condition.",
+      "beat": 8,
+      "status": "proposed"
+    }
+  ],
+  "card": {
+    "verb": "LEARN",
+    "type": "Flow study",
+    "rank": "Draft",
+    "grade": "Unrated",
+    "description": "A lyric a person can recall without rereading the match.",
+    "effect": "A revised lyric that carries more of the original idea.",
+    "risk": "Confusing a story with a witnessed fact.",
+    "stats": {
+      "impact": null,
+      "reliability": null,
+      "complexity": null,
+      "cost": null,
+      "speed": null,
+      "teaching": null
+    }
+  }
+}

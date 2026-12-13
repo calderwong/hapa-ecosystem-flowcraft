@@ -1,5 +1,22 @@
 # Hapa Ecosystem Flowcraft Atlas
 
+## Hapa Constellations
+
+**[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
+
+Explore Hapa through seven groups of tools. Choose **Soul** to trace a memory to its source. Pick a star to see a Tarot Card, open **All stars** to browse the group, or choose **Play all seven** for a 3:15 introduction. Sound is optional.
+
+Download this branch as a ZIP and extract it, or clone the branch below. Open `Hapa-Constellations/index.html` in a browser. GitHub displays source when you click an HTML file. Keep the folder and its two sibling HTML files together for the demos and quest history. The app needs no server, login, installation or running Hapa node.
+
+```sh
+git clone --single-branch --branch astra/constellations-reconcile https://github.com/calderwong/hapa-ecosystem-flowcraft.git
+cd hapa-ecosystem-flowcraft
+```
+
+The atlas contains a dated selection of examples. A star identifies a tool. A gold diamond explains a role or concept. The diagrams below are an earlier, separate view of who owns which records.
+
+## Flowcraft ownership charts
+
 **Start here:** [Visual overview](overview.svg) · [Offline editable overview](overview.flowcraft.html) · [All 29 native charts](docs/chart-index.md) · [Evidence and boundaries](docs/EVIDENCE.md)
 
 ![Core ownership and exchange routes](overview.svg)

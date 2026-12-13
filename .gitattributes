@@ -1,0 +1,6 @@
+# A checked-out, checksum-pinned offline edition must keep its original bytes.
+Hapa-Constellations/** -text
+Hapa-Constellations/*.html -diff
+Hapa-Constellations/Clips/** binary
+Hapa-Constellations-Demos.html -text -diff
+Hapa-Constellations-Quests.html -text -diff

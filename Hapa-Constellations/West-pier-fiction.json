@@ -1,0 +1,163 @@
+{
+  "scope": "Hand-authored fictional dialogue. No model call. Counts use the exact labeled strings without a chat template or special tokens.",
+  "source": "west-pier/v1",
+  "source_sha256": "4df846022fdea5ce2b3a933f8ceef8e267e81e8aa26f0d85ec86c34ef3f9b387",
+  "sections": [
+    {
+      "name": "Verse",
+      "title": "Through the rain",
+      "lines": [
+        "Rain stitched silver through the pier,",
+        "a coat of red, a lantern near."
+      ],
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "color": "#81BFFF",
+      "feel": "Uncertainty",
+      "red": "Urgency",
+      "sound": "A low, bell-like figure leaves space between high notes.",
+      "read": "Mimi needs time to steer. The first light tells Red where she is.",
+      "reply": "Red hears a call for help because of his old ferry rule. His first interpretation is wrong.",
+      "hint": "Give her room to finish.",
+      "redHint": "Check the signal before moving.",
+      "image": "Silver rain and a red coat are images. The pier’s name is deliberately missing."
+    },
+    {
+      "name": "Chorus",
+      "title": "The signal",
+      "lines": [
+        "One light, wait. Two lights, ask.",
+        "Till I say come, let the dark water pass."
+      ],
+      "ids": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "color": "#FFD286",
+      "feel": "Resolve",
+      "red": "Attention",
+      "sound": "The six-note call rises twice. A longer answer follows the second rise.",
+      "read": "Mimi sets a boundary. Her spoken yes is required for a crossing. Silence means wait.",
+      "reply": "Red repeats the corrected signal back. Understanding the rule gives him no permission to cross.",
+      "hint": "Name the condition plainly.",
+      "redHint": "Ask, then listen for a fresh answer.",
+      "image": "The hook carries the rule. The precise wording, including withdrawal, lives in T11."
+    },
+    {
+      "name": "Bridge",
+      "title": "The rope lies still",
+      "lines": [
+        "You held the line. I held the wheel.",
+        "The river turned beneath the keel."
+      ],
+      "ids": [
+        14,
+        15,
+        17,
+        19,
+        20,
+        23
+      ],
+      "color": "#A697F8",
+      "feel": "Relief",
+      "red": "Doubt",
+      "sound": "The upper part thins. A lower answering phrase briefly replaces the hook.",
+      "read": "For Mimi, the quiet rope meant she still had control. She describes fear turning to relief.",
+      "reply": "Red mistook the same silence for anger. The later conversation corrects his interpretation.",
+      "hint": "Explain why the pause mattered.",
+      "redHint": "Ask what the silence meant.",
+      "image": "The wheel is a poetic substitution for a tiller. Read T15 and T23 before describing the boat."
+    },
+    {
+      "name": "Refrain",
+      "title": "An open question",
+      "lines": [
+        "One light, wait. Two lights, ask.",
+        "Till I say come, let the dark water pass."
+      ],
+      "ids": [
+        11,
+        21,
+        22,
+        23,
+        24
+      ],
+      "color": "#62E3BF",
+      "feel": "Cautious trust",
+      "red": "Commitment",
+      "sound": "The call comes back over a warmer bass. A second voice doubles the melody an octave below.",
+      "read": "Mimi trusts Red a little more with the line. That is her direction of trust and covers no other role.",
+      "reply": "Red resolves to ask again on the next night. No reciprocal trust score follows from that promise.",
+      "hint": "Invite help without giving up the helm.",
+      "redHint": "Offer help without assuming it is wanted.",
+      "image": "A returning chorus increases familiarity. It adds no second witness, consent or evidence."
+    }
+  ],
+  "turns": [
+    "T01 Mimi | I could see your coat above the rail before I could see the boat. The rain had rubbed the far bank right out of the world. I kept thinking you'd row over.",
+    "T02 Red | I nearly did. We had a rule when I worked the ferry. If you saw a light swinging out there, you went and got whoever was holding it.",
+    "T03 Mimi | I was holding it so you would know where I was. That's different from wanting you to come and fetch me. Did you see the second one?",
+    "T04 Red | I saw both when the wind turned. I thought two lights meant come over. I had the bow pointed toward you before you called out.",
+    "T05 Mimi | Then I'm glad you heard me. I needed the line kept loose while I turned the skiff. If you'd pulled, the current would have spun me under the boards.",
+    "T06 Red | You sounded steady enough. I put the oars away and kept my end of the rope where you could see it. I wanted to know what you needed.",
+    "T07 Mimi | You stopped. That's the thing I keep coming back to. I have lost count of the times someone has taken the rope out of my hands to help.",
+    "T08 Red | We ought to agree on a signal that belongs to us, then. Even on a clear night there's enough noise from the water to swallow half a sentence.",
+    "T09 Mimi | One light means wait. Stay where you are, keep me in sight and give me time to decide what to do. Please don't treat silence as permission.",
+    "T10 Red | One light, wait. And two means I bring the boat across? I want to be sure I haven't made up the second half again.",
+    "T11 Mimi | No. Two lights mean ask me. Wait for my spoken yes before you cross. If I say nothing, stay put. If I change my mind, stop.",
+    "T12 Red | So I can ask from here, and if the wind takes your answer I wait. I don't fill in what I think you meant. Have I got it?",
+    "T13 Mimi | Yes. I can still decide I want the boat after all. Or I might only ask you to hold the line for a minute.",
+    "T14 Red | About that minute tonight, I remember you saying yes to holding it. The boat never left my side of the channel. Is that how you remember it?",
+    "T15 Mimi | Exactly. I asked you to hold the rope and you did. I steered us through the turn. You didn't row over, and you didn't pull me ashore.",
+    "T16 Red | I nearly told the others we'd made the turn at the east pier. I could still see the old blue paint on the posts.",
+    "T17 Mimi | West pier, Red. The east one has been dry all week. You saw the blue of my lantern reflected on the wood. We were both at the west pier.",
+    "T18 Red | West pier. You're right. That's the kind of thing I'd get wrong in the telling. I can remember how loud the water was better than where we stood.",
+    "T19 Mimi | I was frightened at first. Then when the rope lay still, I could breathe again. For a while all I could hear was rain on the metal of the lantern.",
+    "T20 Red | I thought the silence meant you were angry with me. Hearing you describe it now, I can see why guessing from across the water would be a mistake.",
+    "T21 Mimi | It mattered that you asked. I trust you a little more with the line. That doesn't mean you can take the helm next time. Ask me again.",
+    "T22 Red | I'd like to remember the two lights. The crew used to sing the distance between posts so we could find our way through the fog.",
+    "T23 Mimi | Then sing about the waiting, too. Don't make me the girl you saved. Give me the tiller and leave the question hanging there until I answer.",
+    "T24 Red | I'll sing the question. You keep the answer. And when we meet at the pier again, I'll ask you what you need that night."
+  ],
+  "texts": {
+    "full": "T01 Mimi | I could see your coat above the rail before I could see the boat. The rain had rubbed the far bank right out of the world. I kept thinking you'd row over.\nT02 Red | I nearly did. We had a rule when I worked the ferry. If you saw a light swinging out there, you went and got whoever was holding it.\nT03 Mimi | I was holding it so you would know where I was. That's different from wanting you to come and fetch me. Did you see the second one?\nT04 Red | I saw both when the wind turned. I thought two lights meant come over. I had the bow pointed toward you before you called out.\nT05 Mimi | Then I'm glad you heard me. I needed the line kept loose while I turned the skiff. If you'd pulled, the current would have spun me under the boards.\nT06 Red | You sounded steady enough. I put the oars away and kept my end of the rope where you could see it. I wanted to know what you needed.\nT07 Mimi | You stopped. That's the thing I keep coming back to. I have lost count of the times someone has taken the rope out of my hands to help.\nT08 Red | We ought to agree on a signal that belongs to us, then. Even on a clear night there's enough noise from the water to swallow half a sentence.\nT09 Mimi | One light means wait. Stay where you are, keep me in sight and give me time to decide what to do. Please don't treat silence as permission.\nT10 Red | One light, wait. And two means I bring the boat across? I want to be sure I haven't made up the second half again.\nT11 Mimi | No. Two lights mean ask me. Wait for my spoken yes before you cross. If I say nothing, stay put. If I change my mind, stop.\nT12 Red | So I can ask from here, and if the wind takes your answer I wait. I don't fill in what I think you meant. Have I got it?\nT13 Mimi | Yes. I can still decide I want the boat after all. Or I might only ask you to hold the line for a minute.\nT14 Red | About that minute tonight, I remember you saying yes to holding it. The boat never left my side of the channel. Is that how you remember it?\nT15 Mimi | Exactly. I asked you to hold the rope and you did. I steered us through the turn. You didn't row over, and you didn't pull me ashore.\nT16 Red | I nearly told the others we'd made the turn at the east pier. I could still see the old blue paint on the posts.\nT17 Mimi | West pier, Red. The east one has been dry all week. You saw the blue of my lantern reflected on the wood. We were both at the west pier.\nT18 Red | West pier. You're right. That's the kind of thing I'd get wrong in the telling. I can remember how loud the water was better than where we stood.\nT19 Mimi | I was frightened at first. Then when the rope lay still, I could breathe again. For a while all I could hear was rain on the metal of the lantern.\nT20 Red | I thought the silence meant you were angry with me. Hearing you describe it now, I can see why guessing from across the water would be a mistake.\nT21 Mimi | It mattered that you asked. I trust you a little more with the line. That doesn't mean you can take the helm next time. Ask me again.\nT22 Red | I'd like to remember the two lights. The crew used to sing the distance between posts so we could find our way through the fog.\nT23 Mimi | Then sing about the waiting, too. Don't make me the girl you saved. Give me the tiller and leave the question hanging there until I answer.\nT24 Red | I'll sing the question. You keep the answer. And when we meet at the pier again, I'll ask you what you need that night.",
+    "song": "Verse\nRain stitched silver through the pier,\na coat of red, a lantern near.\n\nChorus\nOne light, wait. Two lights, ask.\nTill I say come, let the dark water pass.\n\nBridge\nYou held the line. I held the wheel.\nThe river turned beneath the keel.\n\nRefrain\nOne light, wait. Two lights, ask.\nTill I say come, let the dark water pass.",
+    "cue": "Fiction · west-pier/v1 · Mimi remembers Red waited and held the rope while she steered (T15,T17). One light: wait. Two: ask. Crossing requires fresh spoken yes. Silence means wait. Stop if withdrawn (T09–11). Slightly more trust with the rope only. No helm authority (T21). Reports, not game proof.",
+    "zoom": "Fiction · west-pier/v1 · Mimi remembers Red waited and held the rope while she steered (T15,T17). One light: wait. Two: ask. Crossing requires fresh spoken yes. Silence means wait. Stop if withdrawn (T09–11). Slightly more trust with the rope only. No helm authority (T21). Reports, not game proof.\nT09 Mimi | One light means wait. Stay where you are, keep me in sight and give me time to decide what to do. Please don't treat silence as permission.\nT11 Mimi | No. Two lights mean ask me. Wait for my spoken yes before you cross. If I say nothing, stay put. If I change my mind, stop.\nT21 Mimi | It mattered that you asked. I trust you a little more with the line. That doesn't mean you can take the helm next time. Ask me again.",
+    "detail": "Fiction · west-pier/v1 · Mimi remembers Red waited and held the rope while she steered (T15,T17). One light: wait. Two: ask. Crossing requires fresh spoken yes. Silence means wait. Stop if withdrawn (T09–11). Slightly more trust with the rope only. No helm authority (T21). Reports, not game proof.\nT15 Mimi | Exactly. I asked you to hold the rope and you did. I steered us through the turn. You didn't row over, and you didn't pull me ashore.\nT17 Mimi | West pier, Red. The east one has been dry all week. You saw the blue of my lantern reflected on the wood. We were both at the west pier.\nT23 Mimi | Then sing about the waiting, too. Don't make me the girl you saved. Give me the tiller and leave the question hanging there until I answer."
+  },
+  "measurements": [
+    {
+      "model": "Inkling-2-Mini-4bit",
+      "revision": "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62",
+      "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "tokens": {
+        "full": 935,
+        "song": 95,
+        "cue": 90,
+        "zoom": 210,
+        "detail": 217
+      }
+    },
+    {
+      "model": "Qwen4-35B-A3B-4bit",
+      "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "tokens": {
+        "full": 918,
+        "song": 96,
+        "cue": 83,
+        "zoom": 201,
+        "detail": 206
+      }
+    }
+  ]
+}

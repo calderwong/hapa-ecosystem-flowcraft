@@ -1,0 +1,943 @@
+{
+  "format": "hapa-avatar-atlas-design/v2",
+  "scope": "Proposed logical contracts only. No credential, live record or callable endpoint.",
+  "actors": {
+    "1": "Engine",
+    "2": "Creative sources",
+    "3": "NPC",
+    "4": "Harness",
+    "5": "Voice",
+    "6": "Builder",
+    "7": "Second Brain",
+    "8": "Human & trust",
+    "9": "Model worker",
+    "10": "I/O Bar",
+    "11": "Player",
+    "12": "New game",
+    "13": "Audio Atlas",
+    "14": "Echo Album",
+    "15": "Dreamer",
+    "16": "Writers’ Room",
+    "17": "Wisdom Studio",
+    "18": "Living Light"
+  },
+  "centers": [
+    {
+      "id": 7,
+      "chakra": "Crown",
+      "term": "Soul",
+      "owner": "Second Brain",
+      "color": "#CA9BFF",
+      "domain": "Durable memory",
+      "question": "What can this Avatar remember?",
+      "owns": "Second Brain keeps personal accounts, relationships, revisions and their sources. The Wiki holds reviewed world canon. Lore makes it searchable and Character Sheet presents individual evidence. The game settles events in play.",
+      "input": "Reviewed changes, precise citations, current owner policy and an expected revision.",
+      "output": "A permitted point of view, a new revision or a refusal. Preserve the source and who witnessed it.",
+      "limit": "Never turn a model inference, asset, shared fact or another character’s memory into firsthand experience.",
+      "evidence": "The owner supports scoped reads and historical source checks. Real two-actor admission remains open.",
+      "refs": "S1 · S2",
+      "flow": "Write a memory"
+    },
+    {
+      "id": 6,
+      "chakra": "Third eye",
+      "term": "Mind",
+      "owner": "Avatar Builder",
+      "color": "#9DA7FF",
+      "domain": "Identity & authoring",
+      "question": "Who is this Avatar designed to be?",
+      "owns": "Author the stable identity, appearance, rig, personality, reasoning rules, deck choices and music. Let a human rehearse a role, edit internal memories and review relationship changes through the Mind interface.",
+      "input": "An exact Avatar ID, current Mind revision, eligible creative assets and human edits.",
+      "output": "A versioned character edition, asset references and a reviewed patch to Second Brain.",
+      "limit": "Do not fork canonical memory into a visual Card. A rehearsal changes a draft. An owner receipt changes memory.",
+      "evidence": "Builder supports role rehearsal and bound Mind edits. The documented binding covers Red. Check Mimi separately.",
+      "refs": "S2 · S3",
+      "flow": "Edit an Avatar"
+    },
+    {
+      "id": 5,
+      "chakra": "Throat",
+      "term": "Voice",
+      "owner": "Chat & embodiment",
+      "color": "#61D4FF",
+      "domain": "Private expression",
+      "question": "Who can hear or see this reply?",
+      "owns": "Turn a permitted reply into text, speech or a gesture. Route player input, captions and interruption back to Harness. Treat every output surface as a separate audience.",
+      "input": "A recipient-scoped line, permitted modality, current connection set and a cancellation epoch.",
+      "output": "An addressed delivery receipt, confirmed playout position or interruption. Each recipient gets only their portion.",
+      "limit": "Never broadcast a private thought to a room. A generated line does not prove anyone heard it.",
+      "evidence": "Private dispatch has isolated tests. Native Chat has no verified private route here. Duplex audio remains a target.",
+      "refs": "S4 · S5",
+      "flow": "Deliver a line"
+    },
+    {
+      "id": 4,
+      "chakra": "Heart",
+      "term": "Execution",
+      "owner": "Hapa Harness",
+      "color": "#6CE5B4",
+      "domain": "Orchestration",
+      "question": "How do the parts act together?",
+      "owns": "Run one bounded turn for one actor. Join the approved character edition, permitted memories and current game view. Route work to a model, check the result and return it to the right owner.",
+      "input": "A verified session, actor and role, current state, permissions, purpose and budget.",
+      "output": "A private reply, a pending choice or a memory proposal. Return the owner’s receipt for any committed effect.",
+      "limit": "Keep game rulings with the Engine and durable memory with Second Brain. A provider switch cannot widen access.",
+      "evidence": "Private adapters have isolated integration evidence. A live two-Avatar session and managed recovery are still open.",
+      "refs": "S4 · S6",
+      "flow": "Run a turn"
+    },
+    {
+      "id": 3,
+      "chakra": "Solar plexus",
+      "term": "Self",
+      "owner": "Hapa NPC",
+      "color": "#FFD36B",
+      "domain": "Situated agency",
+      "question": "Who is acting here and now?",
+      "owns": "Instantiate an Avatar as a character in a particular world, save and role. Own NPC game logic, goals, beliefs, reactions and social choices. Separate what this Self witnessed from what others know.",
+      "input": "A reviewed identity and role, an instance ID, permitted memories and a filtered game observation.",
+      "output": "An actor-specific intention, dialogue plan or witnessed event candidate with its source.",
+      "limit": "An NPC can prefer a move. Only the Engine can accept it. A new role inherits no previous audience rights.",
+      "evidence": "The NPC roster resolved 78 identities offline. Mimi and Leo were paired across hosts in isolation. Red and Mimi are the proposed pilot.",
+      "refs": "S5 · S7",
+      "flow": "Cast a Self"
+    },
+    {
+      "id": 2,
+      "chakra": "Sacral",
+      "term": "Creation",
+      "owner": "Cards, songs & stories",
+      "color": "#FFA56B",
+      "domain": "Creative sources",
+      "question": "What can the Avatar draw from?",
+      "owns": "Creative workspaces shape versioned Cards, songs, images and stories. Builder chooses the deck and score. Consult Soul for the approved lore behind a telling and for the evidence of what actually happened.",
+      "input": "An asset or Card request with version, provenance, permitted use and audience.",
+      "output": "A pinned reference with credit, permitted uses, alternatives and availability.",
+      "limit": "Ownership of a Card does not grant performance, copying or model rights. A song or story is not evidence of an encounter.",
+      "evidence": "Proposed common manifest across supporting nodes. Individual source and permission checks are still required.",
+      "refs": "D1",
+      "flow": "Select creative inputs"
+    },
+    {
+      "id": 1,
+      "chakra": "Root",
+      "term": "World",
+      "owner": "Game Engine",
+      "color": "#FF7F8D",
+      "domain": "World authority",
+      "question": "What actually happened?",
+      "owns": "Versus or another host owns world state, presence, legal choices, time, simulation and replay. It determines which effects occurred and which actors could perceive them.",
+      "input": "A current match or save, actor seat, state fingerprint and one explicitly confirmed proposal.",
+      "output": "A state transition and replay receipt, plus separately filtered observations for eligible witnesses.",
+      "limit": "Do not turn text into an action. An event log cannot grant private memory access or prove every participant saw the event.",
+      "evidence": "Headless Versus exercised stale rejection, confirmed play and replay. A live player encounter remains open.",
+      "refs": "S4 · S8",
+      "flow": "Confirm an action"
+    }
+  ],
+  "contracts": [
+    {
+      "from": 8,
+      "to": 4,
+      "title": "Admit a session",
+      "id": "admit",
+      "purpose": "A trusted host authenticates the player and resolves the actor grants separately. Bind the exact audience before any private lookup.",
+      "input": [
+        "principal_id",
+        "player_id",
+        "session_id",
+        "actor_grants",
+        "purpose",
+        "audience_epoch",
+        "expires_at"
+      ],
+      "output": [
+        "grant_ref",
+        "policy_rev",
+        "permitted_routes"
+      ],
+      "deny": "Hold if either actor lacks the required right. A known identity is not login evidence.",
+      "refs": "S1 · S5",
+      "code": "P01"
+    },
+    {
+      "from": 2,
+      "to": 6,
+      "title": "Resolve an edition",
+      "id": "assets",
+      "purpose": "Request a reference for a specific creative use, such as displaying a deck or playing one song privately.",
+      "input": [
+        "asset_id",
+        "edition",
+        "use",
+        "audience"
+      ],
+      "output": [
+        "digest",
+        "credit",
+        "rights_ref",
+        "allowed_uses"
+      ],
+      "deny": "Omit a missing optional asset. Hold a required one. No copying by implication.",
+      "refs": "D1",
+      "code": "P02"
+    },
+    {
+      "from": 6,
+      "to": 4,
+      "title": "Mount identity",
+      "id": "mount",
+      "purpose": "Match the selected Avatar to the returned Builder ID, edition and reviewed role. Resolve aliases only for display.",
+      "input": [
+        "avatar_id",
+        "builder_rev",
+        "role_pin"
+      ],
+      "output": [
+        "identity_digest",
+        "persona_ref",
+        "protocol_ref",
+        "deck_ref",
+        "appearance_ref",
+        "score_ref"
+      ],
+      "deny": "Refuse a stale pin or duplicate match. Never substitute a similarly named Avatar.",
+      "refs": "S2 · S3 · S4",
+      "code": "P03"
+    },
+    {
+      "from": 4,
+      "to": 7,
+      "title": "Read a perspective",
+      "id": "recall",
+      "purpose": "Request the minimum permitted sources for one acting Self. Restrict by participant before ranking or preparing a prompt.",
+      "input": [
+        "namespace_id",
+        "principal_id",
+        "actor_id",
+        "participant_view",
+        "purpose",
+        "source_rev"
+      ],
+      "output": [
+        "allowed_refs",
+        "omissions",
+        "policy_digest",
+        "watermark"
+      ],
+      "deny": "Withhold on revoked access or missing source lineage. Distinguish an unavailable owner from an empty view.",
+      "refs": "S1 · S4",
+      "code": "P04"
+    },
+    {
+      "from": 1,
+      "to": 4,
+      "title": "Observe a position",
+      "id": "observe",
+      "purpose": "Use observe() through the trusted game adapter. Obtain only the current seat’s choices and perceptible events.",
+      "input": [
+        "match_id",
+        "seat",
+        "role",
+        "epoch",
+        "state_digest"
+      ],
+      "output": [
+        "position_ref",
+        "options",
+        "witness_refs",
+        "scope_digest"
+      ],
+      "deny": "Discard the snapshot on seat, save or epoch change. A public log is insufficient.",
+      "refs": "S4 · S8",
+      "code": "P05"
+    },
+    {
+      "from": 4,
+      "to": 3,
+      "title": "Bind a Self",
+      "id": "cast",
+      "purpose": "Combine a current role edition with one filtered memory view and one local observation. Instantiate separately in each host.",
+      "input": [
+        "avatar_id",
+        "instance_id",
+        "world_id",
+        "save_id",
+        "branch",
+        "scene",
+        "role",
+        "context_ref"
+      ],
+      "output": [
+        "instance_pin",
+        "goals",
+        "belief_refs",
+        "allowed_options"
+      ],
+      "deny": "Suspend on identity drift, unsourced knowledge or a second seat claiming the same instance.",
+      "refs": "S4 · S7",
+      "code": "P06"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "title": "Return intent",
+      "id": "intent",
+      "purpose": "Choose a target, social intent or legal option. Mark inference separately from witnessed facts.",
+      "input": [
+        "instance_pin",
+        "position_ref",
+        "intent",
+        "addressee_ids",
+        "source_refs"
+      ],
+      "output": [
+        "intent_ref",
+        "next_route"
+      ],
+      "deny": "No direct changes to the game, another Self or durable memory. Conflicting evidence stays qualified.",
+      "refs": "S4 · S7",
+      "code": "P07"
+    },
+    {
+      "from": 4,
+      "to": 9,
+      "title": "Generate a candidate",
+      "id": "generate",
+      "purpose": "Use one authorized local profile for a bounded task. Keep tools off unless explicitly admitted. Preserve identity when switching models.",
+      "input": [
+        "turn_id",
+        "profile_pin",
+        "context_digest",
+        "allowed_input",
+        "output_shape",
+        "budget",
+        "stop_epoch"
+      ],
+      "output": [
+        "candidate",
+        "profile_digest",
+        "usage",
+        "finish_reason"
+      ],
+      "deny": "Refuse unknown profiles. Drop late answers. Cancellation requires separate backend confirmation.",
+      "refs": "S6",
+      "code": "P08"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "title": "Present privately",
+      "id": "deliver",
+      "purpose": "Before talk() reaches the sink, recheck the speaker, recipients, source permissions, route, epoch and connected endpoints.",
+      "input": [
+        "turn_id",
+        "line_ref",
+        "speaker_id",
+        "recipients",
+        "grant_rev",
+        "modality",
+        "epoch"
+      ],
+      "output": [
+        "delivery_id",
+        "received_by",
+        "playout_offset",
+        "status"
+      ],
+      "deny": "If a listener is absent or unverified, withhold the private line. Do not fall back to broadcast.",
+      "refs": "S4 · S5",
+      "code": "P09"
+    },
+    {
+      "from": 5,
+      "to": 4,
+      "title": "Interrupt a turn",
+      "id": "stop",
+      "purpose": "Send stop() to invalidate pending moves and generation. Cancel queued playout and identify the portion that actually played.",
+      "input": [
+        "turn_id",
+        "instance_id",
+        "generation",
+        "stop_epoch"
+      ],
+      "output": [
+        "stopped_at",
+        "presented_range",
+        "backend_state"
+      ],
+      "deny": "Hold unknown completion. Prevent late presentation. Do not mark unheard text as heard.",
+      "refs": "S4 · D1",
+      "code": "P10"
+    },
+    {
+      "from": 4,
+      "to": 1,
+      "title": "Preview a move",
+      "id": "propose",
+      "purpose": "Select one current option through propose(). A pending ticket allows inspection before any irreversible effect.",
+      "input": [
+        "request_id",
+        "position_ref",
+        "state_digest",
+        "option_keys"
+      ],
+      "output": [
+        "preview_digest",
+        "expires_at",
+        "pending_ticket"
+      ],
+      "deny": "Reject out-of-menu choices. A new turn, proposal or stop invalidates the preview.",
+      "refs": "S4",
+      "code": "P11"
+    },
+    {
+      "from": 4,
+      "to": 1,
+      "title": "Commit game effect",
+      "id": "confirm",
+      "purpose": "Use confirm() with only the request ID and preview digest. The trusted host resolves the rest and repeats its legality check within 60 seconds.",
+      "input": [
+        "request_id",
+        "preview_digest"
+      ],
+      "output": [
+        "tick",
+        "replay_digest",
+        "plan_digest",
+        "decision"
+      ],
+      "deny": "Consume a ticket once. If acknowledgment is lost, inspect replay before any new proposal. Never blindly resend.",
+      "refs": "S4 · S8",
+      "code": "P12"
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "title": "Record a witness",
+      "id": "witness",
+      "purpose": "Route a confirmed observation through Harness. Match event-time presence, perception and the exact role.",
+      "input": [
+        "event_ref",
+        "world_rev",
+        "instance_id",
+        "witnessed_at",
+        "visibility"
+      ],
+      "output": [
+        "witness_ref",
+        "perspective",
+        "confidence"
+      ],
+      "deny": "Absent actors learn nothing. Record a later report as hearsay, never retroactive presence.",
+      "refs": "S5 · S7",
+      "code": "P13"
+    },
+    {
+      "from": 4,
+      "to": 6,
+      "title": "Request Mind review",
+      "id": "review",
+      "purpose": "Present one holder’s proposed interpretation to an authorized reviewer. A direction such as Mimi toward Red is independent of Red toward Mimi.",
+      "input": [
+        "proposal_id",
+        "holder_id",
+        "subject_id",
+        "source_refs",
+        "proposed_delta",
+        "expected_rev"
+      ],
+      "output": [
+        "review_ref",
+        "decision",
+        "edited_patch"
+      ],
+      "deny": "Rejection leaves the Soul untouched. Disagreement can be preserved as a separate dispute.",
+      "refs": "S2 · S4",
+      "code": "P14"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "title": "Commit a reviewed edit",
+      "id": "commit",
+      "purpose": "Send an approved Mind patch through the bound owner adapter. Compare the owner revision and apply one authorized operation. Hard canon requires its own authority.",
+      "input": [
+        "operation_id",
+        "review_ref",
+        "namespace_id",
+        "expected_rev",
+        "patch",
+        "source_refs"
+      ],
+      "output": [
+        "receipt_id",
+        "revision",
+        "digest"
+      ],
+      "deny": "Conflict requires a fresh read and review. For an unknown result, resolve the operation ID first.",
+      "refs": "S1 · S2",
+      "code": "P15"
+    },
+    {
+      "from": 7,
+      "to": 4,
+      "title": "Withdraw or correct",
+      "id": "withdraw",
+      "purpose": "Resolve a correction, dispute or tombstone against the current owner and source versions. Invalidate downstream context, pending speech and tickets.",
+      "input": [
+        "record_ref",
+        "prior_rev",
+        "change_ref",
+        "policy_rev"
+      ],
+      "output": [
+        "current_rev",
+        "visibility",
+        "invalidated_refs"
+      ],
+      "deny": "Withhold stale derivatives. Future access can be stopped. Already delivered copies cannot be recalled.",
+      "refs": "S1 · S4 · D1",
+      "code": "P16"
+    },
+    {
+      "from": 4,
+      "to": 10,
+      "title": "Report a stage",
+      "id": "trace",
+      "purpose": "Send small stage receipts to the private operator view. Project task state to Quest Keeper separately through a reviewed development process.",
+      "input": [
+        "trace_id",
+        "stage",
+        "elapsed_ms",
+        "outcome",
+        "reason_code"
+      ],
+      "output": [
+        "cursor",
+        "coverage",
+        "dropped_count"
+      ],
+      "deny": "No prompts, memory bodies, private endpoints or tokens. Lost telemetry must not retry a game effect.",
+      "refs": "S6 · D1",
+      "code": "P17"
+    },
+    {
+      "from": 12,
+      "to": 4,
+      "title": "Resume in another game",
+      "id": "resume",
+      "purpose": "Open a new instance and verify its casting, authenticated player, branch and continuity policy. Resolve only the granted lesson pointer under current rights.",
+      "input": [
+        "host_id",
+        "avatar_id",
+        "instance_id",
+        "world_rev",
+        "branch",
+        "lesson_ref",
+        "lesson_rev"
+      ],
+      "output": [
+        "eligible_refs",
+        "refusals",
+        "session_epoch"
+      ],
+      "deny": "A new world gets no implicit access to a previous save. Never import another player’s private facts.",
+      "refs": "S7 · D1",
+      "code": "P18"
+    },
+    {
+      "from": 11,
+      "to": 5,
+      "title": "Receive player input",
+      "id": "listen",
+      "purpose": "Separate addressed player input from overheard, synthetic or echoed speech. Mark partial transcription as tentative.",
+      "input": [
+        "session_ref",
+        "channel",
+        "utterance_id",
+        "addressed_to",
+        "finality"
+      ],
+      "output": [
+        "input_ref",
+        "confidence",
+        "interrupt_request"
+      ],
+      "deny": "No echo-triggered loop. A partial phrase cannot confirm a move or an owner edit.",
+      "refs": "D1",
+      "code": "P19"
+    },
+    {
+      "from": 8,
+      "to": 6,
+      "title": "Decide a proposal",
+      "id": "decide",
+      "purpose": "An authorized reviewer checks the precise holder, subject, scope, source, retention and impact of an edit.",
+      "input": [
+        "reviewer_ref",
+        "proposal_id",
+        "source_rev",
+        "scope",
+        "retention",
+        "decision"
+      ],
+      "output": [
+        "decision_ref",
+        "approved_patch_digest"
+      ],
+      "deny": "Reject an altered patch, expired grant or different destination. Approval for one direction covers only that direction.",
+      "refs": "S1 · S2 · D1",
+      "code": "P20"
+    },
+    {
+      "from": 4,
+      "to": 7,
+      "title": "Submit an experience",
+      "id": "append",
+      "purpose": "After explicit review, use the exact speaker’s authorized writer for a source-linked experience. Keep encounter proposals and post-match reviews separately scoped.",
+      "input": [
+        "operation_id",
+        "holder_id",
+        "actor_id",
+        "namespace_id",
+        "source_refs",
+        "review_ref",
+        "expected_rev"
+      ],
+      "output": [
+        "record_ref",
+        "sequence",
+        "digest",
+        "status"
+      ],
+      "deny": "A read or old post-match grant cannot authorize encounter capture. No automatic canon promotion.",
+      "refs": "S1 · S4",
+      "code": "P21"
+    },
+    {
+      "from": 5,
+      "to": 4,
+      "title": "Forward a player turn",
+      "id": "input",
+      "purpose": "The private input surface passes an authenticated, finalized utterance to Harness. Keep player speech separate from system playout.",
+      "input": [
+        "session_ref",
+        "utterance_id",
+        "input_ref",
+        "target_id",
+        "epoch",
+        "finality"
+      ],
+      "output": [
+        "turn_id",
+        "generation",
+        "admitted"
+      ],
+      "deny": "A duplicate, partial or echoed input cannot start another turn. Cancel on a speaker or session change.",
+      "refs": "D1",
+      "code": "P22"
+    },
+    {
+      "from": 7,
+      "to": 15,
+      "title": "Select experiences",
+      "id": "snapshot",
+      "purpose": "Freeze only permitted turns, source revisions, corrections and viewpoint for a particular creative purpose. Keep excluded material out of derived text.",
+      "input": [
+        "holder_ref",
+        "turn_refs",
+        "policy_rev",
+        "purpose"
+      ],
+      "output": [
+        "snapshot_ref",
+        "eligible_refs",
+        "exclusions"
+      ],
+      "deny": "No permission to adapt or share follows from permission to recall. A held Dreamer stays held.",
+      "refs": "S1 · S15",
+      "code": "P23"
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "title": "Propose a motif",
+      "id": "motif",
+      "purpose": "Use a recurring image as an association. Carry contradictory interpretations and their source spans separately.",
+      "input": [
+        "snapshot_ref",
+        "motif",
+        "speaker_refs"
+      ],
+      "output": [
+        "proposal_id",
+        "anchor_refs",
+        "uncertainty"
+      ],
+      "deny": "Recurrence can suggest a theme. It cannot establish motive, causation or common experience.",
+      "refs": "S13 · S15",
+      "code": "P24"
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "title": "Review the telling",
+      "id": "telling",
+      "purpose": "Compare the lyrical voice with each speaker. Test whether a metaphor changes a condition, a correction, a character or the meaning of consent.",
+      "input": [
+        "lyric_rev",
+        "perspective",
+        "verse_refs",
+        "claim_refs"
+      ],
+      "output": [
+        "omissions",
+        "disagreements",
+        "candidate_lesson"
+      ],
+      "deny": "Flag fiction and missing conditions. Require a human or designated owner to decide on the edition.",
+      "refs": "S14 · S16",
+      "code": "P25"
+    },
+    {
+      "from": 16,
+      "to": 14,
+      "title": "Bind the song",
+      "id": "edition",
+      "purpose": "Link an approved private adaptation to one Song Card. Retain lyric and recording editions, credits and only the source pointers allowed for this audience.",
+      "input": [
+        "song_id",
+        "lyric_digest",
+        "recording_digest",
+        "scope",
+        "credits"
+      ],
+      "output": [
+        "edition_ref",
+        "restricted_anchor_map"
+      ],
+      "deny": "Keep raw conversations and resolvers private. A shared track needs separate rights and audience review.",
+      "refs": "S11 · S14",
+      "code": "P26"
+    },
+    {
+      "from": 14,
+      "to": 13,
+      "title": "Read the sound",
+      "id": "analyze",
+      "purpose": "Use the exact recording clock. Associate aligned phrases, beat alternatives, stem sources, pitch, section returns and level measurements with a versioned analysis.",
+      "input": [
+        "recording_digest",
+        "timebase",
+        "stem_refs",
+        "lyric_rev"
+      ],
+      "output": [
+        "timeline_ref",
+        "intervals",
+        "alignment_status"
+      ],
+      "deny": "Unknown alignment cannot become zero offset. A signal is no proof of emotion.",
+      "refs": "S10 · S12",
+      "code": "P27"
+    },
+    {
+      "from": 13,
+      "to": 18,
+      "title": "Direct the light",
+      "id": "light",
+      "purpose": "Map reviewed sections to motif families, visual rhythm and an authored palette. Keep signal, artistic interpretation and momentary response separate.",
+      "input": [
+        "timeline_ref",
+        "cue_range",
+        "palette_rev",
+        "signal_source"
+      ],
+      "output": [
+        "visual_score_ref",
+        "rendered_range"
+      ],
+      "deny": "If an input is unavailable, mark it and use an explicit authored fallback or silence. Keep reduced motion available.",
+      "refs": "S11 · S12",
+      "code": "P28"
+    },
+    {
+      "from": 14,
+      "to": 4,
+      "title": "Request a song cue",
+      "id": "cue",
+      "purpose": "Use the authorized song edition, hook and scope to locate a short text cue for one actor. Resolve the actual owner and permissions before sending context.",
+      "input": [
+        "edition_ref",
+        "section_id",
+        "holder_ref",
+        "purpose"
+      ],
+      "output": [
+        "cue_ref",
+        "source_pins",
+        "exceptions"
+      ],
+      "deny": "No raw audio by default. A name, hook or matching melody is never sufficient identity.",
+      "refs": "S1 · S13 · D2",
+      "code": "P29"
+    },
+    {
+      "from": 4,
+      "to": 7,
+      "title": "Expand the source",
+      "id": "expand",
+      "purpose": "Recheck source revision, authority and permitted audience. Resolve the smallest original span that answers a specific question, together with later corrections.",
+      "input": [
+        "source_id",
+        "revision",
+        "turn_ids",
+        "question",
+        "scope"
+      ],
+      "output": [
+        "permitted_spans",
+        "correction_refs",
+        "coverage"
+      ],
+      "deny": "Ask for clarification or withhold when the source cannot be resolved. Never reconstruct a quote or a grant from lyrics.",
+      "refs": "S1 · D2",
+      "code": "P30"
+    },
+    {
+      "from": 6,
+      "to": 3,
+      "title": "Offer a motivation",
+      "id": "drive",
+      "purpose": "Select a reviewed association from a character edition through Harness. Translate it into a temporary, role-specific preference among allowed responses.",
+      "input": [
+        "avatar_id",
+        "role_rev",
+        "cue_ref",
+        "scene",
+        "purpose"
+      ],
+      "output": [
+        "preference",
+        "rationale",
+        "expiry"
+      ],
+      "deny": "A passing mood cannot rewrite personality. An NPC may ignore a cue. Only the host can apply a legal effect.",
+      "refs": "S2 · S4 · D2",
+      "code": "P31"
+    },
+    {
+      "from": 17,
+      "to": 6,
+      "title": "Propose a trait",
+      "id": "trait",
+      "purpose": "Compare a possible trait against independent experiences, exceptions and the actor’s own interpretation. Submit only a reviewable editorial proposal.",
+      "input": [
+        "holder_ref",
+        "examples",
+        "counterexamples",
+        "review_scope"
+      ],
+      "output": [
+        "candidate_patch",
+        "decision_ref"
+      ],
+      "deny": "Repeat listens count once as evidence of the underlying event. A change needs separate owner review.",
+      "refs": "S2 · S16 · D2",
+      "code": "P32"
+    }
+  ],
+  "refs": {
+    "S1": [
+      "Second Brain",
+      "docs/AVATAR_MEMORY.md · 8ac50b4",
+      "Participant views, exact source sequence, access rules, corrections and tombstones."
+    ],
+    "S2": [
+      "Avatar Builder",
+      "docs/CANONICAL_MIND.md · 9432b85",
+      "Bound Mind commits use the owner revision. Visual persistence has a separate outcome."
+    ],
+    "S3": [
+      "Avatar Builder",
+      "README · Private NPC role rehearsal · 9432b85",
+      "A rehearsed fictional role is an editorial draft."
+    ],
+    "S4": [
+      "Harness",
+      "docs/GAME_MEMORY.md · 0d763db",
+      "Roster, private dialogue, directional review and the observe / talk / propose / confirm / stop interface."
+    ],
+    "S5": [
+      "NPC",
+      "audience, recipient and dispatch READMEs · 11 Dec 2026",
+      "Synthetic login and private transport tests. Native Chat remains outside the confidential path."
+    ],
+    "S6": [
+      "Harness",
+      "docs/BUILD_STATE.md · 0d763db",
+      "Current attachment evidence, supervisor recovery, model and human acceptance gaps."
+    ],
+    "S7": [
+      "NPC",
+      "binding/README.md and roster/checked.json · 11 Dec 2026",
+      "Cross-host metadata and reviewed lesson pointers. Real authority must be revalidated at delivery."
+    ],
+    "S8": [
+      "Versus",
+      "docs/integrations/ai-competition-harness-capabilities.md · d7c7a6f",
+      "Game actions and competition summaries are separate. Nexus browser play sends no automatic summary."
+    ],
+    "S9": [
+      "Flowcraft",
+      "FlowEngine v6 and portable editor · 0843d89",
+      "The editor is local. Editing a diagram has no runtime effect."
+    ],
+    "D1": [
+      "Design proposal",
+      "Hapa Avatar Atlas · edition 01",
+      "Seven-center allocation, interface aliases, exchange fields, illustrative encounters and supporting-node assignments are design recommendations."
+    ],
+    "S10": [
+      "Avatar Builder",
+      "Audio Atlas · docs/audio-atlas/README.md and LYRIC_TIMING.md",
+      "Analysis, stems and phrase alignment are attached to an exact edition. Interpretations need review."
+    ],
+    "S11": [
+      "Echo Album",
+      "docs/ECHO_SONG_NOTEBOOK.md · docs/ECHO_SCORE_DUST.md",
+      "The notebook connects song references, Avatar links, anecdotes and lessons. Score Dust separates the musical timeline, visual score and live response."
+    ],
+    "S12": [
+      "Living Light",
+      "docs/living-light/SIGNAL_ROUTING.md and REAL_SONG_SIGNALS.md",
+      "Signal selection is scoped to an asset and an intended use. Unverified stem alignment stays unavailable."
+    ],
+    "S13": [
+      "Hapa Wiki",
+      "Systems · Breathline Musical Memory Encoding and Song Compression",
+      "The chorus as a memory spine and a hook as a retrieval handle are creative proposals in source digests. Neither establishes a recall benefit."
+    ],
+    "S14": [
+      "Writers’ Room",
+      "docs/HISTORY_AND_ECHO.md · docs/CHARACTERS.md",
+      "Exact lyric references and scoped character layers remain separate from what an actor knows."
+    ],
+    "S15": [
+      "Dreamer",
+      "docs/INDEPENDENT_PIPELINES.md",
+      "Reflection works from a frozen, permitted edition. No workers were run for this study."
+    ],
+    "S16": [
+      "Wisdom Studio",
+      "README · Sealed causality graphs and Observable Avatar Councils",
+      "Preserve evidence, adjacency, dissent and scoped editorial review. No automatic canon promotion."
+    ],
+    "D2": [
+      "Resonance",
+      "Design study 02 · Original fiction and instrumental sketch",
+      "These I/O names and light metaphors are proposed design conventions. The demonstration uses an authored score and fictional turns. No Echo recordings, live actors or private sources are involved."
+    ]
+  }
+}

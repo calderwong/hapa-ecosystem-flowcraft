@@ -1,0 +1,253 @@
+{
+  "id": "hapa-constellation-avatar",
+  "name": "Avatar · Learning loop",
+  "summary": "You turn back for an AI teammate. Follow what you said afterward into a new game, a Card, a song or a story.",
+  "color": 8837832,
+  "steps": [
+    {
+      "source": "role-player",
+      "target": "role-engine",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "In Hapa Versus, players give orders and the game shows what happens.",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-turn",
+      "layer": "UI",
+      "label": "You turned back",
+      "caption": "What happens to a conversation when the game ends?",
+      "demo": "closeup",
+      "screen": "Follow the blue group in Hapa Versus. Watch where it turns as the camera pulls back.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "You’re one move from the finish. Your AI teammate falls behind. You go back. “Why?” it asks. “I wanted us to finish together.”",
+        "A replay can show the turn. Only your conversation explains why it mattered. Keeping the two together gives a character something to learn from later."
+      ],
+      "record": "The game engine checks moves and records the result. A chat message identifies who said what and who could hear it.",
+      "hold": "The board is real game footage. We invented the players, dialogue and situation for this tour.",
+      "beat": 1,
+      "status": "proposed"
+    },
+    {
+      "source": "role-turn",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Harness brings the exchange into a match review.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "Keep the reason",
+      "caption": "Second Brain can keep an approved memory with the words behind it.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "harness",
+      "explanation": [
+        "Harness runs your AI teammate. After the match, it can propose a note for Second Brain, the app that keeps memories and their sources.",
+        "A short note might say “We wanted to finish together.” Open the conversation and you’ll also find a condition. Next time, ask first."
+      ],
+      "record": "Harness gathers the result and the conversation for review. The memory owner decides what Second Brain keeps and which characters may recall it.",
+      "hold": "A draft can be corrected or declined. The review shown here uses sample data.",
+      "beat": 2,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "dreamer",
+      "layer": "DATA",
+      "label": "Find a connection",
+      "caption": "Dreamer looks across saved experiences for a connection you might have missed.",
+      "demo": "compare",
+      "screen": "Dreamer shows how it processes an example. Each step has inputs and a proposed result.",
+      "shownBy": "dreamer",
+      "focus": "dreamer",
+      "explanation": [
+        "Dreamer compares experiences you select. In a writing session, you also waited for a partner to finish a scene. What do the two moments share?",
+        "Maybe you enjoy reaching a milestone with someone else. Or maybe you simply had time to spare. Dreamer can show both sources so you can judge its suggestion."
+      ],
+      "record": "Second Brain supplies selected records. Dreamer connects them and offers an interpretation for someone to check.",
+      "hold": "The writing session is another fictional example. A pattern is a suggestion, even when it sounds convincing.",
+      "beat": 3,
+      "status": "proposed"
+    },
+    {
+      "source": "dreamer",
+      "target": "avatar-builder",
+      "layer": "DATA",
+      "label": "Give a character a habit",
+      "caption": "A designer turns the idea into a habit in Avatar Builder.",
+      "demo": "stage",
+      "screen": "Blue’s profile includes a rule about tracing claims to their source. The habit in this story is another example.",
+      "shownBy": "avatar-builder",
+      "focus": "avatar-builder",
+      "explanation": [
+        "An Avatar is an AI character you can bring into different apps. In Avatar Builder, try a new instruction. “When someone falls behind, ask what they need.”",
+        "Builder is where a designer puts the character’s portrait, behavior, music and deck together. Try two ways the same character could offer help."
+      ],
+      "record": "Dreamer supplies an idea. A designer decides whether to edit the Avatar’s instructions and tests the wording.",
+      "hold": "An individual experience stays attached to the person who shared it.",
+      "beat": 4,
+      "status": "proposed"
+    },
+    {
+      "source": "avatar-builder",
+      "target": "second-brain-node",
+      "layer": "DATA",
+      "label": "One friend, one memory",
+      "caption": "The habit travels with the character. Your shared history stays tied to you.",
+      "demo": "retain",
+      "screen": "Harness opens a match result for review. The conversation here is fictional.",
+      "shownBy": "harness",
+      "focus": "second-brain-node",
+      "explanation": [
+        "Your teammate can offer help to anyone. With you, it also has a reason to ask. “Last time we finished together. Do you want to do that again?”",
+        "With another player, the same character still knows how to offer help. It has no reason to assume the new player shares your preference."
+      ],
+      "record": "Builder holds the general instruction. Second Brain keeps a separate account of the encounter and any corrections you make.",
+      "hold": "Only an approved memory may come back. Harness shows the review that could feed Second Brain.",
+      "beat": 5,
+      "status": "proposed"
+    },
+    {
+      "source": "second-brain-node",
+      "target": "avatar-builder",
+      "layer": "DATA",
+      "label": "Why wait for someone?",
+      "caption": "Second Brain can bring back the reassurance you gave this teammate.",
+      "demo": "roster",
+      "screen": "Harness shows which character occupies each seat. The dialogue is an example.",
+      "shownBy": "harness",
+      "focus": "avatar-builder",
+      "explanation": [
+        "“I knew you could make it.” Your words give the character a reason to wait. It can value doing something together while trusting you to find your way.",
+        "A protective character might rush in. A considerate one might stay nearby and ask. A designer can use your explanation to shape which motive guides the next line."
+      ],
+      "record": "Builder describes the character’s priorities. Harness brings the selected Avatar, its AI model and the memories allowed for this conversation together.",
+      "hold": "The roster tells us who is playing. The emotion in the dialogue comes from our example.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "avatar-builder",
+      "target": "harness",
+      "layer": "DATA",
+      "label": "Why wait for someone?",
+      "caption": "Harness combines the character’s priorities with a memory of this game.",
+      "demo": "roster",
+      "screen": "Harness shows which character occupies each seat. The dialogue is an example.",
+      "shownBy": "harness",
+      "focus": "avatar-builder",
+      "explanation": [
+        "“I knew you could make it.” Your words give the character a reason to wait. It can value doing something together while trusting you to find your way.",
+        "A protective character might rush in. A considerate one might stay nearby and ask. A designer can use your explanation to shape which motive guides the next line."
+      ],
+      "record": "Builder describes the character’s priorities. Harness brings the selected Avatar, its AI model and the memories allowed for this conversation together.",
+      "hold": "The roster tells us who is playing. The emotion in the dialogue comes from our example.",
+      "beat": 6,
+      "status": "proposed"
+    },
+    {
+      "source": "harness",
+      "target": "role-npc",
+      "layer": "API",
+      "label": "A different game",
+      "caption": "An Avatar can keep its identity while taking a new role in another game.",
+      "demo": "passing",
+      "screen": "In a Versus test, the right group waits for a shared square to clear. The game decides when each group can cross.",
+      "shownBy": "role-engine",
+      "focus": "role-npc",
+      "explanation": [
+        "You meet the same Avatar in another game. Hapa NPC assigns its role for this match. It can ask whether to wait. The game decides which moves are possible.",
+        "Imagine a race where the last gate is closing. Your teammate can offer to stay or go ahead. As an opponent, it would have a different job and view of the course."
+      ],
+      "record": "Harness prepares a reply. Hapa NPC limits what the character can see and attempt in this role. The game engine applies its rules.",
+      "hold": "Versus shows how the game handles two requests for the same square. The second game and the conversation are examples of the intended connection.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-npc",
+      "target": "role-engine",
+      "layer": "API",
+      "label": "A different game",
+      "caption": "The game checks what that role can actually do.",
+      "demo": "passing",
+      "screen": "In a Versus test, the right group waits for a shared square to clear. The game decides when each group can cross.",
+      "shownBy": "role-engine",
+      "focus": "role-npc",
+      "explanation": [
+        "You meet the same Avatar in another game. Hapa NPC assigns its role for this match. It can ask whether to wait. The game decides which moves are possible.",
+        "Imagine a race where the last gate is closing. Your teammate can offer to stay or go ahead. As an opponent, it would have a different job and view of the course."
+      ],
+      "record": "Harness prepares a reply. Hapa NPC limits what the character can see and attempt in this role. The game engine applies its rules.",
+      "hold": "Versus shows how the game handles two requests for the same square. The second game and the conversation are examples of the intended connection.",
+      "beat": 7,
+      "status": "proposed"
+    },
+    {
+      "source": "role-engine",
+      "target": "role-player",
+      "layer": "UI",
+      "label": "What changed this time?",
+      "caption": "What you say now gives the next review a better starting point.",
+      "demo": "resolve",
+      "screen": "The game replays a turn. Watch where each group ends up.",
+      "shownBy": "verseus-prototype",
+      "focus": "verseus-prototype",
+      "explanation": [
+        "This time you might say, “Go ahead. I’ll catch up.” A good teammate can remember both games and still ask what you want in the next one.",
+        "A character that always waits has learned the wrong rule. The useful change is a question it now knows to ask."
+      ],
+      "record": "The game records the outcome. If you choose to review it, Second Brain can keep both accounts and Dreamer can revisit its earlier suggestion.",
+      "hold": "A new answer adds context to the old one.",
+      "beat": 8,
+      "status": "proposed"
+    }
+  ],
+  "card": {
+    "verb": "LEARN",
+    "type": "Flow study",
+    "rank": "Draft",
+    "grade": "Unrated",
+    "description": "A new way for the character to start a conversation.",
+    "effect": "A second experience that can change the first interpretation.",
+    "risk": "Confusing a story with a witnessed fact.",
+    "stats": {
+      "impact": null,
+      "reliability": null,
+      "complexity": null,
+      "cost": null,
+      "speed": null,
+      "teaching": null
+    }
+  }
+}
