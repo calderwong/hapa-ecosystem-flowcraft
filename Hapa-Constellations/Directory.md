@@ -8,7 +8,7 @@
 
 [Calder Wong’s full Living Résumé](index.html#origins) · [Node evidence](index.html#origins/nodes) · [Project history](index.html#origins/resume/builds) · [Design stories](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · [Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · [For agents](index.html#origins/agents)
 
-Use [the reading edition](Living-Resume.json) with the star links in [ecosystem.json](ecosystem.json). The résumé source is [revision 311c9a5487](https://github.com/calderwong/hapa-living-resume/commit/311c9a548756ae9c785e3823525c2b148609751a). Each source keeps its own date. The record of a project is distinct from its current status.
+Use [the reading edition](Living-Resume.json) with the star links in [ecosystem.json](ecosystem.json). The résumé source is [revision d4d5e780dc](https://github.com/calderwong/hapa-living-resume/commit/d4d5e780dcf04e53749f3ff75ccd925b26437bac). Each source keeps its own date. The record of a project is distinct from its current status.
 
 ## Verified nodes
 
@@ -214,7 +214,7 @@ Find the tuning reed on a music teacher’s worktable. Switch from the floor pla
 A desktop comic prototype for combining illustrated panels with supporting media.
 
 [Living Résumé](index.html#star/living-resume) · [Repository](https://github.com/calderwong/hapa-living-resume) · [Demo](https://calderwong.github.io/hapa-living-resume/) · [Project record](index.html#origins/project/living-resume)  
-Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.
+Follow a skill from Calder’s requests to a Hapa project. See the change, its source revision and a book on the same subject.
 
 [Lore](index.html#star/lore-node) · [Repository](https://github.com/calderwong/hapa-lore-node) · [Project record](index.html#origins/project/lore-node)  
 A story search service for writers and apps looking for passages about a person, place or event.

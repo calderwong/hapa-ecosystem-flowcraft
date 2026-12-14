@@ -319,7 +319,7 @@ The offline page contains this same reading in the `hapa-primer` JSON script. It
 
 ## The work behind Hapa
 
-[Explore Calder Wong’s Living Résumé](index.html#origins) inside the map. Start with the Second Brain counts. Follow an exchange to the work it describes in [project history](index.html#origins/resume/builds) or [explore every node](index.html#origins/nodes). The [record library](index.html#origins/library) includes all published text and data. The [agent view](index.html#origins/agents) combines the map, principles, sources and reading edition. Use [Living-Resume.json](Living-Resume.json) with the origins index in [ecosystem.json](ecosystem.json). The pinned profile and the catalog open offline. External links need a connection. Check the date of each source.
+[Explore Calder Wong’s Living Résumé](index.html#origins) inside the map. Explore [decisions and related reading](index.html#origins/resume/practice). Follow an exchange to the work it describes in [project history](index.html#origins/resume/builds) or [explore every node](index.html#origins/nodes). The [record library](index.html#origins/library) includes all published text and data. The [agent view](index.html#origins/agents) combines the map, principles, sources and reading edition. Use [Living-Resume.json](Living-Resume.json) with the origins index in [ecosystem.json](ecosystem.json). The pinned profile and the catalog open offline. External links need a connection. Check the date of each source.
 
 ## A first visit
 

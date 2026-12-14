@@ -30,13 +30,17 @@
     function navigate(target){
       if(!target)return;
       const el=document.getElementById(target);
-      if(!el||target.startsWith('record-')||target.startsWith('contribution/')){
-        if(target==='counting'||/^record-\d+$/.test(target)||/^contribution\/[a-z]+$/.test(target)){
-          if(location.hash==='#'+target)window.dispatchEvent(new HashChangeEvent('hashchange'));
-          else location.hash=target
+      if(target==='counting'||target==='portfolio'||/^(?:practice-\d{4}-\d\d-\d\d|record-\d+|contribution\/[a-z]+|project-[\w-]+)$/.test(target)){
+        if(typeof window.profileRoute==='function'){
+          window.profileRoute(target)
+          return
         }
+        if(location.hash==='#'+target)window.dispatchEvent(new HashChangeEvent('hashchange'));
+        else location.hash=target
         return
       }
+      if(!el)return
+      window.revealSection?.(el)
       const destination=el.closest('.project-card')||el;
       destination.scrollIntoView({block:'start',behavior:'instant'});
       if( !destination.matches('a,button,input') )destination.tabIndex=-1;
@@ -158,7 +162,7 @@
     return `<section class="or-activity">
       ${tag('Second Brain · '+date(idx.contributions.date))}<h2>How the work took shape</h2>
       <p>${statement}${m.titleOnly?' The title alone matches in '+number(m.titleOnly)+' more.':''}</p>
-      ${evidence.map(([d,i])=>`<div class="or-request">${tag(date(d.date)+' · Recorded direction')}<h3>${e(d.title)}</h3><p>${e(d.detail)}</p>${item(recordKey,'/decisionTrail/'+i,'Decision record ↗')}</div>`).join('')}
+      ${evidence.map(([d,i])=>`<div class="or-request">${tag(date(d.date)+' · Recorded direction')}<h3>${e(d.title)}</h3><p>${e(d.detail)}</p>${item(recordKey,'/decisionTrail/'+i,'Decision record ↗')} ${href(jumpProfile('practice-'+d.date),'Skill and related book →')}</div>`).join('')}
       ${sequence.length?`<ol class="or-dates">${sequence.map(([d,x])=>`<li><time>${date(d)}</time><span>${e(x)}</span></li>`).join('')}</ol>`:''}
       ${links.length?`<p>The requests touch ${number(m.patterns)} ${m.patterns===1?'pattern':'patterns'} of work. Open a skill to see how it recurs.</p><div class="or-tags">${links.join('')}</div>`:''}
       <div class="or-inline">${publicRecord?href(jumpProfile('record-'+repo),'Open this portfolio entry ↗')+ext(publicRecord.proof,'Source at the time of review'):''}

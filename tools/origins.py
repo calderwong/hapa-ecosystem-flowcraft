@@ -289,7 +289,8 @@ def capture(checkout, revision):
         files[key] = dict(blob=blob,bytes=int(size),url=GIT+'/blob/'+revision+'/'+quote(key))
         if p.suffix not in TEXT:
             require(p.suffix in MEDIA or key in ('.gitignore','scripts/verify-discovery.mjs',
-                    'scripts/assemble-profile.py','scripts/founder.css','scripts/founder.js'),
+                    'scripts/assemble-profile.py','scripts/founder.css','scripts/founder.js',
+                    'scripts/evidence.css','scripts/evidence.js'),
                     'classify new source type before importing '+key)
             files[key]['kind'] = 'media reference' if p.suffix in MEDIA else 'tooling reference'
             continue
@@ -447,8 +448,26 @@ def check_profile(packet):
     source=guide()['presentation']
     require(sha(packet['records']['index.html'].encode())==source['html'],
             'review the new profile HTML and pin its digest before embedding')
-    require(packet['records']['index.html#founder-record']['contributions.json']==
-            packet['records']['contributions.json'],'profile counts do not match source')
+    data=packet['records']
+    embedded=data['index.html#founder-record']
+    z=data['contributions.json']
+    require(embedded['contributions.json']==z,'profile counts do not match source')
+    current=data['character-sheet.json']['sourceWindow']
+    snap=data[PAPER]['profile']['snapshot']
+    # Historical editions keep their own measurements, never the headline values.
+    for inline,key,expected in (
+        ('asOf','generatedAt',z['asOf']),
+        ('aiTurns','turns',z['conversations']['totals']['exchanges']),
+        ('minedSkills','skills',z['skills']['personal']),
+        ('nodes','hapaNodes',z['ecosystem']['nodes']),
+        ('wikiCards','wikiCards',z['cards']['wikiCards']),
+        ('publicReposMapped','publicProjects',z['ecosystem']['publicProjects'])
+    ):
+        require(current.get(key)==snap.get(inline)==expected,'stale character sheet '+key)
+    require(embedded['profile.json']==data['profile.json'] and
+            embedded['character-sheet.json']==data['character-sheet.json'] and
+            data['profile.json'].get('practice',{}).get('examples'),
+            'review decision examples and character sheet against the original page')
     raw=previews.PACK.read_bytes()
     require(sha(raw)==source['previews'],'review offline previews')
     previews.check(parse(raw),packet['files'])
@@ -466,11 +485,12 @@ def binding(sky,packet,body=None):
     seen = set()
 
     def add(sid,key,prop,index,why,record):
-        require(sid in by and data[key][prop][index]==record,'invalid source link')
+        pointer='/'+prop+'/'+str(index)
+        require(sid in by and select(packet,key,pointer)==record,'invalid source link')
         ident = sid,key,prop,index
         require(ident not in seen,'repeated source link')
         seen.add(ident)
-        evidence[sid].append(dict(document=key,pointer='/'+prop+'/'+str(index),
+        evidence[sid].append(dict(document=key,pointer=pointer,
                                   basis=why,title=record.get('name') or record.get('title') or record.get('app') or record.get('id')))
 
     unmatched = []
@@ -534,6 +554,26 @@ def binding(sky,packet,body=None):
                 sid=star_repo.get(str(x.get('repoId')))
                 if sid and (sid,key,prop,i) not in seen:
                     add(sid,key,prop,i,'same numeric repository identity',x)
+        # These editorial pairings never add a star or imply a book caused a decision.
+        examples=data['profile.json'].get('practice',{}).get('examples',[])
+        if examples:
+            choices={(x['repoId'],x['date']) for x in data['contributions.json']['decisionTrail']}
+            require(len(examples)==len(choices)==len(set(x['date'] for x in examples)) and
+                    {(x['repoId'],x['date']) for x in examples}==choices,'review changed decision links')
+            titles={b['id']:b for b in data[CAT]['items'] if b['category']=='books'}
+            pairs={(r['repoId'],m['label']) for r in apps for m in r['leading'] if m['turns']>0}
+            patterns={r['label'] for r in data[CODEX]['skills'] if r['personal']>0}
+            for i,x in enumerate(examples):
+                b=x['book']
+                require(b['id'] in titles and titles[b['id']]['title']==b['title'] and
+                        (x['repoId'],x['pattern']) in pairs and x['pattern'] in patterns,
+                        'check the reading and skill evidence for '+x['date'])
+                sid=star_repo.get(str(x['repoId']))
+                if sid:
+                    add(sid,'profile.json','practice/examples',i,'same numeric repository and dated decision',x)
+                else:
+                    unmatched.append(dict(document='profile.json',pointer='/practice/examples/'+str(i),
+                                          reason='no exact public mapping for this repository'))
     extra=dict(contributions=edition,profileDigest=book['presentation']['html']) if edition else {}
     return dict(schema='hapa.origins.index/1',**extra,source=packet['source'],file=FILE,
                 digest=sha(body if body is not None else encode(packet)),route='#origins',
@@ -713,6 +753,10 @@ def result(args,s,primer):
             measuredUtc=z['measuredUtc'],scope=z['scope'],personal=z['conversations']['totals'],
             withinHapa=z['withinHapa'],nodes=z['ecosystem'],skills=z['skills'],cards=z['cards'],
             learning=z['learning'],definitions=z['definitions'])
+    if 'practice' in packet['records']['profile.json']:
+        result['practice']=dict(document='profile.json',pointer='/practice/examples',
+                                count=len(packet['records']['profile.json']['practice']['examples']),
+                                basis=packet['records']['profile.json']['practice']['basis'])
     return dict(**result,index=index,documents=list(packet['records']),files=packet['files'])
 
 

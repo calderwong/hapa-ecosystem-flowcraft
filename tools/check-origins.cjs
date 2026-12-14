@@ -65,6 +65,22 @@ async function run(){
   await observe('sheet');
   const example='1305251138';
   const anchor='#record-'+example;
+  const samples=source.records['profile.json'].practice.examples;
+  const selected=samples.find(c=>String(c.repoId)===example&&c.date==='2026-05-26');
+  assert.equal(samples.length,contribution.decisionTrail.length);
+  assert.equal(await frame.locator('#reading-paths [data-book]').count(),samples.length);
+  await frame.locator('#reading-paths button[data-book="'+selected.book.id+'"]').click();
+  await frame.locator('#media-catalog-rows tr').first().waitFor();
+  assert.equal(await frame.locator('#media-catalog-rows tr').count(),1);
+  assert((await frame.locator('#media-catalog-rows').innerText()).includes(selected.book.title));
+  await frame.locator('#media-catalog [data-to-step]').click();
+  assert.equal(await frame.locator('#cr-trail .cr-left h3').textContent(),selected.title);
+  await frame.locator('#cr-trail button[data-find-pattern]').click();
+  await frame.locator('#skill-codex-grid .skill-line[open]').waitFor();
+  assert.equal(await frame.locator('#skill-codex-filter').inputValue(),selected.pattern);
+  await frame.fill('#cr-search',example);
+  await frame.locator('#cr-grid-mode').click();
+  assert.equal(await frame.locator('#portfolio .project-card:visible').count(),1);
   await frame.locator('#portfolio .project-card[data-repo-id="'+example+'"] a[href="'+anchor+'"]').click();
   await frame.locator(anchor+'[open]').waitFor();
   await frame.locator('#media-catalog').evaluate(el=>el.scrollIntoView());
@@ -85,7 +101,15 @@ async function run(){
   await p.locator('.or-entry[href="#origins/project/second-brain-node"]').waitFor();
   await go('#origins/guide','.or-tabs a[href="#origins/guide"]');
   assert.equal(await p.locator('.or-hero h1').innerText(),'Calder Wong');
-  assert.equal(await p.locator('.or-paths section').count(),3);
+  assert.equal(await p.locator('.or-reading section').count(),new Set(samples.map(x=>x.shelf)).size);
+  assert.equal(await p.locator('.or-paths:not(.or-reading) section').count(),3);
+  assert.equal(await p.locator('.or-reading li a').count(),samples.length);
+  const dated='#origins/resume/practice-'+selected.date;
+  await go(dated,'.or-reading a[href="'+dated+'"]');
+  const datedPage=await profile();
+  await datedPage.locator('#cr-trail .cr-left h3').filter({hasText:selected.title}).waitFor();
+  await observe('decision');
+  await go('#origins/guide','.or-tabs a[href="#origins/guide"]');
   await p.locator('[data-or-art]').click();
   assert(await p.locator('.or-dialog').isVisible());
   await p.keyboard.press('Escape');
@@ -146,6 +170,10 @@ async function run(){
   await observe('versus');
   await go('#origins/skills');
   await observe('skills');
+  for(const [value,total] of [['',contribution.skills.personal],['multi',contribution.skills.crossConversation],['archive',contribution.skills.archive],['',contribution.skills.personal]]){
+    await p.selectOption('[data-or-filter=scope]',value)
+    await p.locator('.or-status').filter({hasText:'of '+total+' skill patterns'}).waitFor()
+  }
   await go('#origins/skills/1','.or-results a');
   await observe('pattern',false);
   await go('#origins/proof');

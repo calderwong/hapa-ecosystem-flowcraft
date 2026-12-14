@@ -166,7 +166,7 @@ const originsReader=(()=>{
         </article>
         <article>${tag('Skill Codex')}<h2>${number(graph.skills.length)} ${graph.skills.length===1?'pattern':'patterns'}</h2>
           <p>Actions grouped from Calder’s work with AI. Open a pattern to see dates and counts.</p>
-          <ul>${graph.skills.map(i=>`<li>${href(O+'/skills/'+(i+1),codex[i].action+' ↗')}<small>${number(codex[i].turns)} related ${codex[i].turns===1?'turn':'turns'}</small></li>`).join('')}</ul>
+          <ul>${graph.skills.map(i=>`<li>${href(O+'/skills/'+(i+1),codex[i].action+' ↗')}<small>${number(codex[i].personal)} personal · ${number(codex[i].turns)} archive turns</small></li>`).join('')}</ul>
           ${graph.skills.length?href(O+'/skills?topic='+encodeURIComponent(key),'Explore patterns →'):doc(C,'Read the skill boundary')}
         </article>
         <article>${tag('Application index')}<h2>${number(graph.apps.length)} ${graph.apps.length===1?'project':'projects'}</h2><p>${e(proofText)}</p>
@@ -206,18 +206,25 @@ const originsReader=(()=>{
         <figure><div class="or-complete" role="img" aria-label="Calder’s illustrated operator, seen from the front, side and back"></div><figcaption>${e(idx.portrait.caption)} ${ext(packet.files[idx.portrait.path].url,'Source art')}</figcaption></figure></dialog></div>`
   }
   function home(){
-    const profile=data[F], metrics=data[Y];
+    const profile=data[F],practice=profile.practice.examples;
+    const shelves=distinct(practice.map(x=>x.shelf));
     return `<div class="or-hero"><div class="or-about">${tag('The work behind Hapa   /   Living Résumé')}
      <h1 tabindex="-1">Calder <i>Wong</i></h1>
-     <p class="or-deck">Calder built Hapa to help people and AI agents carry what they learn from one project into the next.</p>
-     <p>His earlier work spanned commerce, inventory and digital banking. Explore the problems he worked on, see how they recur in Hapa and check the results in the build journal.</p>
-     <div class="or-actions">${href(O+'/work','Explore his career','or-fill')}${href(O+'/builds','Follow the builds →','or-outline')}</div>
+     <p class="or-deck">How did a request turn into a working tool?</p>
+     <p>Calder asked for separate counts of what people supplied and what AI returned. Follow that decision to see how Second Brain handles a pasted document, a question and several replies.</p>
+     <div class="or-actions">${href(jumpProfile('practice-2026-05-26'),'See the decision','or-fill')}${href(O+'/skills','Browse skills →','or-outline')}</div>
      <div class="or-inline">${href(O+'/proof','Proof Map ↗')}${href(O+'/site','Original résumé ↗')}${href(O+'/agents','Read as an agent ↗')}</div>
      </div>${heroChart()}</div>
      <form class="or-universal" role="search" aria-label="Search Hapa">
       <label for="or-everywhere">Search the whole ecosystem</label><div><input id="or-everywhere" type="search" placeholder="Find a project, skill, interface or claim"><button class="or-outline">Search →</button></div></form>
-      ${section('From experience to evidence',href(O+'/library','All source records →'))}
-     <p class="or-intro">These comparisons connect related problems across Calder’s work. Each link opens the record for that particular step.</p>
+     ${section('Reading and decisions',href(jumpProfile('reading-paths'),'Browse the books →'))}
+     <p class="or-intro">Select a book to open a decision on the same subject. These pairings are a way to explore the work.</p>
+     <div class="or-paths or-reading">${shelves.map(shelf=>
+       `<section>${tag(shelf)}<ol>${practice.filter(x=>x.shelf===shelf).map(x=>
+          `<li>${href(jumpProfile('practice-'+x.date),x.book.short)}<small>${e(x.skill)} · ${date(x.date)}</small></li>`).join('')}</ol></section>`).join('')}</div>
+     <div class="or-inline">${href(O+'/builds','Design stories')}${href(O+'/projects','Project records')}${href(O+'/nodes','Mapped nodes')}${href(O+'/library','All sources')}</div>
+     <details class="or-note"><summary>Where similar problems appeared in earlier jobs</summary>
+     <p class="or-intro">These comparisons connect work history to design choices in Hapa.</p>
      <div class="or-paths">${idx.paths.map(([id,title,prompt,name,sid,action])=>{
        const n=starById.get(sid),r=sheet.experience.find(r=>r.id===id);
        const target=idx.chapters.find(c=>c.name===name).order;
@@ -226,17 +233,16 @@ const originsReader=(()=>{
          <li>${href(chapter(target),idx.chapters[target-1].title)}<small>${e(timeline[target-1].when)}</small></li>
          <li>${href(project(sid),action+' ↗')}<small>${e(n.name)}</small></li></ol></section>`
      }).join('')}</div>
+     </details>
      ${begin(O+'/proof','Explore the Proof Map','Choose a topic to see the catalog entries, recurring skills and projects that share it.','Learning · Practice · Evidence')}
-     ${section('What the records cover',href(O+'/agents','Dates and sources →'))}
-     <div class="or-tally">${[['experience','work histories','work',sheet.profile.lastUpdated],['builds','design stories','builds',data[A].updated],['projects','portfolio projects','projects',data[G].asOf],['skills','skill patterns','skills',data[C].updated],['media','catalog entries','learning',recordDate(data[M])]].map(([key,title,id,when])=>`<a href="${O}/${id}"><strong>${figure(key)}</strong>${title}<small>${date(when)}</small></a>`).join('')}</div>
-     ${section('Earlier published project notes',doc(L,'Source · '+data[L].updated))}
+     <details class="or-note"><summary>Earlier project notes · ${date(data[L].updated)}</summary>
      <div class="or-feed">${data[L].entries.map((r,i)=>`<section>${tag(r.title)}<h3>${e(r.skill)}</h3><p>${e(r.statement)}</p><p class="or-bound">${e(r.boundary)}</p>
          <div class="or-inline">${item(L,'/entries/'+i,'Open evidence ↗')}${namesAt(L,'/entries/'+i).map(s=>href(project(s),'Project record →')).join('')}</div></section>`).join('')}</div>
-     ${section('How to read this character sheet',doc(P,'Full profile and portfolio'))}
-     <div class="or-pair"><section>${tag('Professional profile · '+profile.updated)}<p>${e(profile.positioning.summary)}</p>
-     <p>${e(profile.identity.location)}</p>${fields(Object.entries(profile.identity.contact).map(([k,v])=>[heading(k),ext(v,v)]))}</section>
-     <section>${tag('What changed between measurements')}<p>The character sheet dated ${date(sheet.profile.snapshot.asOf)} reports ${number(sheet.profile.snapshot.minedSkills)} mined skills. On ${date(metrics.readAt)}, a separate analysis grouped ${number(metrics.metrics.pairedHapaTurns)} paired turns into ${number(metrics.metrics.turnSkillClusters)} patterns. Each document explains what it counted.</p>
-     <div class="or-inline">${doc('character-sheet.json','Earlier character sheet')}${doc(Y,'Work measurements')}</div></section></div>
+     </details>
+     <details class="or-note"><summary>Sources, dates and contact</summary>
+     <p>Personal skill patterns appear in Calder’s requests. The full archive also includes agent work. The project directory counts public repositories. The map counts distinct tools and services.</p>
+     <div class="or-inline">${doc(recordKey,'Counts and scope')}${doc('character-sheet.json','Character Sheet')}${doc(Y,'Historical measurements')}${doc(L,'Project notes')}${href(O+'/work','Career history')}</div>
+     <p>${e(profile.identity.location)}</p>${fields(Object.entries(profile.identity.contact).map(([k,v])=>[heading(k),ext(v,v)]))}</details>
      <div class="or-inline">${starLink('living-resume')}${starLink('character-sheet')}${chip('#protocol','How Hapa works')}${chip(O+'/library?doc=claims.json','Statements and sources')}</div>`
   }
 
@@ -265,10 +271,10 @@ const originsReader=(()=>{
           <div class="or-inline">${href(chapter(q.order),q.title+' →')}${q.stars.map(starLink).join('')}</div></div>`:''}
        </div></article>`
     }).join('');
-    return start('Calder Wong · Professional record','Work history','These are Calder’s published accounts of his roles and responsibilities. The comparisons beside them connect similar design questions in Hapa. They do not imply an employer used or sponsored the prototypes.')+
+    return start('Calder Wong · Professional record','Work history','These are Calder’s accounts of his roles. The links to Hapa compare design problems across projects.')+
      jumpMenu([['All positions',O+'/work'],...work.map(x=>[x.company,O+'/work/'+x.id])],one?work.indexOf(one)+1:0,'Employers')+
-     (one?'':`<details class="or-note or-lenses"${lens.id!=='all'?' open':''}><summary>Explore the résumé by role · ${e(lens.label)}</summary>
-      ${jumpMenu(sheet.roleClusters.map(r=>[r.short,O+'/work?lens='+r.id]),sheet.roleClusters.indexOf(lens),'Professional interests')}
+     (one?'':`<p>${e(sheet.profile.earlyWork)}</p><details class="or-note or-lenses"${lens.id!=='all'?' open':''}><summary>Work by topic · ${e(lens.label)}</summary>
+      ${jumpMenu(sheet.roleClusters.map(r=>[r.label,O+'/work?lens='+r.id]),sheet.roleClusters.indexOf(lens),'Professional interests')}
       <h3>${e(lens.headline)}</h3><p>${e(lens.summary)}</p><p>${e(lens.examples)}</p>
       ${fields([['Topics',e(lens.keywords.join(' · '))],['Related skills',chosen(sheet.skills).map(r=>item(P,'/skills/'+sheet.skills.indexOf(r),r.family)).join(' · ')],['Portfolio',chosen(sheet.portfolio).map(r=>item(P,'/portfolio/'+sheet.portfolio.indexOf(r),r.name)).join(' · ')]])}</details>`)+
      (blocks||'<p>No positions carry that role label in this version. Open All positions for the full record.</p>')+
@@ -368,7 +374,7 @@ const originsReader=(()=>{
     const q=options.get('q')||'';
     return `<div class="or-browser"><div class="or-controls">
       <label><span>${e(config.label||'Search')}</span><input id="or-query" autocomplete="off" type="search" placeholder="${e(config.hint)}" value="${e(q)}"></label>
-      ${listing.facets.map(([k,label,choices])=>`<label><span>${e(label)}</span><select data-or-filter="${e(k)}"><option value="">All</option>${choices.map(value=>{
+      ${listing.facets.map(([k,label,choices])=>`<label><span>${e(label)}</span><select data-or-filter="${e(k)}"><option value="">${e(config.allLabels?.[k]||'All')}</option>${choices.map(value=>{
         const [v,text]=Array.isArray(value)?value:[value,value];
         return `<option value="${e(v)}"${options.get(k)===v?' selected':''}>${e(text)}</option>`
       }).join('')}</select></label>`).join('')}
@@ -439,7 +445,7 @@ const originsReader=(()=>{
 
     return start('Source links · Portfolio and ecosystem','Project records',
       'Each record connects an app or service to its development history, source and available recordings. The filters also include related editions and source collections.',href('#index','Open the full directory ↗','or-outline'))+
-      `<div class="or-inline">${href(O+'/nodes','Activity for all nodes →')}${href(jumpProfile('builds'),'Search public projects →')}${doc(G,'All '+figure('projects')+' portfolio projects')}${doc(J,figure('history')+' historical entries')}${doc('hapa-ecosystem-inventory.json','Earlier inventory')}</div>`+
+      `<div class="or-inline">${href(O+'/nodes','Activity for all nodes →')}${href(jumpProfile('builds'),'Search public projects →')}${doc(G,number(data[recordKey].ecosystem.publicProjects)+' public projects')}${doc(J,figure('history')+' historical entries')}${doc('hapa-ecosystem-inventory.json','Earlier inventory')}</div>`+
       grid(options,{label:'Search projects',hint:'Name, repository or design question',items:all,unit:'project records',
         facets:[['group','Evidence',[['connected','Linked to the résumé'],['build','Has a build story'],['film','Has an action demo'],['map','Map sources only'],['other','Related inventory or roles']]],
           ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])]],
@@ -455,9 +461,10 @@ const originsReader=(()=>{
       const label=labelOfSkill(x);
       const apps=appSkills.map((a,i)=>[a,i]).filter(([a])=>a.minedSkills.some(v=>labelOfSkill({label:v})===label));
       return `<div class="or-crumb">${href(O+'/skills','← Skill Codex')}${item(C,'/skills/'+n,'Original record ↗')}</div>
-        <div class="or-build"><div>${tag(x.family+' · '+x.action)}<h1 tabindex="-1">${e(x.label)}</h1><p>${e(x.description)}</p>
+        <div class="or-build"><div>${tag(x.family+' · '+x.action)}<h1 tabindex="-1">${e(x.label)}</h1>
          ${fields([['Personal turns',number(x.personal)],['Conversations',number(x.personalThreads)],['First dated request',date(x.firstPersonal)],['Last dated request',date(x.lastPersonal)],['Archive turns',number(x.turns)],['Archive examples',number(x.examples)]])}
-         <h2>How this pattern was identified</h2><p>${e(x.evidenceStory)}</p><p class="or-bound">${e(x.evidenceClass)}</p>
+         ${data[F].practice.examples.filter(c=>c.pattern===x.label).map(c=>begin(jumpProfile('practice-'+c.date),c.title,c.book.short,'Decision · '+c.date)).join('')}
+         <details class="or-note"><summary>Archive context</summary><p>${e(x.evidenceStory)}</p><p>${e(x.evidenceClass)}</p></details>
          <div class="or-inline">${href(topicURL(label),'See all related records →')}${href(O+'/skills?topic='+encodeURIComponent(label),'Related actions →')}</div></div>
          <aside class="or-mini">${tag('Related project topics')}<p>The application index uses the topic “${e(label)}”. A topic link can cover several actions. It cannot establish that this particular action produced a result.</p>
           ${apps.length?apps.map(([r,i])=>{
@@ -468,26 +475,26 @@ const originsReader=(()=>{
     const topic=options.get('topic');
     const topics=distinct(codex.map(labelOfSkill));
     if(topic&&!topics.includes(topic)){options.delete('topic');options.set('q',topic)}
-    return start('Skill Codex · '+data[C].updated,'How the work repeats',
-      'The résumé groups related requests and responses into skill patterns. Open one to see when it appeared, how often it recurred and which projects share its topic. Counts describe the underlying records. They do not measure proficiency.',doc(C,'Complete Codex ↗'))+
-      `<details class="or-note"><summary>Character sheet · ${sheet.skills.length} skill families and their original ranks</summary>
+    const totals=data[recordKey].skills;
+    return start('Skill index · '+data[recordKey].asOf,'What Calder practiced',
+      number(totals.personal)+' patterns appear in his own exchanges. '+number(totals.crossConversation)+' span more than one conversation. Open a pattern for dates and project links.',href(jumpProfile('practice'),'See decisions and reading →','or-outline'))+
+      `<details class="or-note"><summary>Earlier Character Sheet rankings</summary>
        <p>${e(sheet.profile.truthBoundary.derived)}</p><div class="or-family">${sheet.skills.map((s,i)=>begin(path(P,'/skills/'+i),s.family,s.desc,s.rank+' · '+s.top)).join('')}</div>${doc(Q,'Read the claim rules')}</details>
        <div class="or-inline">${href(O+'/proof','Explore the Proof Map →')}${doc(T,'Project associations')}${doc(Y,'How the work was measured')}${doc('sharpening-loop.json','How skills are refined')}</div>`+
-       grid(options,{items:codex,hint:'Search all skill records',unit:'skill patterns',
-        facets:[['topic','Topic',topics],['action','Action',distinct(codex.map(x=>x.action))],['family','Family',distinct(codex.map(x=>x.family))]],
-        match:(s,v)=>(!v.family||s.family===v.family)&&(!v.action||s.action===v.action)&&(!v.topic||labelOfSkill(s)===v.topic),
-        render:(x,i)=>begin(O+'/skills/'+(i+1),x.label,number(x.personal)+' personal turns  ·  '+number(x.personalThreads)+' conversations · '+number(x.turns)+' archive turns',x.family+' · '+date(x.lastPersonal))})
+       grid(options,{items:codex,hint:'Search skills and topics',unit:'skill patterns',allLabels:{scope:'Calder’s turns'},
+        facets:[['scope','Coverage',[['multi','Multiple conversations'],['archive','Full archive · '+number(totals.archive)]]],['topic','Topic',topics],['action','Action',distinct(codex.map(x=>x.action))],['family','Family',distinct(codex.map(x=>x.family))]],
+        match:(s,v)=>(v.scope==='archive'||(v.scope==='multi'?s.personalThreads>1:s.personal>0))&&(!v.family||s.family===v.family)&&(!v.action||s.action===v.action)&&(!v.topic||labelOfSkill(s)===v.topic),
+        render:(x,i)=>begin(O+'/skills/'+(i+1),x.label,number(x.personal)+' personal turns  ·  '+number(x.personalThreads)+' conversations',x.family+' · '+(x.lastPersonal?date(x.lastPersonal):'Archive only'))})
   }
   function learning(options){
     const k=data[K],s=data[M],skills=distinct(catalog.flatMap(x=>(x.skills||[]).map(v=>v.label)));
     if(options.get('skill')&&!skills.includes(options.get('skill'))){
       options.set('q',options.get('skill'));options.delete('skill')
     }
-    return start('Learning library · '+date(recordDate(s)),'What Calder collected',
-      'Explore the books, videos and audio in the August catalog. The current activity counts cover watched, read or listened-to titles. A connection to a skill means the two share a topic in the index. The record alone cannot say which material shaped a decision.',doc(K,'Knowledge dashboard ↗'))+
-      `<p class="or-bound">${e(s.completionBoundary)}</p>
-       <div class="or-inline">${href(jumpProfile('contribution/learning'),'See recorded activity and transcript words →')}</div>
-       <details class="or-note"><summary>How the library was measured · ${number(k.totals.items)} distinct titles in the activity history</summary>
+    return start('Learning library · '+date(recordDate(s)),'Reading and media',
+      'Search the August catalog, which includes saved titles. The activity history measures reading, listening and viewing separately.',href(jumpProfile('reading-paths'),'Books and decisions →','or-outline'))+
+      `<div class="or-inline">${href(jumpProfile('contribution/learning'),'Activity by source and date')}${doc(K,'Learning data')}</div>
+       <details class="or-note"><summary>How the library was measured · ${number(k.totals.uniqueItems)} distinct titles in the activity history</summary>
         <p>${e(k.wordCountMethod)}</p>
         ${fields(k.catalogEdition.media.map(m=>[m.label,number(m.items)+' August catalog entries · '+number(m.words)+' modeled words<br>'+e(m.note||'')]))}
         ${item(K,'/totals','Measured and modeled totals')} ${doc(M,'Complete catalog')}</details>
@@ -639,7 +646,9 @@ const originsReader=(()=>{
   function agents(){
     const intro=start('Human and agent access','Read the whole ecosystem','The map, seven principles and Living Résumé share one entry point. Take the entire edition, a single project or one record. The files work offline and each reference points back to its source.');
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
-    return intro+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>What went into Hapa, and what came out?</h2><p>Read <code>contributions.json</code> in this edition first. It separates personal turns, supplied words, visible replies and learning activity. Use the dated requests to find the matching repository IDs. Each node has its own record in <code>map.sky.origins.contributions.byStar</code>.</p><div class="or-inline">${doc(recordKey,'Read the founding record')}${doc('docs/COUNTS.md','How counts are derived')}${href(O+'/nodes','Inspect all nodes →')}</div></section><div class="or-pair">
+    return intro+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
+      <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
+      <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Revisions')}</div></section>
       <section>${tag('One JSON file')}<h2>Complete context</h2>
       <p>Get the private map with ${number(field.nodes.length)} nodes, roles, project records, connections, flowcharts and I/O contracts. The file also includes the principles and the complete résumé reading edition. Media stays linked.</p>
       <button data-or-save="full" class="or-fill">Save complete context ↓</button>

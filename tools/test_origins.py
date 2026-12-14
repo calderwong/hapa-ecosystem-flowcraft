@@ -113,6 +113,30 @@ class Story(unittest.TestCase):
         with patch.dict(other,githubId='123'),self.assertRaises(ValueError):
             o.binding(self.sky,self.packet)
 
+    def test_decisions_reading_and_personal_counts(self):
+        data=self.packet['records']
+        values=data['profile.json']['practice']['examples']
+        directions=data['contributions.json']['decisionTrail']
+        self.assertEqual({(x['date'],x['repoId']) for x in values},
+                         {(x['date'],x['repoId']) for x in directions})
+        covered=set()
+        for sid,refs in self.index['byStar'].items():
+            for ref in refs:
+                if ref['document']=='profile.json' and ref['pointer'].startswith('/practice/examples/'):
+                    x=o.select(self.packet,'profile.json',ref['pointer'])
+                    self.assertEqual(x['repoId'],int(self.index['contributions']['byStar'][sid]['repository']))
+                    self.assertNotIn(ref['pointer'],covered)
+                    covered.add(ref['pointer'])
+        self.assertEqual(covered,{'/practice/examples/'+str(i) for i in range(len(values))})
+        snap=data[o.PAPER]['profile']['snapshot']
+        for key in ['minedSkills','aiTurns','nodes','publicReposMapped','wikiCards']:
+            with patch.dict(snap,{key:snap[key]-1}),self.assertRaisesRegex(ValueError,'stale character sheet'):
+                o.check_profile(self.packet)
+        with patch.dict(values[0]['book'],id='reading:missing'),self.assertRaises(ValueError):
+            o.binding(self.sky,self.packet)
+        with patch.dict(values[0],pattern='missing subject'),self.assertRaises(ValueError):
+            o.binding(self.sky,self.packet)
+
     def test_incomplete_changed_and_ambiguous(self):
         data=self.packet['records']
         with patch.dict(data[o.CAT],itemCount=0),self.assertRaisesRegex(ValueError,'inventory mismatch'):

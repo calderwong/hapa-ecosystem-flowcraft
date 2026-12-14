@@ -337,3 +337,5 @@
 .or-universal .or-outline{flex:none}
 .or-doc .or-universal+.or-section{margin-top:10px;border:0}
 @media(max-width:730px){.or-universal input::placeholder{font-size:14px}.or-universal div{flex-wrap:wrap}}
+.or-reading ol{margin-top:0}
+.or-reading li a{overflow-wrap:anywhere}

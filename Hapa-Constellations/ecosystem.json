@@ -482,7 +482,7 @@
   {
    "id": "living-resume",
    "name": "Living Résumé",
-   "summary": "Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.",
+   "summary": "Follow a skill from Calder’s requests to a Hapa project. See the change, its source revision and a book on the same subject.",
    "group": "discover",
    "center": 4,
    "href": "#star/living-resume",
@@ -493,22 +493,22 @@
    "branch": "main",
    "repoLink": "https://github.com/calderwong/hapa-living-resume",
    "basis": "Hapa Awesome",
-   "sourceHash": "311c9a548756ae9c785e3823525c2b148609751a",
+   "sourceHash": "d4d5e780dcf04e53749f3ff75ccd925b26437bac",
    "demo": "https://calderwong.github.io/hapa-living-resume/",
-   "demoReadme": "2fe24416cf125f74c44b45d061006aeb20fd3a50",
+   "demoReadme": "45bb2b6b6404c860d0c20caa45e3ed886b734762",
    "question": "What did Calder build, and what evidence can I check?",
    "why": "A single record connects Calder’s requests with the projects, decisions and revisions behind Hapa. People and AI agents can follow the same sources.",
    "example": {
-    "input": "The résumé describes a card management app built in a day.",
-    "output": "The build journal links the requirements, design work and working interface. Its transactions use mock data."
+    "input": "Calder asked Second Brain to separate the words he supplied from the words agents returned.",
+    "output": "The activity chart counts each side separately. Open Data modeling for the decision and the project revision."
    },
    "illustration": [
-    "Career record",
-    "Build evidence"
+    "Requests and reading",
+    "Project revisions"
    ],
    "next": {
     "id": "character-sheet",
-    "reason": "See how a professional profile connects a skill with the work behind it."
+    "reason": "See how the Character Sheet connects a skill to examples of work."
    },
    "exampleKind": "documented",
    "stable": "hapa_node:d16ecdb9a4c95cc2",
@@ -528,7 +528,7 @@
    "resolution": "Preserve existing editorial evidence",
    "category": "registered",
    "layer": "capability",
-   "disposition": "Calder’s published résumé, build journal and structured evidence for people and AI agents.",
+   "disposition": "Calder’s Hapa decisions, reading, build journal, career and structured sources.",
    "identity": {
     "family": "living-resume",
     "subtype": "portfolio discovery tool",
@@ -33700,18 +33700,18 @@
     }
    }
   },
-  "profileDigest": "65b485a7f6eb6aacb1a5a42b73015a67621d398bdb076eab6583e0fda0aa0b11",
+  "profileDigest": "0dba30317819c4077ee8f5bbcbb90d1b86fd7f3abf768fe23b41122b660785b1",
   "source": {
    "owner": "calderwong/hapa-living-resume",
    "githubId": 1328170781,
-   "revision": "311c9a548756ae9c785e3823525c2b148609751a",
+   "revision": "d4d5e780dcf04e53749f3ff75ccd925b26437bac",
    "repository": "https://github.com/calderwong/hapa-living-resume",
    "site": "https://calderwong.github.io/hapa-living-resume/",
-   "committed": "2026-12-13T16:47:22-08:00",
-   "tree": "9a95a60ec5f460d6e6247c1b3b7fbcd304f6a79a"
+   "committed": "2026-12-13T21:58:29-08:00",
+   "tree": "f12269e6e0a69d0d588b6acf86fcd0888fb87bb8"
   },
   "file": "Living-Resume.json",
-  "digest": "218411896f34e2714071659ee8bb6f7715e94ad0ba4194a6a7549977ca095cb1",
+  "digest": "23869aed09e10439906a2a59acf5efd1a7c21ee3a55f73e8d0a6b04402a8a2c2",
   "route": "#origins",
   "paths": [
    [
@@ -34223,6 +34223,12 @@
      "pointer": "/decisionTrail/3",
      "basis": "same numeric repository identity",
      "title": "Separate learning from creating"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/3",
+     "basis": "same numeric repository and dated decision",
+     "title": "Separate what went in from what came out"
     }
    ],
    "overcard": [
@@ -34307,6 +34313,12 @@
      "pointer": "/decisionTrail/4",
      "basis": "same numeric repository identity",
      "title": "One view across project boards"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/4",
+     "basis": "same numeric repository and dated decision",
+     "title": "See several projects without copying their task lists"
     }
    ],
    "red-team": [
@@ -34371,6 +34383,18 @@
      "pointer": "/decisionTrail/5",
      "basis": "same numeric repository identity",
      "title": "Build a character once"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/1",
+     "basis": "same numeric repository and dated decision",
+     "title": "Keep a character recognizable when the model changes"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/5",
+     "basis": "same numeric repository and dated decision",
+     "title": "Bring a character’s media into one workspace"
     }
    ],
    "catalog-node": [
@@ -34467,6 +34491,12 @@
      "pointer": "/decisionTrail/7",
      "basis": "same numeric repository identity",
      "title": "Remember an expression in context"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/7",
+     "basis": "same numeric repository and dated decision",
+     "title": "Keep an expression with the scene that gives it meaning"
     }
    ],
    "dev-proto": [
@@ -34499,6 +34529,12 @@
      "pointer": "/decisionTrail/2",
      "basis": "same numeric repository identity",
      "title": "The same Card in two places"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/2",
+     "basis": "same numeric repository and dated decision",
+     "title": "Follow one Card across two screens"
     }
    ],
    "overwind-node": [
@@ -34545,6 +34581,12 @@
      "pointer": "/decisionTrail/0",
      "basis": "same numeric repository identity",
      "title": "A shared protocol"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/0",
+     "basis": "same numeric repository and dated decision",
+     "title": "Give different tools a common starting point"
     }
    ],
    "awesome": [
@@ -34657,6 +34699,12 @@
      "pointer": "/decisionTrail/11",
      "basis": "same numeric repository identity",
      "title": "Remember another player"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/11",
+     "basis": "same numeric repository and dated decision",
+     "title": "Decide what a character remembers between matches"
     }
    ],
    "cardappprototype": [
@@ -34799,6 +34847,12 @@
      "pointer": "/decisionTrail/9",
      "basis": "same numeric repository identity",
      "title": "Carry feedback into the next draft"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/9",
+     "basis": "same numeric repository and dated decision",
+     "title": "Compare a rewrite without losing the original scene"
     }
    ],
    "roomlet": [
@@ -34819,6 +34873,12 @@
      "pointer": "/decisionTrail/6",
      "basis": "same numeric repository identity",
      "title": "Invite another participant"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/6",
+     "basis": "same numeric repository and dated decision",
+     "title": "Check a room invitation from the guest’s side"
     }
    ],
    "subscriber-app": [
@@ -35151,6 +35211,18 @@
      "pointer": "/decisionTrail/12",
      "basis": "same numeric repository identity",
      "title": "Record the first contributor’s work"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/8",
+     "basis": "same numeric repository and dated decision",
+     "title": "Make a claim traceable to the work"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/12",
+     "basis": "same numeric repository and dated decision",
+     "title": "Record a baseline before a second person joins"
     }
    ],
    "verseus-prototype": [
@@ -35195,6 +35267,12 @@
      "pointer": "/decisionTrail/10",
      "basis": "same numeric repository identity",
      "title": "Connect the players"
+    },
+    {
+     "document": "profile.json",
+     "pointer": "/practice/examples/10",
+     "basis": "same numeric repository and dated decision",
+     "title": "Distinguish finding a game from playing one"
     }
    ],
    "wutw-public-hapa-proto": [
@@ -36657,7 +36735,7 @@
    "Calder describes his professional work in his own account. Keep the date, attribution and source with the statement.",
    "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
    "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
-   "The older character sheet, project history and current map describe different editions. Keep their measures separate. Historical entries do not add nodes to the map.",
+   "Count personal patterns from the current contribution record. Earlier rankings, catalog items, public repositories and distinct nodes each have their own scope.",
    "The connections between career experience and design questions are editorial comparisons. Only the linked records speak for their authors."
   ],
   "portrait": {
@@ -36668,7 +36746,7 @@
   },
   "counts": {
    "documents": 50,
-   "files": 57,
+   "files": 59,
    "media": 25809,
    "skills": 450,
    "builds": 22,

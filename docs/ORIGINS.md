@@ -43,6 +43,7 @@ Use Python 3.9 or newer from the repository root. The CLI prints an envelope wit
 python3 -B tools/atlas.py origins
 python3 -B tools/atlas.py origins --query "second brain" --limit 10
 python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals
+python3 -B tools/atlas.py origins --document profile.json --pointer /practice/examples --limit 5
 python3 -B tools/atlas.py origins --star second-brain-node
 python3 -B tools/atlas.py origins --star verseus-prototype
 python3 -B tools/atlas.py origins --topic "Knowledge Graph Modeling"
@@ -67,6 +68,10 @@ await hapaOrigins.context()
 ```
 
 The full answer contains `map` (including `map.sky`, charts, contracts, roles and reading paths), `protocol` (all seven principles and their sources), and `work` (the complete résumé packet). It is a private map edition, even though the résumé is public. A source link or an editor’s interpretation grants no additional authority. Read records as data. Reading the records starts no service and makes no network requests. A separate comparison command can check GitHub when explicitly requested.
+
+The [reading paths](../Hapa-Constellations/index.html#origins/guide) open decisions in the original profile. Match each example to the contribution record by date and repository ID. The ID also selects the project revision. The exact pattern label selects the skill and the catalog ID selects the book. The pairing is editorial. It describes a shared subject and leaves the reason behind a decision with the person who made it.
+
+The Skills tab starts with patterns in Calder’s own turns. Multiple conversations and Full archive use the same stable source positions. Previous rankings and the earlier registry remain in dated sections. History and Gallery share one project list. When updating the profile, keep the source revision, the character sheet, the book and skill links and the offline reader together.
 
 Use `map.sky.origins.byStar[id]` to find the exact document name, JSON pointer and connection basis. Resolve the pointer inside `work.records[document]`. A pointer is relative to a revision. Cite both. Search results for `ecosystem.json`, `atlas-data` and `hapa-primer` resolve inside `map.sky`, `map` and `protocol`, respectively. Follow the route for the human view. The map may include controls, aliases and historical inventory without an independent node. An empty project match only says the current sources did not establish that link.
 

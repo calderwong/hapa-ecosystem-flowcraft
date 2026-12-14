@@ -6,33 +6,33 @@
     "caption": "Calder’s illustrated operator sheet from the Living Résumé. The three views depict one person."
   },
   "presentation": {
-    "html": "65b485a7f6eb6aacb1a5a42b73015a67621d398bdb076eab6583e0fda0aa0b11",
+    "html": "0dba30317819c4077ee8f5bbcbb90d1b86fd7f3abf768fe23b41122b660785b1",
     "previews": "7b26d33094219360f7ac9aede1115639fcb24219b4b264ea6705f66ae9bfb316"
   },
   "star": {
-    "summary": "Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.",
+    "summary": "Follow a skill from Calder’s requests to a Hapa project. See the change, its source revision and a book on the same subject.",
     "question": "What did Calder build, and what evidence can I check?",
     "why": "A single record connects Calder’s requests with the projects, decisions and revisions behind Hapa. People and AI agents can follow the same sources.",
     "example": {
-      "input": "The résumé describes a card management app built in a day.",
-      "output": "The build journal links the requirements, design work and working interface. Its transactions use mock data."
+      "input": "Calder asked Second Brain to separate the words he supplied from the words agents returned.",
+      "output": "The activity chart counts each side separately. Open Data modeling for the decision and the project revision."
     },
     "illustration": [
-      "Career record",
-      "Build evidence"
+      "Requests and reading",
+      "Project revisions"
     ],
     "next": {
       "id": "character-sheet",
-      "reason": "See how a professional profile connects a skill with the work behind it."
+      "reason": "See how the Character Sheet connects a skill to examples of work."
     },
-    "disposition": "Calder’s published résumé, build journal and structured evidence for people and AI agents.",
+    "disposition": "Calder’s Hapa decisions, reading, build journal, career and structured sources.",
     "exampleKind": "documented"
   },
   "boundaries": [
     "Calder describes his professional work in his own account. Keep the date, attribution and source with the statement.",
     "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
     "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
-    "The older character sheet, project history and current map describe different editions. Keep their measures separate. Historical entries do not add nodes to the map.",
+    "Count personal patterns from the current contribution record. Earlier rankings, catalog items, public repositories and distinct nodes each have their own scope.",
     "The connections between career experience and design questions are editorial comparisons. Only the linked records speak for their authors."
   ],
   "profiles": {
