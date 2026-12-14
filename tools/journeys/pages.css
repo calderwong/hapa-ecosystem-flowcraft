@@ -1,0 +1,48 @@
+/* Shared by GitHub Pages and the offline file. Keep the source one tap away. */
+#atlas-github {
+  flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;
+  color:#d5dded;border:1px solid #37445b;border-radius:50%;
+  transition:color .18s,border-color .18s,background .18s
+}
+#atlas-github:hover,#atlas-github:focus-visible {
+  color:#ffe2a3;background:#e8c98f12;border-color:var(--gold)
+}
+#atlas-github:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.atlas-reference{color:var(--muted);display:block;overflow-wrap:anywhere;margin:9px 0;font-size:13px}
+.atlas-load{display:grid;justify-items:center;align-content:center;min-height:60svh;
+  padding:1.5rem;color:var(--gold);gap:20px;text-align:center}
+.atlas-load svg{width:72px;height:72px;animation:atlas-open 4s ease-in-out infinite}
+.atlas-load strong{font:normal clamp(24px,3vw,36px) var(--display)}
+.atlas-load span{color:var(--muted);font-size:14px}
+@keyframes atlas-open{0%,100%{opacity:.65;transform:scale(.92)}50%{opacity:1;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.atlas-load svg{animation:none}}
+@media(min-width:871px) and (max-width:1370px){
+  #j-cues span{display:none}
+  #j-cues{min-width:32px;justify-content:center}
+  .j-head-tools{gap:8px}
+}
+@media(min-width:871px) and (max-width:960px){
+  header{padding-inline:1.5%;gap:7px}
+  header nav{gap:8px}
+  header .brand b{font-size:16px}
+  header .brand #logo{width:30px}
+  header .edit{padding-inline:7px}
+  .j-head-tools{gap:5px}
+}
+@media(max-width:620px){
+  header>.brand span:last-child{display:none}
+  .j-head-tools{gap:6px}
+}
+@media(max-width:380px){
+  header{padding-inline:2%}
+  .j-head-tools{gap:3px}
+  header .brand{gap:5px}
+  header .brand #logo{width:30px}
+  .j-head-tools .edit{padding:9px 6px}
+  #j-volume{width:30px}
+  #j-cues{min-width:32px}
+}
+@media(max-width:350px){
+  header nav{grid-template-columns:.92fr .89fr .8fr 1.39fr}
+  .j-head-tools .edit{font-size:12px}
+}

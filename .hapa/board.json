@@ -6,7 +6,7 @@
   "recordOwner": "hapa-overwatch-kanban",
   "repository": "calderwong/hapa-ecosystem-flowcraft",
   "repositoryId": "1477367327",
-  "visibility": "private",
+  "visibility": "public",
   "boardRepository": "calderwong/hapa-tech-inbox",
   "boardRepositoryId": "1477215226",
   "boardBranch": "main",

@@ -1,7 +1,8 @@
 {
   "id": "hapa-ecosystem-flowcraft",
   "name": "Hapa Ecosystem Flowcraft Atlas",
-  "intention": "Explain Hapa tools and their relationships through an offline star map, looping Tarot examples and editable ownership charts.",
+  "intention": "Explain Hapa tools and their relationships through a star map, looping Tarot examples and editable ownership charts, on GitHub Pages and offline.",
+  "demo": "https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky",
   "source": "https://github.com/calderwong/hapa-ecosystem-flowcraft",
   "documentation": {
     "entry": "README.md",

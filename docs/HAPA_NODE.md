@@ -1,6 +1,6 @@
 # Hapa Constellations · protocol review
 
-**Scope** — the offline app inside [Hapa Ecosystem Flowcraft Atlas](../README.md), repository ID `1477367327`, node `hapa-ecosystem-flowcraft`. Reviewed 13 December 2026 UTC, against the [playable source checkpoint](https://github.com/calderwong/hapa-ecosystem-flowcraft/tree/ea17f10e46369214f41d49d2d1389a617a721b0e) and the contributor tools in this checkout. [Agents](../AGENTS.md) · [Board](BOARD.md)
+**Scope** — the interactive app inside [Hapa Ecosystem Flowcraft Atlas](../README.md), repository ID `1477367327`, node `hapa-ecosystem-flowcraft`. Reviewed 13 December 2026 UTC, against the [playable source checkpoint](https://github.com/calderwong/hapa-ecosystem-flowcraft/tree/ea17f10e46369214f41d49d2d1389a617a721b0e) and the contributor tools in this checkout. [Agents](../AGENTS.md) · [Board](BOARD.md)
 
 **Conclusion.** The offline edition is useful for learning and can be maintained from Git. It targets the draft standard. Full node conformance remains **unassessed**. Treat the seven Chakras as a teaching model. The seven protocol requirements below concern operation and evidence.
 
@@ -37,7 +37,7 @@ For any adoption claim, use the [conformance guide](standards/base-hapa-node/0.1
 | Job | Browser | Programmatic path | Authority and check |
 | --- | --- | --- | --- |
 | Find a tool or concept | `#sky`, `#star/ID`, `#index/roles` | `tools/atlas.py show ID` reads the snapshot | Local read. Check the canonical ID and role before interpreting it. |
-| Read the work behind Hapa | `#origins`, `#origins/nodes`, `#origins/proof` and `#origins/agents` | `window.hapaOrigins` and `tools/atlas.py origins` | Dated public source records and a private combined edition. Check document, pointer, revision and claim scope. |
+| Read the work behind Hapa | `#origins`, `#origins/nodes`, `#origins/proof` and `#origins/agents` | `window.hapaOrigins` and `tools/atlas.py origins` | Dated public source records and a public reading edition. Check document, pointer, revision and claim scope. |
 | Check public and local revisions | Source dates and history links on the agent page | `tools/atlas.py compare-origin` | Local by default. `--github` reads the public main commit. `--pages` compares deployed text against its verified checkout. No uploads or branch changes. |
 | Refresh the reading edition | Review the generated preview | `tools/atlas.py refresh-origin` | Compares a clean published checkout and the source index. Apply requires a matching reviewed digest. |
 | Follow a journey | `#cluster/7`, `#intro`, `#loop` | `window.hapaJourney` in the local page | Presentation only. Check return to sky and muted replay. |
@@ -51,7 +51,15 @@ For any adoption claim, use the [conformance guide](standards/base-hapa-node/0.1
 - `check` validates paired data, identities, routes, chapter pins, counters, selected owners, poster and video hashes, score, demo list, directory and the agreement between the embedded résumé and its companion file. Its base covers the entry page, visitor guide, directory and demo queue. It is not a checksum of every file in the repository. The initial playable checkpoint contained 138 files. This edition adds `Living-Resume.json` for direct access to the same source records. Count capabilities from the map, independently of the number of files.
 - `.atlas-work` is disposable local scratch. A preview has one 76 MiB cap. The source in Git, original media, owner proofs and any board events have separate custody. Keep raw recordings on owner storage. Never place original evidence only in a preview.
 - Start from a clean named branch. `apply` stages files before moving them individually and writes the entry last. It is **not a multi-file transaction**. On interruption, stop the writer, compare `git status` and the preview file list, keep any unrelated changes and recover only those paths from the last good commit or the complete reviewed preview. Verify hashes and rerun `check` before opening or shipping. For an already committed bad change use a scoped revert, preserving both decisions.
-- A missing private repository or local evidence link limits drill-down. It should not break playback. Some older source links belong to the original installation. Test offline before depending on them. A GitHub mirror is not Pages hosting.
+- A missing private repository or local evidence link limits drill-down. It should not break playback. Some older source links belong to the original installation. Test offline before depending on them. In the public app an owner-only reference displays the source label in place of a device link.
+
+## GitHub Pages
+
+The [live map](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) and the offline app share one entry file. GitHub Pages serves `main` at `/` with `.nojekyll`. The root [index](../index.html) forwards the query and route to the app without adding a second browser history entry. The [header](../tools/journeys/sonic.js) includes the GitHub mark from [Primer Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg) with its MIT notice.
+
+Before merging, run `python3 -B tools/test_pages.py` and `python3 -B tools/atlas.py check`. Keep generated HTML, the readable map and the demo list in sync. [Portable references](../tools/portable.py) preserve labels and board IDs, link matched published files and leave owner-only references as text. A contributor should never need an operator’s machine to open the map. The [board mirror](BOARD.md) retains its own audience and update process.
+
+After deploying, compare the Pages build commit with the intended `main` revision. Check the public README, the top-right GitHub link, a phone-sized Chakra journey, a looping clip, the project directory and the Flowcraft editor from a signed-out session. A successful Git push alone cannot establish that a visitor can use the site.
 
 ## History from 0 to 1
 

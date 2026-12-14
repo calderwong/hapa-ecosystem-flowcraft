@@ -25,6 +25,7 @@ import time
 import identity
 import journeys
 import origins
+import portable
 from map_view import BASE, Demos, check, label, media
 from projection import serialize
 
@@ -218,6 +219,11 @@ def read_edition(root,updating=False):
     guide = reads(place/"README.md",MB)
     directory = reads(place/"Directory.md",2*MB)
     queue = reads(root/Demos,4*MB)
+    if 'id="atlas-github"' in raw:
+        portable.guard(raw)
+        portable.guard(queue.decode())
+        portable.guard(directory.decode())
+        portable.guard(guide.decode())
     check(collections.Counter(re.findall(rb'id="film-([^"]+)"',queue)) ==
           collections.Counter(x.encode() for x in by), "demo list does not match map records")
     replace_metrics(raw,metrics(d),metrics(d))
@@ -702,7 +708,7 @@ def main():
     which.add_argument('--topic',help='exact evidence topic from the origins index')
     which.add_argument('--star',help='stable atlas ID')
     which.add_argument('--document',help='exact document key from the index')
-    which.add_argument('--full',action='store_true',help='return the entire private context')
+    which.add_argument('--full',action='store_true',help='return the full map, protocol and Living Résumé')
     query.add_argument('--pointer',default='',help='JSON pointer within a document')
     query.add_argument('--offset',type=int,default=0)
     query.add_argument('--limit',type=int)

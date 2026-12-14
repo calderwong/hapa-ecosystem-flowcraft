@@ -11,6 +11,7 @@ import json
 import os
 import re
 import origins
+import portable
 from pathlib import Path
 
 ART = Path(__file__).with_name('journeys')
@@ -121,6 +122,7 @@ def render(html, sources=None):
             _,sources = origins.packet_at(origins.ROOT/'Hapa-Constellations'/origins.FILE)
         css += '\n'+origins.css()+'\n'+(ART/'origins.css').read_text()
         css += '\n'+(ART/'founding.css').read_text()
+        css += '\n'+(ART/'pages.css').read_text()
         js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source())
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
@@ -142,7 +144,10 @@ def render(html, sources=None):
     html = primer_shell(html, book)
     html = splice(html, CSS_TAG, '</style>', CSS_TAG+'\n'+css)
     html = splice(html, JS_TAG, JS_END, JS_TAG+'\n'+js+'\n')
-    return origins.inject(html,sources,once,splice) if sources is not None else html
+    if sources is None:
+        return html
+    page = origins.inject(html, sources, once, splice)
+    return portable.page(page, (ART/'loading.html').read_text().strip())
 
 
 def reading_edition(book):
@@ -190,6 +195,7 @@ def reading_edition(book):
 
 
 def guide(doc):
+    doc = portable.guide(doc)
     start = '## Seven Chakra journeys'
     end = '## A first visit'
     instructions = (ART/'visit.md').read_text().strip()+'\n\n'+reading_edition(primer())+'\n\n'
@@ -254,6 +260,7 @@ def stage(previous, root):
         return origins.parse(h.split(origins.KEY)[1].split('</script>')[0])
     expected = metadata(before)
     origins.attach(expected['sky'],packet,body)
+    portable.sky(expected['sky'])
     check(metadata(after)==expected, 'unrelated embedded records changed')
     sky = expected['sky']
     target = staged/BASE/origins.FILE
@@ -265,8 +272,11 @@ def stage(previous, root):
     save(staged/entry,after)
     doc = BASE+'/README.md'
     save(staged/doc,guide((back/doc).read_text()))
+    portable_demos = portable.demo_list((back/Demos).read_text())
+    save(staged/Demos,portable_demos)
+    check((staged/Demos).read_text()==portable_demos, 'demo references changed')
     for key, expected in parent.items():
-        if key not in (doc,entry,'board.json',quests,archive,BASE+'/ecosystem.json',BASE+'/Directory.md',BASE+'/'+origins.FILE):
+        if key not in (doc,entry,Demos,'board.json',quests,archive,BASE+'/ecosystem.json',BASE+'/Directory.md',BASE+'/'+origins.FILE):
             check(sha(staged/key)==expected, 'unexpected staged asset '+key)
     edition = atlas.read_edition(staged)
     result = dict(packet=origins.sha(body),sourceCommit=packet['source']['revision'],atlas=edition['pin'],

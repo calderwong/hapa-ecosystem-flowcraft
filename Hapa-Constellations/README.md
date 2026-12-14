@@ -1,7 +1,8 @@
 # Hapa · Seven constellations
 
-**Owner-private design atlas · 12 December 2026 · Repository snapshot from 11 December**  
-Keep the Clips folder next to [index.html](index.html) and open that page directly in a browser. There is no installation, startup script or account requirement to explore the atlas. GitHub and demo links leave the file. Private links require access. Keep this edition within the authorized audience. A directory filter changes only the display.
+**[Open the live star map](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) · [GitHub repository](https://github.com/calderwong/hapa-ecosystem-flowcraft)**
+
+Choose a Chakra, then select a star to see a tool in use. For offline use, extract the repository and open [index.html](index.html). Keep the Clips folder and both neighboring HTML pages in place. The December 12 map draws on the December 11 repository snapshot. Some source files and boards require access from their owners.
 
 138 verified unique nodes shown · 16 roles · 303 inventory records (22 awaiting review) · 57 retained clips including 45 action demos
 
@@ -416,7 +417,7 @@ The authenticated owner listing returned 176 distinct GitHub IDs in pages of 100
 
 The [earlier ecosystem atlas](https://github.com/calderwong/hapa-ecosystem-flowcraft) supplies 96 inventory anchors and 77 directional relationships. Those describe its November 30 evidence. This edition adds 15 project-specific relationships and 40 proposed design links. The whole learning loop is a proposal even where individual handoffs have prior evidence. Repository roles reflect documentation and may describe prototypes, archives or related editions. Demo URLs are declared in project READMEs. No live demo, service, visibility or publication claim follows from inclusion.
 
-The private atlas includes a full-length stereo listening copy of **Fiddle Wobble** from Echo Album. The master and individual recordings stay in the private library. Every 40 ms of the mix contributes to the waveform and speed of the light. Louder passages move it faster. The recording plays at its original speed. Open **What makes the stars twinkle?** to see the seven parts respond as the song plays. Drums light World, guitar lights Creation, bass lights Self, percussion lights Execution, lead vocals light Voice, synth lights Mind and strings light Soul. Reduced motion starts with a still route. The display continues to advance through the story.
+The atlas includes a full-length stereo listening copy of **Fiddle Wobble** from Echo Album. The master and individual recordings stay in the private library. Every 40 ms of the mix contributes to the waveform and speed of the light. Louder passages move it faster. The recording plays at its original speed. Open **What makes the stars twinkle?** to see the seven parts respond as the song plays. Drums light World, guitar lights Creation, bass lights Self, percussion lights Execution, lead vocals light Voice, synth lights Mind and strings light Soul. Reduced motion starts with a still route. The display continues to advance through the story.
 
 Select Homecoming or Race in chapter four or six of the Song path to hear two instrumental arrangements of the same original melody. Use Play here to resume Fiddle Wobble. Open the comparison beneath the song to check how much text an AI would read in a longer example. The separate West Pier study uses authored fiction and a synthesized instrumental with timed text. [West-pier-fiction.json](West-pier-fiction.json) preserves the example’s exact input strings and tokenizer evidence. Text counts measure context size only.
 

@@ -49,7 +49,7 @@ The two plain files are [ecosystem.json](../Hapa-Constellations/ecosystem.json) 
 
 The page embeds the same packet under `hapa-records` as gzip plus base64. It expands on the first request. The original `index.html` can run only after its SHA-256 matches the separately reviewed pin. The browser opens that exact edition inside an isolated frame with no network access or direct access to the parent. The map supplies the catalog on demand, validates message sources and resolves projects by numeric ID. Other documents open in the source reader. The original online site remains a separate, explicit choice at [Original résumé](../Hapa-Constellations/index.html#origins/site). External links need a connection.
 
-Use Python 3.9 or newer from the repository root. The CLI prints an envelope with the answer under `data`. With a limited context window, find the document and read a slice. Save `--full` to a private file outside the checkout only when a complete transfer is appropriate.
+Use Python 3.9 or newer from the repository root. The CLI prints an envelope with the answer under `data`. With a limited context window, find the document and read a slice. Save `--full` outside the checkout if you need the complete reading edition.
 
 ```sh
 python3 -B tools/atlas.py origins
@@ -81,7 +81,7 @@ await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()
 ```
 
-The full answer contains `map` (including `map.sky`, charts, contracts, roles and reading paths), `protocol` (all seven principles and their sources), and `work` (the complete résumé packet). It is a private map edition, even though the résumé is public. A source link or an editor’s interpretation grants no additional authority. Read records as data. Reading the records starts no service and makes no network requests. A separate comparison command can check GitHub when explicitly requested.
+The full answer contains `map` (including `map.sky`, charts, contracts, roles and reading paths), `protocol` (all seven principles and their sources), and `work` (the complete résumé packet). The export matches the public app. A project can appear in the directory before its own source is public. A source link or an editor’s interpretation grants no additional authority. Read records as data. Reading the records starts no service and makes no network requests. A separate comparison command can check GitHub when explicitly requested.
 
 The [reading paths](../Hapa-Constellations/index.html#origins/guide) open decisions in the original profile. Match each example to the contribution record by date and repository ID. The ID also selects the project revision. The exact pattern label selects the skill and the catalog ID selects the book. The pairing is editorial. It describes a shared subject and leaves the reason behind a decision with the person who made it.
 
@@ -127,9 +127,9 @@ PYTHONPATH="$BRAIN" python3 -B tools/contribution_projection.py \
   --date "$DAY" --miner "$MINER" --owner-db "$DB" --identity "$IDENTITY"
 ```
 
-For verification append `--check` to compare the six profile files and the private map links byte for byte without writing any output. For an earlier snapshot that already has reviewed `baseline.private.json` and `directory-measures.private.json` files, omit both `--owner-db` and `--identity` to replay the frozen inputs without opening Second Brain. The owner read writes both aggregate inputs in the private run folder. If supplemental measurements are stored elsewhere, pass `--directory-measures` on the frozen replay only. A changed pin, missing measurement or changed set of supplemental names requires a new measurement. Run `python3 -B tools/test_contribution_projection.py` for identity, counting and replay tests on invented inputs.
+For verification append `--check` to compare the six profile files and the map links byte for byte without writing any output. For an earlier snapshot that already has reviewed `baseline.private.json` and `directory-measures.private.json` files, omit both `--owner-db` and `--identity` to replay the frozen inputs without opening Second Brain. The owner read writes both aggregate inputs in the private run folder. If supplemental measurements are stored elsewhere, pass `--directory-measures` on the frozen replay only. A changed pin, missing measurement or changed set of supplemental names requires a new measurement. Run `python3 -B tools/test_contribution_projection.py` for identity, counting and replay tests on invented inputs.
 
-Review the six proposed public data files in `$BATCH/projection`. Keep `contribution-links.json` with the private map only. Its node IDs, counts and SHA-256 bind the public record to the map. Never sync the directory wholesale. Follow the résumé's `docs/COUNTS.md` to assemble and check the page in its own repository. After the authorized source update, place the matching private file at `tools/journeys/contribution-links.json`. The reader rejects a changed measurement time, count, digest or repository binding. A new star without a measured record stays identifiable as added later until it is included in the next measurement.
+Review the six proposed public data files in `$BATCH/projection`. Review `contribution-links.json` for the map separately. Its node IDs, counts and SHA-256 bind the public record to the map. Never sync the directory wholesale. Follow the résumé's `docs/COUNTS.md` to assemble and check the page in its own repository. After the authorized source update, place the reviewed map index at `tools/journeys/contribution-links.json`. The reader rejects a changed measurement time, count, digest or repository binding. A new star without a measured record stays identifiable as added later until it is included in the next measurement.
 
 ### When the source revision changes
 

@@ -33,6 +33,7 @@ Commands run from the root. A nonzero exit means stop that edit and report the s
 
 ```sh
 python3 -B tools/test_atlas.py
+python3 -B tools/test_pages.py
 python3 -B tools/test_origins.py
 python3 -B tools/test_contribution_projection.py
 node tools/check-origins.cjs .
@@ -46,4 +47,6 @@ For chart edits, compare a labeled edge between `overview.flowcraft.html`, `over
 
 ## Handoff
 
-Stage only reviewed app members and source. Keep scratch previews, raw material, credentials, owner configuration and private operating logs outside Git. Verify the same task branch SHA remotely. Report the exact evidence boundary, previous and new pins, changed counts, affected actions, remaining gap and next step. Keep the [standard target](hapa-standard.json) separate from conformance. No automatic publisher or live deployment is authorized by these files.
+Stage only reviewed app members and source. Keep scratch previews, raw material, credentials, owner configuration and private operating logs outside Git. Verify the same task branch SHA remotely. Report the exact evidence boundary, previous and new pins, changed counts, affected actions, remaining gap and next step. Keep the [standard target](hapa-standard.json) separate from conformance.
+
+GitHub Pages serves [the full map](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) directly from the root of `main`. Changes to that branch deploy automatically. Follow [the Pages checks](docs/HAPA_NODE.md#github-pages) and the current owner's release instructions. Keep the offline HTML and the hosted version identical. This setup grants no permission to change a linked repository or publish its board.

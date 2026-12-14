@@ -1,35 +1,44 @@
-# Hapa Ecosystem Flowcraft Atlas
+# Hapa Constellations
 
-## Hapa Constellations
+**[Open the live demo](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky)** · [Play the seven journeys](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#intro) · [Browse the directory](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#index) · [Explore the projects](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/projects)
 
-**[Open the app folder](Hapa-Constellations/) · [Visitor guide](Hapa-Constellations/README.md) · [Search the directory](Hapa-Constellations/Directory.md)**
+Hapa is a collection of tools that people and AI agents use to make things together. This interactive map shows what each tool does, what it shares and where the work goes next.
 
-**The work behind Hapa**
+[![Open the interactive Hapa star map. Seven constellations group the apps by what they do.](docs/constellations.jpg)](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky)
 
-Open [Calder Wong’s Living Résumé](Hapa-Constellations/index.html#origins) from the star map or directory. Start with Calder’s exchanges with AI, words sent and returned, learning history, skills and Hapa Cards. [Follow a project](Hapa-Constellations/index.html#origins/resume/builds) from a request to its source or [explore every node](Hapa-Constellations/index.html#origins/nodes). The full character sheet, career history, Proof Map and catalog are available offline. [The human and agent guide](docs/ORIGINS.md) explains the full offline edition and how to refresh it.
+## Start with a question
+
+- **Where does a memory come from?** Open [Soul](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#cluster/7) and follow Second Brain back to the source of a memory.
+- **What does a tool actually do?** Choose a star to open its Tarot Card. Enlarge a looping preview, then follow a connection to a related tool. Gold diamonds explain concepts such as [Hapa Cards](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#cards).
+- **How does Hapa learn?** Follow [the learning loop](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#loop/avatar/0) to music, then open [the diagram](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#flow/13/0) in Flowcraft to inspect each step.
+- **What work led here?** [Calder Wong’s Living Résumé](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins) brings together exchanges with AI, skills, reading, Hapa Cards and project history. Follow [a build](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/resume/builds) to the decisions and evidence behind it, or [look up a node](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/nodes).
+
+The demo runs in your browser without a Hapa account. Choose **Enable sound** for map cues. Music has its own playback controls. **Motion off** keeps the map still. The GitHub icon in the upper right brings you back here.
+
+[Visitor guide](Hapa-Constellations/README.md) · [Text directory](Hapa-Constellations/Directory.md) · [Human and agent guide to the evidence](docs/ORIGINS.md)
 
 **One entry point for agents**
 
-Read the counts with `python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals`. Search with `python3 -B tools/atlas.py origins --query "second brain"` or take the entire map, protocol and published résumé with `python3 -B tools/atlas.py origins --full`. The [map and source index](Hapa-Constellations/ecosystem.json) points into the [complete reading edition](Hapa-Constellations/Living-Resume.json). Keep the combined map export private.
+Read the counts with `python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals`. Search with `python3 -B tools/atlas.py origins --query "second brain"` or take the entire map, protocol and published résumé with `python3 -B tools/atlas.py origins --full`. The [map and source index](Hapa-Constellations/ecosystem.json) points into the [complete reading edition](Hapa-Constellations/Living-Resume.json). This is the same reading edition available from [the agent view](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/agents). Links to separately managed projects may require access.
 
 [Hapa Protocol](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards) is a set of working agreements for people and AI agents. It describes how to choose what to do next, preserve the reasons behind decisions and share results between apps. A Hapa Card is a portable record that apps can display and act on. Choose **Protocol** or **Cards** in the map to read the seven principles.
 
 **For agents** — read the [structured edition](tools/journeys/primer.json) or use `python3 -B tools/atlas.py primer nodes` for just one chapter and its sources. [Reading routes and maintenance](docs/TEACHING.md)
 
-Explore Hapa through seven groups of tools. Choose **Soul** to trace a memory to its source. Pick a star to see a Tarot Card, open **All stars** to browse the group, or choose **Play all seven** for a 3:15 introduction.
+## Open the same edition offline
 
-**[Map sounds](docs/SOUND.md)** begin with your first map selection, or click the waveform first and hover over the stars. Click it again to mute. The arrow beside it adjusts the volume independently of the music.
-
-Download this branch as a ZIP and extract it, or clone the branch below. Open `Hapa-Constellations/index.html` in a browser. GitHub displays source when you click an HTML file. Keep the folder and its two sibling HTML files together for the demos and quest history. The app needs no server, login, installation or running Hapa node.
+[Download the ZIP](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/main.zip) and extract it, or clone the repository. Open `Hapa-Constellations/index.html` directly in a browser. Keep its folder and the two neighboring HTML files together for the demos and review history. The map, [sounds](docs/SOUND.md), Tarot previews and embedded résumé work offline. Links to other sites need a connection.
 
 ```sh
-git clone --single-branch --branch astra/constellations-reconcile https://github.com/calderwong/hapa-ecosystem-flowcraft.git
+git clone https://github.com/calderwong/hapa-ecosystem-flowcraft.git
 cd hapa-ecosystem-flowcraft
 ```
 
 The atlas contains a dated selection of examples. A star identifies a tool. A gold diamond explains a role or concept. The diagrams below are an earlier, separate view of who owns which records.
 
 ## Maintain the star map
+
+GitHub Pages serves the files on `main` from the repository root. [The entry page](index.html) forwards the query and fragment to [the app](Hapa-Constellations/index.html). The demo and the offline edition share the same player, recordings and data. Use the [publication checks](docs/HAPA_NODE.md#github-pages) before merging changes to the site.
 
 | I want to… | Start here |
 | --- | --- |
@@ -85,7 +94,7 @@ Rebuild from the committed data with `node tools/build.mjs <Flowcraft checkout>`
 
 See the [agent guide](AGENTS.md) for verification steps and data boundaries. The [manifest](hapa-node.json) identifies this project. A checkout alone does not start a service.
 
-## Seven Chakra journeys in the private Constellations edition
+## Seven Chakra journeys in Constellations
 
 The [visitor guide](tools/journeys/visit.md) accompanies the installed map. The existing sky is frame zero. Click a flower or its name, follow the stars into a Tarot Card, and choose another star to see a different example. The card and detail page share one player. The seven chapters of `#intro` use the same geometry, Cards and soundtrack as the atlas. The examples illustrate a learning cycle through several apps. They make no claim of an end-to-end runtime connection.
 
@@ -131,8 +140,8 @@ For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the o
 | Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
-| Trace a build through the Living Résumé | Contribution record, node history, Proof Map and evidence | `window.hapaOrigins` | `python3 -B tools/atlas.py origins` | Published résumé revision and current map | Private combined edition | `tools/check-origins.cjs` | Offline records and optional hosted original |
-| Explore seven Chakras and loop Tarot Cards | Offline star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed private edition | Local owner | `tools/check-journeys.cjs` | Private interactive atlas |
+| Trace a build through the Living Résumé | Contribution record, node history, Proof Map and evidence | `window.hapaOrigins` | `python3 -B tools/atlas.py origins` | Published résumé revision and current map | Public reading edition | `tools/check-origins.cjs` | Pages, offline records and optional original site |
+| Explore seven Chakras and loop Tarot Cards | Star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed map edition | Public reading | `tools/check-journeys.cjs` | Pages and offline |
 
 ## Historical reconstruction with owner inputs
 

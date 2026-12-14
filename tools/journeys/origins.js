@@ -442,16 +442,25 @@ const originsReader=(()=>{
     const coverage=data[G].coverage, scope=coverage.byScope;
     const access={public:'Public source',private:'Source pending',local:'Local work'};
     const traces=new Map(appSkills.map(x=>[x.projectKey,x]));
+    const counts={...coverage.byAccess};
+    const host=starById.get('ecosystem-flowcraft');
     const all=data[G].projects.map((p,i)=>{
       const sid=mappedProject(i),n=starById.get(sid),trace=traces.get(p.projectKey);
-      return {p,sid,n,trace,route:sid?project(sid):jumpProfile('record-'+p.projectKey)}
+      const isAtlas=String(p.repoId)==='1477367327' && String(host?.githubId)===String(p.repoId);
+      // Only our own published edition supersedes the résumé snapshot's access label.
+      // Do not modify the imported project, its evidence, or any other owner's access.
+      if(isAtlas && host.visibility==='public' && p.access==='private'){
+        p={...p,access:'public'};
+        counts.private--;counts.public++
+      }
+      return {p,sid,n,trace,route:isAtlas?project(host.id):sid?project(sid):jumpProfile('record-'+p.projectKey)}
     }).sort((x,y)=>y.trace.requests-x.trace.requests||x.p.name.localeCompare(y.p.name));
     return start('Project directory',number(all.length)+' projects',
       'Explore '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' other projects. The '+number(coverage.mappedNodes)+' nodes on the map are included here alongside designs, experiments and related editions.',
       href(jumpProfile('directory'),'One-page index ↗','or-outline'))+
       `<div class="or-inline">${href(O+'/nodes','Browse mapped nodes →')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}${href('#index','Map directory ↗')}</div>`+
       grid(options,{label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
-        facets:[['access','Source',Object.entries(access).map(([v,label])=>[v,label+' · '+number(coverage.byAccess[v])])],
+        facets:[['access','Source',Object.entries(access).map(([v,label])=>[v,label+' · '+number(counts[v])])],
           ['group','Work',[['hapa','Hapa'],['connected','On the map'],['node','Mapped node'],['build','Design story'],['film','Action demo'],['other','Other work']]],
           ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])]],
         match:({p,n,sid},v)=>(!v.area||field.centers.some(c=>String(c.id)===v.area&&c.name===p.area))&&
@@ -657,9 +666,9 @@ const originsReader=(()=>{
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
       <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Project records')}</div></section>
       <section>${tag('One JSON file')}<h2>Complete context</h2>
-      <p>Get the private map with ${number(field.nodes.length)} nodes, roles, project records, connections, flowcharts and I/O contracts. The file also includes the principles and the complete résumé reading edition. Media stays linked.</p>
+      <p>Download the map of ${number(field.nodes.length)} nodes with its roles, project records, connections, flowcharts and I/O contracts. The file also includes the principles and the complete résumé reading edition. Media stays linked.</p>
       <button data-or-save="full" class="or-fill">Save complete context ↓</button>
-      <p class="or-bound">This edition includes private directory metadata. Keep the export with the map.</p></section>
+      <p class="or-bound">This export covers the published map. Some projects still require access to open their source.</p></section>
       <section>${tag('Smaller context window')}<h2>Start with one question</h2>
        <p>Each project page offers a smaller file with the current star, connections, linked sources and claim rules. Use stable IDs to pick up where a previous agent left off.</p>
        <div class="or-inline">${href(O+'/projects','Find a project →')}${href(O+'/library?tab=claims','Check claims →')}</div>

@@ -177,7 +177,21 @@ async function run(){
   await observe('projects');
   const status=total=>p.locator('.or-status').filter({hasText:'of '+total+' projects'}).waitFor();
   await status(expectedKeys.length);
-  for (const [state,total] of Object.entries(directory.coverage.byAccess)){
+  const accessCounts={...directory.coverage.byAccess};
+  const self=directory.projects.find(x=>String(x.repoId)==='1477367327');
+  const atlas=edition.inventory.find(x=>String(x.githubId)==='1477367327');
+  if(self?.access==='private' && atlas?.visibility==='public'){
+    accessCounts.private--;accessCounts.public++;
+    await p.selectOption('[data-or-filter=access]','public');
+    await p.fill('#or-query',self.name);
+    const selector='.or-results a[href="#origins/project/'+atlas.id+'"]';
+    await p.locator(selector).filter({hasText:'Public source'}).waitFor();
+    await go('#origins/project/'+atlas.id,selector);
+    await p.locator('.or-build a[href="'+atlas.repoLink+'"]').first().waitFor();
+    await go('#origins/projects');
+    await status(expectedKeys.length)
+  }
+  for (const [state,total] of Object.entries(accessCounts)){
     await p.selectOption('[data-or-filter=access]',state);
     await status(total)
   }
