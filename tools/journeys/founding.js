@@ -1,0 +1,190 @@
+  // Only the previously reviewed HTML hash can run. Everything else in the
+  // source library is inert data. The isolated frame cannot read the atlas.
+  const presentation=/* PREVIEW_INDEX */null;
+  const recordKey='contributions.json';
+  let retirePresentation=null;
+  function profileView(){
+    return '<h1 tabindex="-1" class="or-hidden-name">Calder Wong’s Living Résumé</h1>'+
+      '<div class="or-presentation"><p role="status">Opening the character sheet…</p>'+
+      '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
+  }
+  // This function is embedded inside the sandbox. It has no access to map state.
+  function client(anchor,knownDocuments,knownRepos){
+    'use strict';
+    window.hapaAtlasAvailable=true;
+    const send=(type,extra={})=>parent.postMessage({source:'living-resume',type,...extra},'*');
+    let pending=null;
+    window.profileHostSource=key=>{
+      if(key!=='public-media-catalog.json')return Promise.reject(new Error('Unbundled resource'));
+      if(!pending)pending=new Promise(resolve=>{
+        const receive=event=>{
+          if(event.source!==parent||event.data?.type!=='atlas-catalog')return;
+          window.removeEventListener('message',receive);
+          resolve({ok:true,json:async()=>event.data.payload})
+        };
+        window.addEventListener('message',receive);
+        send('catalog')
+      });
+      return pending
+    };
+    function navigate(target){
+      if(!target)return;
+      const el=document.getElementById(target);
+      if(!el||target.startsWith('record-')||target.startsWith('contribution/')){
+        if(target==='counting'||/^record-\d+$/.test(target)||/^contribution\/[a-z]+$/.test(target)){
+          if(location.hash==='#'+target)window.dispatchEvent(new HashChangeEvent('hashchange'));
+          else location.hash=target
+        }
+        return
+      }
+      const destination=el.closest('.project-card')||el;
+      destination.scrollIntoView({block:'start',behavior:'instant'});
+      if( !destination.matches('a,button,input') )destination.tabIndex=-1;
+      destination.focus({preventScroll:true})
+    }
+    window.addEventListener('DOMContentLoaded',()=>{
+      // Ignore base-URL inheritance from the parent file when jumping to a section.
+      document.addEventListener('click',ev=>{
+        const a=ev.target.closest('a[href]');
+        if(!a||ev.defaultPrevented||a.hasAttribute('download'))return;
+        const link=a.getAttribute('href');
+        if(link.startsWith('#')){
+          ev.preventDefault();navigate(decodeURIComponent(link.slice(1)));return
+        }
+        if(/^https?:\/\//i.test(link)){
+          a.target='_blank';a.rel='noopener noreferrer';return
+        }
+        const clean=link.split('#')[0].replace(/^\.\//,'');
+        const doc=knownDocuments.includes(clean)?clean:knownDocuments.includes(clean+'index.html')?clean+'index.html':null;
+        if(doc){ev.preventDefault();send('document',{doc})}
+      });
+      for(const btn of document.querySelectorAll('[data-atlas=repo]')){
+        if(!knownRepos.includes(Number(btn.dataset.repo)))btn.textContent='See source evidence ↗'
+      }
+      if(anchor)requestAnimationFrame(()=>navigate(anchor));
+      send('ready')
+    },{once:true})
+  }
+  async function openPresentation(anchor){
+    const stage=app.querySelector('.or-presentation'),frame=stage.querySelector('iframe');
+    let live=true,resize,supplied=false;
+    const cleanup=()=>{live=false;window.removeEventListener('message',receive);window.removeEventListener('resize',resize);};
+    retirePresentation=cleanup;
+    const receive=event=>{
+      if(!live||!frame.isConnected||event.source!==frame.contentWindow||event.origin!=='null')return;
+      const m=event.data;
+      if(!m||m.source!=='living-resume')return;
+      if(m.type==='catalog'&&!supplied){
+        supplied=true;
+        frame.contentWindow.postMessage({type:'atlas-catalog',payload:data[M]},'*');
+      }else if(m.type==='ready'){
+        stage.classList.add('or-presented');stage.querySelector('[role=status]')?.remove();
+      }else if(m.type==='document'&&typeof m.doc==='string'&&Object.hasOwn(data,m.doc)){
+        location.hash=path(m.doc);
+      }else if(m.type==='nodes'){
+        location.hash=O+'/nodes'
+      }else if(m.type==='repo'&&Number.isSafeInteger(m.repoId)){
+        const p=data[G].projects.findIndex(x=>x.repoId===m.repoId);
+        if(p<0)return;
+        const sid=namesAt(G,'/projects/'+p)[0];
+        location.hash=sid?project(sid):path(G,'/projects/'+p);
+      }
+    };
+    resize=()=>{frame.style.height=Math.max(330,Math.floor(innerHeight-stage.getBoundingClientRect().top))+'px'};
+    window.addEventListener('resize',resize,{passive:true});
+    resize();
+    const raw=data['index.html'];
+    try{
+      if(!crypto.subtle||packet.files['index.html'].sha256!==idx.profileDigest)throw Error('Unreviewed edition');
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+      if([...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')!==idx.profileDigest)throw Error('Edition mismatch');
+      if(!live||!frame.isConnected)return;
+      const css=getComputedStyle(document.documentElement).getPropertyValue('--cj-sheet');
+      const portrait=css.match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/);
+      if(!portrait)throw Error('No portrait');
+      const media={'assets/avatar-cast/cj-operator.png':portrait[0]};
+      for(const [key,member] of Object.entries(presentation.members)){
+        if(packet.files[key]?.blob!==member.source)throw Error('New source media');
+        media[key]='data:'+(key.endsWith('.mp4')?'video/mp4':'image/jpeg')+';base64,'+member.payload
+      }
+      const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
+        JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
+        JSON.stringify(data[G].projects.filter((p,i)=>namesAt(G,'/projects/'+i).length).map(p=>p.repoId))+')';
+      const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
+        '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}<'+'/style>'+
+        '<script>'+program+'<'+'/script>';
+      // Use a single bounded, versioned set of local previews. No fallback to a network asset.
+      const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
+        .replace('<head>',()=>'<head>'+head);
+      if(!doc.includes(program))throw Error('Missing presentation entry point');
+      window.addEventListener('message',receive);
+      frame.srcdoc=doc
+    }catch(err){
+      if(!live||!frame.isConnected)return;
+      cleanup();stage.innerHTML='<div class="or-width"><p>The original layout needs a verified local copy. The complete records remain available here.</p><div class="or-inline">'+href(O+'/guide','Open the reading guide')+href(O+'/nodes','Browse node records')+ext(root.site,'Open the published résumé')+'</div></div>'
+    }
+  }
+  const currentActivity=sid=>idx.contributions?.byStar[sid];
+  const jumpProfile=anchor=>O+'/resume/'+anchor;
+  const activation=m=>m?.requests?'input':m?.replyOnly?'reply':m?'source':'later';
+  const outcomes={input:'Named in a request',reply:'Named in replies only',source:'Source evidence',later:'Added after measurement'};
+  const decisionLinks=repoId=>data[recordKey].decisionTrail.map((d,i)=>[d,i]).filter(([d])=>String(d.repoId)===String(repoId));
+  const summaries=m=>{
+    if(!m)return outcomes.later;
+    return [m.requests?number(m.requests)+' request'+(m.requests===1?'':'s'):outcomes[activation(m)],m.firstRequest?'First named '+date(m.firstRequest):m.firstReplyOnly?'First reply '+date(m.firstReplyOnly):'',m.patterns?number(m.patterns)+' skill patterns':''].filter(Boolean).join(' · ')
+  };
+  function recordView(sid){
+    const m=currentActivity(sid);
+    if(!m)return '';
+    const repo=m.repository,first=m.firstRequest,latest=m.lastRequest;
+    const evidence=decisionLinks(repo);
+    const links=m.leading.map(x=>{
+      const i=codex.findIndex(s=>s.label===x.label);
+      return i>=0?chip(O+'/skills/'+(i+1),x.label+' · '+number(x.turns)):tag(x.label)
+    });
+    const sequence=[
+      [first,'First dated request naming this tool'],
+      [first!==latest?latest:null,'Most recent dated request'],
+      [m.firstReplyOnly,'First dated match in a reply alone'],
+      [m.repoCreated,'GitHub repository created'],
+      [m.registered?.first,'First registration in this source'],
+      [m.lastChange,m.revision?'Source revision '+m.revision.slice(0,9):'Recorded source change']
+    ].filter(c=>c[0]).sort((x,y)=>x[0].localeCompare(y[0]));
+    const statement=m.requests?
+      `Calder named this tool in <strong>${number(m.requests)} ${m.requests===1?'request':'requests'}</strong>. ${m.replyOnly?number(m.replyOnly)+' more exchanges name it only in replies.':''}`:
+      m.replyOnly?`AI replies name this project in <strong>${number(m.replyOnly)} exchanges</strong>. The wording of Calder’s requests does not name it directly.`:
+      'The evidence for this tool comes from its project record. The exchange index has no direct name match.';
+    const publicRecord=data[G].projects.find(x=>String(x.repoId)===String(repo));
+    return `<section class="or-activity">
+      ${tag('Second Brain · '+date(idx.contributions.date))}<h2>How the work took shape</h2>
+      <p>${statement}${m.titleOnly?' The title alone matches in '+number(m.titleOnly)+' more.':''}</p>
+      ${evidence.map(([d,i])=>`<div class="or-request">${tag(date(d.date)+' · Recorded direction')}<h3>${e(d.title)}</h3><p>${e(d.detail)}</p>${item(recordKey,'/decisionTrail/'+i,'Decision record ↗')}</div>`).join('')}
+      ${sequence.length?`<ol class="or-dates">${sequence.map(([d,x])=>`<li><time>${date(d)}</time><span>${e(x)}</span></li>`).join('')}</ol>`:''}
+      ${links.length?`<p>The requests touch ${number(m.patterns)} ${m.patterns===1?'pattern':'patterns'} of work. Open a skill to see how it recurs.</p><div class="or-tags">${links.join('')}</div>`:''}
+      <div class="or-inline">${publicRecord?href(jumpProfile('record-'+repo),'Open this portfolio entry ↗')+ext(publicRecord.proof,'Source at the time of review'):''}
+       ${href(O+'/nodes','Compare all nodes →')}${href(jumpProfile('contribution/method'),'How names and dates are counted')}</div>
+      </section>`
+  }
+  function activityIndex(options){
+    const z=data[recordKey],a=z.ecosystem,all=field.nodes.map(n=>({n,m:currentActivity(n.id)}));
+    const title='The work behind '+number(all.length)+' Hapa nodes';
+    const when=m=>m?.firstRequest||m?.firstReplyOnly||m?.repoCreated||m?.registered?.first||'9999';
+    all.sort((x,y)=>when(x.m).localeCompare(when(y.m))||x.n.name.localeCompare(y.n.name));
+    const dated=all.filter(({m})=>m).length;
+    return start('Calder Wong · Development record',title,
+      'Start with an app or service. See what it does, when it appears in Calder’s conversations and which source or demo shows the result.',href(O,'View the full résumé ↗','or-outline'))+
+      `<div class="or-tally or-activity-tally">${[
+        ['input',a.nodeNames.asked,'Named by Calder'],['reply',a.nodeNames.replyOnly,'In replies only'],['source',a.nodeNames.noText,'Project evidence only']
+      ].map(([value,total,text])=>`<a href="${O}/nodes?trace=${value}"><strong>${number(total)}</strong>${text}</a>`).join('')}
+      <a href="${jumpProfile('builds')}"><strong>${number(a.publicProjects)}</strong>Public projects</a>
+      <a href="${O}/builds"><strong>${number(a.chapters)}</strong>Design stories</a></div>
+      <p class="or-bound">${number(dated)} nodes have an activity record as of ${date(z.asOf)}. The first three counts group these nodes by where their names occur. Public projects and design stories overlap those groups. Dates below show the earliest available request, or a reply or source date when no dated request matched.</p>
+      <div class="or-inline">${href(O+'/proof','How topics connect →')}${href(O+'/guide','Follow a career decision →')}${doc(recordKey,'Counts and source notes')}</div>`+
+      grid(options,{items:all,unit:'nodes',label:'Find a node',hint:'Tool, action, skill or year',
+        facets:[['trace','Where it appears',Object.entries(outcomes).filter(([key])=>all.some(o=>activation(o.m)===key))],
+          ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])],
+          ['footage','Demonstration',[['demo','Action demo'],['other','Other evidence']]]],
+        match:({n,m},v)=>(!v.area||v.area===String(n.center))&&(!v.trace||v.trace===activation(m))&&(!v.footage||(n.demoCoverage==='action')===(v.footage==='demo')),
+        search:({n,m})=>[n.id,n.name,n.summary,n.why,n.question,m?.firstRequest,m?.lastRequest,m?.firstReplyOnly,m?.repoCreated,m?.lastChange,...(m?.leading||[]).map(x=>x.label)].join(' '),
+        render:({n,m})=>begin(project(n.id),n.name,n.summary,summaries(m))})
+  }

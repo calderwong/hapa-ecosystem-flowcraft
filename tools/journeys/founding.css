@@ -1,0 +1,57 @@
+.or-doc .or-hidden-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
+.or-doc .or-presentation{position:relative;background:#02040a;border:none;contain:layout style;min-height:330px}
+.or-doc .or-presentation iframe{display:block;background:#02040a;width:100%;height:calc(100dvh - 128px);border:0;outline-offset:-4px}
+.or-presentation>[role=status]{position:absolute;inset:25px auto auto 6%}
+.or-doc:has(.or-presentation){margin:0;padding:0}
+.or-doc:has(.or-presentation) .or-width.or-page{padding:0;width:100%;margin:0;max-width:none}
+.or-doc:has(.or-presentation) footer{display:none}
+.or-doc:has(.or-presentation) .or-tabs a,.or-doc:has(.or-presentation) .or-back{padding-block:10px}
+.or-doc:has(.or-presentation) .or-top .or-width{width:94%}
+.or-doc .or-tabs{gap:clamp(12px,1.7vw,27px);overflow-x:auto;scrollbar-width:thin}
+.or-doc .or-top .or-tabs a{font-size:13px}
+.or-activity{margin:24px 0 26px;padding:25px;border:1px solid var(--edge);background:linear-gradient(142deg,#122938,#121c35)}
+.or-doc .or-activity h2{font-size:clamp(25px,2.8vw,35px);margin-top:9px}
+.or-doc .or-activity h3{font-size:23px;margin-top:9px}
+.or-doc .or-activity p{font-size:15px;line-height:1.56}
+.or-doc .or-activity strong{color:#e7feff}
+.or-request{padding:12px 15px;border-inline-start:2px solid var(--gold);background:#02081638;margin:19px 0}
+.or-dates{padding:0;list-style:none;margin:19px 0}
+.or-dates li{position:relative;display:grid;grid-template-columns:106px 1fr;gap:14px;align-items:baseline;padding:9px 10px 9px 18px;border-left:1px solid #4ebdbe72;color:#dde5ee;font-size:14px;line-height:1.42}
+.or-dates time{font:500 12px/1.45 var(--mono);color:var(--mint)}
+.or-dates li::before{content:"";position:absolute;top:15px;left:-4px;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px #7aeab677}
+.or-dates li:last-child{border-color:transparent}
+.or-doc .or-activity-tally a strong{color:var(--mint)}
+.or-doc .or-activity-tally a:nth-last-child(-n+2) strong{color:var(--gold)}
+.or-doc .or-node-lens{margin-bottom:22px}
+@media(max-width:700px){.or-activity{padding:16px}.or-dates li{grid-template-columns:1fr;gap:2px}.or-doc .or-activity-tally{grid-template-columns:repeat(2,1fr)}.or-doc .or-top .or-tabs{gap:18px}.or-doc .or-top .or-tabs a{font-size:12.5px}.or-doc:has(.or-presentation) .or-back{font-size:12px;gap:4px}}
+.or-doc:has(.or-presentation){min-height:0}
+.or-doc .or-top .or-tabs{display:flex;flex:1 1 auto;align-items:center;justify-content:safe flex-end;gap:clamp(14px,1.86vw,26px);overflow:auto;scrollbar-width:none}
+.or-doc .or-top .or-tabs a{flex:none}
+.or-doc .or-top .or-tabs::-webkit-scrollbar{display:none}
+.or-doc .or-top .or-back{flex:none}
+.or-doc:has(.or-activity-tally) .or-page{padding-top:clamp(23px,2.6vw,40px)}
+.or-doc:has(.or-activity-tally) .or-heading h1{font-size:clamp(34px,3.8vw,59px);margin:8px 0 11px}
+.or-doc:has(.or-activity-tally) .or-heading{margin-bottom:18px}
+.or-doc .or-activity-tally{margin:12px 0}
+.or-doc:has(.or-activity-tally) .or-heading p,.or-doc:has(.or-activity-tally) .or-bound{max-width:86ch}
+.or-doc:has(.or-activity-tally) .or-inline{margin-bottom:10px}
+.or-doc .or-build .or-activity{margin-top:18px}
+@media(max-width:1040px){
+ .or-doc{--rail:46px}
+ .or-doc .or-top .or-tabs{justify-content:flex-start;gap:20px}
+ .or-doc .or-top .or-tabs a{padding:11px 0;white-space:nowrap}
+ .or-doc .or-top .or-width{gap:17px}
+}
+@media(max-width:730px){
+ body:has(.or-presentation)>header nav[aria-label="Atlas"]{display:none}
+ body:has(.or-presentation)>header{height:auto;min-height:50px;grid-template-rows:auto;padding-block:6px}
+ .or-doc:has(.or-presentation) .or-top .or-width{width:100%;padding-inline:12px 0;gap:14px}
+ .or-doc:has(.or-presentation) .or-back{display:flex;color:var(--gold);font-size:12px}
+ .or-doc:has(.or-presentation) .or-top .or-tabs:after{content:"";width:10px;flex-shrink:0}
+ .or-doc .or-tabs{mask-image:linear-gradient(90deg,black 96%,transparent)}
+ .or-doc .or-activity-tally{gap:12px;padding-block:12px}
+ .or-doc .or-activity-tally a strong{font-size:26px}
+ .or-doc .or-activity-tally a{font-size:13px}
+ .or-doc:has(.or-activity-tally) .or-heading p{font-size:15px}
+ .or-doc:has(.or-activity-tally) .or-bound{font-size:13px}
+}

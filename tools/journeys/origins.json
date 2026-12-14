@@ -5,10 +5,14 @@
     "preview": "317b48f9e42857a8052607162e1dd2b52cf6f1d55e330f85b466f11f2b7eb845",
     "caption": "Calder’s illustrated operator sheet from the Living Résumé. The three views depict one person."
   },
+  "presentation": {
+    "html": "67359c8b71e65f89fcb5a13f7b3ef3710752daf2b11282748d3bd65c425cd3f3",
+    "previews": "7b26d33094219360f7ac9aede1115639fcb24219b4b264ea6705f66ae9bfb316"
+  },
   "star": {
-    "summary": "Explore Calder Wong’s work history, the skills he developed and the Hapa projects where you can inspect the results.",
+    "summary": "Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.",
     "question": "What did Calder build, and what evidence can I check?",
-    "why": "Follow a claim to a project, a dated account of the work and the source it cites. The same records are available to people and AI agents.",
+    "why": "A single record connects Calder’s requests with the projects, decisions and revisions behind Hapa. People and AI agents can follow the same sources.",
     "example": {
       "input": "The résumé describes a card management app built in a day.",
       "output": "The build journal links the requirements, design work and working interface. Its transactions use mock data."
@@ -25,7 +29,7 @@
     "exampleKind": "documented"
   },
   "boundaries": [
-    "The professional record is Calder’s account. Preserve the date, attribution, scope and confirmation requirements of each claim.",
+    "Calder describes his professional work in his own account. Keep the date, attribution and source with the statement.",
     "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
     "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
     "The older character sheet, project history and current map describe different editions. Keep their measures separate. Historical entries do not add nodes to the map.",

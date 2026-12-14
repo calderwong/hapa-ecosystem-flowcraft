@@ -120,7 +120,8 @@ def render(html, sources=None):
         if sources is None:
             _,sources = origins.packet_at(origins.ROOT/'Hapa-Constellations'/origins.FILE)
         css += '\n'+origins.css()+'\n'+(ART/'origins.css').read_text()
-        js += '\n'+(ART/'origins.js').read_text()
+        css += '\n'+(ART/'founding.css').read_text()
+        js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source())
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
     if JS_TAG not in html:

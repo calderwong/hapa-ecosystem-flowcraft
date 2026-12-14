@@ -1,7 +1,7 @@
 """Join the reviewed résumé edition to the measured Second Brain and the node map.
 
 Everything is local. This command stages text in a private directory outside
-Git. The five public-facing JSON records require review before adoption. The
+Git. The six public-facing JSON records require review before adoption. The
 companion map and native joins stay separate. No personal messages, source
 paths, actor IDs or thread identifiers are emitted to either reader.
 """
@@ -314,13 +314,13 @@ def metrics_projection(data,report):
     t=data['conversations']['totals']
     return dict(name='Hapa activity measures',version='3.0.0',readAt=data['asOf'],source='./contributions.json',
          metrics=dict(pairedHapaTurns=a['exchanges'],threads=a['threadsWithTurns'],turnCards=a['turnCards'],
-             turnSkillClusters=s['clusters'],turnSkillExamples=s['examples'],hapaNodes=s['nodeRecords'],
+             turnSkillClusters=s['clusters'],turnSkillExamples=s['examples'],hapaNodes=data['ecosystem']['nodes'],nodeIndexRecords=s['nodeRecords'],
              nodeSkills=s['nodeSkills'],capabilityBridges=s['capabilityBridges'],turnResultLinks=s['turnResultLinks'],
              promptCharacters=a['promptCharacters'],responseCharacters=a['responseCharacters'],
              promptWords=a['promptWords'],responseWords=a['responseWords'],personalExchanges=t['exchanges'],
              personalSentWords=t['sentWords'],personalReplyWords=t['replyWords'],verifiedMapNodes=data['ecosystem']['nodes']),
          interpretation=['Archive totals include supporting activity. Personal counts follow source placement and speaker evidence.',
-                         'hapaNodes counts index records. Use verifiedMapNodes for distinct capabilities.',
+                         'hapaNodes and verifiedMapNodes count distinct capabilities. nodeIndexRecords includes proposed and related work.',
                          'Result links in this run connect turns to their cards. A build requires separate evidence.'],
          sourceBoundary='Aggregate counts from Second Brain, with no original messages or local locations.')
 

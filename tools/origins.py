@@ -288,7 +288,8 @@ def capture(checkout, revision):
                 re.fullmatch(r'[A-Za-z0-9_./ -]+',key) and '..' not in key.split('/'),'unexpected source member '+key)
         files[key] = dict(blob=blob,bytes=int(size),url=GIT+'/blob/'+revision+'/'+quote(key))
         if p.suffix not in TEXT:
-            require(p.suffix in MEDIA or key in ('.gitignore','scripts/verify-discovery.mjs'),
+            require(p.suffix in MEDIA or key in ('.gitignore','scripts/verify-discovery.mjs',
+                    'scripts/assemble-profile.py','scripts/founder.css','scripts/founder.js'),
                     'classify new source type before importing '+key)
             files[key]['kind'] = 'media reference' if p.suffix in MEDIA else 'tooling reference'
             continue
@@ -333,8 +334,9 @@ def validate(packet):
                       (PORT,'projects'),('claims.json','claims'),(LATEST,'entries')):
         items = data[name][attr]
         require(items and len(items)==len({s['id'] for s in items}),'duplicate or empty '+attr)
-    require(all(type(r['confirmBeforeQuoting']) is bool for r in data['claims.json']['claims']),
-            'quotation rules missing')
+    require(all(r.get('sources') and all(s.get('url','').startswith('https://') and
+                    s.get('scope') for s in r['sources']) for r in data['claims.json']['claims']),
+            'source attribution missing')
     require(all(x.get('order')==i and all(x.get(k) for k in ('name','when','why','learned','reusable','improve'))
                 for i,x in enumerate(data[ARCH]['entries'],1)),'timeline order or fields changed')
     rules = parse(RULES.read_bytes())
@@ -370,7 +372,7 @@ def topics(data,chapters):
         node(family['top'])['families'].append(i)
     for i,app in enumerate(data[APPS]['entries']):
         for label in dict.fromkeys(app['minedSkills']):
-            link=node(label)
+            link=node(label.split(': ',1)[-1])
             link['apps'].append(i)
             for c in chapters:
                 if i in c['apps'] and c['order'] not in link['builds']:
@@ -385,8 +387,67 @@ def topics(data,chapters):
                 labels=dict(sorted(graph.items())))
 
 
+def measurements(sky,packet,by):
+    """Only pair a private aggregate with the exact public edition behind it."""
+    data=packet['records']
+    if 'contributions.json' not in data:
+        return None
+    z=data['contributions.json']
+    link=parse((RULES.parent/'contribution-links.json').read_bytes())
+    require(z['schema']=='hapa.founder-contributions/v1' and
+            link['schema']=='hapa.contribution-map/v1' and
+            link['measuredUtc']==z['measuredUtc'] and link['date']==z['asOf'] and
+            link['editionSHA256']==packet['files']['contributions.json']['sha256'],
+            'refresh the measured activity crosswalk for this edition')
+    require(len(link['byStar'])==z['ecosystem']['nodes'],'wrong activity denominator')
+    for sid,m in link['byStar'].items():
+        n=by.get(sid)
+        require(n and n['layer']=='capability' and
+                str(n.get('githubId') or '')==str(m['repository'] or ''),
+                'wrong identity for activity '+sid)
+        require(set(m)==set('registered repository role revision lastChange repoCreated requests replyOnly '
+                            'titleOnly threads firstRequest lastRequest firstReplyOnly months patterns leading chapters'.split()),
+                'unexpected activity field')
+        require(m['role'] in ('public','private','local') and
+                all(type(m[k]) is int and m[k]>=0 for k in ('requests','replyOnly','titleOnly','threads','patterns')) and
+                all(set(q)=={'label','turns'} for q in m['leading']),'invalid measured record')
+    app_index={str(x['repoId']):x for x in data[APPS]['entries'] if x['repoId']}
+    require(len(app_index)==z['ecosystem']['publicProjects'] and
+            set(app_index)=={str(p['repoId']) for p in data[PORT]['projects']},'project join drift')
+    for m in link['byStar'].values():
+        if m['role']=='public':
+            entry=app_index.get(str(m['repository']))
+            require(entry and all(m[x]==entry[x] for x in ('requests','replyOnly','titleOnly','patterns','leading')),
+                    'public project activity changed')
+    # Newly added stars can precede a subsequent corpus refresh. No invented zeros.
+    return link
+
+
+def presentation_source():
+    """Bind a reviewed HTML digest separately from the inert source library."""
+    import pack_resume_previews as previews
+    raw=previews.PACK.read_bytes()
+    require(sha(raw)==guide()['presentation']['previews'],'unreviewed display assets')
+    return (RULES.parent/'founding.js').read_text().replace('/* PREVIEW_INDEX */null',raw.decode().strip())
+
+
+def check_profile(packet):
+    if 'contributions.json' not in packet['records']:
+        return
+    import pack_resume_previews as previews
+    source=guide()['presentation']
+    require(sha(packet['records']['index.html'].encode())==source['html'],
+            'review the new profile HTML and pin its digest before embedding')
+    require(packet['records']['index.html#founder-record']['contributions.json']==
+            packet['records']['contributions.json'],'profile counts do not match source')
+    raw=previews.PACK.read_bytes()
+    require(sha(raw)==source['previews'],'review offline previews')
+    previews.check(parse(raw),packet['files'])
+
+
 def binding(sky,packet,body=None):
     data = validate(packet)
+    check_profile(packet)
     book = guide()
     rows = sky['nodes']+sky['annotations']+sky['inventory']
     by = {n['id']:n for n in rows}
@@ -448,7 +509,16 @@ def binding(sky,packet,body=None):
         require(all(k in data for k in step['links']),'missing reading for build '+str(order))
     for route in book['principles'].values():
         require(all(k in book['steps'] for k in route['steps']),'unknown principle example')
-    return dict(schema='hapa.origins.index/1',source=packet['source'],file=FILE,
+    edition=measurements(sky,packet,by)
+    if edition:
+        star_repo={str(r['repository']):sid for sid,r in edition['byStar'].items() if r['role']=='public'}
+        for key,prop in ((APPS,'entries'),('contributions.json','decisionTrail')):
+            for i,x in enumerate(data[key][prop]):
+                sid=star_repo.get(str(x.get('repoId')))
+                if sid and (sid,key,prop,i) not in seen:
+                    add(sid,key,prop,i,'same numeric repository identity',x)
+    extra=dict(contributions=edition,profileDigest=book['presentation']['html']) if edition else {}
+    return dict(schema='hapa.origins.index/1',**extra,source=packet['source'],file=FILE,
                 digest=sha(body if body is not None else encode(packet)),route='#origins',
                 paths=book['paths'],profiles=book['profiles'],principles=book['principles'],chapters=chapters,
                 byStar=dict(evidence),unmatched=unmatched,topics=topics(data,chapters),
@@ -528,7 +598,8 @@ def star_evidence(sky,packet,sid):
     require(row is not None,'unknown star')
     links = sky['origins']['byStar'].get(sid,[])
     readings=list(dict.fromkeys(k for step in sky['origins']['chapters'] if sid in step['stars'] for k in step['links']))
-    return dict(star=row,source=packet['source'],rules=sky['origins']['rules'],
+    activity=sky['origins'].get('contributions',{}).get('byStar',{}).get(sid)
+    return dict(star=row,activity=activity,source=packet['source'],rules=sky['origins']['rules'],
                 readings={k:packet['records'][k] for k in readings},
                 connections=[r for r in sky['edges'] if sid in (r['source'],r['target'])],
                 records=[dict(**s,record=select(packet,s['document'],s['pointer'])) for s in links],
