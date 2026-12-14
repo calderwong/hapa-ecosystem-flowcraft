@@ -63,6 +63,18 @@ async function run(){
   await go('#origins','#panel .or-door');
   const frame=await profile();
   await observe('sheet');
+  const directory=source.records['github-portfolio.json'];
+  const expectedKeys=directory.projects.map(p=>p.projectKey);
+  const matched=await frame.evaluate(()=>{
+    const rows=CalderResume.readResource('profile://calder/project-directory').projects;
+    return {all:rows.map(p=>p.projectKey),map:window.hapaAtlasProjects,mentions:CalderResume.readResource('profile://calder/project-mentions').map(p=>p.projectKey)}
+  });
+  assert.deepEqual(matched.all,expectedKeys);
+  assert.deepEqual([...matched.mentions].sort(),[...expectedKeys].sort());
+  const mapped=new Set([...edition.nodes,...edition.annotations].map(n=>n.id));
+  const pointers=new Set(Object.entries(edition.origins.byStar).filter(([sid])=>mapped.has(sid)).flatMap(([,v])=>
+      v.filter(x=>x.document==='github-portfolio.json').map(r=>r.pointer)));
+  assert.deepEqual(matched.map,expectedKeys.filter((_,i)=>pointers.has('/projects/'+i)));
   const example='1305251138';
   const anchor='#record-'+example;
   const samples=source.records['profile.json'].practice.examples;
@@ -163,6 +175,42 @@ async function run(){
   }
   await go('#origins/projects');
   await observe('projects');
+  const status=total=>p.locator('.or-status').filter({hasText:'of '+total+' projects'}).waitFor();
+  await status(expectedKeys.length);
+  for (const [state,total] of Object.entries(directory.coverage.byAccess)){
+    await p.selectOption('[data-or-filter=access]',state);
+    await status(total)
+  }
+  await p.locator('.or-reset').click();
+  await p.selectOption('[data-or-filter=group]','node');await status(edition.nodes.length);
+  await p.locator('.or-reset').click();
+  await p.fill('#or-query',"Papa's Island");
+  await p.locator('a[href="#origins/project/papas-island-godot"]').waitFor();
+  await p.locator('a[href="#origins/project/papas-island-progress-viewer"]').waitFor();
+  await p.locator('a[href="#origins/project/role-island"]').waitFor();
+  await go('#origins/resume/directory','a[href="#origins/resume/directory"]');
+  const indexPage=await profile();
+  await indexPage.locator('#cr-index a').first().waitFor();
+  assert.equal(await indexPage.locator('#cr-index a').count(),expectedKeys.length);
+  const routes=[];
+  for(const [key,sid] of [['mana-arts','ref-531e9f82c48e2fc1'],['1473894319','flowcraft'],['foundation-deck','role-cards'],['game-convergence',null]]){
+    const hash='#origins/resume/record-'+key;
+    await go(hash,null,'.or-presented iframe');
+    const card=await profile(), rec=card.locator('#record-'+key+'[open]');
+    await rec.waitFor();
+    const button=rec.locator('button[data-atlas="repo"]');
+    assert.equal(await button.count(),sid?1:0);
+    assert.equal(await rec.locator('a[href^="https://github.com/"]').count(),0);
+    if(sid){
+      await button.click();
+      await p.waitForFunction(s=>location.hash==='#origins/project/'+s&&document.querySelector('.or-build'),sid);
+      await p.locator('a[href="'+hash+'"]').first().waitFor();
+      assert.equal(await p.locator('a[href="#origins/resume/record-null"]').count(),0)
+    }
+    routes.push(key);
+  }
+  result.projects={all:matched.all.length,map:matched.map.length,directoryOnly:edition.origins.directoryOnly.length,examples:routes};
+  await go('#origins/projects');
   await p.fill('#or-query','verseus');
   await p.waitForFunction(()=>document.querySelector('.or-results').textContent.includes('Hapa Versus')&&document.querySelectorAll('.or-entry').length<5);
   await go('#origins/project/verseus-prototype','.or-results a[href="#origins/project/verseus-prototype"]');

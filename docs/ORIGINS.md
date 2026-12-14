@@ -10,7 +10,7 @@ Open the [map](../Hapa-Constellations/index.html#sky) locally in a current brows
 | --- | --- | --- |
 | How much did Calder exchange with AI? | [Turns](../Hapa-Constellations/index.html#origins) | Pick turns, supplied words or returned words. The month chart changes with the measure. Open a year or a source to see the totals and how many messages had no reliable date. |
 | What did the work become? | [All nodes](../Hapa-Constellations/index.html#origins/nodes) | Open [Second Brain](../Hapa-Constellations/index.html#origins/project/second-brain-node). Compare dated requests, recurring skills, the source revision and the tool’s behavior. The node record also links back into the full portfolio. |
-| What changed beyond the original stories? | [Project history](../Hapa-Constellations/index.html#origins/resume/builds) | Filter the public projects by evidence, then follow an entry to its source. The design stories explain selected decisions across this history. |
+| What changed beyond the original stories? | [Project history](../Hapa-Constellations/index.html#origins/resume/builds) | Filter by source availability, purpose or evidence. Open [the one-page index](../Hapa-Constellations/index.html#origins/resume/directory) to scan every project in the same order. |
 | Where did a problem show up in Calder’s work? | [Career](../Hapa-Constellations/index.html#origins/work) | Open BECU. Read the original responsibilities, Calder’s account of Financial Data Exchange participation and the comparison to the independent card prototype. |
 | What was actually built? | [Design stories](../Hapa-Constellations/index.html#origins/builds) | Choose CardAppPrototype. Compare the product requirements, mock transactions, first build and remaining gaps. Its existing map name is Avatar Bank. |
 | What can I inspect? | [Projects](../Hapa-Constellations/index.html#origins/projects) | Open Hapa Versus to compare the recorded action, replay evidence and limits of the playing-strength claim. Follow either route back to the star or the journal. |
@@ -23,13 +23,25 @@ Each [protocol chapter](../Hapa-Constellations/index.html#protocol) connects its
 
 ## The December 13, 2026 baseline
 
-Calder identifies this as the period in which he was Hapa’s only human contributor. Keep this edition available for comparison when more people contribute. The [counting guide](https://github.com/calderwong/hapa-living-resume/blob/311c9a548756ae9c785e3823525c2b148609751a/docs/COUNTS.md) describes the source cutoffs.
+Calder identifies this as the period in which he was Hapa’s only human contributor. Keep this edition available for comparison when more people contribute. The [counting guide](https://github.com/calderwong/hapa-living-resume/blob/b711f665ad212d7a717c8488324484846e5b8bca/docs/COUNTS.md) describes the source cutoffs.
 
 - **9,609 personal turns in 935 conversations** span eight sources. They contain **1,661,117 words supplied** and **9,287,350 returned**. A pasted document counts as input. A reply can include code and progress. Reading time and comprehension cannot be measured this way. 8,142 exchanges have reliable dates from April 2023 to December 2026. Another 1,467 count only toward the undated total. The separate 1,172 inputs without a visible paired answer carry 128,136 words.
 - **424 skill patterns** occur in personal exchanges. The broader archive has 450, including automated and agent activity. **15,692 Turn Cards** index that broader archive. **11,220 Hapa Cards** are present in the curated wiki. They answer different questions. Keep these measures separate.
 - **138 distinct capabilities** are visible in this map. 82 appear by name in Calder’s requests, another 55 only in replies, and one has project evidence alone. This is an association by reviewed names. A first mention is different from a first build. The 16 role annotations and 303 review records stay separate.
-- **58 public projects** have individual histories. The 22 design stories connect to 22 of these projects. 36 other public projects have source history without a dedicated story. 44 of the projects map to capability stars. Project names, repositories, profiles and stars cannot be counted interchangeably.
+- **212 projects** include 204 Hapa projects and 8 other projects. Of the 212, 61 have public source, 110 have repositories awaiting publication and 41 are local work. All 138 nodes are included. The 22 design stories link to 25 projects.
+- **180 owner repositories** reconcile to 171 project entries, 8 upstream references and one reserved name. Only 58 projects were in the dated public Hapa registry. This smaller source remains useful for release evidence.
+- **105 projects** appear in Calder’s requests, 97 more appear only in responses and 10 are documented through project records alone. A single request can mention several projects. A mention cannot establish who implemented a change.
 - **54,367,896 transcript words** belong to 9,798 watched titles. Only recorded activity enters this metric. The broader 25,809-entry August catalog remains available separately and includes saved material. Transcript words, duration-based estimates and the text returned by AI overlap or measure different kinds of exposure. Never add them into one consumption figure.
+
+## Find a project before its code is public
+
+[Projects](../Hapa-Constellations/index.html#origins/projects) and the [Living Résumé](https://calderwong.github.io/hapa-living-resume/#directory) share one directory. A project can be a design, a build, an earlier edition or a workflow in another application. Its source availability can change without changing what it does.
+
+Try the links for [Papa’s Island](../Hapa-Constellations/index.html#origins/resume/record-papas-island). The local world project has separate records for its playable [Godot edition](../Hapa-Constellations/index.html#origins/project/papas-island-godot) and [progress viewer](../Hapa-Constellations/index.html#origins/project/papas-island-progress-viewer). The map also has [Hapa Cards](../Hapa-Constellations/index.html#origins/project/role-cards) as a shared concept. Only independent tools and services receive stars.
+
+Match `github-portfolio.json → projects[]` to `hapa-app-turn-skill-layer.json → entries[]` by `projectKey`. Resolve a directory entry with `#origins/resume/record-<projectKey>`. This also works for [Game Convergence](../Hapa-Constellations/index.html#origins/resume/record-game-convergence) and the seven other local projects outside map inventory. Numeric repository IDs are absent for local projects. Comparing two missing IDs or relying on a name can attach one project's history to another.
+
+In this edition `origins.byStar` links 138 stars, 8 role annotations and 58 inventory entries to project records. `origins.directoryOnly` lists the other eight keys. `supportingSources` holds the upstream references and reserved name. Neither a new project nor a change in repository access adds a star. Check the [contributor guide](CONTRIBUTING.md) for a separate map change.
 
 ## Read the same records without a browser
 
@@ -43,6 +55,8 @@ Use Python 3.9 or newer from the repository root. The CLI prints an envelope wit
 python3 -B tools/atlas.py origins
 python3 -B tools/atlas.py origins --query "second brain" --limit 10
 python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals
+python3 -B tools/atlas.py origins --document github-portfolio.json --pointer /coverage
+python3 -B tools/atlas.py origins --document github-portfolio.json --pointer /projects --offset 0 --limit 6
 python3 -B tools/atlas.py origins --document profile.json --pointer /practice/examples --limit 5
 python3 -B tools/atlas.py origins --star second-brain-node
 python3 -B tools/atlas.py origins --star verseus-prototype
@@ -101,7 +115,11 @@ python3 -B "$BRAIN/contribution_metrics.py" --db "$DB" --detail \
 | `releases.private.json` | Release metadata by numeric ID. Each record carries the exact `head` observed and its `releases` array. No artifact downloads. |
 | `anchors.private.json` | An ordered array of reviewed directions with the node `id`, `date`, `title`, `detail` and private `evidence`. Review the wording against the original. Only the dated description and public repository ID can travel. |
 
-6. Run the [projection](../tools/contribution_projection.py) locally. Its owner read uses one read-only transaction. It checks the turn and registration fingerprint, personal totals and matching evidence before counting distinct requests across all mapped names. Each input contributes once even if it names several tools. The single word Hapa is counted separately. Repeated builds preserve existing project positions by numeric ID. Skill counts always come from examples. Previous order breaks exact frequency ties only.
+6. Review the [project list](../tools/project-scope.json) against every page of the repository inventory, registered identities, design records and local builds. Retain earlier IDs. Each entry needs an explicit scope, ID, description or registered source, and a reviewed classification. Use a numeric `repoId` for a repository, a local key for work elsewhere and `mapId` only for its actual matching record. An independent local project can have both `mapId` and `repoId` unset. Include its evidence in `basis`. A `related` link names an existing mapped project, never an inferred duplicate. Check additions, changed source status, reuse of a name and any reassignment before rebuilding. New local work that later acquires a repository needs a reviewed key migration preserving its earlier links.
+
+7. Supply the approved phrases for each new project in the primary matcher list or the project list’s `terms`. The projection checks for collisions and derives supplemental counts with the same pinned Second Brain transaction. A replay binds supplemental names to the source pin, date and exact matcher digest. The primary node population stays separate from the wider project population.
+
+8. Run the [projection](../tools/contribution_projection.py) locally. Its owner read uses one read-only transaction. It checks the turn and registration fingerprint, personal totals and matching evidence before counting distinct requests across all mapped names. Each input contributes once even if it names several tools. The single word Hapa is counted separately. Repeated builds preserve existing project positions by numeric ID. Skill counts always come from examples. Previous order breaks exact frequency ties only.
 
 ```sh
 PYTHONPATH="$BRAIN" python3 -B tools/contribution_projection.py \
@@ -109,7 +127,7 @@ PYTHONPATH="$BRAIN" python3 -B tools/contribution_projection.py \
   --date "$DAY" --miner "$MINER" --owner-db "$DB" --identity "$IDENTITY"
 ```
 
-For verification append `--check` to compare the six profile files and the private map links byte for byte without writing any output. For an earlier snapshot that already has a reviewed `baseline.private.json`, omit both `--owner-db` and `--identity` to replay the frozen inputs without opening Second Brain. The owner read is the way to make a new measurement. Run `python3 -B tools/test_contribution_projection.py` for identity, counting and replay tests on invented inputs.
+For verification append `--check` to compare the six profile files and the private map links byte for byte without writing any output. For an earlier snapshot that already has reviewed `baseline.private.json` and `directory-measures.private.json` files, omit both `--owner-db` and `--identity` to replay the frozen inputs without opening Second Brain. The owner read writes both aggregate inputs in the private run folder. If supplemental measurements are stored elsewhere, pass `--directory-measures` on the frozen replay only. A changed pin, missing measurement or changed set of supplemental names requires a new measurement. Run `python3 -B tools/test_contribution_projection.py` for identity, counting and replay tests on invented inputs.
 
 Review the six proposed public data files in `$BATCH/projection`. Keep `contribution-links.json` with the private map only. Its node IDs, counts and SHA-256 bind the public record to the map. Never sync the directory wholesale. Follow the résumé's `docs/COUNTS.md` to assemble and check the page in its own repository. After the authorized source update, place the matching private file at `tools/journeys/contribution-links.json`. The reader rejects a changed measurement time, count, digest or repository binding. A new star without a measured record stays identifiable as added later until it is included in the next measurement.
 
@@ -146,5 +164,5 @@ python3 -B tools/atlas.py check
 
 The reviewed command requires the corresponding preview. It installs only into the contributor checkout, one member at a time with the entry point last. Preserve the previous verified Git revision and the owner installation receipt for recovery. The owner installation, ZIP and GitHub branch require their own comparison and readback. No schedule, automatic publisher, board mutation or deployment is part of refresh.
 
-5. When only the map changes, use [the existing contributor tools](CONTRIBUTING.md). They recompute the connections against the unchanged packet. Use the numeric GitHub ID for current projects. Earlier records that lack IDs need one exact owner and repository URL. A reused name with a different ID must be reviewed. Reviewed build links come from the editorial file. A title resemblance, topic match or earlier inventory row cannot establish node identity. The Proof Map matches whole topic labels after removing only the action prefix in the Codex. Keep association counts and direct mentions separate.
+5. When only the map changes, use [the existing contributor tools](CONTRIBUTING.md). They recompute the connections against the unchanged packet. Use the numeric GitHub ID for projects with repositories. Connect local projects through their reviewed keys. Older source citations without IDs need one exact owner and repository URL. A reused name with a different ID must be reviewed. Reviewed build links come from the editorial file. A title resemblance, topic match or earlier inventory row cannot establish node identity. The Proof Map matches whole topic labels after removing only the action prefix in the Codex. Keep association counts and direct mentions separate.
 6. Run `python3 -B tools/test_origins.py` and `node tools/check-origins.cjs .` with the browser dependencies in [AGENTS.md](../AGENTS.md). The former rehearses a later edition in scratch. The latter checks actual routes, source links, search, mobile reading, keyboard interaction, playback and exported content. Changes to a specific example may require a corresponding test update. Check the real case before updating an expectation.

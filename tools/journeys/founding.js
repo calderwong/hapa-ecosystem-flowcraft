@@ -9,9 +9,10 @@
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownRepos){
+  function client(anchor,knownDocuments,knownProjects){
     'use strict';
     window.hapaAtlasAvailable=true;
+    window.hapaAtlasProjects=knownProjects;
     const send=(type,extra={})=>parent.postMessage({source:'living-resume',type,...extra},'*');
     let pending=null;
     window.profileHostSource=key=>{
@@ -30,7 +31,7 @@
     function navigate(target){
       if(!target)return;
       const el=document.getElementById(target);
-      if(target==='counting'||target==='portfolio'||/^(?:practice-\d{4}-\d\d-\d\d|record-\d+|contribution\/[a-z]+|project-[\w-]+)$/.test(target)){
+      if(target==='counting'||target==='portfolio'||target==='directory'||/^(?:practice-\d{4}-\d\d-\d\d|record-[a-z0-9-]+|contribution\/[a-z]+|project-[\w-]+)$/.test(target)){
         if(typeof window.profileRoute==='function'){
           window.profileRoute(target)
           return
@@ -62,9 +63,6 @@
         const doc=knownDocuments.includes(clean)?clean:knownDocuments.includes(clean+'index.html')?clean+'index.html':null;
         if(doc){ev.preventDefault();send('document',{doc})}
       });
-      for(const btn of document.querySelectorAll('[data-atlas=repo]')){
-        if(!knownRepos.includes(Number(btn.dataset.repo)))btn.textContent='See source evidence ↗'
-      }
       if(anchor)requestAnimationFrame(()=>navigate(anchor));
       send('ready')
     },{once:true})
@@ -87,11 +85,11 @@
         location.hash=path(m.doc);
       }else if(m.type==='nodes'){
         location.hash=O+'/nodes'
-      }else if(m.type==='repo'&&Number.isSafeInteger(m.repoId)){
-        const p=data[G].projects.findIndex(x=>x.repoId===m.repoId);
+      }else if(m.type==='repo'&&typeof m.projectKey==='string'){
+        const p=data[G].projects.findIndex(x=>x.projectKey===m.projectKey);
         if(p<0)return;
-        const sid=namesAt(G,'/projects/'+p)[0];
-        location.hash=sid?project(sid):path(G,'/projects/'+p);
+        const sid=mappedProject(p);
+        if(sid)location.hash=project(sid);
       }
     };
     resize=()=>{frame.style.height=Math.max(330,Math.floor(innerHeight-stage.getBoundingClientRect().top))+'px'};
@@ -113,7 +111,7 @@
       }
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
-        JSON.stringify(data[G].projects.filter((p,i)=>namesAt(G,'/projects/'+i).length).map(p=>p.repoId))+')';
+        JSON.stringify(data[G].projects.filter((p,i)=>mappedProject(i)).map(p=>p.projectKey))+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
@@ -130,6 +128,11 @@
   }
   const currentActivity=sid=>idx.contributions?.byStar[sid];
   const jumpProfile=anchor=>O+'/resume/'+anchor;
+  // Named projects can be local. Inventory-only rows retain their original source
+  // pointers but cannot become map stars just by receiving a project entry.
+  const mappedProject=i=>namesAt(G,'/projects/'+i).find(sid=>
+     ['capability','role'].includes(starById.get(sid)?.layer));
+  const projectFor=sid=>{const r=rows(sid).find(x=>x.document===G);return r&&refAt(r)};
   const activation=m=>m?.requests?'input':m?.replyOnly?'reply':m?'source':'later';
   const outcomes={input:'Named in a request',reply:'Named in replies only',source:'Source evidence',later:'Added after measurement'};
   const decisionLinks=repoId=>data[recordKey].decisionTrail.map((d,i)=>[d,i]).filter(([d])=>String(d.repoId)===String(repoId));
@@ -141,7 +144,7 @@
     const m=currentActivity(sid);
     if(!m)return '';
     const repo=m.repository,first=m.firstRequest,latest=m.lastRequest;
-    const evidence=decisionLinks(repo);
+    const evidence=repo?decisionLinks(repo):[];
     const links=m.leading.map(x=>{
       const i=codex.findIndex(s=>s.label===x.label);
       return i>=0?chip(O+'/skills/'+(i+1),x.label+' · '+number(x.turns)):tag(x.label)
@@ -158,14 +161,14 @@
       `Calder named this tool in <strong>${number(m.requests)} ${m.requests===1?'request':'requests'}</strong>. ${m.replyOnly?number(m.replyOnly)+' more exchanges name it only in replies.':''}`:
       m.replyOnly?`AI replies name this project in <strong>${number(m.replyOnly)} ${m.replyOnly===1?'exchange':'exchanges'}</strong>. The wording of Calder’s requests does not name it directly.`:
       'The evidence for this tool comes from its project record. The exchange index has no direct name match.';
-    const publicRecord=data[G].projects.find(x=>String(x.repoId)===String(repo));
+    const entry=projectFor(sid);
     return `<section class="or-activity">
       ${tag('Second Brain · '+date(idx.contributions.date))}<h2>How the work took shape</h2>
       <p>${statement}${m.titleOnly?' The title alone matches in '+number(m.titleOnly)+' more.':''}</p>
       ${evidence.map(([d,i])=>`<div class="or-request">${tag(date(d.date)+' · Recorded direction')}<h3>${e(d.title)}</h3><p>${e(d.detail)}</p>${item(recordKey,'/decisionTrail/'+i,'Decision record ↗')} ${href(jumpProfile('practice-'+d.date),'Skill and related book →')}</div>`).join('')}
       ${sequence.length?`<ol class="or-dates">${sequence.map(([d,x])=>`<li><time>${date(d)}</time><span>${e(x)}</span></li>`).join('')}</ol>`:''}
       ${links.length?`<p>The requests touch ${number(m.patterns)} ${m.patterns===1?'pattern':'patterns'} of work. Open a skill to see how it recurs.</p><div class="or-tags">${links.join('')}</div>`:''}
-      <div class="or-inline">${publicRecord?href(jumpProfile('record-'+repo),'Open this portfolio entry ↗')+ext(publicRecord.proof,'Source at the time of review'):''}
+      <div class="or-inline">${entry?href(jumpProfile('record-'+entry.projectKey),'Open this project’s history ↗')+(entry.proof?ext(entry.proof,'Source at the time of review'):''):''}
        ${href(O+'/nodes','Compare all nodes →')}${href(jumpProfile('contribution/method'),'How names and dates are counted')}</div>
       </section>`
   }
@@ -180,9 +183,9 @@
       `<div class="or-tally or-activity-tally">${[
         ['input',a.nodeNames.asked,'Named by Calder'],['reply',a.nodeNames.replyOnly,'In replies only'],['source',a.nodeNames.noText,'Project evidence only']
       ].map(([value,total,text])=>`<a href="${O}/nodes?trace=${value}"><strong>${number(total)}</strong>${text}</a>`).join('')}
-      <a href="${jumpProfile('builds')}"><strong>${number(a.publicProjects)}</strong>Public projects</a>
+      <a href="${jumpProfile('builds')}"><strong>${number(a.knownProjects)}</strong>All projects</a>
       <a href="${O}/builds"><strong>${number(a.chapters)}</strong>Design stories</a></div>
-      <p class="or-bound">${number(dated)} nodes have an activity record as of ${date(z.asOf)}. The first three counts group these nodes by where their names occur. Public projects and design stories overlap those groups. Dates below show the earliest available request, or a reply or source date when no dated request matched.</p>
+      <p class="or-bound">${number(dated)} nodes have an activity record as of ${date(z.asOf)}. The first three counts group these nodes by where their names occur. The project directory covers these nodes, related editions, workflows and designs. Dates below show the earliest available request, or a reply or source date when no dated request matched.</p>
       <div class="or-inline">${href(O+'/proof','How topics connect →')}${href(O+'/guide','Follow a career decision →')}${doc(recordKey,'Counts and source notes')}</div>`+
       grid(options,{items:all,unit:'nodes',label:'Find a node',hint:'Tool, action, skill or year',
         facets:[['trace','Where it appears',Object.entries(outcomes).filter(([key])=>all.some(o=>activation(o.m)===key))],

@@ -6,6 +6,7 @@ companion map and native joins stay separate. No personal messages, source
 paths, actor IDs or thread identifiers are emitted to either reader.
 """
 import argparse
+import project_directory
 from collections import Counter
 import datetime as dt
 import hashlib
@@ -428,6 +429,7 @@ def join_activity(a,sky,report,directory,published):
         require(counts==report['conversations'],'personal totals changed')
         examples=m.example_index(c,accepted)
         require(json.loads(json.dumps(m.appearance_digest(accepted,groups,examples)))==report['mentions'],'review changed matches')
+        extra=project_directory.supplement(report,read(a.batch/'matchers.private.json'),m,c,accepted,examples)
         # The owner name matcher deliberately excludes the single word Hapa.
         # Check its literal uses independently, retaining only set membership.
         literal=re.compile(r'(?<![a-z0-9])hapa(?![a-z0-9])',re.I)
@@ -486,14 +488,15 @@ def join_activity(a,sky,report,directory,published):
     category=Counter(all_rows[k]['layer'] for k,v in identities.items() if v.get('declared'))
     # Match the owner's canonical serialization for a replay from frozen measurements.
     baseline=dict(measured=report['asOf'],lexicon=summaries,cohorts=cohorts,byStar=links,registeredLayer=dict(category))
-    return json.loads(json.dumps(baseline,sort_keys=True))
+    return json.loads(json.dumps(baseline,sort_keys=True)),extra
 
 
 def build(a):
     require(a.batch.exists() and a.batch.stat().st_mode & 0o077==0 and not a.batch.is_symlink(),
             'use the private run folder')
     require(not any((p/'.git').exists() for p in [a.batch,*a.batch.parents]),'run folder outside Git')
-    dst=a.batch/'projection'
+    dst=a.output_dir or a.batch/'projection'
+    require(dst.is_absolute() and not any((p/'.git').exists() for p in [dst,*dst.parents]),'use a private projection folder')
     if not a.check:
         dst.mkdir(mode=0o700,exist_ok=True)
         require(dst.resolve()==dst and dst.stat().st_mode&0o077==0,'private output only')
@@ -509,16 +512,30 @@ def build(a):
     prior=lambda name:read(a.resume/name)
     published=crosswalk(sky,public,directory)
     require(bool(a.owner_db)==bool(a.identity),'provide both the owner database and the reviewed identity crosswalk')
-    baseline=(join_activity(a,sky,report,directory,published) if a.owner_db
-              else read(a.batch/'baseline.private.json'))
+    if a.owner_db:
+        require(not a.directory_measures,'choose direct owner measurement or frozen measurements')
+        baseline,extra=join_activity(a,sky,report,directory,published)
+    else:
+        baseline=read(a.batch/'baseline.private.json')
+        extra=read(a.directory_measures or a.batch/'directory-measures.private.json')
     require(baseline['measured']==report['asOf'],'outdated joins')
     arch=prior('hapa-architecture-timeline.json')
+    previous=prior(PORT)
+    # Only the registered subset requires a reviewed public release receipt.
+    # Leave non-registry projects and local work in the stable directory join.
+    keep=[r for r in previous['projects'] if r.get('registryEntry',True)]
     old=prior(APPS)
+    if previous.get('schema')=='hapa.project-directory/v2':
+        selected={i['repoId'] for i in keep}
+        old=dict(old,entries=[dict(r,repoId=r['repoId'] if r['repoId'] in selected else None)
+                for r in old['entries'] if r['repoId'] in selected or r['app'] in ('NeonBlade Design System','Sailing Duel')])
     stories,labels=historical_links(read(Path(__file__).parent/'journeys'/'origins.json'),arch,published,old)
-    port,metadata=link_projects(published,report,prior(PORT),stories,releases,a.date,public,
+    port,metadata=link_projects(published,report,dict(previous,projects=keep),stories,releases,a.date,public,
                               sky['sources']['publicDirectoryBlob'])
     apps=apps_layer(metadata,old,labels,report,a.date)
     data=package(sky,report,baseline,published,metadata,arch,derived,anchors,a.date,a.miner,directory['at'])
+    port,apps,data=project_directory.extend(sky,directory,published,port,metadata,apps,data,report,extra,
+                                             stories,previous,clean_mentions)
     sk=skill_set(report,a.date)
     kb=prior(KB)
     catalog=kb.get('catalogEdition') or subset(kb,'generatedAt','totals','media','topics','wordCountMethod','skillLinkMethod')
@@ -556,7 +573,11 @@ def build(a):
     else:
         for name,payload in prepared.items():
             write(dst/name,payload)
-    print(json.dumps(dict(measured=report['asOf'],projects=len(metadata),nodes=len(links),patterns=sk['skillCount'],
+        if a.owner_db:
+            # Keep frozen aggregate inputs separate from the files sent for review.
+            for key,artifact in [('baseline',baseline),('directory-measures',extra)]:
+                write(a.batch/(key+'.private.json'),encoded(artifact))
+    print(json.dumps(dict(measured=report['asOf'],projects=len(port['projects']),nodes=len(links),patterns=sk['skillCount'],
           traces=len(apps['entries']),chapters=data['ecosystem']['withChapters'],
           trail=len(data['decisionTrail']),inputs=data['conversations']['totals']['exchanges'])))
 
@@ -569,5 +590,7 @@ if __name__=='__main__':
     ap.add_argument('--miner',required=True)
     ap.add_argument('--owner-db',type=Path,help='join the measurements in memory using the pinned Second Brain reader')
     ap.add_argument('--identity',type=Path,help='reviewed atlas identity crosswalk with star and declared columns')
+    ap.add_argument('--output-dir',type=Path,help='absolute owner-only staging path outside any checkout')
+    ap.add_argument('--directory-measures',type=Path,help='supplemental local project counts from the same pin')
     ap.add_argument('--check',action='store_true',help='compare seven output byte streams in memory without writing')
     build(ap.parse_args())

@@ -6,6 +6,7 @@ separate from the atlas identity graph. Paths and JSON pointers always name the
 source, including where a personal snapshot differs from the current directory.
 """
 import base64
+import project_directory
 import http.client
 from contextlib import closing
 from datetime import datetime, timezone
@@ -388,6 +389,27 @@ def topics(data,chapters):
                 labels=dict(sorted(graph.items())))
 
 
+def directory_bindings(data):
+    """A project may be local, unrelated to a mapped node, or have source pending."""
+    rows=[r for r in project_directory.catalog() if r['scope'] in ('hapa','other')]
+    policy={r['id']:r for r in rows}
+    projects=data[PORT]['projects']
+    keys={r['projectKey'] for r in projects}
+    require(len(keys)==len(projects)==len(rows)==len(policy) and
+            set(policy)=={p['id'] for p in projects},'project join drift')
+    by_key={}
+    for p in projects:
+        r=policy[p['id']]
+        k=p['projectKey']
+        require(k==str(r['repoId'] or r['id']) and p['repoId']==r['repoId'] and
+                p['scope']==r['scope'] and p['classification']==r['classification'],
+                'project identity changed')
+        if r['mapId']:
+            by_key[k]=r['mapId']
+    require(len(by_key)==len(set(by_key.values())),'duplicate project on the map')
+    return by_key
+
+
 def measurements(sky,packet,by):
     """Only pair a private aggregate with the exact public edition behind it."""
     data=packet['records']
@@ -412,11 +434,19 @@ def measurements(sky,packet,by):
         require(m['role'] in ('public','private','local') and
                 all(type(m[k]) is int and m[k]>=0 for k in ('requests','replyOnly','titleOnly','threads','patterns')) and
                 all(set(q)=={'label','turns'} for q in m['leading']),'invalid measured record')
-    apps=[x for x in data[APPS]['entries'] if x['repoId']]
-    app_index={str(x['repoId']):x for x in apps}
+    route=directory_bindings(data)
+    apps=data[APPS]['entries']
+    app_index={x['projectKey']:x for x in apps}
     portfolio=data[PORT]['projects']
-    require(len(apps)==len(app_index)==len(portfolio)==z['ecosystem']['publicProjects'] and
-            set(app_index)=={str(p['repoId']) for p in portfolio},'project join drift')
+    scope=z['ecosystem']
+    require(len(apps)==len(app_index)==len(portfolio)==scope['knownProjects'] and
+            set(app_index)=={p['projectKey'] for p in portfolio} and
+            all(p['repoId']==app_index[p['projectKey']]['repoId'] for p in portfolio),'project join drift')
+    for field,options in [('access',('public','private','local')),('scope',('hapa','other'))]:
+        require(all(sum(p[field]==k for p in portfolio)==scope[k+'Projects'] for k in options),
+                'project coverage changed')
+    projects={route[p['projectKey']]:p for p in portfolio if p['classification']=='Node'}
+    require(projects.keys()==link['byStar'].keys(),'missing node activity')
     mapped=list(link['byStar'].values())
     groups=dict(asked=sum(m['requests']>0 for m in mapped),
                 replyOnly=sum(not m['requests'] and m['replyOnly']>0 for m in mapped),
@@ -424,11 +454,13 @@ def measurements(sky,packet,by):
     require(groups==z['ecosystem']['nodeNames'],'node evidence totals changed')
     require(sum(m['role']=='public' for m in mapped)==z['ecosystem']['mappedPublicNodes'],
             'mapped public project total changed')
-    for m in link['byStar'].values():
-        if m['role']=='public':
-            entry=app_index.get(str(m['repository']))
-            require(entry and all(m[x]==entry[x] for x in ('requests','replyOnly','titleOnly','patterns','leading')),
-                    'public project activity changed')
+    for sid,m in link['byStar'].items():
+        p=projects[sid]
+        activity=app_index[p['projectKey']]
+        require(p['access']==m['role'] and str(p['repoId'] or '')==str(m['repository'] or '') and
+                all(m[x]==activity[x] for x in ('requests','replyOnly','titleOnly','patterns','leading',
+                      'threads','firstRequest','lastRequest','firstReplyOnly','months')),
+                'project activity changed for '+sid)
     # Newly added stars can precede a subsequent corpus refresh. No invented zeros.
     return link
 
@@ -452,6 +484,7 @@ def check_profile(packet):
     embedded=data['index.html#founder-record']
     z=data['contributions.json']
     require(embedded['contributions.json']==z,'profile counts do not match source')
+    require(all(embedded[k]==data[k] for k in (PORT,APPS)),'project join drift in embedded profile')
     current=data['character-sheet.json']['sourceWindow']
     snap=data[PAPER]['profile']['snapshot']
     # Historical editions keep their own measurements, never the headline values.
@@ -461,7 +494,9 @@ def check_profile(packet):
         ('minedSkills','skills',z['skills']['personal']),
         ('nodes','hapaNodes',z['ecosystem']['nodes']),
         ('wikiCards','wikiCards',z['cards']['wikiCards']),
-        ('publicReposMapped','publicProjects',z['ecosystem']['publicProjects'])
+        ('publicReposMapped','publicProjects',z['ecosystem']['publicProjects']),
+        *((key,key,z['ecosystem'][key]) for key in
+          ('knownProjects','hapaProjects','privateProjects','localProjects'))
     ):
         require(current.get(key)==snap.get(inline)==expected,'stale character sheet '+key)
     require(embedded['profile.json']==data['profile.json'] and
@@ -493,6 +528,7 @@ def binding(sky,packet,body=None):
         evidence[sid].append(dict(document=key,pointer=pointer,
                                   basis=why,title=record.get('name') or record.get('title') or record.get('app') or record.get('id')))
 
+    route=directory_bindings(data)
     unmatched = []
     for key,prop in ((PAPER,'portfolio'),(PORT,'projects'),(LATEST,'entries')):
         for i,r in enumerate(data[key][prop]):
@@ -505,10 +541,22 @@ def binding(sky,packet,body=None):
                 require(not any(n.get('githubId') and n not in exact for n in matches),
                         'project name reassigned to another repository')
                 matches = exact
+                require(any(n['id']==route.get(r['projectKey']) for n in exact),'wrong repository map identity')
+            elif key==PORT:
+                # Local records use an explicitly reviewed identity, never null equality.
+                sid=route.get(r['projectKey'])
+                require(not sid or (sid in by and not by[sid].get('githubId')),
+                        'review changed local identity')
+                if not sid:
+                    # This is a project record without its own star, not an unresolved GitHub join.
+                    continue
+                matches=[by[sid]]
             live = [n for n in matches if n['layer'] in ('capability','role')]
             eligible = live or matches
             if len(eligible)==1:
                 why = 'same numeric repository identity' if key==PORT and r.get('repoId') else 'same GitHub repository'
+                if key==PORT and r['repoId'] is None:
+                    why='reviewed local project identity'
                 add(eligible[0]['id'],key,prop,i,why,r)
             else:
                 unmatched.append(dict(document=key,pointer='/'+prop+'/'+str(i),reason='ambiguous' if eligible else 'no exact directory repository'))
@@ -544,16 +592,17 @@ def binding(sky,packet,body=None):
         require(sid in book['profiles'] and star in book['steps'][name]['stars'],'review project reading path')
     for order,step in enumerate(chapters,1):
         require(all(k in data for k in step['links']),'missing reading for build '+str(order))
-    for route in book['principles'].values():
-        require(all(k in book['steps'] for k in route['steps']),'unknown principle example')
+    for example_path in book['principles'].values():
+        require(all(k in book['steps'] for k in example_path['steps']),'unknown principle example')
     edition=measurements(sky,packet,by)
     if edition:
         star_repo={str(r['repository']):sid for sid,r in edition['byStar'].items() if r['role']=='public'}
         for key,prop in ((APPS,'entries'),('contributions.json','decisionTrail')):
             for i,x in enumerate(data[key][prop]):
-                sid=star_repo.get(str(x.get('repoId')))
+                sid=route.get(x['projectKey']) if key==APPS else star_repo.get(str(x.get('repoId')))
                 if sid and (sid,key,prop,i) not in seen:
-                    add(sid,key,prop,i,'same numeric repository identity',x)
+                    add(sid,key,prop,i,'same numeric repository identity' if x.get('repoId')
+                        else 'reviewed local project identity',x)
         # These editorial pairings never add a star or imply a book caused a decision.
         examples=data['profile.json'].get('practice',{}).get('examples',[])
         if examples:
@@ -574,12 +623,17 @@ def binding(sky,packet,body=None):
                 else:
                     unmatched.append(dict(document='profile.json',pointer='/practice/examples/'+str(i),
                                           reason='no exact public mapping for this repository'))
+    linked={ref['pointer'] for refs in evidence.values() for ref in refs if ref['document']==PORT}
+    only=[p['projectKey'] for p in data[PORT]['projects'] if p['projectKey'] not in route]
+    require(len(linked)+len(only)+sum(r['document']==PORT for r in unmatched)==len(data[PORT]['projects']),
+            'missing map or directory project')
     extra=dict(contributions=edition,profileDigest=book['presentation']['html']) if edition else {}
     return dict(schema='hapa.origins.index/1',**extra,source=packet['source'],file=FILE,
                 digest=sha(body if body is not None else encode(packet)),route='#origins',
                 paths=book['paths'],profiles=book['profiles'],principles=book['principles'],chapters=chapters,
                 byStar=dict(evidence),unmatched=unmatched,topics=topics(data,chapters),
                 rules=book['boundaries'],portrait=book['portrait'],
+                directoryOnly=only,
                 counts=dict(documents=len(data),files=len(packet['files']),media=len(data[CAT]['items']),
                             skills=len(data[CODEX]['skills']),builds=len(history),projects=len(data[PORT]['projects']),
                             experience=len(data[PAPER]['experience']),claims=len(data['claims.json']['claims']),
@@ -704,6 +758,8 @@ def listing(sky):
     path = ('[Node evidence](index.html#origins/nodes) · [Project history](index.html#origins/resume/builds) · '
             '[Design stories](index.html#origins/builds)' if 'contributions' in o else
             '[Professional experience](index.html#origins/work) · [Build history](index.html#origins/builds)')
+    if 'directoryOnly' in o:
+        path = '[All projects](index.html#origins/projects) · '+path
     return ['## The work behind Hapa',
             f'[Calder Wong’s full Living Résumé](index.html#origins) · {path} · [Skill Codex](index.html#origins/skills) · '
             '[Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · '

@@ -6,6 +6,43 @@ import contribution_projection as cp
 
 
 class Projection(unittest.TestCase):
+    def test_supplement_bound_to_exact_titles_and_exchange_edition(self):
+        d=cp.project_directory
+        rows=[dict(id='alpha',match='first'),dict(id='beta',match='second',terms=['test fixture'])]
+        report=dict(pin='frozen-owner-inputs',asOf='2026-01-02',mentions={'first':{'n':3}})
+        names=d.matchers(rows,report)
+        self.assertEqual(names,[{'key':'second','phrases':['test fixture']}])
+        extra=dict(asOf=report['asOf'],source=report['pin'],matcherSHA256=d.matcher_digest(names),
+                   mentions={'second':{'n':1}})
+        self.assertEqual(d.measured_projects(rows,report,extra)['mentions'],{'first':{'n':3},'second':{'n':1}})
+        for change in [dict(source='wrong'),dict(asOf='yesterday'),dict(mentions={}),
+                       dict(mentions={'first':{},'second':{}}),dict(matcherSHA256='0'*64)]:
+            with self.assertRaises(ValueError):
+                d.measured_projects(rows,report,dict(extra,**change))
+        rows[1]['terms'].append('a second alias')
+        with self.assertRaises(ValueError):
+            d.measured_projects(rows,report,extra)
+
+    def test_local_and_pending_project_records(self):
+        d=cp.project_directory
+        owner=dict(id='one',githubId='31',layer='capability',repo='calderwong/one',visibility='private')
+        sky=dict(nodes=[owner],annotations=[],inventory=[])
+        repo=dict(databaseId=31,name='one',visibility='PRIVATE',createdAt='2026-01-01',
+                  defaultBranchRef=dict(name='trunk',target=dict(oid='b'*40,committedDate='2026-02-01')))
+        account=dict(owner='calderwong',repositories=[repo])
+        pending=dict(id='one',match='one',name='One',classification='Node',mapId='one',repoId=31,
+                     desc='Example tool',area='World',scope='hapa')
+        local=dict(pending,id='two',match='two',mapId=None,repoId=None,name='Two',classification='Design study',
+                   basis='Design record')
+        by,repos=d.prepare([pending,local],sky,account,{})
+        for key,access,r in [('31','private',pending),('two','local',local)]:
+            row=d.entry(r,by,repos,None,[])
+            self.assertEqual((row['projectKey'],row['access']),(key,access))
+            self.assertFalse(any(row[k] for k in ['source','proof','demo','branch','sourceCommit']))
+        for rows in [[local],[pending,dict(local,repoId=31)],[pending,dict(local,match='one')],[pending,dict(local,id='31')]]:
+            with self.assertRaises(ValueError):
+                d.prepare(rows,sky,account,{})
+
     def test_renamed_project_keeps_its_position(self):
         old=[dict(id='old',repoId=24),dict(id='two',repoId=7)]
         new=[dict(id='new',repoId=31),dict(id='two',repoId=7),dict(id='renamed',repoId=24)]

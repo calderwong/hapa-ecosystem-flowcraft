@@ -19,7 +19,7 @@ const originsReader=(()=>{
     figure=n=>number(idx.counts[n]),
     starLink=sid=>{const n=starById.get(sid);return n?chip(n.href,n.name+(n.staged?' · inventory':'')+' ↗'):''},
     project=sid=>O+'/project/'+sid, chapter=n=>O+'/builds/'+n,
-    doc=(key,label)=>item(key,'',label||pretty(key)), strip=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
+    doc=(key,label)=>item(key,'',label||pretty(key)), strip=s=>s.normalize('NFKD').replace(/[\u0300-\u036f’']/g,'').toLowerCase(),
     parts=s=>strip(s.trim()).split(/\s+/).filter(Boolean),
     eq=(text,words)=>{const s=strip(text);return words.every(x=>s.includes(x))},
     pointer=t=>String(t).replaceAll('~','~0').replaceAll('/','~1'),
@@ -240,7 +240,7 @@ const originsReader=(()=>{
          <div class="or-inline">${item(L,'/entries/'+i,'Open evidence ↗')}${namesAt(L,'/entries/'+i).map(s=>href(project(s),'Project record →')).join('')}</div></section>`).join('')}</div>
      </details>
      <details class="or-note"><summary>Sources, dates and contact</summary>
-     <p>Personal skill patterns appear in Calder’s requests. The full archive also includes agent work. The project directory counts public repositories. The map counts distinct tools and services.</p>
+     <p>Personal skill patterns appear in Calder’s requests. The full archive also includes agent work. The directory includes work at every stage, from a local design to a released app. The map counts distinct tools and services.</p>
      <div class="or-inline">${doc(recordKey,'Counts and scope')}${doc('character-sheet.json','Character Sheet')}${doc(Y,'Historical measurements')}${doc(L,'Project notes')}${href(O+'/work','Career history')}</div>
      <p>${e(profile.identity.location)}</p>${fields(Object.entries(profile.identity.contact).map(([k,v])=>[heading(k),ext(v,v)]))}</details>
      <div class="or-inline">${starLink('living-resume')}${starLink('character-sheet')}${chip('#protocol','How Hapa works')}${chip(O+'/library?doc=claims.json','Statements and sources')}</div>`
@@ -317,7 +317,7 @@ const originsReader=(()=>{
       <span><small>${e(timeline[i].when)}</small><b>${e(n.title)}</b><span>${e(n.name)}</span></span>
       <i aria-hidden="true">↗</i></a>`;
     if(!activeStep)return header+
-      `<div class="or-inline">${chip(chapter(1),'Start with the first build →')}${chip(O+'/projects','Browse by repository')}${chip(path(J),'Historical registry')}</div>
+      `<div class="or-inline">${chip(chapter(1),'Start with the first build →')}${chip(O+'/projects','Browse all projects')}${chip(path(J),'Historical registry')}</div>
        <div class="or-sequence">${idx.chapters.map(index).join('')}</div>`;
     const c=activeStep,x=timeline[c.order-1],i=c.order-1,first=c.stars.find(id=>filmKey(starById.get(id)));
     const related=Object.entries(idx.profiles).filter(([,a])=>a[2]===x.name);
@@ -335,7 +335,8 @@ const originsReader=(()=>{
      <div class="or-next">${i?href(chapter(i),'← '+idx.chapters[i-1].title):href(O+'/builds','All builds')}${c.order<timeline.length?href(chapter(c.order+1),idx.chapters[c.order].title+' →'):href(O+'/projects','Explore all projects →')}</div>`
   }
   function projectPage(sid){
-    const p=proof(sid),n=p.star,records=rows(sid),same=records.filter(r=>r.document===G||r.document===P),
+    const p=proof(sid),n=p.star,records=rows(sid),entry=projectFor(sid),
+      same=records.filter(r=>r.document===P||(!currentActivity(sid)&&r.document===G)),
       builds=records.filter(r=>r.document===A),recent=records.filter(r=>r.document===L),ties=records.filter(r=>r.document===T);
     const summary=builds.map(r=>{
       const i=numAt(r),c=idx.chapters[i],v=timeline[i];
@@ -352,13 +353,14 @@ const originsReader=(()=>{
         <p class="or-deck">${e(n.summary)}</p>
 
         <div class="or-inline">${n.demo?ext(n.demo,'Open demo'):''}${n.repoLink?ext(n.repoLink,(n.visibility==='private'?'Private ':'')+'GitHub repository'):''}${starLink(sid)}</div>
+        ${entry&&!currentActivity(sid)?href(jumpProfile('record-'+entry.projectKey),'Open this project’s history ↗','or-outline'):''}
         ${recordView(sid)}
         ${summary}
         ${recent.map(r=>{const x=refAt(r);return `<article class="or-event">${tag('Recent work · '+data[L].updated)}<h3>${e(x.skill)}</h3><p>${e(x.statement)}</p><p class="or-bound">${e(x.boundary)}</p>${sourceButtons(x.links)}${item(L,r.pointer,'Read the entry ↗')}</article>`}).join('')}
         ${same.map(r=>{const x=refAt(r);return `<div class="or-mini">${tag(r.basis+' · '+recordDate(data[r.document]))}<h3>${e(x.name)}</h3><p>${e(x.desc)}</p>
          <p class="or-bound">${e(x.stage)}</p>${x.proof && r.document!==G?`<p>${e(x.proof)}</p>`:''}${item(r.document,r.pointer,'View portfolio entry ↗')}</div>`}).join('')}
         ${!n.staged&&!summary?`<div class="or-mini">${tag('Map description')}<h3>${e(n.question)}</h3><p>${e(n.why)}</p><p>${e(n.example.input)} ${e(n.example.output)}</p></div>`:''}
-       </div><aside>${film(sid,true)}${ties.filter(r=>!currentActivity(sid)||String(refAt(r).repoId)!==String(currentActivity(sid).repository)).map(r=>association(numAt(r))).join('')}
+       </div><aside>${film(sid,true)}${ties.filter(r=>!currentActivity(sid)||refAt(r).projectKey!==entry?.projectKey).map(r=>association(numAt(r))).join('')}
        ${other?`<div class="or-mini">${tag('Related work · map connections')}<ul class="or-related">${other}</ul>${href(n.href,'See connection evidence ↗')}</div>`:''}
        ${field.redirects[sid]?linkProject(field.redirects[sid]):''}
        <div class="or-mini">${tag('Source trail')}<p>Map · ${date(field.asOf)}<br>Résumé · ${date(root.committed)}</p>
@@ -437,23 +439,28 @@ const originsReader=(()=>{
   }
   const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
   function projects(options){
-    const all=field.nodes.map(n=>({sid:n.id,n,kind:'node'}));
-    for(const [sid] of Object.entries(idx.byStar)){
-      const n=starById.get(sid);
-      if(n.layer!=='capability')all.push({sid,n,kind:'other'})
-    }
-
-    return start('Source links · Portfolio and ecosystem','Project records',
-      'Each record connects an app or service to its development history, source and available recordings. The filters also include related editions and source collections.',href('#index','Open the full directory ↗','or-outline'))+
-      `<div class="or-inline">${href(O+'/nodes','Activity for all nodes →')}${href(jumpProfile('builds'),'Search public projects →')}${doc(G,number(data[recordKey].ecosystem.publicProjects)+' public projects')}${doc(J,figure('history')+' historical entries')}${doc('hapa-ecosystem-inventory.json','Earlier inventory')}</div>`+
-      grid(options,{label:'Search projects',hint:'Name, repository or design question',items:all,unit:'project records',
-        facets:[['group','Evidence',[['connected','Linked to the résumé'],['build','Has a build story'],['film','Has an action demo'],['map','Map sources only'],['other','Related inventory or roles']]],
+    const coverage=data[G].coverage, scope=coverage.byScope;
+    const access={public:'Public source',private:'Source pending',local:'Local work'};
+    const traces=new Map(appSkills.map(x=>[x.projectKey,x]));
+    const all=data[G].projects.map((p,i)=>{
+      const sid=mappedProject(i),n=starById.get(sid),trace=traces.get(p.projectKey);
+      return {p,sid,n,trace,route:sid?project(sid):jumpProfile('record-'+p.projectKey)}
+    }).sort((x,y)=>y.trace.requests-x.trace.requests||x.p.name.localeCompare(y.p.name));
+    return start('Project directory',number(all.length)+' projects',
+      'Explore '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' other projects. The '+number(coverage.mappedNodes)+' nodes on the map are included here alongside designs, experiments and related editions.',
+      href(jumpProfile('directory'),'One-page index ↗','or-outline'))+
+      `<div class="or-inline">${href(O+'/nodes','Browse mapped nodes →')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}${href('#index','Map directory ↗')}</div>`+
+      grid(options,{label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
+        facets:[['access','Source',Object.entries(access).map(([v,label])=>[v,label+' · '+number(coverage.byAccess[v])])],
+          ['group','Work',[['hapa','Hapa'],['connected','On the map'],['node','Mapped node'],['build','Design story'],['film','Action demo'],['other','Other work']]],
           ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])]],
-        match:({n,sid,kind},v)=> (!v.area||String(n.center)===v.area)&&(!v.group||
-           ({connected:rows(sid).length,build:rows(sid).some(x=>x.document===A),film:n.demoCoverage==='action',map:!rows(sid).length,other:kind==='other'})[v.group]),
-        search:({sid,n})=>[n.name,n.summary,n.why,n.repo,n.id,...rows(sid).map(r=>JSON.stringify(refAt(r)))].join(' '),
-        render:({n,sid,kind})=>begin(project(sid),n.name,n.staged?n.disposition:n.summary,
-          [kind==='other'?'Related '+n.layer:'Node',rows(sid).length?'Résumé linked':'Map sources',n.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
+        match:({p,n,sid},v)=>(!v.area||field.centers.some(c=>String(c.id)===v.area&&c.name===p.area))&&
+          (!v.access||v.access===p.access)&&(!v.group||({hapa:p.scope==='hapa',node:n?.layer==='capability',
+          connected:!!sid,build:p.chapters.length,film:n?.demoCoverage==='action',other:p.scope==='other'})[v.group]),
+        search:({p,n,trace})=>[p.projectKey,p.id,p.name,p.desc,p.basis,p.area,p.type,p.classification,p.scope,n?.name,n?.id,
+            ...trace.aliases,...trace.minedSkills,...p.chapters.map(k=>idx.chapters[k-1]?.title)].join(' ').replaceAll('’',"'"),
+        render:({p,route,n})=>begin(route,p.name,p.desc,
+          [p.area==='Other'?'':p.area,p.classification,access[p.access],n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
   }
   function skills(token,options){
     const n=Number(token)-1,x=codex[n];
@@ -512,7 +519,7 @@ const originsReader=(()=>{
     'ecosystem.json':'Star map and directory','atlas-data':'Interfaces and flowcharts','hapa-primer':'Hapa Protocol',
     [F]:'Current profile',[P]:'Character sheet, career and portfolio',[Q]:'Statements and sources',
     [T]:'Application and skill associations',[M]:'Public media catalog',[C]:'Skill Codex',[K]:'Knowledge dashboard',
-    [A]:'Architecture timeline',[L]:'Recent work',[G]:'GitHub portfolio',[J]:'Historical node records',
+    [A]:'Architecture timeline',[L]:'Recent work',[G]:'Project directory',[J]:'Historical node records',
     [Y]:'Productivity measurements','index.html':'Living Résumé · site text',
     'journal-hapa-verseus.json':'Versus build journal','journal-cardapp-prototype.json':'CardApp build journal',
     'case-studies/cardapp-prototype/index.html':'CardApp · full case study','llms.txt':'Guide for language models',
@@ -648,7 +655,7 @@ const originsReader=(()=>{
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
     return intro+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
-      <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Revisions')}</div></section>
+      <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Project records')}</div></section>
       <section>${tag('One JSON file')}<h2>Complete context</h2>
       <p>Get the private map with ${number(field.nodes.length)} nodes, roles, project records, connections, flowcharts and I/O contracts. The file also includes the principles and the complete résumé reading edition. Media stays linked.</p>
       <button data-or-save="full" class="or-fill">Save complete context ↓</button>

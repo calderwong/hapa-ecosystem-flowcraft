@@ -67,6 +67,12 @@ class Story(unittest.TestCase):
         for key,name in ((o.PORT,'projects'),(o.PAPER,'portfolio'),(o.LATEST,'entries'),(o.ARCH,'entries')):
             covered={v['pointer'] for group in [*self.index['byStar'].values(),self.index['unmatched']]
                      for v in group if v['document']==key}
+            if key==o.PORT:
+                for i,p in enumerate(self.packet['records'][key][name]):
+                    if p['projectKey'] in self.index['directoryOnly']:
+                        self.assertIsNone(p['repoId'])
+                        self.assertNotIn('/projects/'+str(i),covered)
+                        covered.add('/projects/'+str(i))
             self.assertEqual(covered,{'/'+name+'/'+str(i) for i in range(len(self.packet['records'][key][name]))})
         for i in self.index['chapters']:
             self.assertEqual(self.packet['records'][o.ARCH]['entries'][i['order']-1]['name'],i['name'])
@@ -92,6 +98,38 @@ class Story(unittest.TestCase):
             o.search(self.base,journeys.primer(),self.packet,' ',0,1)
         with self.assertRaises(ValueError):
             o.select(self.packet,o.CODEX,'/skills/-1')
+
+    def test_project_identity_and_access_are_independent(self):
+        data=self.packet['records']
+        portfolio=data[o.PORT]
+        self.assertEqual(self.index['counts']['projects'],len(data[o.APPS]['entries']))
+        self.assertEqual(portfolio['coverage']['mappedNodes'],len(self.sky['nodes']))
+        ids={p['projectKey']:p for p in portfolio['projects']}
+        self.assertEqual(len(ids),len(portfolio['projects']))
+        links=o.directory_bindings(data)
+        self.assertEqual(set(ids)-links.keys(),set(self.index['directoryOnly']))
+        for key,label in [('public','Public source'),('private','Pending'),('local','Local work')]:
+            group=[p for p in ids.values() if p['access']==key]
+            self.assertEqual(len(group),portfolio['coverage']['byAccess'][key],label)
+            for p in group:
+                self.assertEqual(bool(p.get('source')),key=='public')
+                self.assertEqual(bool(p.get('proof')),key=='public')
+        for doc,prop in [(o.PORT,'projects'),(o.APPS,'entries')]:
+            for i,p in enumerate(data[doc][prop]):
+                key=p['projectKey']
+                if key in self.index['directoryOnly']:
+                    continue
+                links_for_project=self.index['byStar'][links[key]]
+                self.assertIn((doc,'/'+prop+'/'+str(i)),{(r['document'],r['pointer']) for r in links_for_project})
+        for n in self.sky['nodes']:
+            self.assertEqual(sum(r['document']==o.PORT for r in self.index['byStar'][n['id']]),1)
+        self.assertEqual(links['mana-arts'],'ref-531e9f82c48e2fc1')
+        self.assertEqual(links['foundation-deck'],'role-cards')
+        self.assertNotIn('game-convergence',links)
+        with patch.dict(ids['mana-arts'],projectKey='foundation-deck'),self.assertRaisesRegex(ValueError,'project join drift'):
+            o.directory_bindings(data)
+        with patch.dict(ids['mana-arts'],repoId=13),self.assertRaisesRegex(ValueError,'identity changed'):
+            o.directory_bindings(data)
 
     def test_contribution_record(self):
         record=self.packet['records']['contributions.json']
@@ -281,6 +319,11 @@ class Story(unittest.TestCase):
         # A new display name on an existing project keeps the same repository and chapter identities.
         rec=dict(doc['projects'][0],name='Future <test> </script>')
         new['records'][o.PORT]=dict(doc,projects=[rec,*doc['projects'][1:]])
+        embedded='index.html#founder-record'
+        with self.assertRaisesRegex(ValueError,'project join drift'):
+            o.check_profile(new)
+        # Model the matching founder data returned by the mocked capture.
+        new['records'][embedded]=dict(new['records'][embedded],**{o.PORT:new['records'][o.PORT]})
         b=o.encode(new['records'][o.PORT])
         new['files'][o.PORT].update(sha256=o.sha(b),bytes=len(b),blob=hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest())
         args=SimpleNamespace(revision=new['source']['revision'],source=None,preview=False,reviewed=None)

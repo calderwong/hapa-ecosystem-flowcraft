@@ -493,9 +493,9 @@
    "branch": "main",
    "repoLink": "https://github.com/calderwong/hapa-living-resume",
    "basis": "Hapa Awesome",
-   "sourceHash": "d4d5e780dcf04e53749f3ff75ccd925b26437bac",
+   "sourceHash": "b711f665ad212d7a717c8488324484846e5b8bca",
    "demo": "https://calderwong.github.io/hapa-living-resume/",
-   "demoReadme": "45bb2b6b6404c860d0c20caa45e3ed886b734762",
+   "demoReadme": "a5cf92c2bb162c0fa3cba522dc887dcb282451f5",
    "question": "What did Calder build, and what evidence can I check?",
    "why": "A single record connects Calder’s requests with the projects, decisions and revisions behind Hapa. People and AI agents can follow the same sources.",
    "example": {
@@ -28661,7 +28661,7 @@
    "date": "2026-12-13",
    "publicSource": "contributions.json",
    "measuredUtc": "2026-12-14T00:02:08+00:00",
-   "editionSHA256": "df55023a55b9a687bf9f7f221a311891f8af3fb6563385a6f27299a975658899",
+   "editionSHA256": "2dec7af2375d4d278106b7bbfa42d28932da4628101858408e0ae6b8e7799a7f",
    "byStar": {
     "second-brain-node": {
      "registered": {
@@ -33700,18 +33700,18 @@
     }
    }
   },
-  "profileDigest": "0dba30317819c4077ee8f5bbcbb90d1b86fd7f3abf768fe23b41122b660785b1",
+  "profileDigest": "317789f37d0b27ff322945e0af7214cca10075de723c03bdf20ccaa8e1288f70",
   "source": {
    "owner": "calderwong/hapa-living-resume",
    "githubId": 1328170781,
-   "revision": "d4d5e780dcf04e53749f3ff75ccd925b26437bac",
+   "revision": "b711f665ad212d7a717c8488324484846e5b8bca",
    "repository": "https://github.com/calderwong/hapa-living-resume",
    "site": "https://calderwong.github.io/hapa-living-resume/",
-   "committed": "2026-12-13T21:58:29-08:00",
-   "tree": "f12269e6e0a69d0d588b6acf86fcd0888fb87bb8"
+   "committed": "2026-12-13T22:40:55-08:00",
+   "tree": "e31a1f84a7c97e91880c80e1cd085ffeceffea63"
   },
   "file": "Living-Resume.json",
-  "digest": "23869aed09e10439906a2a59acf5efd1a7c21ee3a55f73e8d0a6b04402a8a2c2",
+  "digest": "2d95adeb7b7bd62ca082ecf6f09d6ead1c012722d2920bfab5a7fac803172bcf",
   "route": "#origins",
   "paths": [
    [
@@ -34595,6 +34595,12 @@
      "pointer": "/projects/1",
      "basis": "same numeric repository identity",
      "title": "Hapa Awesome"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/19",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Awesome"
     }
    ],
    "prototype-demos": [
@@ -34609,6 +34615,12 @@
      "pointer": "/entries/4",
      "basis": "same GitHub repository",
      "title": "Five original prototype front ends"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/20",
+     "basis": "same numeric repository identity",
+     "title": "Prototype Gallery"
     }
    ],
    "graphify": [
@@ -34651,12 +34663,24 @@
      "pointer": "/projects/6",
      "basis": "same numeric repository identity",
      "title": "Overwatch · operations"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/23",
+     "basis": "same numeric repository identity",
+     "title": "Overwatch · operations"
     }
    ],
    "worldbuilding-wiki": [
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/7",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Worldbuilding Wiki"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/24",
      "basis": "same numeric repository identity",
      "title": "Hapa Worldbuilding Wiki"
     }
@@ -34887,12 +34911,24 @@
      "pointer": "/projects/26",
      "basis": "same numeric repository identity",
      "title": "Hapa Subscriber App"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/34",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Subscriber App"
     }
    ],
    "second-brain": [
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/28",
+     "basis": "same numeric repository identity",
+     "title": "Second Brain · earlier interface"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/35",
      "basis": "same numeric repository identity",
      "title": "Second Brain · earlier interface"
     }
@@ -34959,12 +34995,24 @@
      "pointer": "/projects/34",
      "basis": "same numeric repository identity",
      "title": "Hapa Llada Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/40",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Llada Node"
     }
    ],
    "mtplx": [
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/35",
+     "basis": "same numeric repository identity",
+     "title": "MTPLX"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/41",
      "basis": "same numeric repository identity",
      "title": "MTPLX"
     }
@@ -34987,6 +35035,12 @@
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/37",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Lito"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/43",
      "basis": "same numeric repository identity",
      "title": "Hapa Lito"
     }
@@ -35123,6 +35177,12 @@
      "pointer": "/projects/47",
      "basis": "same numeric repository identity",
      "title": "Hapa Spec Scaffold"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/53",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Spec Scaffold"
     }
    ],
    "open-tasks-node": [
@@ -35145,12 +35205,24 @@
      "pointer": "/projects/52",
      "basis": "same numeric repository identity",
      "title": "Hapa Proto Visualizer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/55",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Proto Visualizer"
     }
    ],
    "scratchpad": [
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/53",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Scratchpad"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/56",
      "basis": "same numeric repository identity",
      "title": "Hapa Scratchpad"
     }
@@ -35281,9 +35353,833 @@
      "pointer": "/projects/57",
      "basis": "same numeric repository identity",
      "title": "Worlds Upon the Wind · Hapa fork"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/59",
+     "basis": "same numeric repository identity",
+     "title": "Worlds Upon the Wind · Hapa fork"
+    }
+   ],
+   "ref-04bc580f049e6d80": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/58",
+     "basis": "same numeric repository identity",
+     "title": "Git practice"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/60",
+     "basis": "same numeric repository identity",
+     "title": "Git practice"
+    }
+   ],
+   "ref-a0945ed56c8a7a46": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/59",
+     "basis": "same numeric repository identity",
+     "title": "Lobe Chat"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/61",
+     "basis": "same numeric repository identity",
+     "title": "Lobe Chat"
+    }
+   ],
+   "ref-080dc3b9acc1404a": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/60",
+     "basis": "same numeric repository identity",
+     "title": "Web UI"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/62",
+     "basis": "same numeric repository identity",
+     "title": "Web UI"
+    }
+   ],
+   "p2p-poc-web-react": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/61",
+     "basis": "same numeric repository identity",
+     "title": "Peer-to-peer Web"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/63",
+     "basis": "same numeric repository identity",
+     "title": "Peer-to-peer Web"
+    }
+   ],
+   "ref-568e9c202b695e8c": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/62",
+     "basis": "same numeric repository identity",
+     "title": "Ideology Visualizer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/64",
+     "basis": "same numeric repository identity",
+     "title": "Ideology Visualizer"
+    }
+   ],
+   "node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/63",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node · early blueprint"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/65",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node · early blueprint"
+    }
+   ],
+   "ref-1958eb9da07679ce": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/64",
+     "basis": "same numeric repository identity",
+     "title": "DataBy AI"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/66",
+     "basis": "same numeric repository identity",
+     "title": "DataBy AI"
+    }
+   ],
+   "og": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/65",
+     "basis": "same numeric repository identity",
+     "title": "Hapa OG"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/67",
+     "basis": "same numeric repository identity",
+     "title": "Hapa OG"
+    }
+   ],
+   "ref-ab1bbbd19675e997": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/66",
+     "basis": "same numeric repository identity",
+     "title": "MassiveHistory"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/68",
+     "basis": "same numeric repository identity",
+     "title": "MassiveHistory"
+    }
+   ],
+   "consul-node-proto": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/67",
+     "basis": "same numeric repository identity",
+     "title": "Consul"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/69",
+     "basis": "same numeric repository identity",
+     "title": "Consul"
+    }
+   ],
+   "anvil-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/68",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Anvil"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/70",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Anvil"
+    }
+   ],
+   "ref-0f9209e3ad6d3eae": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/69",
+     "basis": "same numeric repository identity",
+     "title": "Huemon Trainer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/71",
+     "basis": "same numeric repository identity",
+     "title": "Huemon Trainer"
+    }
+   ],
+   "capsule": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/70",
+     "basis": "same numeric repository identity",
+     "title": "Funding Capsule"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/72",
+     "basis": "same numeric repository identity",
+     "title": "Funding Capsule"
+    }
+   ],
+   "hermes": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/71",
+     "basis": "same numeric repository identity",
+     "title": "Hermes"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/73",
+     "basis": "same numeric repository identity",
+     "title": "Hermes"
+    }
+   ],
+   "open-notebook": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/72",
+     "basis": "same numeric repository identity",
+     "title": "Open Notebook · Hapa Cards"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/74",
+     "basis": "same numeric repository identity",
+     "title": "Open Notebook · Hapa Cards"
+    }
+   ],
+   "cymatica": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/73",
+     "basis": "same numeric repository identity",
+     "title": "Cymatica"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/75",
+     "basis": "same numeric repository identity",
+     "title": "Cymatica"
+    }
+   ],
+   "system": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/74",
+     "basis": "same numeric repository identity",
+     "title": "Hapa System"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/76",
+     "basis": "same numeric repository identity",
+     "title": "Hapa System"
+    }
+   ],
+   "dev-proto-private": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/75",
+     "basis": "same numeric repository identity",
+     "title": "AG · desktop"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/77",
+     "basis": "same numeric repository identity",
+     "title": "AG · desktop"
+    }
+   ],
+   "dev-proto-source": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/76",
+     "basis": "same numeric repository identity",
+     "title": "AG · source"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/78",
+     "basis": "same numeric repository identity",
+     "title": "AG · source"
+    }
+   ],
+   "emoji-keyboard": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/77",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Emoji Keyboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/79",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Emoji Keyboard"
+    }
+   ],
+   "campfire": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/78",
+     "basis": "same numeric repository identity",
+     "title": "Campfire"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/80",
+     "basis": "same numeric repository identity",
+     "title": "Campfire"
+    }
+   ],
+   "mesh-avatar": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/79",
+     "basis": "same numeric repository identity",
+     "title": "Mesh Avatar"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/81",
+     "basis": "same numeric repository identity",
+     "title": "Mesh Avatar"
+    }
+   ],
+   "lumina-hapa": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/80",
+     "basis": "same numeric repository identity",
+     "title": "Luminati · Hapa engine"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/82",
+     "basis": "same numeric repository identity",
+     "title": "Luminati · Hapa engine"
+    }
+   ],
+   "flowcraft": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/81",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Flowcraft"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/83",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Flowcraft"
+    }
+   ],
+   "tech-inbox": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/82",
+     "basis": "same numeric repository identity",
+     "title": "Tech Inbox"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/84",
+     "basis": "same numeric repository identity",
+     "title": "Tech Inbox"
+    }
+   ],
+   "ecosystem-flowcraft": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/83",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Constellations · Ecosystem Map"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/85",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Constellations · Ecosystem Map"
+    }
+   ],
+   "repository-observatory": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/84",
+     "basis": "same numeric repository identity",
+     "title": "Repository Observatory"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/86",
+     "basis": "same numeric repository identity",
+     "title": "Repository Observatory"
+    }
+   ],
+   "echo-island": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/85",
+     "basis": "same numeric repository identity",
+     "title": "Echo Island"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/87",
+     "basis": "same numeric repository identity",
+     "title": "Echo Island"
+    }
+   ],
+   "global-installer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/86",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Global Installer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/88",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Global Installer"
+    }
+   ],
+   "maintenance-console": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/87",
+     "basis": "same numeric repository identity",
+     "title": "Maintenance Console"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/89",
+     "basis": "same numeric repository identity",
+     "title": "Maintenance Console"
+    }
+   ],
+   "aholo-viewer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/88",
+     "basis": "same numeric repository identity",
+     "title": "Aholo Viewer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/90",
+     "basis": "same numeric repository identity",
+     "title": "Aholo Viewer"
+    }
+   ],
+   "live-app": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/89",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Live"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/91",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Live"
+    }
+   ],
+   "ac": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/90",
+     "basis": "same numeric repository identity",
+     "title": "Hapa AC"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/92",
+     "basis": "same numeric repository identity",
+     "title": "Hapa AC"
+    }
+   ],
+   "mesh2motion": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/91",
+     "basis": "same numeric repository identity",
+     "title": "Mesh2Motion"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/93",
+     "basis": "same numeric repository identity",
+     "title": "Mesh2Motion"
+    }
+   ],
+   "video-alpha-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/92",
+     "basis": "same numeric repository identity",
+     "title": "Video Alpha"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/94",
+     "basis": "same numeric repository identity",
+     "title": "Video Alpha"
+    }
+   ],
+   "syntaxsplat": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/93",
+     "basis": "same numeric repository identity",
+     "title": "SyntaxSplat"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/95",
+     "basis": "same numeric repository identity",
+     "title": "SyntaxSplat"
+    }
+   ],
+   "assetfurnace": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/94",
+     "basis": "same numeric repository identity",
+     "title": "AssetFurnace"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/96",
+     "basis": "same numeric repository identity",
+     "title": "AssetFurnace"
+    }
+   ],
+   "chronicle": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/95",
+     "basis": "same numeric repository identity",
+     "title": "Chronicle"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/97",
+     "basis": "same numeric repository identity",
+     "title": "Chronicle"
+    }
+   ],
+   "ltx-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/96",
+     "basis": "same numeric repository identity",
+     "title": "LTX Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/98",
+     "basis": "same numeric repository identity",
+     "title": "LTX Node"
+    }
+   ],
+   "flowchart": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/97",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Flowchart"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/99",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Flowchart"
+    }
+   ],
+   "harbor-storefront": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/98",
+     "basis": "same numeric repository identity",
+     "title": "Harbor Storefront"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/100",
+     "basis": "same numeric repository identity",
+     "title": "Harbor Storefront"
+    }
+   ],
+   "platos-prawn-shop": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/99",
+     "basis": "same numeric repository identity",
+     "title": "Plato’s Prawn Shop"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/101",
+     "basis": "same numeric repository identity",
+     "title": "Plato’s Prawn Shop"
+    }
+   ],
+   "music-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/100",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Music"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/102",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Music"
+    }
+   ],
+   "memvid-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/101",
+     "basis": "same numeric repository identity",
+     "title": "Memvid"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/103",
+     "basis": "same numeric repository identity",
+     "title": "Memvid"
+    }
+   ],
+   "windows-media-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/102",
+     "basis": "same numeric repository identity",
+     "title": "Windows Media"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/104",
+     "basis": "same numeric repository identity",
+     "title": "Windows Media"
+    }
+   ],
+   "capability-explorer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/103",
+     "basis": "same numeric repository identity",
+     "title": "Capability Explorer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/105",
+     "basis": "same numeric repository identity",
+     "title": "Capability Explorer"
+    }
+   ],
+   "code2video-studio": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/104",
+     "basis": "same numeric repository identity",
+     "title": "Code2Video"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/106",
+     "basis": "same numeric repository identity",
+     "title": "Code2Video"
+    }
+   ],
+   "dash": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/105",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Dash"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/107",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Dash"
+    }
+   ],
+   "avatar-dashboard": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/106",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Dashboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/108",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Dashboard"
+    }
+   ],
+   "sprite": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/107",
+     "basis": "same numeric repository identity",
+     "title": "Sprite"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/109",
+     "basis": "same numeric repository identity",
+     "title": "Sprite"
+    }
+   ],
+   "neon-avatar-sorter": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/108",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Sorter"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/110",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Sorter"
+    }
+   ],
+   "avatar-skill-cms": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/109",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Skill CMS"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/111",
+     "basis": "same numeric repository identity",
+     "title": "Avatar Skill CMS"
+    }
+   ],
+   "video": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/110",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Video"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/112",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Video"
+    }
+   ],
+   "tarot-edh": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/111",
+     "basis": "same numeric repository identity",
+     "title": "Tarot EDH"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/113",
+     "basis": "same numeric repository identity",
+     "title": "Tarot EDH"
+    }
+   ],
+   "tarot-stargate-reference": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/112",
+     "basis": "same numeric repository identity",
+     "title": "Tarot Stargate"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/114",
+     "basis": "same numeric repository identity",
+     "title": "Tarot Stargate"
+    }
+   ],
+   "proto-dev-alpha-oh-hi-m": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/113",
+     "basis": "same numeric repository identity",
+     "title": "O H Hi M · Developer prototype"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/115",
+     "basis": "same numeric repository identity",
+     "title": "O H Hi M · Developer prototype"
+    }
+   ],
+   "lore-intro-video": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/114",
+     "basis": "same numeric repository identity",
+     "title": "Lore Intro"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/116",
+     "basis": "same numeric repository identity",
+     "title": "Lore Intro"
+    }
+   ],
+   "krea2-identity-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/115",
+     "basis": "same numeric repository identity",
+     "title": "Krea 2 Identity"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/117",
+     "basis": "same numeric repository identity",
+     "title": "Krea 2 Identity"
     }
    ],
    "design-system": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/116",
+     "basis": "same numeric repository identity",
+     "title": "NeonBlade Design System"
+    },
     {
      "document": "hapa-architecture-timeline.json",
      "pointer": "/entries/12",
@@ -35297,7 +36193,265 @@
      "title": "NeonBlade Design System"
     }
    ],
+   "ref-eacec14bde3d2ef5": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/117",
+     "basis": "same numeric repository identity",
+     "title": "Cylinder Time Studio"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/118",
+     "basis": "same numeric repository identity",
+     "title": "Cylinder Time Studio"
+    }
+   ],
+   "papas-island-godot": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/118",
+     "basis": "same numeric repository identity",
+     "title": "Papa’s Island · Godot"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/119",
+     "basis": "same numeric repository identity",
+     "title": "Papa’s Island · Godot"
+    }
+   ],
+   "ref-3cc0c5076169a526": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/119",
+     "basis": "same numeric repository identity",
+     "title": "Human Enricher Benchmark"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/120",
+     "basis": "same numeric repository identity",
+     "title": "Human Enricher Benchmark"
+    }
+   ],
+   "comfyui-apple-silicon": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/120",
+     "basis": "same numeric repository identity",
+     "title": "ComfyUI · Mac"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/121",
+     "basis": "same numeric repository identity",
+     "title": "ComfyUI · Mac"
+    }
+   ],
+   "reality-dashboard": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/121",
+     "basis": "same numeric repository identity",
+     "title": "Reality Dashboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/122",
+     "basis": "same numeric repository identity",
+     "title": "Reality Dashboard"
+    }
+   ],
+   "cultivation-duel": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/122",
+     "basis": "same numeric repository identity",
+     "title": "Cultivation Duel"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/123",
+     "basis": "same numeric repository identity",
+     "title": "Cultivation Duel"
+    }
+   ],
+   "opportunity-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/123",
+     "basis": "same numeric repository identity",
+     "title": "Opportunity Planner"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/124",
+     "basis": "same numeric repository identity",
+     "title": "Opportunity Planner"
+    }
+   ],
+   "skills-app": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/124",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Skills"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/125",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Skills"
+    }
+   ],
+   "qwen-creative-writer-agent": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/125",
+     "basis": "same numeric repository identity",
+     "title": "Qwen Creative Writer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/126",
+     "basis": "same numeric repository identity",
+     "title": "Qwen Creative Writer"
+    }
+   ],
+   "podcast-visual-forge": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/126",
+     "basis": "same numeric repository identity",
+     "title": "Podcast Visual Forge"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/127",
+     "basis": "same numeric repository identity",
+     "title": "Podcast Visual Forge"
+    }
+   ],
+   "turn-ledger": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/127",
+     "basis": "same numeric repository identity",
+     "title": "Turn Ledger"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/128",
+     "basis": "same numeric repository identity",
+     "title": "Turn Ledger"
+    }
+   ],
+   "facerig": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/128",
+     "basis": "same numeric repository identity",
+     "title": "FaceRig"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/129",
+     "basis": "same numeric repository identity",
+     "title": "FaceRig"
+    }
+   ],
+   "vid-replace": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/129",
+     "basis": "same numeric repository identity",
+     "title": "Video Replace"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/130",
+     "basis": "same numeric repository identity",
+     "title": "Video Replace"
+    }
+   ],
+   "magenta-realtime": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/130",
+     "basis": "same numeric repository identity",
+     "title": "Magenta RT"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/131",
+     "basis": "same numeric repository identity",
+     "title": "Magenta RT"
+    }
+   ],
+   "voicestudio": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/131",
+     "basis": "same numeric repository identity",
+     "title": "VoiceStudio"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/132",
+     "basis": "same numeric repository identity",
+     "title": "VoiceStudio"
+    }
+   ],
+   "omnivoice": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/132",
+     "basis": "same numeric repository identity",
+     "title": "OmniVoice"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/133",
+     "basis": "same numeric repository identity",
+     "title": "OmniVoice"
+    }
+   ],
+   "palmier-pro": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/133",
+     "basis": "same numeric repository identity",
+     "title": "Palmier Pro"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/134",
+     "basis": "same numeric repository identity",
+     "title": "Palmier Pro"
+    }
+   ],
+   "dear-papa-native-viz": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/134",
+     "basis": "same numeric repository identity",
+     "title": "Dear Papa · Native Album Visualizer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/135",
+     "basis": "same numeric repository identity",
+     "title": "Dear Papa · Native Album Visualizer"
+    }
+   ],
    "sailing-duel": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/135",
+     "basis": "same numeric repository identity",
+     "title": "Sailing Duel"
+    },
     {
      "document": "hapa-architecture-timeline.json",
      "pointer": "/entries/13",
@@ -35309,6 +36463,958 @@
      "pointer": "/entries/14",
      "basis": "reviewed application record",
      "title": "Sailing Duel"
+    }
+   ],
+   "marlin": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/136",
+     "basis": "same numeric repository identity",
+     "title": "Marlin"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/136",
+     "basis": "same numeric repository identity",
+     "title": "Marlin"
+    }
+   ],
+   "music-viz": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/137",
+     "basis": "same numeric repository identity",
+     "title": "Music Viz"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/137",
+     "basis": "same numeric repository identity",
+     "title": "Music Viz"
+    }
+   ],
+   "card-app-prototype": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/138",
+     "basis": "same numeric repository identity",
+     "title": "Card App · Simulation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/138",
+     "basis": "same numeric repository identity",
+     "title": "Card App · Simulation"
+    }
+   ],
+   "light-web-video": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/139",
+     "basis": "same numeric repository identity",
+     "title": "Light Web Video"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/139",
+     "basis": "same numeric repository identity",
+     "title": "Light Web Video"
+    }
+   ],
+   "tables": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/140",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Tables"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/140",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Tables"
+    }
+   ],
+   "card-relationship-lab": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/141",
+     "basis": "same numeric repository identity",
+     "title": "Card Relationship Lab"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/141",
+     "basis": "same numeric repository identity",
+     "title": "Card Relationship Lab"
+    }
+   ],
+   "card-table-prototype": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/142",
+     "basis": "same numeric repository identity",
+     "title": "Card Table"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/142",
+     "basis": "same numeric repository identity",
+     "title": "Card Table"
+    }
+   ],
+   "flux-edit": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/143",
+     "basis": "same numeric repository identity",
+     "title": "Flux Edit"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/143",
+     "basis": "same numeric repository identity",
+     "title": "Flux Edit"
+    }
+   ],
+   "transcribe": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/144",
+     "basis": "same numeric repository identity",
+     "title": "Transcribe"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/144",
+     "basis": "same numeric repository identity",
+     "title": "Transcribe"
+    }
+   ],
+   "vault-transfer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/145",
+     "basis": "same numeric repository identity",
+     "title": "Vault Transfer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/145",
+     "basis": "same numeric repository identity",
+     "title": "Vault Transfer"
+    }
+   ],
+   "motion-controller-agent": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/146",
+     "basis": "same numeric repository identity",
+     "title": "Motion Controller"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/146",
+     "basis": "same numeric repository identity",
+     "title": "Motion Controller"
+    }
+   ],
+   "ship-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/147",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Ship"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/147",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Ship"
+    }
+   ],
+   "audio": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/148",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Audio"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/148",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Audio"
+    }
+   ],
+   "airtranslate-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/149",
+     "basis": "same numeric repository identity",
+     "title": "AirTranslate"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/149",
+     "basis": "same numeric repository identity",
+     "title": "AirTranslate"
+    }
+   ],
+   "spaceship-generation-pipeline": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/150",
+     "basis": "same numeric repository identity",
+     "title": "Ship Animation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/150",
+     "basis": "same numeric repository identity",
+     "title": "Ship Animation"
+    }
+   ],
+   "brochure-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/151",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Brochure"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/151",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Brochure"
+    }
+   ],
+   "media-snapshot-12-25-2025": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/152",
+     "basis": "same numeric repository identity",
+     "title": "Media Scaffold"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/152",
+     "basis": "same numeric repository identity",
+     "title": "Media Scaffold"
+    }
+   ],
+   "avatar-swift": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/153",
+     "basis": "same numeric repository identity",
+     "title": "Swift Avatar"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/153",
+     "basis": "same numeric repository identity",
+     "title": "Swift Avatar"
+    }
+   ],
+   "arena-node": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/154",
+     "basis": "same numeric repository identity",
+     "title": "Arena"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/154",
+     "basis": "same numeric repository identity",
+     "title": "Arena"
+    }
+   ],
+   "arena-browser-lab": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/155",
+     "basis": "same numeric repository identity",
+     "title": "Arena Browser"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/155",
+     "basis": "same numeric repository identity",
+     "title": "Arena Browser"
+    }
+   ],
+   "papas-island-progress-viewer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/156",
+     "basis": "same numeric repository identity",
+     "title": "Papa’s Island · Progress Viewer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/156",
+     "basis": "same numeric repository identity",
+     "title": "Papa’s Island · Progress Viewer"
+    }
+   ],
+   "presentation-reel-template": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/157",
+     "basis": "same numeric repository identity",
+     "title": "Presentation Reel"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/157",
+     "basis": "same numeric repository identity",
+     "title": "Presentation Reel"
+    }
+   ],
+   "zerbini-spatial-reference": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/158",
+     "basis": "same numeric repository identity",
+     "title": "Spatial Reference"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/158",
+     "basis": "same numeric repository identity",
+     "title": "Spatial Reference"
+    }
+   ],
+   "muse-bridge": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/159",
+     "basis": "same numeric repository identity",
+     "title": "Muse Bridge"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/159",
+     "basis": "same numeric repository identity",
+     "title": "Muse Bridge"
+    }
+   ],
+   "neon-character-sheet": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/160",
+     "basis": "same numeric repository identity",
+     "title": "Neon Character Sheet"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/160",
+     "basis": "same numeric repository identity",
+     "title": "Neon Character Sheet"
+    }
+   ],
+   "visualizer-sampler-app": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/161",
+     "basis": "same numeric repository identity",
+     "title": "Visualizer Sampler"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/161",
+     "basis": "same numeric repository identity",
+     "title": "Visualizer Sampler"
+    }
+   ],
+   "ref-2249764119603e2e": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/162",
+     "basis": "same numeric repository identity",
+     "title": "AI Spend Dashboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/162",
+     "basis": "same numeric repository identity",
+     "title": "AI Spend Dashboard"
+    }
+   ],
+   "phone-deck-bridge": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/163",
+     "basis": "same numeric repository identity",
+     "title": "Phone Deck"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/163",
+     "basis": "same numeric repository identity",
+     "title": "Phone Deck"
+    }
+   ],
+   "productivity-metrics-dashboard": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/164",
+     "basis": "same numeric repository identity",
+     "title": "Productivity Dashboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/164",
+     "basis": "same numeric repository identity",
+     "title": "Productivity Dashboard"
+    }
+   ],
+   "worldweaver": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/165",
+     "basis": "same numeric repository identity",
+     "title": "Worldweaver"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/165",
+     "basis": "same numeric repository identity",
+     "title": "Worldweaver"
+    }
+   ],
+   "h3-dashboard": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/166",
+     "basis": "same numeric repository identity",
+     "title": "H3 Dashboard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/166",
+     "basis": "same numeric repository identity",
+     "title": "H3 Dashboard"
+    }
+   ],
+   "ref-b5598e3895b2c814": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/167",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Puppet Pipeline"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/167",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Puppet Pipeline"
+    }
+   ],
+   "ref-b54216f84b512a39": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/168",
+     "basis": "same numeric repository identity",
+     "title": "Image Forge"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/168",
+     "basis": "same numeric repository identity",
+     "title": "Image Forge"
+    }
+   ],
+   "role-raw": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/169",
+     "basis": "same numeric repository identity",
+     "title": "Raw Library"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/169",
+     "basis": "same numeric repository identity",
+     "title": "Raw Library"
+    }
+   ],
+   "ref-44f1b69fc288651b": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/170",
+     "basis": "same numeric repository identity",
+     "title": "Demo Library"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/170",
+     "basis": "same numeric repository identity",
+     "title": "Demo Library"
+    }
+   ],
+   "role-npc": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/171",
+     "basis": "reviewed local project identity",
+     "title": "Hapa NPC"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/171",
+     "basis": "reviewed local project identity",
+     "title": "Hapa NPC"
+    }
+   ],
+   "role-audio-atlas": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/172",
+     "basis": "reviewed local project identity",
+     "title": "Audio Atlas"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/172",
+     "basis": "reviewed local project identity",
+     "title": "Audio Atlas"
+    }
+   ],
+   "role-gamegen": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/173",
+     "basis": "reviewed local project identity",
+     "title": "Game Generation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/173",
+     "basis": "reviewed local project identity",
+     "title": "Game Generation"
+    }
+   ],
+   "ref-0ac0a0ebf4729d5c": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/174",
+     "basis": "reviewed local project identity",
+     "title": "Library Viewer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/174",
+     "basis": "reviewed local project identity",
+     "title": "Library Viewer"
+    }
+   ],
+   "ref-985f9c33f481d148": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/175",
+     "basis": "reviewed local project identity",
+     "title": "LTC Dao Lab"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/175",
+     "basis": "reviewed local project identity",
+     "title": "LTC Dao Lab"
+    }
+   ],
+   "ref-531e9f82c48e2fc1": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/176",
+     "basis": "reviewed local project identity",
+     "title": "Mana Arts"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/176",
+     "basis": "reviewed local project identity",
+     "title": "Mana Arts"
+    }
+   ],
+   "ref-f6fbf5de9e94f50a": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/177",
+     "basis": "reviewed local project identity",
+     "title": "Fleet Yard"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/177",
+     "basis": "reviewed local project identity",
+     "title": "Fleet Yard"
+    }
+   ],
+   "ref-d9e4d76694ae8bce": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/178",
+     "basis": "reviewed local project identity",
+     "title": "Mimi & Leo · The Living Atlas"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/178",
+     "basis": "reviewed local project identity",
+     "title": "Mimi & Leo · The Living Atlas"
+    }
+   ],
+   "ref-faefdb2fd98b9a8a": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/179",
+     "basis": "reviewed local project identity",
+     "title": "Starways"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/179",
+     "basis": "reviewed local project identity",
+     "title": "Starways"
+    }
+   ],
+   "ref-28f380e3bbca50c1": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/180",
+     "basis": "reviewed local project identity",
+     "title": "Lived-In Worlds"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/180",
+     "basis": "reviewed local project identity",
+     "title": "Lived-In Worlds"
+    }
+   ],
+   "ref-19b89b742e8dcac7": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/181",
+     "basis": "reviewed local project identity",
+     "title": "Novel-to-RPG Fieldbook"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/181",
+     "basis": "reviewed local project identity",
+     "title": "Novel-to-RPG Fieldbook"
+    }
+   ],
+   "role-echo": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/182",
+     "basis": "reviewed local project identity",
+     "title": "Echo Album"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/182",
+     "basis": "reviewed local project identity",
+     "title": "Echo Album"
+    }
+   ],
+   "role-living-light": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/183",
+     "basis": "reviewed local project identity",
+     "title": "Living Light"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/183",
+     "basis": "reviewed local project identity",
+     "title": "Living Light"
+    }
+   ],
+   "role-island": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/184",
+     "basis": "reviewed local project identity",
+     "title": "Papa’s Island"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/184",
+     "basis": "reviewed local project identity",
+     "title": "Papa’s Island"
+    }
+   ],
+   "role-fleet": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/185",
+     "basis": "reviewed local project identity",
+     "title": "Fleet Compiler"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/185",
+     "basis": "reviewed local project identity",
+     "title": "Fleet Compiler"
+    }
+   ],
+   "role-vidgen": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/186",
+     "basis": "reviewed local project identity",
+     "title": "Video Generation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/186",
+     "basis": "reviewed local project identity",
+     "title": "Video Generation"
+    }
+   ],
+   "role-parity": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/187",
+     "basis": "reviewed local project identity",
+     "title": "Agent Mind Parity"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/187",
+     "basis": "reviewed local project identity",
+     "title": "Agent Mind Parity"
+    }
+   ],
+   "role-cards": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/188",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Cards"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/188",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Cards"
+    }
+   ],
+   "ref-d693bc699d0fedef": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/189",
+     "basis": "reviewed local project identity",
+     "title": "Raon"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/189",
+     "basis": "reviewed local project identity",
+     "title": "Raon"
+    }
+   ],
+   "ref-5c85c76dc97bce5b": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/190",
+     "basis": "reviewed local project identity",
+     "title": "Hapa World"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/190",
+     "basis": "reviewed local project identity",
+     "title": "Hapa World"
+    }
+   ],
+   "ref-ca1381f328722ed1": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/191",
+     "basis": "reviewed local project identity",
+     "title": "Avatar 3D Preparation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/191",
+     "basis": "reviewed local project identity",
+     "title": "Avatar 3D Preparation"
+    }
+   ],
+   "ref-18757daeb2db77a0": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/192",
+     "basis": "reviewed local project identity",
+     "title": "Pixel Mana"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/192",
+     "basis": "reviewed local project identity",
+     "title": "Pixel Mana"
+    }
+   ],
+   "ref-98ab06a15f5ae571": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/195",
+     "basis": "reviewed local project identity",
+     "title": "Sprite Animation Viewer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/195",
+     "basis": "reviewed local project identity",
+     "title": "Sprite Animation Viewer"
+    }
+   ],
+   "ref-a52b355bf1874e40": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/196",
+     "basis": "reviewed local project identity",
+     "title": "Avatar Pose References"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/196",
+     "basis": "reviewed local project identity",
+     "title": "Avatar Pose References"
+    }
+   ],
+   "ref-2a81e47432864910": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/198",
+     "basis": "reviewed local project identity",
+     "title": "Atlas26 · Valen Star Chart"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/198",
+     "basis": "reviewed local project identity",
+     "title": "Atlas26 · Valen Star Chart"
+    }
+   ],
+   "ref-8a9914dd1ba6b3bb": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/199",
+     "basis": "reviewed local project identity",
+     "title": "Black Horizon · Stem Fleet Arena"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/199",
+     "basis": "reviewed local project identity",
+     "title": "Black Horizon · Stem Fleet Arena"
+    }
+   ],
+   "ref-f977c5d72a5bd59c": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/200",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Quest"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/200",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Quest"
+    }
+   ],
+   "ref-2041dae0e5d241b0": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/201",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Comic Production"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/201",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Comic Production"
+    }
+   ],
+   "ref-453ea02bcab7ad8d": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/202",
+     "basis": "reviewed local project identity",
+     "title": "Gemy · Project Dragon"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/202",
+     "basis": "reviewed local project identity",
+     "title": "Gemy · Project Dragon"
+    }
+   ],
+   "ref-78a293edf95ff271": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/204",
+     "basis": "reviewed local project identity",
+     "title": "Climb"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/204",
+     "basis": "reviewed local project identity",
+     "title": "Climb"
+    }
+   ],
+   "ref-86421ce77443beb8": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/205",
+     "basis": "reviewed local project identity",
+     "title": "OmniVoice · AI Twin Client"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/205",
+     "basis": "reviewed local project identity",
+     "title": "OmniVoice · AI Twin Client"
+    }
+   ],
+   "ref-526fcdb009050189": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/206",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Media Hub"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/206",
+     "basis": "reviewed local project identity",
+     "title": "Hapa Media Hub"
+    }
+   ],
+   "ref-a4c3d873344285af": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/211",
+     "basis": "reviewed local project identity",
+     "title": "Turns Ledger · Archive Enrichment"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/211",
+     "basis": "reviewed local project identity",
+     "title": "Turns Ledger · Archive Enrichment"
     }
    ]
   },
@@ -35339,7 +37445,8 @@
       293
      ],
      "apps": [
-      46
+      46,
+      136
      ],
      "builds": [],
      "mediaCount": 282,
@@ -35364,7 +37471,17 @@
       27,
       30,
       37,
-      39
+      39,
+      70,
+      73,
+      93,
+      94,
+      102,
+      110,
+      125,
+      129,
+      137,
+      140
      ],
      "builds": [
       1,
@@ -35404,7 +37521,26 @@
       51,
       52,
       54,
-      55
+      55,
+      65,
+      73,
+      75,
+      76,
+      80,
+      90,
+      102,
+      108,
+      109,
+      117,
+      123,
+      129,
+      144,
+      151,
+      173,
+      174,
+      186,
+      197,
+      202
      ],
      "builds": [
       1,
@@ -35443,7 +37579,15 @@
       26,
       32,
       34,
-      58
+      58,
+      67,
+      79,
+      81,
+      83,
+      96,
+      154,
+      169,
+      184
      ],
      "builds": [
       4,
@@ -35471,7 +37615,13 @@
       393
      ],
      "apps": [
-      29
+      29,
+      67,
+      76,
+      81,
+      83,
+      96,
+      145
      ],
      "builds": [],
      "mediaCount": 1582,
@@ -35510,7 +37660,8 @@
       416
      ],
      "apps": [
-      11
+      11,
+      108
      ],
      "builds": [
       12
@@ -35531,7 +37682,16 @@
       39,
       45,
       46,
-      59
+      59,
+      70,
+      94,
+      110,
+      113,
+      137,
+      154,
+      169,
+      195,
+      198
      ],
      "builds": [
       2,
@@ -35634,7 +37794,8 @@
      "apps": [
       14,
       21,
-      32
+      32,
+      145
      ],
      "builds": [
       14
@@ -35677,7 +37838,24 @@
       44,
       47,
       49,
-      58
+      58,
+      65,
+      79,
+      82,
+      99,
+      101,
+      112,
+      125,
+      147,
+      151,
+      165,
+      168,
+      182,
+      183,
+      184,
+      185,
+      188,
+      207
      ],
      "builds": [
       2,
@@ -35765,7 +37943,35 @@
       45,
       47,
       49,
-      58
+      58,
+      65,
+      67,
+      75,
+      79,
+      80,
+      81,
+      82,
+      83,
+      99,
+      101,
+      112,
+      125,
+      137,
+      140,
+      147,
+      148,
+      151,
+      165,
+      168,
+      174,
+      182,
+      183,
+      184,
+      185,
+      188,
+      202,
+      203,
+      207
      ],
      "builds": [
       2,
@@ -35798,7 +38004,9 @@
      "apps": [
       6,
       14,
-      34
+      34,
+      81,
+      145
      ],
      "builds": [
       7,
@@ -35825,7 +38033,22 @@
       31,
       44,
       49,
-      58
+      58,
+      65,
+      79,
+      82,
+      99,
+      101,
+      112,
+      140,
+      147,
+      165,
+      168,
+      182,
+      183,
+      185,
+      188,
+      207
      ],
      "builds": [
       5,
@@ -35849,7 +38072,9 @@
       378,
       407
      ],
-     "apps": [],
+     "apps": [
+      113
+     ],
      "builds": [],
      "mediaCount": 819,
      "families": []
@@ -35896,7 +38121,10 @@
       18,
       24,
       32,
-      36
+      36,
+      83,
+      96,
+      203
      ],
      "builds": [
       11
@@ -35929,7 +38157,23 @@
       24,
       25,
       26,
-      52
+      52,
+      65,
+      80,
+      90,
+      102,
+      109,
+      117,
+      123,
+      129,
+      144,
+      173,
+      174,
+      186,
+      197,
+      202,
+      203,
+      207
      ],
      "builds": [
       4,
@@ -35968,7 +38212,12 @@
       22,
       24,
       28,
-      36
+      36,
+      67,
+      80,
+      93,
+      98,
+      203
      ],
      "builds": [
       11
@@ -36009,7 +38258,9 @@
      ],
      "apps": [
       24,
-      28
+      28,
+      93,
+      98
      ],
      "builds": [],
      "mediaCount": 8,
@@ -36047,7 +38298,18 @@
       51,
       52,
       54,
-      55
+      55,
+      73,
+      90,
+      102,
+      109,
+      117,
+      144,
+      173,
+      174,
+      186,
+      197,
+      202
      ],
      "builds": [
       1,
@@ -36093,7 +38355,28 @@
       51,
       54,
       55,
-      59
+      59,
+      67,
+      70,
+      73,
+      75,
+      76,
+      81,
+      94,
+      98,
+      108,
+      110,
+      113,
+      125,
+      137,
+      154,
+      169,
+      173,
+      184,
+      185,
+      195,
+      197,
+      198
      ],
      "builds": [
       2,
@@ -36121,7 +38404,9 @@
      ],
      "apps": [
       14,
-      33
+      33,
+      145,
+      198
      ],
      "builds": [
       14
@@ -36158,7 +38443,14 @@
       335,
       356
      ],
-     "apps": [],
+     "apps": [
+      98,
+      112,
+      136,
+      148,
+      161,
+      172
+     ],
      "builds": [],
      "mediaCount": 3382,
      "families": [
@@ -36213,7 +38505,12 @@
       336
      ],
      "apps": [
-      45
+      45,
+      136,
+      148,
+      161,
+      172,
+      182
      ],
      "builds": [],
      "mediaCount": 1632,
@@ -36243,7 +38540,11 @@
       337,
       358
      ],
-     "apps": [],
+     "apps": [
+      148,
+      161,
+      172
+     ],
      "builds": [],
      "mediaCount": 101,
      "families": []
@@ -36287,7 +38588,9 @@
       353,
       443
      ],
-     "apps": [],
+     "apps": [
+      151
+     ],
      "builds": [],
      "mediaCount": 175,
      "families": []
@@ -36339,7 +38642,10 @@
       368,
       410
      ],
-     "apps": [],
+     "apps": [
+      83,
+      96
+     ],
      "builds": [],
      "mediaCount": 67,
      "families": []
@@ -36359,7 +38665,9 @@
       411,
       420
      ],
-     "apps": [],
+     "apps": [
+      195
+     ],
      "builds": [],
      "mediaCount": 48,
      "families": []
@@ -36401,7 +38709,21 @@
       31,
       44,
       49,
-      58
+      58,
+      79,
+      82,
+      99,
+      101,
+      112,
+      140,
+      147,
+      165,
+      168,
+      182,
+      183,
+      185,
+      188,
+      207
      ],
      "builds": [
       5,
@@ -36448,7 +38770,22 @@
       51,
       52,
       54,
-      55
+      55,
+      75,
+      76,
+      90,
+      108,
+      109,
+      117,
+      123,
+      129,
+      144,
+      151,
+      173,
+      174,
+      186,
+      188,
+      202
      ],
      "builds": [
       1,
@@ -36477,7 +38814,8 @@
       412
      ],
      "apps": [
-      59
+      59,
+      136
      ],
      "builds": [],
      "mediaCount": 151,
@@ -36497,7 +38835,9 @@
       361
      ],
      "apps": [
-      11
+      11,
+      165,
+      169
      ],
      "builds": [
       12
@@ -36560,7 +38900,11 @@
       255,
       338
      ],
-     "apps": [],
+     "apps": [
+      148,
+      161,
+      172
+     ],
      "builds": [],
      "mediaCount": 66,
      "families": []
@@ -36592,7 +38936,10 @@
       9,
       11,
       28,
-      31
+      31,
+      93,
+      98,
+      123
      ],
      "builds": [
       10,
@@ -36621,7 +38968,21 @@
       51,
       54,
       55,
-      59
+      59,
+      70,
+      73,
+      75,
+      94,
+      108,
+      110,
+      113,
+      125,
+      137,
+      154,
+      169,
+      184,
+      195,
+      198
      ],
      "builds": [
       2,
@@ -36719,7 +39080,11 @@
       24,
       28,
       32,
-      36
+      36,
+      76,
+      80,
+      101,
+      203
      ],
      "builds": [
       11,
@@ -36735,7 +39100,7 @@
    "Calder describes his professional work in his own account. Keep the date, attribution and source with the statement.",
    "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
    "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
-   "Count personal patterns from the current contribution record. Earlier rankings, catalog items, public repositories and distinct nodes each have their own scope.",
+   "Count personal patterns from the current contribution record. Earlier rankings, catalog items, projects, repositories and distinct nodes each have their own scope.",
    "The connections between career experience and design questions are editorial comparisons. Only the linked records speak for their authors."
   ],
   "portrait": {
@@ -36744,18 +39109,28 @@
    "preview": "317b48f9e42857a8052607162e1dd2b52cf6f1d55e330f85b466f11f2b7eb845",
    "caption": "Calder’s illustrated operator sheet from the Living Résumé. The three views depict one person."
   },
+  "directoryOnly": [
+   "game-convergence",
+   "learning-studio",
+   "vcam-2d",
+   "wizards-game",
+   "media-worker",
+   "card-plane",
+   "character-production",
+   "h3-transitions"
+  ],
   "counts": {
    "documents": 50,
    "files": 59,
    "media": 25809,
    "skills": 450,
    "builds": 22,
-   "projects": 58,
+   "projects": 212,
    "experience": 5,
    "claims": 13,
    "history": 167,
-   "apps": 60,
-   "connectedNodes": 46
+   "apps": 212,
+   "connectedNodes": 138
   }
  }
 }

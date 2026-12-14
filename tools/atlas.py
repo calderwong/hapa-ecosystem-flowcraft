@@ -273,7 +273,10 @@ def render_directory(d):
             links += ' · [Watch](index.html'+n['href']+')' if n.get('clips') else ''
             if n['id'] in d.get('origins',{}).get('byStar',{}):
                 links += ' · [Project record](index.html#origins/project/'+n['id']+')'
-            lines.append('['+title+'](index.html'+n['href']+')'+links+'  \n'+
+            # Older verified directories used Markdown's trailing two spaces.
+            # Explicit line breaks keep new project links stable under trimming.
+            line_break='<br>\n' if 'directoryOnly' in d.get('origins',{}) else '  \n'
+            lines.append('['+title+'](index.html'+n['href']+')'+links+line_break+
                          html.escape(n['disposition'] if n['staged'] else n['summary']))
     return '\n\n'.join(lines)+'\n'
 
