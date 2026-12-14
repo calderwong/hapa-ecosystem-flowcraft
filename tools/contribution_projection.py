@@ -63,13 +63,20 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def write(path,data):
+def encoded(data):
     b=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()
     require(not re.search(rb'(/Users/|/Volumes/|/home/|file://|https?://(?:localhost|127\.0\.0\.1)|Sentinel_|-----BEGIN |chatgpt\.com/c/)',b),'private locator')
     require(len(b)<1500000,'unexpected record size')
+    return b
+
+
+def write(path,b):
+    if path.is_file() and not path.is_symlink() and path.read_bytes()==b:
+        return
     f=path.with_suffix('.stage')
     require(not f.is_symlink(),'unsafe target')
-    f.write_bytes(b)
+    with f.open('xb') as out:
+        out.write(b)
     f.chmod(0o600)
     f.replace(path)
 
@@ -149,11 +156,25 @@ def clean_mentions(report,key):
                 leading=[dict(label=report['patterns'][k]['label'],turns=n) for k,n in rec['leading']])
 
 
+def stable_rows(records,prior,field):
+    """Keep positions in reviewed tables stable as the source order changes."""
+    active=[r for r in prior if r.get('repoId')]
+    if not active:  # original pre-ID edition
+        return records
+    identity=lambda r:('id',str(r['repoId'])) if r.get('repoId') else ('history',r[field])
+    old=[identity(r) for r in prior]
+    new={identity(r):r for r in records}
+    require(len(new)==len(records) and len(set(old))==len(old),'duplicate numeric identity')
+    require(set(old)<=new.keys(),'review removal or reassignment of a previous identity')
+    return [new.pop(k) for k in old]+list(new.values())
+
+
 def link_projects(published,report,portfolio,story_links,releases,day,registry,blob):
     updated=[]
     metadata={}
-    old=keyed([dict(x,slug=urlsplit(x['source']).path.rstrip('/').split('/')[-1].casefold())
-               for x in portfolio['projects']],'slug')
+    old=keyed([x for x in portfolio['projects'] if x.get('repoId')],'repoId')
+    unnumbered=keyed([dict(x,slug=urlsplit(x['source']).path.rstrip('/').split('/')[-1].casefold())
+                      for x in portfolio['projects'] if not x.get('repoId')],'slug')
     for key,(node,account,star) in published.items():
         rid=str(account['databaseId'])
         target=account['defaultBranchRef']
@@ -161,10 +182,13 @@ def link_projects(published,report,portfolio,story_links,releases,day,registry,b
         under=releases[rid]
         require(re.fullmatch('[0-9a-f]{40}',ref['oid']) and ref['oid']==under['head'],'stale version for '+key)
         source=node['url']
-        before=old.pop(account['name'].casefold(),None)
+        before=old.pop(rid,None) or unnumbered.pop(account['name'].casefold(),None)
         if before:
             row=subset(before,'id','name','type','stage','source','demo','lenses')
+            if row['demo']==row['source']:
+                row['demo']=source
         else:
+            require(key in PROGRAMS,'review the description and scope of '+key)
             slug,name,kind,lenses=PROGRAMS[key]
             row=dict(id=slug,name=name,type=kind,lenses=lenses,stage='Public source',source=source,demo=source)
         if key in BETTER_NAMES:
@@ -172,8 +196,13 @@ def link_projects(published,report,portfolio,story_links,releases,day,registry,b
         elif row['name'].lower().startswith('hapa-'):
             row['name']='Hapa '+star['name'].removeprefix('Hapa ')
         require(star['layer']=='capability' or key in DESCRIPTIONS,'missing description')
+        description=DESCRIPTIONS.get(key) or star['summary']
+        # This star is edited by the atlas when the reviewed profile is imported.
+        # Do not feed that change back into the same source edition on replay.
+        if key=='living-resume' and before and before.get('sourceCommit')==ref['oid']:
+            description=before['desc']
         row.update(source=source,repoId=account['databaseId'],family=node['family'],
-                   classification=role_name(star['layer']),desc=DESCRIPTIONS.get(key) or star['summary'],
+                   classification=role_name(star['layer']),desc=description,
                    repositoryCreated=account['createdAt'][:10],branch=target['name'],sourceDate=ref['committedDate'][:10],
                    sourceCommit=ref['oid'],proof=source+'/commit/'+ref['oid'],chapters=story_links.get(key,[]),
                    releases=[dict(url=t['url'],at=t['publishedAt'][:10],tag=t['tagName'],
@@ -181,9 +210,12 @@ def link_projects(published,report,portfolio,story_links,releases,day,registry,b
                              for t in under['releases'] if not t['isDraft']])
         for link in (row['source'],row['demo'],row['proof']):
             require(not link or urlsplit(link).hostname in ('github.com','calderwong.github.io'),'check link')
+        if before:
+            row={**{f:row[f] for f in before if f in row},**row}
         updated.append(row)
         metadata[key]=row
-    require(not old,'unaccounted historical projects')
+    require(not old and not unnumbered,'unaccounted historical projects')
+    updated=stable_rows(updated,portfolio['projects'],'id')
     keyed(updated,'id')
     port=dict(title='Hapa public projects and their source history',asOf=day,
               boundary='One entry per public project. The dates mark repository creation and the observed source revision. Each release has its own date. An earlier conversation or local build may predate the repository.',
@@ -231,6 +263,7 @@ def apps_layer(projects,old,cues,report,day):
                  sourceCoverage='Requests' if m['requests'] else 'Replies' if m['replyOnly'] else
                     'Conversation titles' if m['titleOnly'] else 'Project records',**m)
         records.append(row)
+    records=stable_rows(records,old['entries'],'app')
     keyed(records,'app')
     return dict(name='Hapa applications, turns and work patterns',updated=day,version='3.0.0',
                 source='Second Brain archive, matched within the primary exchange set.',
@@ -314,15 +347,146 @@ def metrics_projection(data,report):
     t=data['conversations']['totals']
     return dict(name='Hapa activity measures',version='3.0.0',readAt=data['asOf'],source='./contributions.json',
          metrics=dict(pairedHapaTurns=a['exchanges'],threads=a['threadsWithTurns'],turnCards=a['turnCards'],
-             turnSkillClusters=s['clusters'],turnSkillExamples=s['examples'],hapaNodes=data['ecosystem']['nodes'],nodeIndexRecords=s['nodeRecords'],
+             turnSkillClusters=s['clusters'],turnSkillExamples=s['examples'],hapaNodes=data['ecosystem']['nodes'],
              nodeSkills=s['nodeSkills'],capabilityBridges=s['capabilityBridges'],turnResultLinks=s['turnResultLinks'],
              promptCharacters=a['promptCharacters'],responseCharacters=a['responseCharacters'],
              promptWords=a['promptWords'],responseWords=a['responseWords'],personalExchanges=t['exchanges'],
-             personalSentWords=t['sentWords'],personalReplyWords=t['replyWords'],verifiedMapNodes=data['ecosystem']['nodes']),
+             personalSentWords=t['sentWords'],personalReplyWords=t['replyWords'],verifiedMapNodes=data['ecosystem']['nodes'],nodeIndexRecords=s['nodeRecords']),
          interpretation=['Archive totals include supporting activity. Personal counts follow source placement and speaker evidence.',
                          'hapaNodes and verifiedMapNodes count distinct capabilities. nodeIndexRecords includes proposed and related work.',
                          'Result links in this run connect turns to their cards. A build requires separate evidence.'],
          sourceBoundary='Aggregate counts from Second Brain, with no original messages or local locations.')
+
+
+def joined_totals(ids,accepted,examples,patterns,month,prior=()):
+    """Count each native occurrence once in a cohort, even across many tools."""
+    years={}
+    totals=Counter()
+    conversations=set()
+    by_skill=Counter()
+    for key in ids:
+        row=accepted[key]
+        year=month(row['when']).split('-')[0]
+        bucket=years.setdefault(year,Counter())
+        for target in (totals,bucket):
+            target.update(exchanges=1,sentWords=row['sent'],replyWords=row['returned'])
+        conversations.add((row['platform'],row['thread']))
+        by_skill.update(examples.get(key,()))
+    totals['threads']=len(conversations)
+    # Recount from source. Only a tie can reuse an earlier editorial position.
+    rank={name:i for i,(name,_) in enumerate(prior)}
+    def position(item):
+        label=patterns[item[0]]['label']
+        return -item[1],rank.get(label,len(rank)),label,item[0]
+    top=sorted(by_skill.items(),key=position)[:5]
+    return dict(totals=dict(totals),years=dict(sorted(years.items())),
+                patterns=dict(n=len(ids),clusters=len(by_skill),
+                              repeated=sum(n>=2 for n in by_skill.values()),examples=sum(by_skill.values()),
+                              top=[[patterns[k]['label'],v] for k,v in top]))
+
+
+def cohort_mentions(keys,groups):
+    """Return disjoint user, reply-only, and title-only sets for a group of nodes."""
+    seen=set()
+    result=[]
+    for where in ('person','reply','context'):
+        hits={turn for key in keys for turn in groups[key][where]}-seen
+        result.append(hits)
+        seen.update(hits)
+    return result
+
+
+def join_activity(a,sky,report,directory,published):
+    """Refresh private joins via the reviewed owner reader with one read transaction.
+
+    No owner modules are required for a frozen replay. The owner invokes the live
+    path with their inspected Second Brain checkout on PYTHONPATH. Neither turns
+    nor their source identifiers are returned from here.
+    """
+    import contextlib
+    import subprocess
+    import contribution_metrics as m
+    from contribution_derive import source_pin
+    reader=Path(m.__file__).resolve().parent
+    def git(*args):
+        return subprocess.run(['git','--no-optional-locks','-C',str(reader),*args],check=True,
+                              timeout=8,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE).stdout.strip()
+    require(git('rev-parse','HEAD').decode()==a.miner,'wrong measurement revision')
+    require(not git('status','--porcelain','--untracked-files=no'),'owner reader has edits')
+    linked=read(a.batch/'linked.private.json')
+    require(linked['pin']==report['pin'],'wrong measurement membership')
+    groups=linked['groups']
+    identities=keyed(read(a.identity)['rows'],'star')
+    all_rows=keyed(sky['nodes']+sky['annotations']+sky['inventory'],'id')
+    nodes={x['id'] for x in sky['nodes']}
+    require(set(all_rows)==set(identities),'review changed map identities')
+    require(nodes<=groups.keys() and published.keys()<=groups.keys(),'update the reviewed name list')
+    with contextlib.closing(m.ro(a.owner_db)) as c:
+        c.execute('begin')
+        require(source_pin(c)==report['pin'],'turns or registrations changed since measurement')
+        counts,accepted=m.sized(c)
+        require(counts==report['conversations'],'personal totals changed')
+        examples=m.example_index(c,accepted)
+        require(json.loads(json.dumps(m.appearance_digest(accepted,groups,examples)))==report['mentions'],'review changed matches')
+        # The owner name matcher deliberately excludes the single word Hapa.
+        # Check its literal uses independently, retaining only set membership.
+        literal=re.compile(r'(?<![a-z0-9])hapa(?![a-z0-9])',re.I)
+        word=[set(),set(),set()]
+        visited=set()
+        for key,asked,original,answer,title in c.execute("""
+                select t.turn_id,t.user_text,m.content_text,t.assistant_text,h.title
+                from ai_chat_turns t join ai_chat_messages m on t.user_message_id=m.message_id
+                join ai_chat_threads h on t.thread_id=h.thread_id"""):
+            if key not in accepted:
+                continue
+            visited.add(key)
+            for j,part in enumerate((m.authored_text(original or asked or ''),answer or '',title or '')):
+                if literal.search(part):
+                    word[j].add(key)
+        require(visited==accepted.keys(),'incomplete exchange membership')
+        regs={key:dict(first=start[:10],last=end[:10],revisions=n)
+              for key,start,end,n in c.execute("""select declared_node_id,min(created_at),max(created_at),
+              count(*) from node_registration_revisions group by 1""")}
+    require(set(regs)=={x['declared'] for x in identities.values() if x.get('declared')},
+            'review new or removed registrations')
+    person,reply,title=cohort_mentions(nodes,groups)
+    named=word[0]|person
+    response=(word[1]|reply)-named
+    context=(word[2]|title)-named-response
+    sets=dict(identifiedText=named,namedMapNodes=person,repliesOnly=response,titlesOnly=context,
+              other=visited-named-response-context,wordHapa=word[0])
+    prior=read(a.resume/TOTAL)['withinHapa'] if (a.resume/TOTAL).is_file() else {}
+    names={'identifiedText':'requests','repliesOnly':'replyOnly','titlesOnly':'titleOnly','other':'other'}
+    summaries={}
+    for k,v in sets.items():
+        old=prior.get(names.get(k),{}).get('patterns',{}).get('top',[])
+        summaries[k]=joined_totals(v,accepted,examples,report['patterns'],m.ym,old)
+    cohorts={}
+    for scope,keys in [('map',nodes),('repos',published)]:
+        kinds=Counter()
+        for k in keys:
+            counts=report['mentions'][k]['counts']
+            kinds['asked' if counts['person'] else 'replyOnly' if counts['reply'] else 'noText']+=1
+        cohorts[scope]=dict(categories={s:kinds[s] for s in ('asked','replyOnly','noText')})
+    repos=keyed(directory['repositories'],'databaseId')
+    links={}
+    for k in sorted(nodes):
+        rid=all_rows[k].get('githubId')
+        row=dict(repository=rid,registered=regs.get(identities[k].get('declared')))
+        if rid:
+            require(str(rid) in repos,'reconcile unavailable repository for '+k)
+            data=repos[str(rid)]
+            tip=(data.get('defaultBranchRef') or {}).get('target') or {}
+            row.update(repoCreated=data['createdAt'][:10],role='public' if k in published else 'private',
+                       lastChange=(tip.get('committedDate') or '')[:10],revision=tip.get('oid'))
+            require(row['role']==data['visibility'].casefold(),'review changed public scope for '+k)
+        else:
+            row['role']='local'
+        links[k]=row
+    category=Counter(all_rows[k]['layer'] for k,v in identities.items() if v.get('declared'))
+    # Match the owner's canonical serialization for a replay from frozen measurements.
+    baseline=dict(measured=report['asOf'],lexicon=summaries,cohorts=cohorts,byStar=links,registeredLayer=dict(category))
+    return json.loads(json.dumps(baseline,sort_keys=True))
 
 
 def build(a):
@@ -330,21 +494,24 @@ def build(a):
             'use the private run folder')
     require(not any((p/'.git').exists() for p in [a.batch,*a.batch.parents]),'run folder outside Git')
     dst=a.batch/'projection'
-    dst.mkdir(mode=0o700,exist_ok=True)
-    require(dst.resolve()==dst and dst.stat().st_mode&0o077==0,'private output only')
+    if not a.check:
+        dst.mkdir(mode=0o700,exist_ok=True)
+        require(dst.resolve()==dst and dst.stat().st_mode&0o077==0,'private output only')
     sky=read(a.map/'ecosystem.json')
     report=read(a.batch/'refreshed.private.json')
-    baseline=read(a.batch/'baseline.private.json')
     public=read(a.batch/'registered-public.json')
     directory=read(a.batch/'github.private.json')
     releases=read(a.batch/'releases.private.json')
     derived=read(a.batch/'derived.receipt.json')
     anchors=read(a.batch/'anchors.private.json')
-    require(baseline['measured']==report['asOf'],'outdated joins')
     require(re.fullmatch('[0-9a-f]{40}',a.miner),'use pinned reader')
     require(dt.date.fromisoformat(a.date).isoformat()==a.date,'invalid local cutoff')
     prior=lambda name:read(a.resume/name)
     published=crosswalk(sky,public,directory)
+    require(bool(a.owner_db)==bool(a.identity),'provide both the owner database and the reviewed identity crosswalk')
+    baseline=(join_activity(a,sky,report,directory,published) if a.owner_db
+              else read(a.batch/'baseline.private.json'))
+    require(baseline['measured']==report['asOf'],'outdated joins')
     arch=prior('hapa-architecture-timeline.json')
     old=prior(APPS)
     stories,labels=historical_links(read(Path(__file__).parent/'journeys'/'origins.json'),arch,published,old)
@@ -364,8 +531,7 @@ def build(a):
             totals=dict(items=totals['uniqueItems'],**totals),channels=measured['channels'],
             topics=sorted(report['topics'],key=lambda x:-x['items']),catalogEdition=catalog)
     doc={TOTAL:data,SKILLS:sk,APPS:apps,PORT:port,KB:kb,SUMMARY:metrics_projection(data,report)}
-    for name,payload in doc.items():
-        write(dst/name,payload)
+    prepared={name:encoded(payload) for name,payload in doc.items()}
     require(all(i['id'] in baseline['byStar'] for i in sky['nodes']),'unreviewed capability')
     links={}
     for n in sky['nodes']:
@@ -377,8 +543,19 @@ def build(a):
         links[k]=dict(**subset(entry,'registered','repository','role'),
                       **{f:entry.get(f) for f in ('revision','lastChange','repoCreated')},
                       **clean_mentions(report,k),chapters=stories.get(k,[]))
-    write(dst/'contribution-links.json',dict(schema='hapa.contribution-map/v1',date=a.date,publicSource=TOTAL,
-        measuredUtc=report['asOf'],editionSHA256=digest((dst/TOTAL).read_bytes()),byStar=links))
+    companion='contribution-links.json'
+    prepared[companion]=encoded(dict(schema='hapa.contribution-map/v1',date=a.date,publicSource=TOTAL,
+        measuredUtc=report['asOf'],editionSHA256=digest(prepared[TOTAL]),byStar=links))
+    if a.check:
+        changed=[]
+        for name,payload in prepared.items():
+            file=(Path(__file__).parent/'journeys' if name==companion else a.resume)/name
+            if not file.is_file() or file.read_bytes()!=payload:
+                changed.append(name)
+        require(not changed,'review changed files: '+', '.join(changed))
+    else:
+        for name,payload in prepared.items():
+            write(dst/name,payload)
     print(json.dumps(dict(measured=report['asOf'],projects=len(metadata),nodes=len(links),patterns=sk['skillCount'],
           traces=len(apps['entries']),chapters=data['ecosystem']['withChapters'],
           trail=len(data['decisionTrail']),inputs=data['conversations']['totals']['exchanges'])))
@@ -390,4 +567,7 @@ if __name__=='__main__':
         ap.add_argument('--'+name,type=Path,required=True)
     ap.add_argument('--date',required=True)
     ap.add_argument('--miner',required=True)
+    ap.add_argument('--owner-db',type=Path,help='join the measurements in memory using the pinned Second Brain reader')
+    ap.add_argument('--identity',type=Path,help='reviewed atlas identity crosswalk with star and declared columns')
+    ap.add_argument('--check',action='store_true',help='compare seven output byte streams in memory without writing')
     build(ap.parse_args())

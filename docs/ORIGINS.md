@@ -77,12 +77,34 @@ The updated source of a career statement is the Living Résumé. The updated sou
 ### When the counts or contributors change
 
 1. Start from the registered Second Brain and use its [ingestion, mining and counting procedure](https://github.com/calderwong/hapa-second-brain-node/blob/31262e1675ea4e93cfa9e764bfc27f98c24f225d/docs/CONTRIBUTION_REFRESH.md). Keep the reviewed contributor boundary and each source’s last available date. Preserve previously indexed history when an export is missing. Do not infer a new contributor from a new tool or Git author.
-2. Use a private directory outside Git, mode `0700`. The map editor’s [projection](../tools/contribution_projection.py) consumes `refreshed.private.json` (measured exchanges, personal subsets, patterns, name matches and learning), `baseline.private.json` (same measurement time, registrations and node identities), `registered-public.json` (pinned public directory), `github.private.json` and `releases.private.json` (observed repositories and releases), `derived.receipt.json` (owner refresh counts), and `anchors.private.json` (reviewed decisions with source evidence). Keep these owner inputs out of both repositories. Reconcile any changed registration, alias, role or source before regenerating.
-3. Set `BATCH` to that directory, `RESUME` to the authorized résumé checkout, `DAY` to the record date and `MINER` to the exact reviewed Second Brain reader commit. Run from the map repository.
+2. Set `BATCH` to a new owner-only directory (mode `0700`) outside Git. Keep the linked turns, name list, local paths, account inventory, board records, receipts and registrations in private storage. The map editor reads them locally. It never needs a transcript in Git.
+3. Set `BRAIN` to the reviewed Second Brain source checkout at commit `MINER`. Use the database authorized for this person and the same identity crosswalk used by the atlas. The reader uses the owner’s Python modules. Verify the checkout **before** loading it. Set `DAY` to the local date and `RESUME` to the approved profile checkout.
+4. Finish the owner ingestion and derivation first. Save the final six-stage receipt as `derived.receipt.json`. From the map repo run the following for new measurements. Use the owner’s name list with unambiguous phrases for each stable key and the approved topic list. The two output files must describe the same measurement.
 
 ```sh
-python3 -B tools/contribution_projection.py --batch "$BATCH" --map Hapa-Constellations --resume "$RESUME" --date "$DAY" --miner "$MINER"
+python3 -B "$BRAIN/contribution_metrics.py" --db "$DB" --detail \
+  --names "$BATCH/matchers.private.json" --topics "$BATCH/topics.json" \
+  --join-refs "$BATCH/linked.private.json" --output "$BATCH/refreshed.private.json"
 ```
+
+5. Refresh the other inputs for this edition. `IDENTITY` points to the reviewed crosswalk with `rows[].star` and `rows[].declared`. It distinguishes registrations from their roles and references. The projection reads these other files inside `BATCH`.
+
+| Input | Required evidence |
+| --- | --- |
+| `registered-public.json` | The public directory used by the map, including the audit date, publication total, and the repository, URL and family of each entry. |
+| `github.private.json` | Dated owner repository metadata with numeric database IDs, names, visibility, creation time and observed default branch heads. Collect every page. |
+| `releases.private.json` | Release metadata by numeric ID. Each record carries the exact `head` observed and its `releases` array. No artifact downloads. |
+| `anchors.private.json` | An ordered array of reviewed directions with the node `id`, `date`, `title`, `detail` and private `evidence`. Review the wording against the original. Only the dated description and public repository ID can travel. |
+
+6. Run the [projection](../tools/contribution_projection.py) locally. Its owner read uses one read-only transaction. It checks the turn and registration fingerprint, personal totals and matching evidence before counting distinct requests across all mapped names. Each input contributes once even if it names several tools. The single word Hapa is counted separately. Repeated builds preserve existing project positions by numeric ID. Skill counts always come from examples. Previous order breaks exact frequency ties only.
+
+```sh
+PYTHONPATH="$BRAIN" python3 -B tools/contribution_projection.py \
+  --batch "$BATCH" --map Hapa-Constellations --resume "$RESUME" \
+  --date "$DAY" --miner "$MINER" --owner-db "$DB" --identity "$IDENTITY"
+```
+
+For verification append `--check` to compare the six profile files and the private map links byte for byte without writing any output. For an earlier snapshot that already has a reviewed `baseline.private.json`, omit both `--owner-db` and `--identity` to replay the frozen inputs without opening Second Brain. The owner read is the way to make a new measurement. Run `python3 -B tools/test_contribution_projection.py` for identity, counting and replay tests on invented inputs.
 
 Review the six proposed public data files in `$BATCH/projection`. Keep `contribution-links.json` with the private map only. Its node IDs, counts and SHA-256 bind the public record to the map. Never sync the directory wholesale. Follow the résumé's `docs/COUNTS.md` to assemble and check the page in its own repository. After the authorized source update, place the matching private file at `tools/journeys/contribution-links.json`. The reader rejects a changed measurement time, count, digest or repository binding. A new star without a measured record stays identifiable as added later until it is included in the next measurement.
 

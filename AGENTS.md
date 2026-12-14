@@ -34,6 +34,7 @@ Commands run from the root. A nonzero exit means stop that edit and report the s
 ```sh
 python3 -B tools/test_atlas.py
 python3 -B tools/test_origins.py
+python3 -B tools/test_contribution_projection.py
 node tools/check-origins.cjs .
 python3 -B tools/atlas.py check
 node tools/check-maintenance.cjs .
