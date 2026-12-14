@@ -110,8 +110,7 @@
 .or-doc .or-note[open]{padding-bottom:20px}
 .or-doc summary{cursor:pointer;color:var(--gold);font-size:15px;line-height:1.45;padding:13px 0}
 .or-doc .or-note[open]>summary{margin-bottom:10px;color:var(--paper)}
-.or-doc :is(.or-bound,.or-warn){font-size:14px;line-height:1.57;color:#c0cde0;padding-left:15px;border-left:2px solid #588c9b}
-.or-doc .or-warn{border-color:#efba79;color:#ffd49d;background:#eeb9740a;padding:10px 15px}
+.or-doc .or-bound{font-size:14px;line-height:1.57;color:#c0cde0;padding-left:15px;border-left:2px solid #588c9b}
 .or-doc ul.or-bullets{margin:0;padding:0 0 0 20px}
 .or-bullets li+li{margin-top:13px}
 .or-bullets li{color:#d0dae7;line-height:1.62;padding-left:4px}

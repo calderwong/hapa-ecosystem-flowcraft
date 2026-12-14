@@ -411,9 +411,18 @@ def measurements(sky,packet,by):
         require(m['role'] in ('public','private','local') and
                 all(type(m[k]) is int and m[k]>=0 for k in ('requests','replyOnly','titleOnly','threads','patterns')) and
                 all(set(q)=={'label','turns'} for q in m['leading']),'invalid measured record')
-    app_index={str(x['repoId']):x for x in data[APPS]['entries'] if x['repoId']}
-    require(len(app_index)==z['ecosystem']['publicProjects'] and
-            set(app_index)=={str(p['repoId']) for p in data[PORT]['projects']},'project join drift')
+    apps=[x for x in data[APPS]['entries'] if x['repoId']]
+    app_index={str(x['repoId']):x for x in apps}
+    portfolio=data[PORT]['projects']
+    require(len(apps)==len(app_index)==len(portfolio)==z['ecosystem']['publicProjects'] and
+            set(app_index)=={str(p['repoId']) for p in portfolio},'project join drift')
+    mapped=list(link['byStar'].values())
+    groups=dict(asked=sum(m['requests']>0 for m in mapped),
+                replyOnly=sum(not m['requests'] and m['replyOnly']>0 for m in mapped),
+                noText=sum(not m['requests'] and not m['replyOnly'] for m in mapped))
+    require(groups==z['ecosystem']['nodeNames'],'node evidence totals changed')
+    require(sum(m['role']=='public' for m in mapped)==z['ecosystem']['mappedPublicNodes'],
+            'mapped public project total changed')
     for m in link['byStar'].values():
         if m['role']=='public':
             entry=app_index.get(str(m['repository']))
@@ -469,10 +478,18 @@ def binding(sky,packet,body=None):
         for i,r in enumerate(data[key][prop]):
             slug = repo(GIT.rsplit('/',1)[0]+'/'+r['repo'] if key==LATEST else r.get('source'))
             matches = [n for n in rows if slug and repo(n.get('repoLink'))==slug]
+            if key==PORT and r.get('repoId'):
+                # A renamed project may keep its numeric identity. A reused slug
+                # cannot transfer a person's project history to another repo.
+                exact = [n for n in rows if str(n.get('githubId'))==str(r['repoId'])]
+                require(not any(n.get('githubId') and n not in exact for n in matches),
+                        'project name reassigned to another repository')
+                matches = exact
             live = [n for n in matches if n['layer'] in ('capability','role')]
             eligible = live or matches
             if len(eligible)==1:
-                add(eligible[0]['id'],key,prop,i,'same GitHub repository',r)
+                why = 'same numeric repository identity' if key==PORT and r.get('repoId') else 'same GitHub repository'
+                add(eligible[0]['id'],key,prop,i,why,r)
             else:
                 unmatched.append(dict(document=key,pointer='/'+prop+'/'+str(i),reason='ambiguous' if eligible else 'no exact directory repository'))
 
@@ -643,9 +660,12 @@ def listing(sky):
     if 'origins' not in sky:
         return []
     o = sky['origins']
+    # A pre-measurement directory must still verify against its original routes during upgrade.
+    path = ('[Node evidence](index.html#origins/nodes) · [Project history](index.html#origins/resume/builds) · '
+            '[Design stories](index.html#origins/builds)' if 'contributions' in o else
+            '[Professional experience](index.html#origins/work) · [Build history](index.html#origins/builds)')
     return ['## The work behind Hapa',
-            '[Calder Wong’s full Living Résumé](index.html#origins) · [Professional experience](index.html#origins/work) · '
-            '[Build history](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · '
+            f'[Calder Wong’s full Living Résumé](index.html#origins) · {path} · [Skill Codex](index.html#origins/skills) · '
             '[Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · '
             '[For agents](index.html#origins/agents)',
             f'Use [the reading edition]({FILE}) with the star links in [ecosystem.json](ecosystem.json). '
@@ -685,7 +705,15 @@ def result(args,s,primer):
                         total=len(value),offset=args.offset,records=value[args.offset:args.offset+args.limit])
         return dict(source=index['source'],rules=index['rules'],document=doc,pointer=args.pointer,record=value)
     require(not args.pointer and not args.offset and not args.limit,'supply a document')
-    return dict(index=index,documents=list(packet['records']),files=packet['files'])
+    # Start with the measured record. The index also holds the full per-node joins.
+    result = {}
+    if 'contributions.json' in packet['records']:
+        z = packet['records']['contributions.json']
+        result['contribution'] = dict(document='contributions.json',asOf=z['asOf'],
+            measuredUtc=z['measuredUtc'],scope=z['scope'],personal=z['conversations']['totals'],
+            withinHapa=z['withinHapa'],nodes=z['ecosystem'],skills=z['skills'],cards=z['cards'],
+            learning=z['learning'],definitions=z['definitions'])
+    return dict(**result,index=index,documents=list(packet['records']),files=packet['files'])
 
 
 def searchable(s,primer,packet):

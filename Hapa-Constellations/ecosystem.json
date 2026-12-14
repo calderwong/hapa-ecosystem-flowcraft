@@ -482,7 +482,7 @@
   {
    "id": "living-resume",
    "name": "Living Résumé",
-   "summary": "Explore Calder Wong’s work history, the skills he developed and the Hapa projects where you can inspect the results.",
+   "summary": "Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.",
    "group": "discover",
    "center": 4,
    "href": "#star/living-resume",
@@ -493,11 +493,11 @@
    "branch": "main",
    "repoLink": "https://github.com/calderwong/hapa-living-resume",
    "basis": "Hapa Awesome",
-   "sourceHash": "b279675dcaaed0cef0f377494ec888db7194be7e",
+   "sourceHash": "311c9a548756ae9c785e3823525c2b148609751a",
    "demo": "https://calderwong.github.io/hapa-living-resume/",
-   "demoReadme": "b1a050a7a70df480d04dd916ff9817fdaa6d70d4",
+   "demoReadme": "2fe24416cf125f74c44b45d061006aeb20fd3a50",
    "question": "What did Calder build, and what evidence can I check?",
-   "why": "Follow a claim to a project, a dated account of the work and the source it cites. The same records are available to people and AI agents.",
+   "why": "A single record connects Calder’s requests with the projects, decisions and revisions behind Hapa. People and AI agents can follow the same sources.",
    "example": {
     "input": "The résumé describes a card management app built in a day.",
     "output": "The build journal links the requirements, design work and working interface. Its transactions use mock data."
@@ -28656,17 +28656,5062 @@
  },
  "origins": {
   "schema": "hapa.origins.index/1",
+  "contributions": {
+   "schema": "hapa.contribution-map/v1",
+   "date": "2026-12-13",
+   "publicSource": "contributions.json",
+   "measuredUtc": "2026-12-14T00:02:08+00:00",
+   "editionSHA256": "df55023a55b9a687bf9f7f221a311891f8af3fb6563385a6f27299a975658899",
+   "byStar": {
+    "second-brain-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305251138",
+     "role": "public",
+     "revision": "ecff28af2bc69a89b70c142d4ca3b040be2b5916",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 160,
+     "replyOnly": 417,
+     "titleOnly": 95,
+     "threads": 87,
+     "firstRequest": "2026-05-26",
+     "lastRequest": "2026-12-13",
+     "firstReplyOnly": "2025-04-19",
+     "months": {
+      "2026-05": 42,
+      "2026-06": 50,
+      "2026-07": 12,
+      "2026-08": 5,
+      "2026-09": 20,
+      "2026-10": 9,
+      "2026-11": 12,
+      "2026-12": 10
+     },
+     "patterns": 52,
+     "leading": [
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 56
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 55
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 54
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 54
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 36
+      }
+     ],
+     "chapters": [
+      4,
+      20
+     ]
+    },
+    "character-sheet": {
+     "registered": null,
+     "repository": "1259943811",
+     "role": "public",
+     "revision": "b583c1fff18b51b95b6cc2620747d7799202e264",
+     "lastChange": "2026-06-05",
+     "repoCreated": "2026-06-05",
+     "requests": 9,
+     "replyOnly": 42,
+     "titleOnly": 23,
+     "threads": 8,
+     "firstRequest": "2026-06-01",
+     "lastRequest": "2026-11-17",
+     "firstReplyOnly": "2026-05-26",
+     "months": {
+      "2026-06": 6,
+      "2026-08": 1,
+      "2026-09": 1,
+      "2026-11": 1
+     },
+     "patterns": 20,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 4
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 4
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 4
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 4
+      },
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 2
+      }
+     ],
+     "chapters": [
+      16
+     ]
+    },
+    "turn-ledger": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477977768",
+     "role": "private",
+     "revision": "a9c3ade11544bc8e1771a2df756b4bafb74d4f11",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 24,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-26",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "chronicle": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477715747",
+     "role": "private",
+     "revision": "12ecd77e17caf36aa8f1a06dcfda98c7d28aabc0",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-15",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "role-raw": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1494410686",
+     "role": "private",
+     "revision": "58f22c09cc2645732585aae6b2a729008a29388d",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-12-12",
+     "requests": 3,
+     "replyOnly": 37,
+     "titleOnly": 10,
+     "threads": 2,
+     "firstRequest": "2026-10-07",
+     "lastRequest": "2026-10-07",
+     "firstReplyOnly": "2026-06-18",
+     "months": {
+      "2026-10": 3
+     },
+     "patterns": 9,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 2
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 2
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 2
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      },
+      {
+       "label": "Build: Search Quality / Relevance Evaluation",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "lore-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1258892400",
+     "role": "public",
+     "revision": "f9657dcccf88cc0be7a733050c3160ce52d2734a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 8,
+     "replyOnly": 73,
+     "titleOnly": 3,
+     "threads": 8,
+     "firstRequest": "2025-11-01",
+     "lastRequest": "2026-11-04",
+     "firstReplyOnly": "2025-04-20",
+     "months": {
+      "2025-11": 1,
+      "2026-01": 1,
+      "2026-05": 2,
+      "2026-06": 3,
+      "2026-11": 1
+     },
+     "patterns": 13,
+     "leading": [
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 4
+      },
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 4
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 4
+      },
+      {
+       "label": "Build: Narrative Systems / Game Mechanics",
+       "turns": 4
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "wiki-viewer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258893055",
+     "role": "public",
+     "revision": "16af7d4672da7980bf04adf5949ba47891d26078",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 6,
+     "replyOnly": 72,
+     "titleOnly": 0,
+     "threads": 4,
+     "firstRequest": "2026-05-20",
+     "lastRequest": "2026-06-05",
+     "firstReplyOnly": "2026-05-20",
+     "months": {
+      "2026-05": 5,
+      "2026-06": 1
+     },
+     "patterns": 13,
+     "leading": [
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 4
+      },
+      {
+       "label": "Build: Knowledge Compression / Wisdom Cards",
+       "turns": 3
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 3
+      },
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 2
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "wiki-growth-agent": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892991",
+     "role": "public",
+     "revision": "442442fb2a22ce1b6759c2d2c3d22db0ffd48aa1",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 35,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-22",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "living-resume": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": "1328170781",
+     "role": "public",
+     "revision": "b279675dcaaed0cef0f377494ec888db7194be7e",
+     "lastChange": "2026-12-13",
+     "repoCreated": "2026-08-08",
+     "requests": 7,
+     "replyOnly": 96,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-08-06",
+     "lastRequest": "2026-12-13",
+     "firstReplyOnly": "2025-04-24",
+     "months": {
+      "2026-08": 1,
+      "2026-12": 2,
+      "undated": 4
+     },
+     "patterns": 16,
+     "leading": [
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 4
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 3
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 3
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 3
+      },
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 2
+      }
+     ],
+     "chapters": [
+      17
+     ]
+    },
+    "open-notebook": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258893267",
+     "role": "private",
+     "revision": "aa8f2b29be9c26c9beb20cfd6112587236e70d16",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-06-04",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "graphify": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1261633200",
+     "role": "public",
+     "revision": "3e49653aadf59e569b6c9f76d3eb7e9816539ff8",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-07",
+     "requests": 3,
+     "replyOnly": 21,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2026-06-06",
+     "lastRequest": "2026-06-08",
+     "firstReplyOnly": "2026-06-06",
+     "months": {
+      "2026-06": 3
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "overwind-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305251161",
+     "role": "public",
+     "revision": "43e48334aa0323953bb39cc67164cd71625f2b33",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 25,
+     "replyOnly": 126,
+     "titleOnly": 0,
+     "threads": 16,
+     "firstRequest": "2026-06-13",
+     "lastRequest": "2026-11-23",
+     "firstReplyOnly": "2026-06-13",
+     "months": {
+      "2026-06": 13,
+      "2026-07": 5,
+      "2026-08": 1,
+      "2026-09": 4,
+      "2026-10": 1,
+      "2026-11": 1
+     },
+     "patterns": 25,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 11
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 11
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 11
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 11
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 5
+      }
+     ],
+     "chapters": [
+      8
+     ]
+    },
+    "lance-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892087",
+     "role": "public",
+     "revision": "929be6db5b23b5dd72fb444ba4ee807ce83a9121",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 3,
+     "replyOnly": 34,
+     "titleOnly": 4,
+     "threads": 3,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-07-10",
+     "firstReplyOnly": "2026-05-20",
+     "months": {
+      "2026-05": 2,
+      "2026-07": 1
+     },
+     "patterns": 9,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "memvid-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477722920",
+     "role": "private",
+     "revision": "f83a02a99fef2d0079c49e3481b017211ca175a7",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 14,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2025-10-18",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "avatar-builder": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 3
+     },
+     "repository": "1305251097",
+     "role": "public",
+     "revision": "987a552c4aba7b2c82c0a984fad6ac2f9b8728de",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 164,
+     "replyOnly": 590,
+     "titleOnly": 144,
+     "threads": 94,
+     "firstRequest": "2026-06-11",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-06-11",
+     "months": {
+      "2026-06": 55,
+      "2026-07": 48,
+      "2026-08": 10,
+      "2026-09": 13,
+      "2026-10": 14,
+      "2026-11": 11,
+      "2026-12": 10,
+      "undated": 3
+     },
+     "patterns": 43,
+     "leading": [
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 50
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 49
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 48
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 47
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 38
+      }
+     ],
+     "chapters": [
+      6
+     ]
+    },
+    "agent-registry-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891439",
+     "role": "public",
+     "revision": "069948165d31e1fc0027fbfb0865e908da694a5b",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 32,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-21",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "avatar-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891602",
+     "role": "public",
+     "revision": "53501dc9ea658bb3dd371d2a6d2ab483be5a7f3d",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 3,
+     "replyOnly": 88,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2025-12-05",
+     "lastRequest": "2025-12-05",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2025-12": 1,
+      "undated": 2
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Product Strategy / Requirements Writing",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "avatar-dashboard": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477813065",
+     "role": "private",
+     "revision": "6308e568d0c314bdcf97d97ab18ff199abf7f00f",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 3,
+     "replyOnly": 79,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2025-10-05",
+     "lastRequest": "2026-05-25",
+     "firstReplyOnly": "2025-10-04",
+     "months": {
+      "2025-10": 1,
+      "2026-05": 2
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: Avatar / Agent Identity Design",
+       "turns": 1
+      },
+      {
+       "label": "Debug: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Debug: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "avatar-skill-cms": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477824438",
+     "role": "private",
+     "revision": "f6ddc9ff941215a7b5c79241c6f486a473869785",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 21,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-27",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "neon-avatar-sorter": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477818775",
+     "role": "private",
+     "revision": "5224c63a131a350c8faad0108ae7e3ae4f0e5e97",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 7,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-06-11",
+     "months": {
+      "undated": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "dreamer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 3
+     },
+     "repository": "1477656036",
+     "role": "public",
+     "revision": "5c64efbfc94e3265bad805baa261f0f9a8b6e6da",
+     "lastChange": "2026-12-07",
+     "repoCreated": "2026-11-30",
+     "requests": 12,
+     "replyOnly": 56,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-11-04",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-04",
+     "months": {
+      "2026-11": 8,
+      "2026-12": 4
+     },
+     "patterns": 22,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 6
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 6
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 6
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 6
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 3
+      }
+     ],
+     "chapters": [
+      22
+     ]
+    },
+    "wisdom-studio": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305251074",
+     "role": "public",
+     "revision": "4080727564056afd4a7cb06fd37f43420e2f8b37",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 8,
+     "replyOnly": 39,
+     "titleOnly": 0,
+     "threads": 7,
+     "firstRequest": "2026-07-18",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-07-13",
+     "months": {
+      "2026-07": 2,
+      "2026-08": 1,
+      "2026-09": 2,
+      "2026-10": 2,
+      "2026-12": 1
+     },
+     "patterns": 16,
+     "leading": [
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 3
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 3
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 3
+      },
+      {
+       "label": "Build: Narrative Systems / Game Mechanics",
+       "turns": 3
+      },
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 2
+      }
+     ],
+     "chapters": [
+      11,
+      22
+     ]
+    },
+    "skills-app": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477976275",
+     "role": "private",
+     "revision": "3f69c6255999306a788875eaa72f0b2640eee4b3",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 2,
+     "replyOnly": 19,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-05-26",
+     "lastRequest": "2026-05-26",
+     "firstReplyOnly": "2026-05-26",
+     "months": {
+      "2026-05": 2
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "card-relationship-lab": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478098662",
+     "role": "private",
+     "revision": "5f7aad0d0dac81f28f59569538ada5a652df1423",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 7,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-31",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "reality-dashboard": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477895470",
+     "role": "private",
+     "revision": "a963dcd496d2bd386c76b966b57e75904b03c424",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "capability-explorer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477764763",
+     "role": "private",
+     "revision": "f6fc494854145ead2e8127dffbdb15a208e3e9e8",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "qwen-creative-writer-agent": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477977427",
+     "role": "private",
+     "revision": "b2268ea9066c8f08ce3be92e87ec582cffc952c6",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 7,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "global-installer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1477664410",
+     "role": "private",
+     "revision": "5f4f6031f4be402570e58ab0104e0c527b173bc3",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2025-12-28",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "chat-app": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891665",
+     "role": "public",
+     "revision": "569bd66b1e3e90228111c08a03e1d3eaa088166c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 2,
+     "replyOnly": 48,
+     "titleOnly": 4,
+     "threads": 2,
+     "firstRequest": "2026-05-21",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2025-04-20",
+     "months": {
+      "2026-05": 2
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 2
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 2
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 2
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "roomlet": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305251195",
+     "role": "public",
+     "revision": "a1d518f285e31656e5db5545554c3d20ce58faa9",
+     "lastChange": "2026-11-30",
+     "repoCreated": "2026-07-18",
+     "requests": 7,
+     "replyOnly": 31,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2026-06-29",
+     "lastRequest": "2026-07-18",
+     "firstReplyOnly": "2026-06-29",
+     "months": {
+      "2026-06": 6,
+      "2026-07": 1
+     },
+     "patterns": 10,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 6
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 5
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 5
+      },
+      {
+       "label": "Build: Local Server Operations",
+       "turns": 3
+      },
+      {
+       "label": "Build: Multi-Platform Export Parsing",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "drama": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1258891832",
+     "role": "public",
+     "revision": "8b6e75b95b2f471a05aa6bf8f74fdd91488301d3",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 4,
+     "replyOnly": 53,
+     "titleOnly": 2,
+     "threads": 2,
+     "firstRequest": "2026-05-26",
+     "lastRequest": "2026-05-26",
+     "firstReplyOnly": "2026-05-24",
+     "months": {
+      "2026-05": 2,
+      "undated": 2
+     },
+     "patterns": 9,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 2
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "emoji-keyboard": {
+     "registered": {
+      "first": "2026-10-04",
+      "last": "2026-10-04",
+      "revisions": 1
+     },
+     "repository": "1419434130",
+     "role": "private",
+     "revision": "7dc305906fefa040868b100898f86cef36489e2d",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-10-14",
+     "requests": 4,
+     "replyOnly": 9,
+     "titleOnly": 3,
+     "threads": 4,
+     "firstRequest": "2025-04-22",
+     "lastRequest": "2026-10-14",
+     "firstReplyOnly": "2025-04-22",
+     "months": {
+      "2025-04": 2,
+      "2026-01": 1,
+      "2026-10": 1
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "transcribe": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478146785",
+     "role": "private",
+     "revision": "2f691baa2cfc3d763923666c372ff7892fe111bc",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 11,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-05-25",
+     "lastRequest": "2026-05-25",
+     "firstReplyOnly": "2026-05-25",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "voicestudio": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477980263",
+     "role": "private",
+     "revision": "160dd7ccbe66e81aa7fb28af94ad84791ee1eb76",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-09-05",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "live-app": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477668451",
+     "role": "private",
+     "revision": "e3409195d1acee38fdc8372186cad8421d21ede6",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-07-18",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "mesh-avatar": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1454536954",
+     "role": "private",
+     "revision": "2343622553bd23a96a78e4ddd854dd808ba59869",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-11",
+     "requests": 10,
+     "replyOnly": 24,
+     "titleOnly": 14,
+     "threads": 6,
+     "firstRequest": "2026-10-11",
+     "lastRequest": "2026-12-10",
+     "firstReplyOnly": "2026-10-11",
+     "months": {
+      "2026-10": 1,
+      "2026-11": 6,
+      "2026-12": 3
+     },
+     "patterns": 24,
+     "leading": [
+      {
+       "label": "Build: Asset / Attachment Management",
+       "turns": 3
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 3
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 3
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: ETL Backfill / Migration Engineering",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "facerig": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477978931",
+     "role": "private",
+     "revision": "87ab435b975b60d6b30c4ab48bec4fe8ca66602b",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 6,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-05-27",
+     "lastRequest": "2026-05-27",
+     "firstReplyOnly": "2026-05-27",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "avatar-swift": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478205462",
+     "role": "private",
+     "revision": "95d9299023057f444e03d7c5fef91fd832f78f4a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "motion-controller-agent": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478148319",
+     "role": "private",
+     "revision": "2271bd06c0d8f7892aac5cbc4d709a16d7d96990",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-28",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "phone-deck-bridge": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 2
+     },
+     "repository": "1478288377",
+     "role": "private",
+     "revision": "f350a7f4310261191c92d9daebd17248865a8b6c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 12,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "muse-bridge": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478210022",
+     "role": "private",
+     "revision": "a962e2e172ddb2d04f531e84fda6e77f51afdec2",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "p2p-poc-web-react": {
+     "registered": null,
+     "repository": "931226789",
+     "role": "private",
+     "revision": "3fb88daf4c40f3832f0c62e96e9d4d2ac098e85d",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2025-02-11",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-22",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "campfire": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1454536881",
+     "role": "private",
+     "revision": "d95e44a934274e017134ef6d719ff1a2a6e3f119",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-11",
+     "requests": 3,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-10-28",
+     "lastRequest": "2026-12-02",
+     "firstReplyOnly": "2026-05-18",
+     "months": {
+      "2026-10": 1,
+      "2026-12": 2
+     },
+     "patterns": 11,
+     "leading": [
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "music-viz": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478036840",
+     "role": "private",
+     "revision": "b15147081b071f3e8a8ed4e92db78c61d110ad75",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 9,
+     "replyOnly": 84,
+     "titleOnly": 71,
+     "threads": 5,
+     "firstRequest": "2026-06-11",
+     "lastRequest": "2026-06-26",
+     "firstReplyOnly": "2026-06-11",
+     "months": {
+      "2026-06": 9
+     },
+     "patterns": 17,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 5
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 5
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 5
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 3
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "luminastem-station": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892472",
+     "role": "public",
+     "revision": "950dfd8957116f4a0098c08b10656bc91b6f41d7",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 6,
+     "replyOnly": 58,
+     "titleOnly": 0,
+     "threads": 5,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-01-02",
+     "months": {
+      "undated": 6
+     },
+     "patterns": 11,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 5
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 5
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 5
+      },
+      {
+       "label": "Build: AI Conversation Mining",
+       "turns": 2
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "cymatica": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258893332",
+     "role": "private",
+     "revision": "c7fcc2008e6b83afc478ea922336e7d6cb343ee9",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 15,
+     "replyOnly": 146,
+     "titleOnly": 2,
+     "threads": 10,
+     "firstRequest": "2026-05-27",
+     "lastRequest": "2026-05-27",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 2,
+      "undated": 13
+     },
+     "patterns": 26,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 3
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 3
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 3
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 3
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 3
+      }
+     ],
+     "chapters": []
+    },
+    "visualizer-sampler-app": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478216760",
+     "role": "private",
+     "revision": "1304433f5938ff8cb818fa016253cb2ef155a265",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 2,
+     "replyOnly": 31,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-16",
+     "lastRequest": "2026-06-17",
+     "firstReplyOnly": "2026-06-16",
+     "months": {
+      "2026-06": 2
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Taste Modeling / Interest Profiling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Music Generation / Stem Workflow",
+       "turns": 2
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 2
+      },
+      {
+       "label": "Build: Music Metadata / Song Library Curation",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "dear-papa-native-viz": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478027120",
+     "role": "private",
+     "revision": "0afa277a4827ea3da4917bd68fd74d1c4a27ef52",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "harness": {
+     "registered": {
+      "first": "2026-11-23",
+      "last": "2026-12-12",
+      "revisions": 3
+     },
+     "repository": "1468501350",
+     "role": "public",
+     "revision": "f73e4d63c3ac34f61868980d97f0843501996906",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-23",
+     "requests": 16,
+     "replyOnly": 44,
+     "titleOnly": 55,
+     "threads": 8,
+     "firstRequest": "2026-06-13",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-06-21",
+     "months": {
+      "2026-06": 1,
+      "2026-11": 4,
+      "2026-12": 11
+     },
+     "patterns": 18,
+     "leading": [
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 6
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 5
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 5
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 5
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 5
+      }
+     ],
+     "chapters": [
+      22
+     ]
+    },
+    "hapa": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258875643",
+     "role": "public",
+     "revision": "543a9565592047f77be5176e8e7ff4eed12afc44",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 237,
+     "replyOnly": 1391,
+     "titleOnly": 155,
+     "threads": 100,
+     "firstRequest": "2025-04-20",
+     "lastRequest": "2026-12-13",
+     "firstReplyOnly": "2025-04-20",
+     "months": {
+      "2025-04": 30,
+      "2025-05": 1,
+      "2025-07": 4,
+      "2025-08": 1,
+      "2025-10": 18,
+      "2025-11": 5,
+      "2025-12": 8,
+      "2026-01": 7,
+      "2026-05": 36,
+      "2026-06": 18,
+      "2026-07": 3,
+      "2026-09": 1,
+      "2026-10": 1,
+      "2026-11": 6,
+      "2026-12": 3,
+      "undated": 95
+     },
+     "patterns": 72,
+     "leading": [
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 111
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 63
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 63
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 62
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 54
+      }
+     ],
+     "chapters": []
+    },
+    "quest-keeper": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1258876053",
+     "role": "public",
+     "revision": "359d8cd7c5e8483f43215db97c4fbe32ec4b6293",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 19,
+     "replyOnly": 136,
+     "titleOnly": 0,
+     "threads": 14,
+     "firstRequest": "2026-05-31",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-05-31",
+     "months": {
+      "2026-05": 1,
+      "2026-06": 2,
+      "2026-07": 2,
+      "2026-08": 1,
+      "2026-09": 4,
+      "2026-12": 9
+     },
+     "patterns": 19,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 8
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 8
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 8
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 8
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 6
+      }
+     ],
+     "chapters": [
+      9
+     ]
+    },
+    "dev-proto": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1123181480",
+     "role": "public",
+     "revision": "87b788970c8f38363980e67368a70b8932aa3d80",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2025-12-26",
+     "requests": 95,
+     "replyOnly": 262,
+     "titleOnly": 89,
+     "threads": 61,
+     "firstRequest": "2026-05-21",
+     "lastRequest": "2026-11-07",
+     "firstReplyOnly": "2026-05-20",
+     "months": {
+      "2026-05": 32,
+      "2026-06": 23,
+      "2026-07": 25,
+      "2026-11": 1,
+      "undated": 14
+     },
+     "patterns": 41,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 25
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 23
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 23
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 22
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 22
+      }
+     ],
+     "chapters": [
+      2
+     ]
+    },
+    "overwatch-kanban": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258876018",
+     "role": "public",
+     "revision": "f661eaedb79e04e8e07764f70d2472bcdb9e56a3",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 6,
+     "replyOnly": 188,
+     "titleOnly": 0,
+     "threads": 5,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 6
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 3
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 3
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 3
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 3
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "open-tasks-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1258892540",
+     "role": "public",
+     "revision": "f5fd8fed16de97372b4505356a33b25d568ee20e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 2,
+     "replyOnly": 39,
+     "titleOnly": 4,
+     "threads": 2,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1,
+      "undated": 1
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "telemetry-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892911",
+     "role": "public",
+     "revision": "8762aa7dd6f913795a5a291977c020c4314d8153",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 8,
+     "replyOnly": 99,
+     "titleOnly": 1,
+     "threads": 5,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-08-06",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 5,
+      "2026-08": 1,
+      "undated": 2
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 3
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 3
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 3
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 3
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 3
+      }
+     ],
+     "chapters": [
+      3
+     ]
+    },
+    "dash": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477766921",
+     "role": "private",
+     "revision": "c547c0123a1d2f819bab5908540e36cbb08c15d8",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 24,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-27",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "maintenance-console": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1477665692",
+     "role": "private",
+     "revision": "556a6be142d52f30cca8de10e5bfd0cde8650f95",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-26",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "h3-dashboard": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": "1493375615",
+     "role": "private",
+     "revision": "1944503a02063436670548fb76c8ea4c5c84d500",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-12-12",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-10-11",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "productivity-metrics-dashboard": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478329832",
+     "role": "private",
+     "revision": "e43e404fddb7f34f41dc8159629f8f5679cd8fdf",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 8,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-06-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "repository-observatory": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 2
+     },
+     "repository": "1477624545",
+     "role": "private",
+     "revision": "68d1ad0f88c9c64bd61c6781ffd1412ff6087406",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "opportunity-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477976132",
+     "role": "private",
+     "revision": "9011b939f729f5562009c13435bb67e869387428",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2025-04-20",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "tech-inbox": {
+     "registered": null,
+     "repository": "1477215226",
+     "role": "private",
+     "revision": "f456ebaefebfb975096ed021c72170cad8d79305",
+     "lastChange": "2026-12-13",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-03",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "keys-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891999",
+     "role": "public",
+     "revision": "25517e2b8f312ebba3524507ec9db181f3ae1e33",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 3,
+     "replyOnly": 39,
+     "titleOnly": 4,
+     "threads": 3,
+     "firstRequest": "2026-05-24",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 3
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "crypto-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891728",
+     "role": "public",
+     "revision": "5d49f7d0de4f5d2cd12ff4b4569c967189b0cd46",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 24,
+     "titleOnly": 2,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2025-07-13",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "consul-node-proto": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891261",
+     "role": "private",
+     "revision": "193fdb069748700a75344b9c065bfad02aa4229c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-01-01",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "red-team": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": "1305251178",
+     "role": "public",
+     "revision": "68c9db0596c9a522a48ad2938c159fe5d2dd023b",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 8,
+     "replyOnly": 35,
+     "titleOnly": 0,
+     "threads": 7,
+     "firstRequest": "2025-04-23",
+     "lastRequest": "2026-08-06",
+     "firstReplyOnly": "2025-04-20",
+     "months": {
+      "2025-04": 1,
+      "2025-10": 1,
+      "2025-11": 1,
+      "2026-06": 1,
+      "2026-07": 3,
+      "2026-08": 1
+     },
+     "patterns": 24,
+     "leading": [
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 2
+      }
+     ],
+     "chapters": [
+      10
+     ]
+    },
+    "vault-transfer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478147363",
+     "role": "private",
+     "revision": "6b19b2cba26915799304b78d61dede09b4abb04c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 7,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-04",
+     "lastRequest": "2026-06-04",
+     "firstReplyOnly": "2026-05-31",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Data Hygiene / Staleness Detection",
+       "turns": 1
+      },
+      {
+       "label": "Build: Asset / Attachment Management",
+       "turns": 1
+      },
+      {
+       "label": "Build: ETL Backfill / Migration Engineering",
+       "turns": 1
+      },
+      {
+       "label": "Build: Local Server Operations",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "node-atlas": {
+     "registered": null,
+     "repository": "1259981916",
+     "role": "public",
+     "revision": "a4613bba3338b214ec3060561ca621ec16fd9e90",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-05",
+     "requests": 4,
+     "replyOnly": 43,
+     "titleOnly": 0,
+     "threads": 4,
+     "firstRequest": "2026-06-05",
+     "lastRequest": "2026-08-06",
+     "firstReplyOnly": "2026-06-03",
+     "months": {
+      "2026-06": 3,
+      "2026-08": 1
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Hygiene / Staleness Detection",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "ecosystem-explorer": {
+     "registered": null,
+     "repository": "1477377862",
+     "role": "public",
+     "revision": "abe9da90360d2b8bb940f2769a19979f048270eb",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 5,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": [
+      21
+     ]
+    },
+    "flowchart": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477720760",
+     "role": "private",
+     "revision": "17e21de80bc7a297d59ea0a39d0fe0cfba01378f",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 6,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-11-14",
+     "lastRequest": "2026-11-14",
+     "firstReplyOnly": "2026-10-12",
+     "months": {
+      "2026-11": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 1
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "brochure-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478153238",
+     "role": "private",
+     "revision": "2922a8c1a85588cf4e8fa3bafcb796f71e7cb159",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 3,
+     "replyOnly": 15,
+     "titleOnly": 17,
+     "threads": 3,
+     "firstRequest": "2026-05-23",
+     "lastRequest": "2026-06-05",
+     "firstReplyOnly": "2026-05-25",
+     "months": {
+      "2026-05": 2,
+      "2026-06": 1
+     },
+     "patterns": 10,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Privacy / Local-First Sovereignty",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "scroll-site": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": "1299804295",
+     "role": "public",
+     "revision": "b7d68e9b8bede380ab7673eaf3807baf19037afe",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-13",
+     "requests": 2,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2026-07-18",
+     "lastRequest": "2026-08-07",
+     "firstReplyOnly": "2026-07-12",
+     "months": {
+      "2026-07": 1,
+      "2026-08": 1
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      15
+     ]
+    },
+    "cultivation-suite": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258893479",
+     "role": "public",
+     "revision": "4a26799e98b6ca404dead408bc679497547fb4fc",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 2,
+     "replyOnly": 30,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2025-12-31",
+     "months": {
+      "undated": 2
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "role-npc": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 10,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-02",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ship-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478148775",
+     "role": "private",
+     "revision": "0e04523c79ea459aef040aaf0943af746496eb14",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 1,
+     "titleOnly": 7,
+     "threads": 1,
+     "firstRequest": "2026-05-28",
+     "lastRequest": "2026-05-28",
+     "firstReplyOnly": "2026-11-30",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 1
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "tables": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478094952",
+     "role": "private",
+     "revision": "fd2b2581183ab203a3549964594098da85d9cc72",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 9,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-22",
+     "lastRequest": "2026-06-22",
+     "firstReplyOnly": "2026-06-22",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 1
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "catalog-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1260924564",
+     "role": "public",
+     "revision": "55b4d52253295e9d5c33c32f62c03d6f17adea7b",
+     "lastChange": "2026-12-13",
+     "repoCreated": "2026-06-06",
+     "requests": 4,
+     "replyOnly": 73,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-07-20",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-06-05",
+     "months": {
+      "2026-07": 1,
+      "2026-08": 1,
+      "2026-11": 1,
+      "2026-12": 1
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 3
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 3
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 3
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 3
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      5
+     ]
+    },
+    "cardappprototype": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "964335778",
+     "role": "public",
+     "revision": "e21094e30c9801fdfc308b9c11bd980208d49fee",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2025-04-11",
+     "requests": 4,
+     "replyOnly": 29,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2025-04-20",
+     "lastRequest": "2026-08-07",
+     "firstReplyOnly": "2025-04-20",
+     "months": {
+      "2025-04": 2,
+      "2026-08": 2
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 3
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Product Strategy / Requirements Writing",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 2
+      }
+     ],
+     "chapters": [
+      1
+     ]
+    },
+    "harbor-storefront": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477721403",
+     "role": "private",
+     "revision": "53f2736b4dee3af5cefbb56c9dae983602f0c295",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-10-18",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "capsule": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258893137",
+     "role": "private",
+     "revision": "b5c2ee37dba9666531e7a35384805e16d4dbc48e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-06-19",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "anvil-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258891520",
+     "role": "private",
+     "revision": "cc392cf7a9203813906ac8c54a9c51999c14f9af",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 1,
+     "replyOnly": 26,
+     "titleOnly": 4,
+     "threads": 1,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "writers-room": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1486522117",
+     "role": "public",
+     "revision": "cc9f755bea2f2f1287cb1a500408c9d2c46d83f7",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-12-07",
+     "requests": 8,
+     "replyOnly": 35,
+     "titleOnly": 0,
+     "threads": 5,
+     "firstRequest": "2026-10-04",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-09-19",
+     "months": {
+      "2026-10": 7,
+      "2026-12": 1
+     },
+     "patterns": 21,
+     "leading": [
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 4
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 4
+      },
+      {
+       "label": "Build: Narrative Systems / Game Mechanics",
+       "turns": 4
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 3
+      },
+      {
+       "label": "Build: Data Hygiene / Staleness Detection",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      22
+     ]
+    },
+    "role-audio-atlas": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 2,
+     "replyOnly": 38,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2026-10-07",
+     "lastRequest": "2026-10-14",
+     "firstReplyOnly": "2026-09-27",
+     "months": {
+      "2026-10": 2
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Taste Modeling / Interest Profiling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Music Generation / Stem Workflow",
+       "turns": 2
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 2
+      },
+      {
+       "label": "Build: Music Metadata / Song Library Curation",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "song-registry": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892699",
+     "role": "public",
+     "revision": "1d4c20ec7591848aab5da0d02091540938aa0a7e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 10,
+     "replyOnly": 123,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-05-20",
+     "lastRequest": "2026-09-05",
+     "firstReplyOnly": "2026-05-20",
+     "months": {
+      "2026-05": 9,
+      "2026-09": 1
+     },
+     "patterns": 16,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 7
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 6
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 6
+      },
+      {
+       "label": "Build: Music Generation / Stem Workflow",
+       "turns": 5
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "music-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477722442",
+     "role": "private",
+     "revision": "fcadd6767a61516e8c4442581030ae0a0154f478",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 8,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-09-17",
+     "lastRequest": "2026-09-17",
+     "firstReplyOnly": "2026-09-17",
+     "months": {
+      "2026-09": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "audio": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478149596",
+     "role": "private",
+     "revision": "77a09984f70b93ba5716f44f46be65fd1e5dce0c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 4,
+     "replyOnly": 24,
+     "titleOnly": 12,
+     "threads": 4,
+     "firstRequest": "2026-10-07",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-05-26",
+     "months": {
+      "2026-10": 1,
+      "2026-11": 2,
+      "2026-12": 1
+     },
+     "patterns": 11,
+     "leading": [
+      {
+       "label": "Build: Music Generation / Stem Workflow",
+       "turns": 3
+      },
+      {
+       "label": "Build: Taste Modeling / Interest Profiling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 2
+      },
+      {
+       "label": "Build: Music Metadata / Song Library Curation",
+       "turns": 2
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "living-comic": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892255",
+     "role": "public",
+     "revision": "e76997207da0b43779fc29e88440ce9491bf13d4",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 1,
+     "replyOnly": 26,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-05-21",
+     "lastRequest": "2026-05-21",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Asset / Attachment Management",
+       "turns": 1
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "flowcraft": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1473894319",
+     "role": "private",
+     "revision": "eb150be6bcfe6b52640d6ededd179303ed9e6f09",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-27",
+     "requests": 4,
+     "replyOnly": 21,
+     "titleOnly": 0,
+     "threads": 3,
+     "firstRequest": "2026-11-15",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-12",
+     "months": {
+      "2026-11": 3,
+      "2026-12": 1
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: Asset / Attachment Management",
+       "turns": 2
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 2
+      },
+      {
+       "label": "Build: Prompt Architecture / Instruction Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "design-system": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477836618",
+     "role": "private",
+     "revision": "6f6ca901c925900d9a0a69cd0fb045ca4a5e70f1",
+     "lastChange": "2026-12-13",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 28,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-11",
+     "lastRequest": "2026-06-11",
+     "firstReplyOnly": "2026-06-11",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      13
+     ]
+    },
+    "assetfurnace": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1477713949",
+     "role": "private",
+     "revision": "80065fec1e0bd010af38e5ad08371846a05c4c45",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 6,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-12-01",
+     "lastRequest": "2026-12-01",
+     "firstReplyOnly": "2026-11-16",
+     "months": {
+      "2026-12": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Asset / Attachment Management",
+       "turns": 1
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      },
+      {
+       "label": "Build: Prompt Architecture / Instruction Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Card / Artifact System Design",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "krea2-identity-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477834853",
+     "role": "private",
+     "revision": "d8f27112f7267d2b1d779f84017d718263c9c70a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 5,
+     "titleOnly": 5,
+     "threads": 1,
+     "firstRequest": "2026-07-18",
+     "lastRequest": "2026-07-18",
+     "firstReplyOnly": "2026-07-19",
+     "months": {
+      "2026-07": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "flux-edit": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1478145840",
+     "role": "private",
+     "revision": "25b1984e96b92d07c2c0dda12f6a2d0b8ef207d4",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "mesh2motion": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477674031",
+     "role": "private",
+     "revision": "48f8841f4b40e6b8a307c3b709709bb10e11f05d",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-06",
+     "lastRequest": "2026-06-06",
+     "firstReplyOnly": "2026-06-06",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Compression / Wisdom Cards",
+       "turns": 1
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "trellis": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305251244",
+     "role": "public",
+     "revision": "858a2bc94a4da83cd94abf8a10b8e7efac9e819e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 6,
+     "replyOnly": 24,
+     "titleOnly": 1,
+     "threads": 5,
+     "firstRequest": "2026-05-26",
+     "lastRequest": "2026-07-18",
+     "firstReplyOnly": "2026-05-26",
+     "months": {
+      "2026-05": 2,
+      "2026-07": 1,
+      "undated": 3
+     },
+     "patterns": 17,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "aholo-viewer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477667538",
+     "role": "private",
+     "revision": "4af31659ff238626361457a2df95fb1397257146",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 10,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-06",
+     "lastRequest": "2026-06-06",
+     "firstReplyOnly": "2026-06-06",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "syntaxsplat": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477712211",
+     "role": "private",
+     "revision": "eecd7d4e4da8bf0522d0aa99e6a9728d2e1e4fdb",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "sprite": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477816724",
+     "role": "private",
+     "revision": "5ec6dbc2a2a50c0c5702650bc564370d4d9c17e1",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 13,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-18",
+     "lastRequest": "2026-06-18",
+     "firstReplyOnly": "2026-05-30",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "spaceship-generation-pipeline": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478151494",
+     "role": "private",
+     "revision": "bb97ae921fe603e6b3ad19a920e75f3320833e77",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 2,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-25",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "mlx-station": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258875770",
+     "role": "public",
+     "revision": "a3c4b004ba897ac7592882b16a4ee1ac99b2529e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 1,
+     "replyOnly": 107,
+     "titleOnly": 4,
+     "threads": 1,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-05-29",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "windows-media-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477723058",
+     "role": "private",
+     "revision": "75f94bcb43850c82fcd59cec028e7b78617a061a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 7,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-22",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ltx-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477716681",
+     "role": "private",
+     "revision": "03838d58c70df923c7c91a8be2c832627257ad34",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 6,
+     "replyOnly": 34,
+     "titleOnly": 11,
+     "threads": 3,
+     "firstRequest": "2026-05-21",
+     "lastRequest": "2026-07-25",
+     "firstReplyOnly": "2026-05-20",
+     "months": {
+      "2026-05": 5,
+      "2026-07": 1
+     },
+     "patterns": 12,
+     "leading": [
+      {
+       "label": "Build: Hapa Wiki Curation",
+       "turns": 4
+      },
+      {
+       "label": "Build: Knowledge Compression / Wisdom Cards",
+       "turns": 4
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 4
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 3
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "code2video-studio": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477765033",
+     "role": "private",
+     "revision": "1ee470a15a9546c7c9b9d1e0425c01bab29abd8b",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-03",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "video": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477826155",
+     "role": "private",
+     "revision": "000c9ff4e5ddb9d9a31b2193abb50e0da2b10465",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 6,
+     "replyOnly": 129,
+     "titleOnly": 3,
+     "threads": 5,
+     "firstRequest": "2026-05-28",
+     "lastRequest": "2026-12-02",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1,
+      "2026-06": 2,
+      "2026-10": 1,
+      "2026-12": 1,
+      "undated": 1
+     },
+     "patterns": 19,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "video-alpha-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477675031",
+     "role": "private",
+     "revision": "40f529b8dc8b6c9d178b1fadd409620af747dce9",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 13,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-06-24",
+     "lastRequest": "2026-06-24",
+     "firstReplyOnly": "2026-06-20",
+     "months": {
+      "2026-06": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "vid-replace": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477979070",
+     "role": "private",
+     "revision": "692d8198ede72740363eee39f0821833ac469684",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-10-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "marlin": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478029099",
+     "role": "private",
+     "revision": "79bf9bfc243e61e3957dc8b43bc80ef6ac28b9c2",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 23,
+     "titleOnly": 3,
+     "threads": 1,
+     "firstRequest": "2026-05-27",
+     "lastRequest": "2026-05-27",
+     "firstReplyOnly": "2026-05-27",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: AI Conversation Mining",
+       "turns": 1
+      },
+      {
+       "label": "Build: Search / Retrieval Engineering",
+       "turns": 1
+      },
+      {
+       "label": "Build: Music Generation / Stem Workflow",
+       "turns": 1
+      },
+      {
+       "label": "Build: Media Pipeline / Video Production",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "podcast-visual-forge": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477977574",
+     "role": "private",
+     "revision": "0a1017d90ad6109cd1454ad2a4c8f4aae7852128",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-07-18",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "presentation-reel-template": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478207594",
+     "role": "private",
+     "revision": "f3cb216ee04efea5a248f3acd8fbefb799b40e2a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 12,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-06-23",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "verseus-prototype": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1468000013",
+     "role": "public",
+     "revision": "d7c7a6feed53cf96b64c6fade0ba09c2e4e18c29",
+     "lastChange": "2026-12-07",
+     "repoCreated": "2026-11-22",
+     "requests": 20,
+     "replyOnly": 64,
+     "titleOnly": 9,
+     "threads": 10,
+     "firstRequest": "2026-11-22",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-04",
+     "months": {
+      "2026-11": 9,
+      "2026-12": 11
+     },
+     "patterns": 29,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 10
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 10
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 10
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 10
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 4
+      }
+     ],
+     "chapters": [
+      18,
+      19
+     ]
+    },
+    "janus-world-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 2
+     },
+     "repository": "1258891924",
+     "role": "public",
+     "revision": "fef654b7e2ab31da07cf00b2a80d1dd9af277c0e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 2,
+     "replyOnly": 44,
+     "titleOnly": 8,
+     "threads": 2,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-10-07",
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "2026-05": 1,
+      "2026-10": 1
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "arena-node": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478206320",
+     "role": "private",
+     "revision": "75357a075a79d52333afac7943014c930dca5ed5",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-12-12",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-07-10",
+     "months": {
+      "2026-12": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "arena-browser-lab": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478206508",
+     "role": "private",
+     "revision": "5c7883976a5dd6c2fb7d1861d5de50b59eb4ae96",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-11-30",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "sailing-duel": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478028237",
+     "role": "private",
+     "revision": "0c91d8f5d0a0a54be4de663d72f71cd52e392bd1",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 6,
+     "titleOnly": 4,
+     "threads": 1,
+     "firstRequest": "2026-07-22",
+     "lastRequest": "2026-07-22",
+     "firstReplyOnly": "2026-07-22",
+     "months": {
+      "2026-07": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Data Hygiene / Staleness Detection",
+       "turns": 1
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      },
+      {
+       "label": "Build: ETL Backfill / Migration Engineering",
+       "turns": 1
+      },
+      {
+       "label": "Build: Local Server Operations",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      14
+     ]
+    },
+    "cultivation-duel": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477975097",
+     "role": "private",
+     "revision": "9cf873cace5a4ce0965180ded13f84f1747d9d1e",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 22,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-05-24",
+     "lastRequest": "2026-05-24",
+     "firstReplyOnly": "2026-05-24",
+     "months": {
+      "2026-05": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 1
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "tarot-edh": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477827710",
+     "role": "private",
+     "revision": "d90a0bbcb2fc1cf1938881e96a49ba5dd6511037",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 1,
+     "replyOnly": 4,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-07-02",
+     "lastRequest": "2026-07-02",
+     "firstReplyOnly": "2026-07-18",
+     "months": {
+      "2026-07": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      },
+      {
+       "label": "Build: Game / Simulation Systems",
+       "turns": 1
+      },
+      {
+       "label": "Build: Test Automation / Smoke Validation",
+       "turns": 1
+      },
+      {
+       "label": "Build: Browser QA / Screenshot Verification",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "card-table-prototype": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478145123",
+     "role": "private",
+     "revision": "b1cbb5c66f345ea30e46c9066a851ed50c393319",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 23,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-28",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "language": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1305223888",
+     "role": "public",
+     "revision": "e720c6f6c869fe303d9dfb9dc72ef4c8853b4bf4",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-07-18",
+     "requests": 5,
+     "replyOnly": 40,
+     "titleOnly": 0,
+     "threads": 5,
+     "firstRequest": "2026-07-15",
+     "lastRequest": "2026-09-20",
+     "firstReplyOnly": "2025-11-23",
+     "months": {
+      "2026-07": 3,
+      "2026-08": 1,
+      "2026-09": 1
+     },
+     "patterns": 14,
+     "leading": [
+      {
+       "label": "Build: Search Quality / Relevance Evaluation",
+       "turns": 2
+      },
+      {
+       "label": "Build: Semantic Enrichment / Metadata Mining",
+       "turns": 2
+      },
+      {
+       "label": "Build: Technical Writing / Documentation",
+       "turns": 2
+      },
+      {
+       "label": "Build: Avatar / Agent Identity Design",
+       "turns": 1
+      },
+      {
+       "label": "Build: Agent Orchestration",
+       "turns": 1
+      }
+     ],
+     "chapters": [
+      12,
+      22
+     ]
+    },
+    "space": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": "1253747514",
+     "role": "public",
+     "revision": "83411eedf4aa21e498849d007602fd3d941db073",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-05-29",
+     "requests": 28,
+     "replyOnly": 158,
+     "titleOnly": 0,
+     "threads": 12,
+     "firstRequest": "2026-05-29",
+     "lastRequest": "2026-12-06",
+     "firstReplyOnly": "2025-12-05",
+     "months": {
+      "2026-05": 18,
+      "2026-06": 6,
+      "2026-07": 2,
+      "2026-12": 2
+     },
+     "patterns": 27,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 10
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 10
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 10
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 9
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 9
+      }
+     ],
+     "chapters": [
+      14
+     ]
+    },
+    "echo-island": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477628434",
+     "role": "private",
+     "revision": "95b34658ea484cc1dc9d767234eef5d9aa43f496",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 14,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-10-04",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "worldweaver": {
+     "registered": null,
+     "repository": "1480048716",
+     "role": "private",
+     "revision": "8047a5438b2c94fb3ed78b8c7a992a1b4e27eef6",
+     "lastChange": "2026-12-02",
+     "repoCreated": "2026-12-02",
+     "requests": 7,
+     "replyOnly": 8,
+     "titleOnly": 0,
+     "threads": 5,
+     "firstRequest": "2026-10-07",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-07",
+     "months": {
+      "2026-10": 1,
+      "2026-11": 1,
+      "2026-12": 5
+     },
+     "patterns": 16,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 3
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 3
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 3
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 3
+      },
+      {
+       "label": "Build: Search Quality / Relevance Evaluation",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "platos-prawn-shop": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 2
+     },
+     "repository": "1477721768",
+     "role": "private",
+     "revision": "b55cc9d005a9ea7f24237b2d0cd6f426eca88774",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 5,
+     "replyOnly": 9,
+     "titleOnly": 5,
+     "threads": 4,
+     "firstRequest": "2026-10-16",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-04",
+     "months": {
+      "2026-10": 1,
+      "2026-11": 2,
+      "2026-12": 2
+     },
+     "patterns": 16,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      },
+      {
+       "label": "Build: Worldbuilding / Lore Taxonomy",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "spaceship-desktop-hijack": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1258892784",
+     "role": "public",
+     "revision": "a8d12a1b2407c1f683dc41e789548adcab753b0a",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-06-04",
+     "requests": 1,
+     "replyOnly": 25,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "undated": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Strategic Technology Leadership",
+       "turns": 1
+      },
+      {
+       "label": "Build: Product Strategy / Requirements Writing",
+       "turns": 1
+      },
+      {
+       "label": "Build: API / CLI / UI Productization",
+       "turns": 1
+      },
+      {
+       "label": "Build: Decision Intelligence / Tradeoff Analysis",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "role-gamegen": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 3,
+     "replyOnly": 43,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-21",
+     "months": {
+      "undated": 3
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      },
+      {
+       "label": "Build: Local Runtime / DevOps",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "papas-island-godot": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477846889",
+     "role": "private",
+     "revision": "f1f03321994d93f571a5847c7cd0853ed5d78f28",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 25,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-09-17",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "papas-island-progress-viewer": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1478207410",
+     "role": "private",
+     "revision": "704c409baf98f62adea8a507fda3bc8c25a39780",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-09-17",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "lumina-hapa": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1468000911",
+     "role": "private",
+     "revision": "58835e97f345655980679149fff2c25a1b42a2c7",
+     "lastChange": "2026-11-30",
+     "repoCreated": "2026-11-22",
+     "requests": 2,
+     "replyOnly": 29,
+     "titleOnly": 0,
+     "threads": 2,
+     "firstRequest": "2026-11-22",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-10-04",
+     "months": {
+      "2026-11": 1,
+      "2026-12": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 2
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 2
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 2
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 2
+      }
+     ],
+     "chapters": []
+    },
+    "ref-2249764119603e2e": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-12-12",
+      "revisions": 3
+     },
+     "repository": "1478287598",
+     "role": "private",
+     "revision": "1b0770056718dcf9266282e0e8748ac997cb1164",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-28",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-eacec14bde3d2ef5": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1477842874",
+     "role": "private",
+     "revision": "34e6795a6fbdb6a5ffb5a3e0ab9d538d07701378",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-11-30",
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-27",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-b54216f84b512a39": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": "1494390722",
+     "role": "private",
+     "revision": "cf66fa49e853a62ff790a1eafe7a04632206fe8c",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-12-12",
+     "requests": 1,
+     "replyOnly": 11,
+     "titleOnly": 0,
+     "threads": 1,
+     "firstRequest": "2026-12-12",
+     "lastRequest": "2026-12-12",
+     "firstReplyOnly": "2026-06-29",
+     "months": {
+      "2026-12": 1
+     },
+     "patterns": 4,
+     "leading": [
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      },
+      {
+       "label": "Build: Data Visualization / Sensemaking UI",
+       "turns": 1
+      },
+      {
+       "label": "Build: Responsive UI / Information Density",
+       "turns": 1
+      },
+      {
+       "label": "Build: Frontend Dashboard Composition",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "ref-0ac0a0ebf4729d5c": {
+     "registered": {
+      "first": "2026-11-30",
+      "last": "2026-11-30",
+      "revisions": 1
+     },
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 3,
+     "replyOnly": 2,
+     "titleOnly": 1,
+     "threads": 3,
+     "firstRequest": "2026-05-24",
+     "lastRequest": "2026-06-28",
+     "firstReplyOnly": "2026-11-30",
+     "months": {
+      "2026-05": 1,
+      "2026-06": 2
+     },
+     "patterns": 8,
+     "leading": [
+      {
+       "label": "Build: API Contract / Payload Design",
+       "turns": 2
+      },
+      {
+       "label": "Build: Schema / Data Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Knowledge Graph Modeling",
+       "turns": 2
+      },
+      {
+       "label": "Build: Hapa Ecosystem Architecture",
+       "turns": 2
+      },
+      {
+       "label": "Build: Design System / Operator UX",
+       "turns": 1
+      }
+     ],
+     "chapters": []
+    },
+    "ref-985f9c33f481d148": {
+     "registered": {
+      "first": "2026-12-12",
+      "last": "2026-12-12",
+      "revisions": 1
+     },
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-44f1b69fc288651b": {
+     "registered": null,
+     "repository": "1494428292",
+     "role": "private",
+     "revision": "8bfd63121582004beb6de76a4a170a4404185695",
+     "lastChange": "2026-12-12",
+     "repoCreated": "2026-12-12",
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-05-27",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-531e9f82c48e2fc1": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 6,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-f6fbf5de9e94f50a": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 1,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-d9e4d76694ae8bce": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 5,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-faefdb2fd98b9a8a": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-28f380e3bbca50c1": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 3,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": "2026-12-12",
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    },
+    "ref-19b89b742e8dcac7": {
+     "registered": null,
+     "repository": null,
+     "role": "local",
+     "revision": null,
+     "lastChange": null,
+     "repoCreated": null,
+     "requests": 0,
+     "replyOnly": 0,
+     "titleOnly": 0,
+     "threads": 0,
+     "firstRequest": null,
+     "lastRequest": null,
+     "firstReplyOnly": null,
+     "months": {},
+     "patterns": 0,
+     "leading": [],
+     "chapters": []
+    }
+   }
+  },
+  "profileDigest": "65b485a7f6eb6aacb1a5a42b73015a67621d398bdb076eab6583e0fda0aa0b11",
   "source": {
    "owner": "calderwong/hapa-living-resume",
    "githubId": 1328170781,
-   "revision": "b279675dcaaed0cef0f377494ec888db7194be7e",
+   "revision": "311c9a548756ae9c785e3823525c2b148609751a",
    "repository": "https://github.com/calderwong/hapa-living-resume",
    "site": "https://calderwong.github.io/hapa-living-resume/",
-   "committed": "2026-12-13T13:45:04-08:00",
-   "tree": "4d31cfc3053e3caf6b00b984535d2a47f62da204"
+   "committed": "2026-12-13T16:47:22-08:00",
+   "tree": "9a95a60ec5f460d6e6247c1b3b7fbcd304f6a79a"
   },
   "file": "Living-Resume.json",
-  "digest": "22890bae61821c812d524b03ea173141c1d9d1eb20fbc6739251c5ce39882b95",
+  "digest": "218411896f34e2714071659ee8bb6f7715e94ad0ba4194a6a7549977ca095cb1",
   "route": "#origins",
   "paths": [
    [
@@ -29062,7 +34107,9 @@
     "stars": [
      "ecosystem-explorer"
     ],
-    "apps": [],
+    "apps": [
+     57
+    ],
     "links": [
      "github-portfolio.json"
     ],
@@ -29097,9 +34144,15 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/2",
-     "basis": "same GitHub repository",
-     "title": "hapa-node-atlas"
+     "pointer": "/projects/3",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node Atlas"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/21",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node Atlas"
     }
    ],
    "character-sheet": [
@@ -29111,9 +34164,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/14",
-     "basis": "same GitHub repository",
-     "title": "hapa-character-sheet"
+     "pointer": "/projects/16",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Character Sheet"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29137,9 +34190,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/28",
-     "basis": "same GitHub repository",
-     "title": "Second Brain + Hapa Card Plane"
+     "pointer": "/projects/32",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Second Brain"
     },
     {
      "document": "recent-work.json",
@@ -29164,6 +34217,12 @@
      "pointer": "/entries/19",
      "basis": "reviewed historical connection",
      "title": "Second Brain and Card Plane"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/3",
+     "basis": "same numeric repository identity",
+     "title": "Separate learning from creating"
     }
    ],
    "overcard": [
@@ -29175,9 +34234,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/44",
-     "basis": "same GitHub repository",
-     "title": "hapa-overcard"
+     "pointer": "/projects/48",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Overcard"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29201,9 +34260,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/9",
-     "basis": "same GitHub repository",
-     "title": "hapa-telemetry-node"
+     "pointer": "/projects/11",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Telemetry"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29227,9 +34286,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/7",
-     "basis": "same GitHub repository",
-     "title": "hapa-quest-keeper"
+     "pointer": "/projects/8",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Quest Keeper"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29242,6 +34301,12 @@
      "pointer": "/entries/8",
      "basis": "reviewed application record",
      "title": "Hapa Quest Keeper"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/4",
+     "basis": "same numeric repository identity",
+     "title": "One view across project boards"
     }
    ],
    "red-team": [
@@ -29253,9 +34318,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/46",
-     "basis": "same GitHub repository",
-     "title": "hapa-red-team"
+     "pointer": "/projects/50",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Red Team"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29279,9 +34344,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/20",
-     "basis": "same GitHub repository",
-     "title": "hapa-avatar-builder"
+     "pointer": "/projects/24",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Avatar Builder"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29294,6 +34359,18 @@
      "pointer": "/entries/5",
      "basis": "reviewed application record",
      "title": "Hapa Avatar Builder"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/1",
+     "basis": "same numeric repository identity",
+     "title": "An identity that can change models"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/5",
+     "basis": "same numeric repository identity",
+     "title": "Build a character once"
     }
    ],
    "catalog-node": [
@@ -29305,9 +34382,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/11",
-     "basis": "same GitHub repository",
-     "title": "hapa-catalog-node"
+     "pointer": "/projects/13",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Catalog"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29331,9 +34408,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/19",
-     "basis": "same GitHub repository",
-     "title": "hapa-wisdom-studio"
+     "pointer": "/projects/23",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Wisdom Studio"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29363,9 +34440,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/23",
-     "basis": "same GitHub repository",
-     "title": "hapa-language"
+     "pointer": "/projects/27",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Language"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29384,6 +34461,12 @@
      "pointer": "/entries/21",
      "basis": "reviewed historical connection",
      "title": "Original Hapa prototype front ends"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/7",
+     "basis": "same numeric repository identity",
+     "title": "Remember an expression in context"
     }
    ],
    "dev-proto": [
@@ -29395,9 +34478,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/10",
-     "basis": "same GitHub repository",
-     "title": "hapa-dev-proto"
+     "pointer": "/projects/12",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Dev Proto"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29410,6 +34493,12 @@
      "pointer": "/entries/1",
      "basis": "reviewed application record",
      "title": "Hapa Dev Proto"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/2",
+     "basis": "same numeric repository identity",
+     "title": "The same Card in two places"
     }
    ],
    "overwind-node": [
@@ -29421,9 +34510,9 @@
     },
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/45",
-     "basis": "same GitHub repository",
-     "title": "hapa-overwind-node"
+     "pointer": "/projects/49",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Overwind"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29442,31 +34531,63 @@
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/0",
-     "basis": "same GitHub repository",
-     "title": "Hapa Protocol"
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node Space"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/18",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Node Space"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/0",
+     "basis": "same numeric repository identity",
+     "title": "A shared protocol"
     }
    ],
    "awesome": [
     {
      "document": "github-portfolio.json",
      "pointer": "/projects/1",
-     "basis": "same GitHub repository",
+     "basis": "same numeric repository identity",
      "title": "Hapa Awesome"
+    }
+   ],
+   "prototype-demos": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/2",
+     "basis": "same numeric repository identity",
+     "title": "Prototype Gallery"
+    },
+    {
+     "document": "recent-work.json",
+     "pointer": "/entries/4",
+     "basis": "same GitHub repository",
+     "title": "Five original prototype front ends"
     }
    ],
    "graphify": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/3",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/4",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Graphify"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/22",
+     "basis": "same numeric repository identity",
      "title": "Hapa Graphify"
     }
    ],
    "scroll-site": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/4",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/5",
+     "basis": "same numeric repository identity",
      "title": "Hapa Scroll Site"
     },
     {
@@ -29485,32 +34606,64 @@
    "overwatch": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/5",
-     "basis": "same GitHub repository",
-     "title": "Overwatch"
+     "pointer": "/projects/6",
+     "basis": "same numeric repository identity",
+     "title": "Overwatch · operations"
     }
    ],
    "worldbuilding-wiki": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/6",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/7",
+     "basis": "same numeric repository identity",
      "title": "Hapa Worldbuilding Wiki"
     }
    ],
    "overwatch-kanban": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/8",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/9",
+     "basis": "same numeric repository identity",
      "title": "Hapa Overwatch Kanban"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/25",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Overwatch Kanban"
+    }
+   ],
+   "harness": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/10",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Harness"
+    },
+    {
+     "document": "hapa-architecture-timeline.json",
+     "pointer": "/entries/21",
+     "basis": "reviewed historical connection",
+     "title": "Original Hapa prototype front ends"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/26",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Harness"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/11",
+     "basis": "same numeric repository identity",
+     "title": "Remember another player"
     }
    ],
    "cardappprototype": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/12",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/14",
+     "basis": "same numeric repository identity",
      "title": "CardAppPrototype"
     },
     {
@@ -29529,8 +34682,8 @@
    "space": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/13",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/15",
+     "basis": "same numeric repository identity",
      "title": "Hapa Space"
     },
     {
@@ -29549,232 +34702,404 @@
    "chat-app": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/15",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/17",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Chat App"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/27",
+     "basis": "same numeric repository identity",
      "title": "Hapa Chat App"
     }
    ],
    "wiki-viewer": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/16",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/18",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Wiki Viewer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/28",
+     "basis": "same numeric repository identity",
      "title": "Hapa Wiki Viewer"
     }
    ],
    "living-comic": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/17",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/19",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Living Comic"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/29",
+     "basis": "same numeric repository identity",
      "title": "Hapa Living Comic"
     }
    ],
    "spaceship-desktop-hijack": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/18",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/20",
+     "basis": "same numeric repository identity",
      "title": "Hapa Spaceship Desktop"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/30",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Spaceship Desktop"
+    }
+   ],
+   "dreamer": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/21",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Dreamer"
+    },
+    {
+     "document": "hapa-architecture-timeline.json",
+     "pointer": "/entries/21",
+     "basis": "reviewed historical connection",
+     "title": "Original Hapa prototype front ends"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/31",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Dreamer"
+    }
+   ],
+   "writers-room": [
+    {
+     "document": "github-portfolio.json",
+     "pointer": "/projects/22",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Writers’ Room"
+    },
+    {
+     "document": "hapa-architecture-timeline.json",
+     "pointer": "/entries/21",
+     "basis": "reviewed historical connection",
+     "title": "Original Hapa prototype front ends"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/32",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Writers’ Room"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/9",
+     "basis": "same numeric repository identity",
+     "title": "Carry feedback into the next draft"
     }
    ],
    "roomlet": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/21",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/25",
+     "basis": "same numeric repository identity",
      "title": "Hapa Roomlet"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/33",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Roomlet"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/6",
+     "basis": "same numeric repository identity",
+     "title": "Invite another participant"
     }
    ],
    "subscriber-app": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/22",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/26",
+     "basis": "same numeric repository identity",
      "title": "Hapa Subscriber App"
     }
    ],
    "second-brain": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/24",
-     "basis": "same GitHub repository",
-     "title": "Hapa Second Brain"
+     "pointer": "/projects/28",
+     "basis": "same numeric repository identity",
+     "title": "Second Brain · earlier interface"
     }
    ],
    "lore-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/25",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/29",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Lore Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/36",
+     "basis": "same numeric repository identity",
      "title": "Hapa Lore Node"
     }
    ],
    "lance-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/26",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/30",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Lance Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/37",
+     "basis": "same numeric repository identity",
      "title": "Hapa Lance Node"
     }
    ],
    "wiki-growth-agent": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/27",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/31",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Wiki Growth Agent"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/38",
+     "basis": "same numeric repository identity",
      "title": "Hapa Wiki Growth Agent"
     }
    ],
    "mlx-station": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/29",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/33",
+     "basis": "same numeric repository identity",
+     "title": "Hapa MLX Station"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/39",
+     "basis": "same numeric repository identity",
      "title": "Hapa MLX Station"
     }
    ],
    "llada-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/30",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/34",
+     "basis": "same numeric repository identity",
      "title": "Hapa Llada Node"
     }
    ],
    "mtplx": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/31",
-     "basis": "same GitHub repository",
-     "title": "mtplx"
+     "pointer": "/projects/35",
+     "basis": "same numeric repository identity",
+     "title": "MTPLX"
     }
    ],
    "drama": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/32",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/36",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Drama"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/42",
+     "basis": "same numeric repository identity",
      "title": "Hapa Drama"
     }
    ],
    "lito": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/33",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/37",
+     "basis": "same numeric repository identity",
      "title": "Hapa Lito"
     }
    ],
    "avatar-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/34",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/38",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Avatar Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/44",
+     "basis": "same numeric repository identity",
      "title": "Hapa Avatar Node"
     }
    ],
    "song-registry": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/35",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/39",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Song Registry"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/45",
+     "basis": "same numeric repository identity",
      "title": "Hapa Song Registry"
     }
    ],
    "luminastem-station": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/36",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/40",
+     "basis": "same numeric repository identity",
+     "title": "Hapa LuminaStem Station"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/46",
+     "basis": "same numeric repository identity",
      "title": "Hapa LuminaStem Station"
     }
    ],
    "trellis": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/37",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/41",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Trellis"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/47",
+     "basis": "same numeric repository identity",
      "title": "Hapa Trellis"
     }
    ],
    "agent-registry-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/38",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/42",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Agent Registry Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/48",
+     "basis": "same numeric repository identity",
      "title": "Hapa Agent Registry Node"
     }
    ],
    "keys-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/39",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/43",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Keys Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/49",
+     "basis": "same numeric repository identity",
      "title": "Hapa Keys Node"
     }
    ],
    "crypto-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/40",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/44",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Crypto Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/50",
+     "basis": "same numeric repository identity",
      "title": "Hapa Crypto Node"
     }
    ],
    "janus-world-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/41",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/45",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Janus World Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/51",
+     "basis": "same numeric repository identity",
      "title": "Hapa Janus World Node"
     }
    ],
    "cultivation-suite": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/42",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/46",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Cultivation Suite"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/52",
+     "basis": "same numeric repository identity",
      "title": "Hapa Cultivation Suite"
     }
    ],
    "spec-scaffold": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/43",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/47",
+     "basis": "same numeric repository identity",
      "title": "Hapa Spec Scaffold"
     }
    ],
    "open-tasks-node": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/47",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/51",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Open Tasks Node"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/54",
+     "basis": "same numeric repository identity",
      "title": "Hapa Open Tasks Node"
     }
    ],
    "proto0.00.00.7-visualizer": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/48",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/52",
+     "basis": "same numeric repository identity",
      "title": "Hapa Proto Visualizer"
     }
    ],
    "scratchpad": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/49",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/53",
+     "basis": "same numeric repository identity",
      "title": "Hapa Scratchpad"
     }
    ],
    "ecosystem-explorer": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/50",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/54",
+     "basis": "same numeric repository identity",
      "title": "Hapa Ecosystem Explorer"
     },
     {
@@ -29788,14 +35113,20 @@
      "pointer": "/entries/20",
      "basis": "reviewed historical connection",
      "title": "Hapa Ecosystem Explorer"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/57",
+     "basis": "reviewed application record",
+     "title": "Hapa Ecosystem Explorer"
     }
    ],
    "living-resume": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/51",
-     "basis": "same GitHub repository",
-     "title": "Hapa Living Resume"
+     "pointer": "/projects/55",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Living Résumé"
     },
     {
      "document": "hapa-architecture-timeline.json",
@@ -29808,13 +35139,25 @@
      "pointer": "/entries/17",
      "basis": "reviewed application record",
      "title": "Living Resume + Build Journal"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/8",
+     "basis": "same numeric repository identity",
+     "title": "Make a résumé people can explore"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/12",
+     "basis": "same numeric repository identity",
+     "title": "Record the first contributor’s work"
     }
    ],
    "verseus-prototype": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/52",
-     "basis": "same GitHub repository",
+     "pointer": "/projects/56",
+     "basis": "same numeric repository identity",
      "title": "Hapa Versus"
     },
     {
@@ -29840,28 +35183,26 @@
      "pointer": "/entries/18",
      "basis": "reviewed historical connection",
      "title": "Hapa Versus release and evaluation"
+    },
+    {
+     "document": "hapa-app-turn-skill-layer.json",
+     "pointer": "/entries/58",
+     "basis": "same numeric repository identity",
+     "title": "Hapa Versus"
+    },
+    {
+     "document": "contributions.json",
+     "pointer": "/decisionTrail/10",
+     "basis": "same numeric repository identity",
+     "title": "Connect the players"
     }
    ],
    "wutw-public-hapa-proto": [
     {
      "document": "github-portfolio.json",
-     "pointer": "/projects/53",
-     "basis": "same GitHub repository",
-     "title": "wutw-public-hapa-proto"
-    }
-   ],
-   "prototype-demos": [
-    {
-     "document": "github-portfolio.json",
-     "pointer": "/projects/54",
-     "basis": "same GitHub repository",
-     "title": "Five original prototype front ends"
-    },
-    {
-     "document": "recent-work.json",
-     "pointer": "/entries/4",
-     "basis": "same GitHub repository",
-     "title": "Five original prototype front ends"
+     "pointer": "/projects/57",
+     "basis": "same numeric repository identity",
+     "title": "Worlds Upon the Wind · Hapa fork"
     }
    ],
    "design-system": [
@@ -29891,30 +35232,6 @@
      "basis": "reviewed application record",
      "title": "Sailing Duel"
     }
-   ],
-   "dreamer": [
-    {
-     "document": "hapa-architecture-timeline.json",
-     "pointer": "/entries/21",
-     "basis": "reviewed historical connection",
-     "title": "Original Hapa prototype front ends"
-    }
-   ],
-   "harness": [
-    {
-     "document": "hapa-architecture-timeline.json",
-     "pointer": "/entries/21",
-     "basis": "reviewed historical connection",
-     "title": "Original Hapa prototype front ends"
-    }
-   ],
-   "writers-room": [
-    {
-     "document": "hapa-architecture-timeline.json",
-     "pointer": "/entries/21",
-     "basis": "reviewed historical connection",
-     "title": "Original Hapa prototype front ends"
-    }
    ]
   },
   "unmatched": [],
@@ -29930,43 +35247,94 @@
    "labels": {
     "AI Conversation Mining": {
      "skills": [
-      78,
-      148,
-      262,
-      288,
-      292,
-      296
+      20,
+      45,
+      56,
+      61,
+      80,
+      109,
+      114,
+      141,
+      169,
+      247,
+      263,
+      293
      ],
-     "apps": [],
+     "apps": [
+      46
+     ],
      "builds": [],
      "mediaCount": 282,
      "families": []
     },
     "API / CLI / UI Productization": {
      "skills": [
-      53,
-      227
+      15,
+      139,
+      218,
+      249,
+      269,
+      300,
+      328,
+      339
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      0,
+      2,
+      7,
+      12,
+      27,
+      30,
+      37,
+      39
+     ],
+     "builds": [
+      1,
+      3,
+      8,
+      13
+     ],
      "mediaCount": 60,
      "families": []
     },
     "API Contract / Payload Design": {
      "skills": [
-      5,
-      68,
-      149,
-      159,
-      194
+      10,
+      82,
+      120,
+      129,
+      198,
+      331,
+      351,
+      383
      ],
      "apps": [
-      1,
-      7
+      0,
+      3,
+      6,
+      7,
+      8,
+      15,
+      18,
+      21,
+      22,
+      25,
+      26,
+      42,
+      46,
+      47,
+      51,
+      52,
+      54,
+      55
      ],
      "builds": [
-      2,
-      8
+      1,
+      4,
+      7,
+      8,
+      9,
+      15
      ],
      "mediaCount": 27,
      "families": [
@@ -29975,25 +35343,58 @@
     },
     "Agent Orchestration": {
      "skills": [
-      286,
-      287
+      26,
+      76,
+      149,
+      197,
+      220,
+      233,
+      280,
+      282,
+      306
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      3,
+      6,
+      8,
+      9,
+      10,
+      11,
+      14,
+      19,
+      26,
+      32,
+      34,
+      58
+     ],
+     "builds": [
+      4,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14
+     ],
      "mediaCount": 293,
      "families": []
     },
     "Asset / Attachment Management": {
      "skills": [
-      25,
-      49,
-      88,
-      112,
-      132,
-      150,
-      166
+      24,
+      39,
+      79,
+      100,
+      140,
+      167,
+      173,
+      191,
+      308,
+      393
      ],
-     "apps": [],
+     "apps": [
+      29
+     ],
      "builds": [],
      "mediaCount": 1582,
      "families": [
@@ -30002,7 +35403,11 @@
     },
     "Attribution / Actor Modeling": {
      "skills": [
-      235
+      104,
+      192,
+      292,
+      363,
+      413
      ],
      "apps": [],
      "builds": [],
@@ -30013,34 +35418,45 @@
     },
     "Avatar / Agent Identity Design": {
      "skills": [
-      33,
-      66,
-      99,
-      106,
-      114,
-      185,
-      187,
-      203,
-      209,
-      252,
-      279
+      37,
+      58,
+      127,
+      137,
+      150,
+      265,
+      271,
+      275,
+      294,
+      314,
+      403,
+      416
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      11
+     ],
+     "builds": [
+      12
+     ],
      "mediaCount": 18,
      "families": []
     },
     "Browser QA / Screenshot Verification": {
      "skills": [
-      9,
-      54
+      6,
+      28
      ],
      "apps": [
-      2,
-      12
+      1,
+      12,
+      27,
+      33,
+      39,
+      45,
+      46,
+      59
      ],
      "builds": [
-      3,
+      2,
       13
      ],
      "mediaCount": 24,
@@ -30048,8 +35464,12 @@
     },
     "CLI Workflow Design": {
      "skills": [
-      174,
-      225
+      103,
+      206,
+      208,
+      438,
+      444,
+      446
      ],
      "apps": [],
      "builds": [],
@@ -30058,36 +35478,28 @@
     },
     "Code Debugging": {
      "skills": [
-      12,
-      74
+      174,
+      259
      ],
-     "apps": [
-      5,
-      6,
-      10,
-      11
-     ],
-     "builds": [
-      6,
-      7,
-      11,
-      12
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Context Engineering / Memory Packing": {
      "skills": [
-      31,
-      86,
-      98,
-      109,
-      199,
-      201,
-      218,
-      239,
-      257,
-      261
+      16,
+      62,
+      72,
+      75,
+      88,
+      123,
+      176,
+      248,
+      268,
+      301,
+      332,
+      404
      ],
      "apps": [],
      "builds": [],
@@ -30098,20 +35510,16 @@
     },
     "Creative Writing": {
      "skills": [
-      23
+      278
      ],
-     "apps": [
-      10
-     ],
-     "builds": [
-      11
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Creator CRM / Contact Mining": {
      "skills": [
-      220
+      239
      ],
      "apps": [],
      "builds": [],
@@ -30120,8 +35528,13 @@
     },
     "Cryptographic / Provenance Integrity": {
      "skills": [
-      142,
-      243
+      130,
+      266,
+      285,
+      295,
+      317,
+      374,
+      384
      ],
      "apps": [],
      "builds": [],
@@ -30130,20 +35543,31 @@
     },
     "Data Hygiene / Staleness Detection": {
      "skills": [
-      47,
-      90,
-      263,
-      275
+      54,
+      108,
+      267,
+      318,
+      340,
+      375,
+      385,
+      405,
+      439
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      14,
+      21,
+      32
+     ],
+     "builds": [
+      14
+     ],
      "mediaCount": 9,
      "families": []
     },
     "Data Ingestion": {
      "skills": [
-      135,
-      202
+      347,
+      435
      ],
      "apps": [],
      "builds": [],
@@ -30152,22 +35576,50 @@
     },
     "Data Visualization / Sensemaking UI": {
      "skills": [
-      14,
-      73,
-      103,
-      146,
-      224
+      1,
+      32,
+      64,
+      89,
+      221,
+      394
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      1,
+      2,
+      4,
+      5,
+      9,
+      13,
+      15,
+      16,
+      17,
+      29,
+      31,
+      37,
+      44,
+      47,
+      49,
+      58
+     ],
+     "builds": [
+      2,
+      3,
+      5,
+      6,
+      10,
+      14,
+      15,
+      16,
+      17
+     ],
      "mediaCount": 66,
      "families": []
     },
     "Decision": {
      "skills": [
-      84,
-      96,
-      100
+      427,
+      428,
+      429
      ],
      "apps": [],
      "builds": [],
@@ -30176,77 +35628,75 @@
     },
     "Decision Intelligence / Tradeoff Analysis": {
      "skills": [
-      38,
-      102,
-      118,
-      119,
-      137,
-      156,
-      197,
-      205,
-      206,
-      215,
-      283
+      48,
+      113,
+      152,
+      188,
+      193,
+      235,
+      250,
+      252,
+      296,
+      321,
+      395
      ],
      "apps": [
-      0
+      30
      ],
-     "builds": [
-      1
-     ],
+     "builds": [],
      "mediaCount": 43,
      "families": []
     },
     "Design": {
      "skills": [
-      3,
-      157,
-      232,
-      238
+      257,
+      364,
+      371,
+      431
      ],
-     "apps": [
-      1,
-      3,
-      4,
-      5,
-      8,
-      9,
-      15
-     ],
-     "builds": [
-      2,
-      4,
-      5,
-      6,
-      9,
-      10,
-      15
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Design System / Operator UX": {
      "skills": [
       0,
-      26,
-      42,
-      64
+      33,
+      65,
+      85,
+      376
      ],
      "apps": [
+      1,
       2,
-      3,
+      4,
+      5,
       6,
-      12,
       13,
+      15,
       16,
-      17
+      17,
+      25,
+      28,
+      29,
+      31,
+      36,
+      37,
+      44,
+      45,
+      47,
+      49,
+      58
      ],
      "builds": [
+      2,
       3,
-      4,
+      5,
+      6,
       7,
-      13,
       14,
+      15,
       16,
       17
      ],
@@ -30257,34 +35707,54 @@
     },
     "ETL Backfill / Migration Engineering": {
      "skills": [
-      29,
-      50,
-      176,
-      221,
-      226,
-      246,
-      247,
-      269,
-      285
+      42,
+      59,
+      146,
+      319,
+      341,
+      377,
+      386,
+      406,
+      440
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      6,
+      14,
+      34
+     ],
+     "builds": [
+      7,
+      14
+     ],
      "mediaCount": 14,
      "families": []
     },
     "Frontend Dashboard Composition": {
      "skills": [
-      16,
-      105,
-      111,
-      143
+      2,
+      34,
+      66,
+      92
      ],
      "apps": [
-      12,
-      17
+      4,
+      5,
+      9,
+      13,
+      16,
+      17,
+      29,
+      31,
+      44,
+      49,
+      58
      ],
      "builds": [
-      13,
+      5,
+      6,
+      10,
+      14,
+      16,
       17
      ],
      "mediaCount": 27,
@@ -30292,7 +35762,14 @@
     },
     "Game / Simulation Systems": {
      "skills": [
-      294
+      60,
+      240,
+      256,
+      270,
+      286,
+      291,
+      378,
+      407
      ],
      "apps": [],
      "builds": [],
@@ -30301,8 +35778,9 @@
     },
     "General Knowledge": {
      "skills": [
-      89,
-      242
+      231,
+      433,
+      441
      ],
      "apps": [],
      "builds": [],
@@ -30311,7 +35789,11 @@
     },
     "Graph Query / Relationship Traversal": {
      "skills": [
-      161
+      183,
+      354,
+      372,
+      379,
+      417
      ],
      "apps": [],
      "builds": [],
@@ -30320,49 +35802,68 @@
     },
     "Hapa Card / Artifact System Design": {
      "skills": [
-      18,
-      36,
-      79,
-      82,
-      126,
-      131,
-      141,
-      163
+      8,
+      25,
+      73,
+      74,
+      77,
+      112,
+      134,
+      147,
+      365,
+      396
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      10,
+      18,
+      24,
+      32,
+      36
+     ],
+     "builds": [
+      11
+     ],
      "mediaCount": 5,
      "families": []
     },
     "Hapa Ecosystem Architecture": {
      "skills": [
-      1,
-      45,
-      63,
-      76,
-      125,
-      237,
-      250,
-      258
+      5,
+      70,
+      93,
+      98,
+      131,
+      161,
+      297,
+      307,
+      355,
+      366,
+      397
      ],
      "apps": [
+      3,
+      7,
       8,
-      9,
-      11,
-      16
+      18,
+      19,
+      21,
+      22,
+      24,
+      25,
+      26,
+      52
      ],
      "builds": [
-      9,
-      10,
-      12,
-      16
+      4,
+      8,
+      9
      ],
      "mediaCount": 11,
      "families": []
     },
     "Hapa Lore": {
      "skills": [
-      152
+      305
      ],
      "apps": [],
      "builds": [],
@@ -30371,29 +35872,37 @@
     },
     "Hapa Wiki Curation": {
      "skills": [
-      17,
-      75,
-      81,
+      13,
+      94,
+      101,
       107,
-      116,
+      117,
       136,
-      145,
-      154,
-      155,
-      249,
-      290
+      164,
+      213,
+      238,
+      260,
+      315
      ],
      "apps": [
-      13
+      10,
+      19,
+      22,
+      24,
+      28,
+      36
      ],
      "builds": [
-      14
+      11
      ],
      "mediaCount": 12,
      "families": []
     },
     "IDE Session Forensics": {
-     "skills": [],
+     "skills": [
+      437,
+      447
+     ],
      "apps": [],
      "builds": [],
      "mediaCount": 14,
@@ -30401,7 +35910,7 @@
     },
     "Image Generation": {
      "skills": [
-      70
+      426
      ],
      "apps": [],
      "builds": [],
@@ -30410,50 +35919,110 @@
     },
     "Knowledge Compression / Wisdom Cards": {
      "skills": [
-      48,
-      123,
-      167,
-      175,
-      217
+      50,
+      168,
+      170,
+      241,
+      262,
+      273,
+      281,
+      352,
+      367
      ],
-     "apps": [],
+     "apps": [
+      24,
+      28
+     ],
      "builds": [],
      "mediaCount": 8,
      "families": []
     },
     "Knowledge Graph Modeling": {
      "skills": [
-      13,
-      162,
-      165,
-      183,
-      256
+      11,
+      81,
+      119,
+      144,
+      264,
+      329,
+      342,
+      380,
+      398,
+      418
      ],
      "apps": [
-      1
+      0,
+      3,
+      7,
+      8,
+      9,
+      13,
+      15,
+      18,
+      21,
+      22,
+      25,
+      26,
+      42,
+      43,
+      47,
+      51,
+      52,
+      54,
+      55
      ],
      "builds": [
-      2
+      1,
+      4,
+      8,
+      9,
+      10,
+      14,
+      15
      ],
      "mediaCount": 1184,
      "families": []
     },
     "Local Runtime / DevOps": {
      "skills": [
-      2,
-      20,
-      231,
-      281
+      4,
+      27,
+      163,
+      165,
+      222,
+      287,
+      290,
+      298,
+      350,
+      408,
+      419
      ],
      "apps": [
+      1,
       2,
-      6,
-      7
+      4,
+      5,
+      12,
+      19,
+      27,
+      33,
+      37,
+      39,
+      42,
+      45,
+      46,
+      49,
+      51,
+      54,
+      55,
+      59
      ],
      "builds": [
+      2,
       3,
-      7,
-      8
+      5,
+      6,
+      13
      ],
      "mediaCount": 125,
      "families": [
@@ -30462,24 +36031,34 @@
     },
     "Local Server Operations": {
      "skills": [
-      43,
-      101,
-      204,
-      222,
-      240,
-      244,
-      267,
-      276,
-      282
+      52,
+      111,
+      215,
+      320,
+      343,
+      381,
+      387,
+      409,
+      442
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      14,
+      33
+     ],
+     "builds": [
+      14
+     ],
      "mediaCount": 62,
      "families": []
     },
     "MCP / Tool Integration": {
      "skills": [
-      110
+      142,
+      232,
+      346,
+      388,
+      436,
+      445
      ],
      "apps": [],
      "builds": [],
@@ -30488,17 +36067,18 @@
     },
     "Media Pipeline / Video Production": {
      "skills": [
-      22,
-      41,
-      77,
-      164,
-      168,
-      191,
-      193,
-      195,
-      196,
-      208,
-      219
+      21,
+      30,
+      102,
+      138,
+      180,
+      199,
+      216,
+      223,
+      229,
+      243,
+      335,
+      356
      ],
      "apps": [],
      "builds": [],
@@ -30509,7 +36089,12 @@
     },
     "Media Studies / Cultural Pattern Analysis": {
      "skills": [
-      144
+      105,
+      289,
+      309,
+      330,
+      399,
+      414
      ],
      "apps": [],
      "builds": [],
@@ -30518,48 +36103,67 @@
     },
     "Multi-Platform Export Parsing": {
      "skills": [
-      56,
-      122
+      55,
+      71,
+      349,
+      357
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      6,
+      33,
+      34
+     ],
+     "builds": [
+      7
+     ],
      "mediaCount": 42,
      "families": []
     },
     "Music Generation / Stem Workflow": {
      "skills": [
-      67,
-      180,
-      245,
-      264
+      14,
+      18,
+      87,
+      95,
+      133,
+      143,
+      154,
+      155,
+      177,
+      212,
+      226,
+      336
      ],
-     "apps": [],
+     "apps": [
+      45
+     ],
      "builds": [],
      "mediaCount": 1632,
      "families": []
     },
     "Music Media": {
      "skills": [
-      7
+      424
      ],
-     "apps": [
-      5,
-      15
-     ],
-     "builds": [
-      6,
-      15
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Music Metadata / Song Library Curation": {
      "skills": [
-      35,
-      153,
-      188,
-      259,
-      274
+      22,
+      40,
+      121,
+      175,
+      200,
+      204,
+      224,
+      227,
+      244,
+      253,
+      337,
+      358
      ],
      "apps": [],
      "builds": [],
@@ -30568,22 +36172,42 @@
     },
     "Narrative Systems / Game Mechanics": {
      "skills": [
-      39,
-      93,
-      104,
-      171,
-      266,
-      268,
-      289
+      17,
+      49,
+      106,
+      110,
+      181,
+      194,
+      201,
+      217,
+      310
+     ],
+     "apps": [
+      10,
+      32,
+      36
+     ],
+     "builds": [
+      11
+     ],
+     "mediaCount": 244,
+     "families": []
+    },
+    "Operations": {
+     "skills": [
+      430
      ],
      "apps": [],
      "builds": [],
-     "mediaCount": 244,
+     "mediaCount": 0,
      "families": []
     },
     "Privacy / Local-First Sovereignty": {
      "skills": [
-      128
+      99,
+      288,
+      353,
+      443
      ],
      "apps": [],
      "builds": [],
@@ -30592,30 +36216,31 @@
     },
     "Product": {
      "skills": [
-      60
+      425
      ],
-     "apps": [
-      4
-     ],
-     "builds": [
-      5
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Product Strategy / Requirements Writing": {
      "skills": [
-      46,
-      147,
-      177,
-      207,
-      233,
-      234,
+      47,
+      115,
+      156,
+      189,
+      210,
+      236,
+      251,
       254,
-      277
+      299,
+      322,
+      400
      ],
      "apps": [
-      0
+      0,
+      30,
+      44
      ],
      "builds": [
       1
@@ -30625,13 +36250,16 @@
     },
     "Prompt Architecture / Instruction Design": {
      "skills": [
-      28,
-      51,
-      95,
-      115,
-      134,
-      151,
-      169
+      43,
+      44,
+      132,
+      148,
+      157,
+      190,
+      202,
+      219,
+      368,
+      410
      ],
      "apps": [],
      "builds": [],
@@ -30640,18 +36268,18 @@
     },
     "Protocol Design / Governance Loops": {
      "skills": [
-      30,
-      69,
-      87,
-      94,
-      113,
-      200,
-      241,
-      253,
-      255,
-      265,
-      271,
-      280
+      31,
+      68,
+      118,
+      135,
+      151,
+      242,
+      272,
+      316,
+      333,
+      344,
+      411,
+      420
      ],
      "apps": [],
      "builds": [],
@@ -30660,7 +36288,9 @@
     },
     "Reading / Listening Corpus Synthesis": {
      "skills": [
-      295
+      311,
+      313,
+      389
      ],
      "apps": [],
      "builds": [],
@@ -30669,37 +36299,46 @@
     },
     "Research": {
      "skills": [
-      19
+      302
      ],
-     "apps": [
-      15
-     ],
-     "builds": [
-      15
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Responsive UI / Information Density": {
      "skills": [
-      8,
-      27,
-      52,
-      72
+      3,
+      35,
+      67,
+      90,
+      359
      ],
      "apps": [
-      9
+      4,
+      5,
+      13,
+      16,
+      17,
+      31,
+      44,
+      49,
+      58
      ],
      "builds": [
-      10
+      5,
+      6,
+      14,
+      16,
+      17
      ],
      "mediaCount": 11,
      "families": []
     },
     "SQLite Performance / Index Tuning": {
      "skills": [
-      189,
-      230
+      209,
+      434
      ],
      "apps": [],
      "builds": [],
@@ -30708,13 +36347,38 @@
     },
     "Schema / Data Modeling": {
      "skills": [
-      11,
-      62,
+      12,
       83,
-      97
+      125,
+      158,
+      360,
+      448
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      0,
+      3,
+      7,
+      8,
+      15,
+      18,
+      21,
+      22,
+      25,
+      26,
+      42,
+      47,
+      51,
+      52,
+      54,
+      55
+     ],
+     "builds": [
+      1,
+      4,
+      8,
+      9,
+      15
+     ],
      "mediaCount": 44,
      "families": [
       1
@@ -30722,13 +36386,21 @@
     },
     "Search / Retrieval Engineering": {
      "skills": [
-      160,
-      229,
-      260,
-      291,
-      293
+      57,
+      126,
+      153,
+      185,
+      186,
+      214,
+      234,
+      323,
+      334,
+      348,
+      412
      ],
-     "apps": [],
+     "apps": [
+      59
+     ],
      "builds": [],
      "mediaCount": 151,
      "families": [
@@ -30737,62 +36409,78 @@
     },
     "Search Quality / Relevance Evaluation": {
      "skills": [
-      57,
-      173,
-      213,
-      272
+      38,
+      96,
+      166,
+      178,
+      195,
+      283,
+      324,
+      361
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      11
+     ],
+     "builds": [
+      12
+     ],
      "mediaCount": 14,
      "families": []
     },
     "Semantic Enrichment / Metadata Mining": {
      "skills": [
-      24,
-      91,
-      129,
+      36,
+      97,
       172,
+      179,
       184,
-      211,
-      270
+      284,
+      325,
+      390
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      11
+     ],
+     "builds": [
+      12
+     ],
      "mediaCount": 457,
      "families": []
     },
     "Strategic Technology Leadership": {
      "skills": [
-      55,
-      108,
-      124,
-      133,
-      158,
-      178,
-      214,
-      216,
-      278,
-      284
+      53,
+      116,
+      182,
+      211,
+      237,
+      246,
+      276,
+      326,
+      345,
+      362,
+      401
      ],
-     "apps": [],
+     "apps": [
+      30
+     ],
      "builds": [],
      "mediaCount": 121,
      "families": []
     },
     "Taste Modeling / Interest Profiling": {
      "skills": [
-      32,
-      44,
-      80,
-      170,
-      181,
-      186,
-      192,
-      198,
-      210,
-      223,
-      236
+      23,
+      41,
+      122,
+      196,
+      203,
+      205,
+      225,
+      228,
+      245,
+      255,
+      338
      ],
      "apps": [],
      "builds": [],
@@ -30801,78 +36489,94 @@
     },
     "Technical Architecture": {
      "skills": [
-      6,
-      251
+      277,
+      449
      ],
-     "apps": [
-      3,
-      4,
-      7,
-      8,
-      10,
-      11,
-      16
-     ],
-     "builds": [
-      4,
-      5,
-      8,
-      9,
-      11,
-      12,
-      16
-     ],
+     "apps": [],
+     "builds": [],
      "mediaCount": 0,
      "families": []
     },
     "Technical Writing / Documentation": {
      "skills": [
-      15,
-      71,
-      85,
-      120,
-      127,
-      139,
-      182,
-      212
+      19,
+      91,
+      128,
+      159,
+      160,
+      171,
+      261,
+      274,
+      327,
+      369
      ],
      "apps": [
-      0,
-      13
+      9,
+      11,
+      28,
+      31
      ],
      "builds": [
-      1,
-      14
+      10,
+      12
      ],
      "mediaCount": 162,
      "families": []
     },
     "Test Automation / Smoke Validation": {
      "skills": [
-      10,
-      21
+      7,
+      29,
+      421
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      1,
+      2,
+      12,
+      27,
+      33,
+      37,
+      39,
+      42,
+      45,
+      46,
+      51,
+      54,
+      55,
+      59
+     ],
+     "builds": [
+      2,
+      3,
+      13
+     ],
      "mediaCount": 63,
      "families": []
     },
     "Timeline / Provenance Modeling": {
      "skills": [
-      140
+      303
      ],
-     "apps": [],
+     "apps": [
+      43
+     ],
      "builds": [],
      "mediaCount": 40,
      "families": []
     },
     "Transcript / Data Ingestion Pipelines": {
      "skills": [
-      34,
-      59,
-      190
+      51,
+      69,
+      207,
+      382,
+      391,
+      415,
+      422
      ],
-     "apps": [],
+     "apps": [
+      34
+     ],
      "builds": [],
      "mediaCount": 6,
      "families": [
@@ -30881,7 +36585,8 @@
     },
     "Transcript Analysis / Source Distillation": {
      "skills": [
-      228
+      279,
+      312
      ],
      "apps": [],
      "builds": [],
@@ -30890,7 +36595,12 @@
     },
     "Validation / Testing Harnesses": {
      "skills": [
-      117
+      63,
+      124,
+      230,
+      373,
+      392,
+      423
      ],
      "apps": [],
      "builds": [],
@@ -30901,9 +36611,9 @@
     },
     "Wiki Curation": {
      "skills": [
-      40,
-      138,
-      179
+      258,
+      304,
+      432
      ],
      "apps": [],
      "builds": [],
@@ -30912,26 +36622,39 @@
     },
     "Worldbuilding / Lore Taxonomy": {
      "skills": [
-      4,
-      37,
-      58,
-      61,
-      65,
-      92,
-      121,
-      130,
-      248,
-      273
+      9,
+      46,
+      78,
+      84,
+      86,
+      145,
+      162,
+      187,
+      370,
+      402
      ],
-     "apps": [],
-     "builds": [],
+     "apps": [
+      10,
+      16,
+      17,
+      19,
+      24,
+      28,
+      32,
+      36
+     ],
+     "builds": [
+      11,
+      16,
+      17
+     ],
      "mediaCount": 51,
      "families": []
     }
    }
   },
   "rules": [
-   "The professional record is Calder’s account. Preserve the date, attribution, scope and confirmation requirements of each claim.",
+   "Calder describes his professional work in his own account. Keep the date, attribution and source with the statement.",
    "A Hapa prototype demonstrates a particular workflow. Check its build record before generalizing to a service, employer or production outcome.",
    "A catalog entry records saved or imported material. A skill association helps locate related work. Neither establishes what caused a decision.",
    "The older character sheet, project history and current map describe different editions. Keep their measures separate. Historical entries do not add nodes to the map.",
@@ -30944,16 +36667,16 @@
    "caption": "Calder’s illustrated operator sheet from the Living Résumé. The three views depict one person."
   },
   "counts": {
-   "documents": 47,
-   "files": 52,
+   "documents": 50,
+   "files": 57,
    "media": 25809,
-   "skills": 297,
+   "skills": 450,
    "builds": 22,
-   "projects": 55,
+   "projects": 58,
    "experience": 5,
-   "claims": 12,
+   "claims": 13,
    "history": 167,
-   "apps": 18,
+   "apps": 60,
    "connectedNodes": 46
   }
  }

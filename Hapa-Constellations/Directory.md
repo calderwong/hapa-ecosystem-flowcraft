@@ -6,9 +6,9 @@
 
 ## The work behind Hapa
 
-[Calder Wong’s full Living Résumé](index.html#origins) · [Professional experience](index.html#origins/work) · [Build history](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · [Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · [For agents](index.html#origins/agents)
+[Calder Wong’s full Living Résumé](index.html#origins) · [Node evidence](index.html#origins/nodes) · [Project history](index.html#origins/resume/builds) · [Design stories](index.html#origins/builds) · [Skill Codex](index.html#origins/skills) · [Learning library](index.html#origins/learning) · [Evidence](index.html#origins/library) · [For agents](index.html#origins/agents)
 
-Use [the reading edition](Living-Resume.json) with the star links in [ecosystem.json](ecosystem.json). The résumé source is [revision b279675dca](https://github.com/calderwong/hapa-living-resume/commit/b279675dcaaed0cef0f377494ec888db7194be7e). Each source keeps its own date. The record of a project is distinct from its current status.
+Use [the reading edition](Living-Resume.json) with the star links in [ecosystem.json](ecosystem.json). The résumé source is [revision 311c9a5487](https://github.com/calderwong/hapa-living-resume/commit/311c9a548756ae9c785e3823525c2b148609751a). Each source keeps its own date. The record of a project is distinct from its current status.
 
 ## Verified nodes
 
@@ -214,7 +214,7 @@ Find the tuning reed on a music teacher’s worktable. Switch from the floor pla
 A desktop comic prototype for combining illustrated panels with supporting media.
 
 [Living Résumé](index.html#star/living-resume) · [Repository](https://github.com/calderwong/hapa-living-resume) · [Demo](https://calderwong.github.io/hapa-living-resume/) · [Project record](index.html#origins/project/living-resume)  
-Explore Calder Wong’s work history, the skills he developed and the Hapa projects where you can inspect the results.
+Start with Calder’s conversations with AI. See the words exchanged, the skills that recurred and the Hapa tools that came out of the work.
 
 [Lore](index.html#star/lore-node) · [Repository](https://github.com/calderwong/hapa-lore-node) · [Project record](index.html#origins/project/lore-node)  
 A story search service for writers and apps looking for passages about a person, place or event.

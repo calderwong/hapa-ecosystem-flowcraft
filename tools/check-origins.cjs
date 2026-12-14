@@ -47,8 +47,43 @@ async function run(){
   await p.goto(url+'#sky',{waitUntil:'domcontentloaded',timeout:12500});
   await p.locator('#panel .or-door').waitFor();
   await observe('home');
+  const contribution=source.records['contributions.json'],activity=edition.origins.contributions.byStar;
+  const figures=contribution.conversations.totals;
+  const profile=async()=>{
+    await p.locator('.or-presented iframe').waitFor();
+    const frame=p.frames().find(f=>f.parentFrame()===p.mainFrame());
+    assert(frame&&frame.url().startsWith('about:srcdoc'));
+    await frame.locator('#cr-chart button').first().waitFor();
+    assert.equal(await frame.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+    const area=await frame.locator('#contribution').innerText();
+    for(const n of [figures.exchanges,figures.sentWords,figures.replyWords,contribution.cards.wikiCards,
+      contribution.skills.personal,contribution.ecosystem.nodes])assert(area.includes(n.toLocaleString('en-US')),String(n));
+    return frame
+  };
   await go('#origins','#panel .or-door');
+  const frame=await profile();
   await observe('sheet');
+  const example='1305251138';
+  const anchor='#record-'+example;
+  await frame.locator('#portfolio .project-card[data-repo-id="'+example+'"] a[href="'+anchor+'"]').click();
+  await frame.locator(anchor+'[open]').waitFor();
+  await frame.locator('#media-catalog').evaluate(el=>el.scrollIntoView());
+  const total=edition.origins.counts.media.toLocaleString('en-US');
+  await frame.locator('#media-catalog-summary').filter({hasText:total}).waitFor();
+  await frame.locator('[data-atlas="repo"][data-repo="'+example+'"]').first().click();
+  await p.waitForFunction(()=>location.hash==='#origins/project/second-brain-node'&&document.querySelector('.or-activity'));
+  assert((await p.locator('.or-activity').first().innerText()).includes(activity['second-brain-node'].requests.toLocaleString('en-US')));
+  await go('#origins/nodes','.or-activity a[href="#origins/nodes"]');
+  await observe('node-list');
+  for(const [trace,key] of [['input','asked'],['reply','replyOnly'],['source','noText']]){
+    await p.selectOption('[data-or-filter=trace]',trace);
+    const expected=contribution.ecosystem.nodeNames[key];
+    await p.locator('.or-status').filter({hasText:expected?'of '+expected+' nodes':'No matching records'}).waitFor();
+  }
+  await p.locator('.or-reset').click();
+  await p.locator('#or-query').fill('second-brain-node');
+  await p.locator('.or-entry[href="#origins/project/second-brain-node"]').waitFor();
+  await go('#origins/guide','.or-tabs a[href="#origins/guide"]');
   assert.equal(await p.locator('.or-hero h1').innerText(),'Calder Wong');
   assert.equal(await p.locator('.or-paths section').count(),3);
   await p.locator('[data-or-art]').click();
@@ -69,12 +104,14 @@ async function run(){
     return [r.total,...['ecosystem.json','hapa-primer','atlas-data','hapa-architecture-timeline.json'].map(k=>layers.has(k))]
   });
   assert(result.crossSearch[0]>4&&result.crossSearch.slice(1).every(Boolean));
-  await go('#origins','.or-tabs a[href="#origins"]');
-  await go('#origins/work','.or-actions a[href="#origins/work"]');
+  await go('#origins/work','.or-tabs a[href="#origins/work"]');
   assert.equal(await p.locator('.or-job').count(),source.records['index.html#calder-profile-data'].experience.length);
   await observe('career');
   await go('#origins/work/becu','.or-pick a[href="#origins/work/becu"]');
-  assert.match(await p.locator('.or-job').innerText(),/confirm/i);
+  const becu=await p.locator('.or-job').innerText();
+  assert.match(becu,/Financial Data Exchange|FDX/i);
+  assert.doesNotMatch(becu,/flagged for confirmation|before quot/i);
+  assert(await p.locator('.or-job .or-cite').count());
   await go('#origins/builds/1','.or-job .or-bridge a[href="#origins/builds/1"]');
   await observe('build');
   await go('#origins/project/cardappprototype','.or-build .or-mini a[href="#origins/project/cardappprototype"]');
@@ -94,7 +131,12 @@ async function run(){
   await p.waitForFunction(()=>document.querySelector('dialog[open] video')?.readyState>1);
   await p.keyboard.press('Escape');
   await go('#origins/builds/14');
-  assert(await p.locator('.or-linkage').filter({hasText:/coverage gap/i}).count());
+  const lineage=edition.origins.chapters[13].apps.map(i=>source.records['hapa-app-turn-skill-layer.json'].entries[i]);
+  assert.equal(await p.locator('.or-linkage').count(),lineage.length);
+  for(const [i,r] of lineage.entries()){
+    const text=await p.locator('.or-linkage').nth(i).innerText();
+    assert(text.includes(r.app)&&text.includes(r.requests.toLocaleString('en-US')+' request'))
+  }
   await go('#origins/projects');
   await observe('projects');
   await p.fill('#or-query','verseus');
@@ -141,7 +183,8 @@ async function run(){
   await observe('sources');
   await go('#origins/library?tab=claims');
   assert.equal(await p.locator('.or-claim').count(),source.records['claims.json'].claims.length);
-  assert.equal(await p.locator('.or-claim .or-warn').count(),source.records['claims.json'].claims.filter(x=>x.confirmBeforeQuoting).length);
+  assert.equal(await p.locator('.or-claim .or-warn').count(),0);
+  assert.equal(await p.locator('.or-claim .or-cite').count(),source.records['claims.json'].claims.reduce((n,c)=>n+c.sources.length,0));
   await observe('claims');
   await go('#origins/agents');
   await observe('agents');
@@ -187,8 +230,9 @@ async function run(){
   if(mode!=='readback'){
     for(const width of [375,820,1030]){
       await p.setViewportSize({width,height:828});
-      for(const id of ['','/proof','/work','/projects','/builds/5','/project/catalog-node','/skills','/learning','/library','/record/claims.json','/agents']){
+      for(const id of ['','/nodes','/proof','/work','/projects','/builds/5','/project/catalog-node','/skills','/learning','/library','/record/claims.json','/agents']){
         await go('#origins'+id);
+        if(!id)await profile();
         const n=id.slice(1).replaceAll('/','-')||'sheet';
         await observe(n+width,width===375&&['sheet','proof','builds-5','learning'].includes(n))
       }
@@ -210,9 +254,15 @@ async function run(){
         if(record.star.id!==sid||record.records.length!==rows.length)throw Error('Wrong ID or sources');
         for(const r of rows){const value=await hapaOrigins.read(r.document,r.pointer);if(!value)throw Error('Unresolved evidence');citations++}
       }
-      return {citations,documents:source.documents.length};
+      const measured=Object.entries(index.contributions.byStar);
+      for (const [id,activity] of measured){
+        const entry=await hapaOrigins.star(id);
+        if(entry.star.layer!=='capability'||JSON.stringify(entry.activity)!==JSON.stringify(activity))throw Error('Activity drift in '+id)
+      }
+      return {citations,documents:source.documents.length,measured:measured.length};
     });
     result.links=checked;
+    assert.equal(checked.measured,contribution.ecosystem.nodes);
     assert.equal(checked.citations,Object.values(edition.origins.byStar).flat().length)
   }
 }

@@ -71,7 +71,9 @@ class Story(unittest.TestCase):
         for i in self.index['chapters']:
             self.assertEqual(self.packet['records'][o.ARCH]['entries'][i['order']-1]['name'],i['name'])
         self.assertEqual(set(self.index['principles']),{r['id'] for r in journeys.primer()['chapters']})
-        self.assertGreater(sum(row['confirmBeforeQuoting'] for row in self.packet['records']['claims.json']['claims']),0)
+        for row in self.packet['records']['claims.json']['claims']:
+            self.assertNotIn('confirmBeforeQuoting',row)
+            self.assertTrue(row['sources'] and all(s['scope'] and s['url'] for s in row['sources']))
         self.assertEqual(len(self.base['by']),sum(len(self.sky[k]) for k in a.DEPARTMENTS))
         self.assertNotIn('alias',set(row['layer'] for row in self.sky['nodes']))
 
@@ -79,7 +81,7 @@ class Story(unittest.TestCase):
         args=SimpleNamespace(query=None,star=None,topic='Knowledge Graph Modeling',full=False,document=None)
         result=o.result(args,self.base,journeys.primer())
         self.assertEqual(len(result['media']),result['association']['mediaCount'])
-        self.assertTrue(all(args.topic in r['minedSkills'] for r in result['apps']))
+        self.assertTrue(all(args.topic in {label.split(': ',1)[-1] for label in r['minedSkills']} for r in result['apps']))
         self.assertTrue(all(r['label'].split(': ',1)[-1]==args.topic for r in result['skills']))
         self.assertTrue(all(r.get('name') for r in result['builds']))
         data=o.search(self.base,journeys.primer(),self.packet,'second brain',0,500)
@@ -90,6 +92,26 @@ class Story(unittest.TestCase):
             o.search(self.base,journeys.primer(),self.packet,' ',0,1)
         with self.assertRaises(ValueError):
             o.select(self.packet,o.CODEX,'/skills/-1')
+
+    def test_contribution_record(self):
+        record=self.packet['records']['contributions.json']
+        index=self.index['contributions']
+        self.assertEqual(len(index['byStar']),record['ecosystem']['nodes'])
+        self.assertEqual(index['editionSHA256'],self.packet['files']['contributions.json']['sha256'])
+        for sid,m in index['byStar'].items():
+            item=o.star_evidence(self.sky,self.packet,sid)
+            self.assertEqual(item['activity'],m)
+            self.assertEqual(item['star']['layer'],'capability')
+        with patch.dict(self.packet['records'],{'index.html':'<p>unreviewed</p>'}),self.assertRaisesRegex(ValueError,'pin its digest'):
+            o.check_profile(self.packet)
+        with patch.dict(record['ecosystem']['nodeNames'],asked=-1),self.assertRaisesRegex(ValueError,'evidence totals'):
+            o.measurements(self.sky,self.packet,{n['id']:n for n in self.sky['nodes']})
+        port=self.packet['records'][o.PORT]['projects']
+        with patch.dict(port[0],repoId=port[1]['repoId']),self.assertRaises(ValueError):
+            o.binding(self.sky,self.packet)
+        other=next(n for n in self.sky['nodes'] if n['id']=='living-resume')
+        with patch.dict(other,githubId='123'),self.assertRaises(ValueError):
+            o.binding(self.sky,self.packet)
 
     def test_incomplete_changed_and_ambiguous(self):
         data=self.packet['records']
@@ -109,9 +131,14 @@ class Story(unittest.TestCase):
         self.assertIsNone(o.repo('https://github.com/calderwong/hapa-living-resume/issues'))
         bad=dict(data[o.PORT]['projects'][0],id='unbound-test',name='Living Résumé',
                  source='https://github.com/fiction/other')
-        with patch.dict(data[o.PORT],projects=[*data[o.PORT]['projects'],bad]):
+        with patch.dict(data[o.PORT],projects=[*data[o.PORT]['projects'],bad]),self.assertRaisesRegex(ValueError,'join drift'):
+            o.binding(self.sky,self.packet)
+        paper=data[o.PAPER]
+        with patch.dict(paper,portfolio=[*paper['portfolio'],dict(paper['portfolio'][0],id='unbound-test',
+                       name='Living Résumé',source='https://github.com/fiction/other')]):
             new=o.binding(self.sky,self.packet)
-            self.assertEqual(new['unmatched'][-1]['reason'],'no exact directory repository')
+            self.assertTrue(any(r['reason']=='no exact directory repository' and r['document']==o.PAPER
+                                for r in new['unmatched']))
         new=copy.deepcopy(self.sky)
         star=next(n for n in new['nodes'] if n['id']=='catalog-node')
         new['nodes'].append(dict(star,id='duplicate-source'))
@@ -227,9 +254,9 @@ class Story(unittest.TestCase):
                       for k,v in source['files'].items()}
         new['records']=dict(source['records'])
         doc=source['records'][o.PORT]
-        rec=dict(doc['projects'][0],id='future-test',name='Future <test> </script>',
-                 source='https://github.com/fiction/other')
-        new['records'][o.PORT]=dict(doc,projects=[*doc['projects'],rec])
+        # A new display name on an existing project keeps the same repository and chapter identities.
+        rec=dict(doc['projects'][0],name='Future <test> </script>')
+        new['records'][o.PORT]=dict(doc,projects=[rec,*doc['projects'][1:]])
         b=o.encode(new['records'][o.PORT])
         new['files'][o.PORT].update(sha256=o.sha(b),bytes=len(b),blob=hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest())
         args=SimpleNamespace(revision=new['source']['revision'],source=None,preview=False,reviewed=None)
@@ -239,8 +266,8 @@ class Story(unittest.TestCase):
             state=a.read_edition(place)
             plan=a.refresh(state,args)
             self.assertEqual(plan['changed'],[o.PORT])
-            self.assertEqual(plan['counts']['projects'],self.index['counts']['projects']+1)
-            self.assertEqual(len(plan['review']),len(self.index['unmatched'])+1)
+            self.assertEqual(plan['counts']['projects'],self.index['counts']['projects'])
+            self.assertEqual(len(plan['review']),len(self.index['unmatched']))
             args.preview=True
             plan=a.refresh(state,args)
             self.assertEqual(plan['status'],'preview')

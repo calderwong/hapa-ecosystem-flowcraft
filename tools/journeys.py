@@ -195,11 +195,11 @@ def guide(doc):
     instructions = (ART/'visit.md').read_text().strip()+'\n\n'+reading_edition(primer())+'\n\n'
     instructions += ('## The work behind Hapa\n\n'
         '[Explore Calder Wong’s Living Résumé](index.html#origins) inside the map. '
-        'Start with a job or a project. Follow a design decision into the build journal and check its sources. '
+        'Start with the Second Brain counts. Follow an exchange to the work it describes in [project history](index.html#origins/resume/builds) or [explore every node](index.html#origins/nodes). '
         'The [record library](index.html#origins/library) includes all published text and data. '
         'The [agent view](index.html#origins/agents) combines the map, principles, sources and reading edition. '
         'Use [Living-Resume.json](Living-Resume.json) with the origins index in [ecosystem.json](ecosystem.json). '
-        'Dates belong to the individual sources. External links and the original website need a connection.\n\n')
+        'The pinned profile and the catalog open offline. External links need a connection. Check the date of each source.\n\n')
     if start in doc:
         return splice(doc, start, end, instructions)
     return once(doc, end, instructions+end)

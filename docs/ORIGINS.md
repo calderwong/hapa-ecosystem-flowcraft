@@ -1,6 +1,6 @@
 # Read Calder’s Living Résumé from Hapa Constellations
 
-The atlas answers two related questions. What does a tool do today in this edition? What did Calder set out to build, and what did he learn from it? The first answer comes from the directory and its demonstrations. The second comes from the published [Living Résumé](https://calderwong.github.io/hapa-living-resume/). A shared screen lets someone inspect both answers and keep the authorship of each clear.
+Start with [Calder and Hapa](../Hapa-Constellations/index.html#origins). The first screen shows how much Calder exchanged with AI, what he studied and what the work produced. It opens the original [Living Résumé](https://calderwong.github.io/hapa-living-resume/) at the revision recorded in this edition. Its character sheet, professional background, source links, art and learning catalog remain available below the founding record.
 
 Open the [map](../Hapa-Constellations/index.html#sky) locally in a current browser. Choose **Calder Wong’s Living Résumé** on the opening map, in **Directory**, or on the existing Living Résumé star. The original illustrated character sheet belongs to the profile. A person, portrait, journal entry or separate edition never adds a star.
 
@@ -8,27 +8,42 @@ Open the [map](../Hapa-Constellations/index.html#sky) locally in a current brows
 
 | Question | Route inside the local app | What to look for |
 | --- | --- | --- |
-| Where did a problem show up in Calder’s work? | [Career](../Hapa-Constellations/index.html#origins/work) | Open BECU. Read the original responsibilities, the claim requiring confirmation and the comparison to the independent card prototype. |
-| What was actually built? | [Build history](../Hapa-Constellations/index.html#origins/builds) | Choose CardAppPrototype. Compare the product requirements, mock transactions, first build and remaining gaps. Its existing map name is Avatar Bank. |
+| How much did Calder exchange with AI? | [Turns](../Hapa-Constellations/index.html#origins) | Pick turns, supplied words or returned words. The month chart changes with the measure. Open a year or a source to see the totals and how many messages had no reliable date. |
+| What did the work become? | [All nodes](../Hapa-Constellations/index.html#origins/nodes) | Open [Second Brain](../Hapa-Constellations/index.html#origins/project/second-brain-node). Compare dated requests, recurring skills, the source revision and the tool’s behavior. The node record also links back into the full portfolio. |
+| What changed beyond the original stories? | [Project history](../Hapa-Constellations/index.html#origins/resume/builds) | Filter the public projects by evidence, then follow an entry to its source. The design stories explain selected decisions across this history. |
+| Where did a problem show up in Calder’s work? | [Career](../Hapa-Constellations/index.html#origins/work) | Open BECU. Read the original responsibilities, Calder’s account of Financial Data Exchange participation and the comparison to the independent card prototype. |
+| What was actually built? | [Design stories](../Hapa-Constellations/index.html#origins/builds) | Choose CardAppPrototype. Compare the product requirements, mock transactions, first build and remaining gaps. Its existing map name is Avatar Bank. |
 | What can I inspect? | [Projects](../Hapa-Constellations/index.html#origins/projects) | Open Hapa Versus to compare the recorded action, replay evidence and limits of the playing-strength claim. Follow either route back to the star or the journal. |
 | How do learning and practice connect? | [Proof Map](../Hapa-Constellations/index.html#origins/proof) | A shared topic leads to catalog items, recurring actions and project associations. Selecting a project opens its work below the diagram. |
 | Where did a skill come from? | [Skills](../Hapa-Constellations/index.html#origins/skills) · [Learning](../Hapa-Constellations/index.html#origins/learning) | Inspect the dated pattern, its examples and the basis of a topic link. Catalog membership alone cannot prove anyone read a title or applied it. |
-| Which source supports a statement? | [Evidence](../Hapa-Constellations/index.html#origins/library) · [Confirmation rules](../Hapa-Constellations/index.html#origins/library?tab=claims) | A search spans the map, descriptions, recordings, relationships, principles, interfaces, flowcharts and published résumé. Each record can open separately. |
+| Which source supports a statement? | [Evidence](../Hapa-Constellations/index.html#origins/library) · [Statements and sources](../Hapa-Constellations/index.html#origins/library?tab=claims) | A search spans the map, descriptions, recordings, relationships, principles, interfaces, flowcharts and published résumé. Each record can open separately. |
 | How can another agent continue? | [For agents](../Hapa-Constellations/index.html#origins/agents) | Save the full context, the index, a topic or a project. Use the source edition and pointer when quoting a record. |
 
-Each [protocol chapter](../Hapa-Constellations/index.html#protocol) connects its explanation to an actual build. The new editorial comparisons connect related problems. They do not attribute an independent prototype to an employer. Keep the published qualifications, dates and confirmation flags with the original claims. The June character sheet, August analysis, later GitHub portfolio and current map count different things.
+Each [protocol chapter](../Hapa-Constellations/index.html#protocol) connects its explanation to an actual build. A comparison to a problem Calder saw at work does not attribute an independent prototype to an employer. Cite the author, date and linked source alongside a claim.
+
+## The December 13, 2026 baseline
+
+Calder identifies this as the period in which he was Hapa’s only human contributor. Keep this edition available for comparison when more people contribute. The [counting guide](https://github.com/calderwong/hapa-living-resume/blob/311c9a548756ae9c785e3823525c2b148609751a/docs/COUNTS.md) describes the source cutoffs.
+
+- **9,609 personal turns in 935 conversations** span eight sources. They contain **1,661,117 words supplied** and **9,287,350 returned**. A pasted document counts as input. A reply can include code and progress. Reading time and comprehension cannot be measured this way. 8,142 exchanges have reliable dates from April 2023 to December 2026. Another 1,467 count only toward the undated total. The separate 1,172 inputs without a visible paired answer carry 128,136 words.
+- **424 skill patterns** occur in personal exchanges. The broader archive has 450, including automated and agent activity. **15,692 Turn Cards** index that broader archive. **11,220 Hapa Cards** are present in the curated wiki. They answer different questions. Keep these measures separate.
+- **138 distinct capabilities** are visible in this map. 82 appear by name in Calder’s requests, another 55 only in replies, and one has project evidence alone. This is an association by reviewed names. A first mention is different from a first build. The 16 role annotations and 303 review records stay separate.
+- **58 public projects** have individual histories. The 22 design stories connect to 22 of these projects. 36 other public projects have source history without a dedicated story. 44 of the projects map to capability stars. Project names, repositories, profiles and stars cannot be counted interchangeably.
+- **54,367,896 transcript words** belong to 9,798 watched titles. Only recorded activity enters this metric. The broader 25,809-entry August catalog remains available separately and includes saved material. Transcript words, duration-based estimates and the text returned by AI overlap or measure different kinds of exposure. Never add them into one consumption figure.
 
 ## Read the same records without a browser
 
-The two plain files are [ecosystem.json](../Hapa-Constellations/ecosystem.json) and [Living-Resume.json](../Hapa-Constellations/Living-Resume.json). The former contains the current map and `origins` index. The latter contains every published JSON document, Markdown and discovery text, both original HTML sources as inert strings, their readable text and embedded structured records. Its file manifest identifies each Git blob. Original images, videos and maintenance scripts stay at their pinned sources. The local atlas uses one small preview of the operator sheet and its own existing demo clips.
+The two plain files are [ecosystem.json](../Hapa-Constellations/ecosystem.json) and [Living-Resume.json](../Hapa-Constellations/Living-Resume.json). The former contains the current map and `origins` index. The latter contains every published JSON document, Markdown and discovery text, both original HTML sources as inert strings, their readable text and embedded structured records. Its file manifest identifies each Git blob. The app has local display copies of the character art, three portraits, a skill card image and four videos. Full media and utility files remain at the source.
 
-The page embeds the same packet under `hapa-records` as gzip plus base64. It expands on the first request. Modern browsers can read it directly from disk. Only the explicit **Load the original website here** button inside [Original résumé](../Hapa-Constellations/index.html#origins/site) loads the independently changing GitHub Pages site into a sandboxed frame. External links also need a connection. The map’s records keep working offline.
+The page embeds the same packet under `hapa-records` as gzip plus base64. It expands on the first request. The original `index.html` can run only after its SHA-256 matches the separately reviewed pin. The browser opens that exact edition inside an isolated frame with no network access or direct access to the parent. The map supplies the catalog on demand, validates message sources and resolves projects by numeric ID. Other documents open in the source reader. The original online site remains a separate, explicit choice at [Original résumé](../Hapa-Constellations/index.html#origins/site). External links need a connection.
 
 Use Python 3.9 or newer from the repository root. The CLI prints an envelope with the answer under `data`. With a limited context window, find the document and read a slice. Save `--full` to a private file outside the checkout only when a complete transfer is appropriate.
 
 ```sh
 python3 -B tools/atlas.py origins
 python3 -B tools/atlas.py origins --query "second brain" --limit 10
+python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals
+python3 -B tools/atlas.py origins --star second-brain-node
 python3 -B tools/atlas.py origins --star verseus-prototype
 python3 -B tools/atlas.py origins --topic "Knowledge Graph Modeling"
 python3 -B tools/atlas.py origins --document claims.json --pointer /claims/0
@@ -44,6 +59,8 @@ hapaOrigins.index()
 await hapaOrigins.files()
 await hapaOrigins.search("second brain", {limit: 10})
 await hapaOrigins.star("verseus-prototype")
+await hapaOrigins.read("contributions.json", "/conversations/totals")
+const {activity} = await hapaOrigins.star("second-brain-node")
 await hapaOrigins.topic("Knowledge Graph Modeling")
 await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()
@@ -56,6 +73,20 @@ Use `map.sky.origins.byStar[id]` to find the exact document name, JSON pointer a
 ## Refresh either source
 
 The updated source of a career statement is the Living Résumé. The updated source of a star or recording is the atlas. Make edits in the owning repository and use its existing branch, board and verification path. The atlas never writes back into the résumé.
+
+### When the counts or contributors change
+
+1. Start from the registered Second Brain and use its [ingestion, mining and counting procedure](https://github.com/calderwong/hapa-second-brain-node/blob/31262e1675ea4e93cfa9e764bfc27f98c24f225d/docs/CONTRIBUTION_REFRESH.md). Keep the reviewed contributor boundary and each source’s last available date. Preserve previously indexed history when an export is missing. Do not infer a new contributor from a new tool or Git author.
+2. Use a private directory outside Git, mode `0700`. The map editor’s [projection](../tools/contribution_projection.py) consumes `refreshed.private.json` (measured exchanges, personal subsets, patterns, name matches and learning), `baseline.private.json` (same measurement time, registrations and node identities), `registered-public.json` (pinned public directory), `github.private.json` and `releases.private.json` (observed repositories and releases), `derived.receipt.json` (owner refresh counts), and `anchors.private.json` (reviewed decisions with source evidence). Keep these owner inputs out of both repositories. Reconcile any changed registration, alias, role or source before regenerating.
+3. Set `BATCH` to that directory, `RESUME` to the authorized résumé checkout, `DAY` to the record date and `MINER` to the exact reviewed Second Brain reader commit. Run from the map repository.
+
+```sh
+python3 -B tools/contribution_projection.py --batch "$BATCH" --map Hapa-Constellations --resume "$RESUME" --date "$DAY" --miner "$MINER"
+```
+
+Review the six proposed public data files in `$BATCH/projection`. Keep `contribution-links.json` with the private map only. Its node IDs, counts and SHA-256 bind the public record to the map. Never sync the directory wholesale. Follow the résumé's `docs/COUNTS.md` to assemble and check the page in its own repository. After the authorized source update, place the matching private file at `tools/journeys/contribution-links.json`. The reader rejects a changed measurement time, count, digest or repository binding. A new star without a measured record stays identifiable as added later until it is included in the next measurement.
+
+### When the source revision changes
 
 1. Choose the check that answers your question. From the atlas repository, set `RESUME` to the registered Living Résumé checkout. The first command only needs the map repository and internet access. The second stays offline. The third compares the public source, local checkout and deployed text.
 
@@ -71,7 +102,7 @@ Only `--github` and `--pages` request data online. They read the fixed public re
 
 If the versions differ, preserve local changes, refresh the tracked refs on the authorized owner lane, and compare the two histories. When both have unique work, reconcile them on a named branch in the existing repository. Verify the published source again before importing. Keep the last confirmed edition if access fails. Never replace a source based on its modification date.
 
-2. Set `REVISION` to the full verified public SHA. The following offline command compares the current edition with the proposed source. It neither fetches nor applies a change.
+2. Set `REVISION` to the full verified public SHA. Inspect changes to the source HTML, embedded scripts and media before changing the `presentation` pins in [origins.json](../tools/journeys/origins.json). Use the SHA-256 of the exact new `index.html` bytes for `html`. When the preview sources change, run `python3 -B tools/pack_resume_previews.py "$RESUME" "$REVISION"` with FFmpeg installed, inspect the bounded display copies, and record the reviewed pack SHA-256 as `previews`. Existing preview bytes are reused for an unchanged recipe and Git blob. The operator portrait has its own source blob and preview digest. Confirm the approved data and crosswalk still agree. The next command compares the current edition with the proposed source offline.
 
 ```sh
 python3 -B tools/atlas.py refresh-origin --source "$RESUME" --revision "$REVISION"
@@ -88,5 +119,5 @@ python3 -B tools/atlas.py check
 
 The reviewed command requires the corresponding preview. It installs only into the contributor checkout, one member at a time with the entry point last. Preserve the previous verified Git revision and the owner installation receipt for recovery. The owner installation, ZIP and GitHub branch require their own comparison and readback. No schedule, automatic publisher, board mutation or deployment is part of refresh.
 
-5. When only the map changes, use [the existing contributor tools](CONTRIBUTING.md). They recompute the connections against the unchanged packet. A single exact GitHub repository match can establish a portfolio link. Reviewed build links come from the editorial file. A title resemblance, topic match or earlier inventory row cannot establish node identity. The Proof Map matches whole topic labels after removing only the action prefix in the Codex. Keep association counts and direct mentions separate.
+5. When only the map changes, use [the existing contributor tools](CONTRIBUTING.md). They recompute the connections against the unchanged packet. Use the numeric GitHub ID for current projects. Earlier records that lack IDs need one exact owner and repository URL. A reused name with a different ID must be reviewed. Reviewed build links come from the editorial file. A title resemblance, topic match or earlier inventory row cannot establish node identity. The Proof Map matches whole topic labels after removing only the action prefix in the Codex. Keep association counts and direct mentions separate.
 6. Run `python3 -B tools/test_origins.py` and `node tools/check-origins.cjs .` with the browser dependencies in [AGENTS.md](../AGENTS.md). The former rehearses a later edition in scratch. The latter checks actual routes, source links, search, mobile reading, keyboard interaction, playback and exported content. Changes to a specific example may require a corresponding test update. Check the real case before updating an expectation.

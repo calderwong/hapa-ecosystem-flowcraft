@@ -12,7 +12,7 @@ A newcomer can choose a Chakra, see what a tool does and follow a relationship t
 
 The [manifest](../hapa-node.json) keeps the host identity. This edition adds no second registration for the map. Second Brain owns source-linked memory, the Wiki owns curated canon and Overwatch owns work events. Quest Keeper reads board state. Links and example handoffs convey no access.
 
-The [Living Résumé](ORIGINS.md) brings Calder’s published professional record, source documents and project lessons into the map. The source owner controls corrections to those records. This atlas owns the explanations and reviewed links. Their versions can advance independently. Keep the full context export within the audience of the map.
+The [Living Résumé](ORIGINS.md) opens the complete pinned profile offline. It leads with Calder’s measured exchanges, words, skills, cards and projects. The per-node view connects that record to specific app behavior and sources. The résumé also retains its professional history, character sheet and learning catalog. The source owner controls corrections to those records. This atlas owns the explanations and reviewed links. Their versions can advance independently. Keep the full context export within the audience of the map.
 
 ## Standard pin
 
@@ -37,7 +37,7 @@ For any adoption claim, use the [conformance guide](standards/base-hapa-node/0.1
 | Job | Browser | Programmatic path | Authority and check |
 | --- | --- | --- | --- |
 | Find a tool or concept | `#sky`, `#star/ID`, `#index/roles` | `tools/atlas.py show ID` reads the snapshot | Local read. Check the canonical ID and role before interpreting it. |
-| Read the work behind Hapa | `#origins`, `#origins/proof` and `#origins/agents` | `window.hapaOrigins` and `tools/atlas.py origins` | Dated public source records and a private combined edition. Check document, pointer, revision and claim scope. |
+| Read the work behind Hapa | `#origins`, `#origins/nodes`, `#origins/proof` and `#origins/agents` | `window.hapaOrigins` and `tools/atlas.py origins` | Dated public source records and a private combined edition. Check document, pointer, revision and claim scope. |
 | Check public and local revisions | Source dates and history links on the agent page | `tools/atlas.py compare-origin` | Local by default. `--github` reads the public main commit. `--pages` compares deployed text against its verified checkout. No uploads or branch changes. |
 | Refresh the reading edition | Review the generated preview | `tools/atlas.py refresh-origin` | Compares a clean published checkout and the source index. Apply requires a matching reviewed digest. |
 | Follow a journey | `#cluster/7`, `#intro`, `#loop` | `window.hapaJourney` in the local page | Presentation only. Check return to sky and muted replay. |

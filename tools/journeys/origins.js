@@ -228,7 +228,7 @@ const originsReader=(()=>{
      }).join('')}</div>
      ${begin(O+'/proof','Explore the Proof Map','Choose a topic to see the catalog entries, recurring skills and projects that share it.','Learning · Practice · Evidence')}
      ${section('What the records cover',href(O+'/agents','Dates and sources →'))}
-     <div class="or-tally">${[['experience','work histories','work',sheet.profile.lastUpdated],['builds','build milestones','builds',data[A].updated],['projects','portfolio projects','projects',data[G].asOf],['skills','skill patterns','skills',data[C].updated],['media','catalog entries','learning',recordDate(data[M])]].map(([key,title,id,when])=>`<a href="${O}/${id}"><strong>${figure(key)}</strong>${title}<small>${date(when)}</small></a>`).join('')}</div>
+     <div class="or-tally">${[['experience','work histories','work',sheet.profile.lastUpdated],['builds','design stories','builds',data[A].updated],['projects','portfolio projects','projects',data[G].asOf],['skills','skill patterns','skills',data[C].updated],['media','catalog entries','learning',recordDate(data[M])]].map(([key,title,id,when])=>`<a href="${O}/${id}"><strong>${figure(key)}</strong>${title}<small>${date(when)}</small></a>`).join('')}</div>
      ${section('Earlier published project notes',doc(L,'Source · '+data[L].updated))}
      <div class="or-feed">${data[L].entries.map((r,i)=>`<section>${tag(r.title)}<h3>${e(r.skill)}</h3><p>${e(r.statement)}</p><p class="or-bound">${e(r.boundary)}</p>
          <div class="or-inline">${item(L,'/entries/'+i,'Open evidence ↗')}${namesAt(L,'/entries/'+i).map(s=>href(project(s),'Project record →')).join('')}</div></section>`).join('')}</div>
@@ -285,7 +285,7 @@ const originsReader=(()=>{
     const r=appSkills[i];
 
     return `<article class="or-linkage">${tag('How this work was indexed · '+data[T].updated)}<h3>${e(r.app)}</h3>
-     <p>${number(r.requests)} requests mention this project. Another ${number(r.replyOnly)} exchanges name it only in replies. ${number(r.titleOnly)} more match a conversation title.</p>
+     <p>${number(r.requests)} ${r.requests===1?'request mentions':'requests mention'} this project. ${number(r.replyOnly)} ${r.replyOnly===1?'exchange names':'exchanges name'} it only in replies. ${number(r.titleOnly)} more match a conversation title.</p>
      ${r.minedSkills.length?`<p>Open a topic to explore the skills, media and projects that share it.</p>${relSkills(r.minedSkills.map(k=>labelOfSkill({label:k})))}`:''}
      <div class="or-inline">${item(T,'/entries/'+i,'Aliases and source coverage ↗')}${item(T,'/method','Counting method ↗')}</div></article>`
   }

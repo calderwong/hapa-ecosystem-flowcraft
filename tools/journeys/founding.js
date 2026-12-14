@@ -111,7 +111,7 @@
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
         JSON.stringify(data[G].projects.filter((p,i)=>namesAt(G,'/projects/'+i).length).map(p=>p.repoId))+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
-        '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}<'+'/style>'+
+        '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
       const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
@@ -131,7 +131,7 @@
   const decisionLinks=repoId=>data[recordKey].decisionTrail.map((d,i)=>[d,i]).filter(([d])=>String(d.repoId)===String(repoId));
   const summaries=m=>{
     if(!m)return outcomes.later;
-    return [m.requests?number(m.requests)+' request'+(m.requests===1?'':'s'):outcomes[activation(m)],m.firstRequest?'First named '+date(m.firstRequest):m.firstReplyOnly?'First reply '+date(m.firstReplyOnly):'',m.patterns?number(m.patterns)+' skill patterns':''].filter(Boolean).join(' · ')
+    return [m.requests?number(m.requests)+' request'+(m.requests===1?'':'s'):outcomes[activation(m)],m.firstRequest?'First named '+date(m.firstRequest):m.firstReplyOnly?'First reply '+date(m.firstReplyOnly):m.repoCreated?'Repository created '+date(m.repoCreated):m.registered?.first?'Registered '+date(m.registered.first):m.lastChange?'Source updated '+date(m.lastChange):'',m.patterns?number(m.patterns)+' skill pattern'+(m.patterns===1?'':'s'):''].filter(Boolean).join(' · ')
   };
   function recordView(sid){
     const m=currentActivity(sid);
@@ -152,7 +152,7 @@
     ].filter(c=>c[0]).sort((x,y)=>x[0].localeCompare(y[0]));
     const statement=m.requests?
       `Calder named this tool in <strong>${number(m.requests)} ${m.requests===1?'request':'requests'}</strong>. ${m.replyOnly?number(m.replyOnly)+' more exchanges name it only in replies.':''}`:
-      m.replyOnly?`AI replies name this project in <strong>${number(m.replyOnly)} exchanges</strong>. The wording of Calder’s requests does not name it directly.`:
+      m.replyOnly?`AI replies name this project in <strong>${number(m.replyOnly)} ${m.replyOnly===1?'exchange':'exchanges'}</strong>. The wording of Calder’s requests does not name it directly.`:
       'The evidence for this tool comes from its project record. The exchange index has no direct name match.';
     const publicRecord=data[G].projects.find(x=>String(x.repoId)===String(repo));
     return `<section class="or-activity">
@@ -168,7 +168,7 @@
   function activityIndex(options){
     const z=data[recordKey],a=z.ecosystem,all=field.nodes.map(n=>({n,m:currentActivity(n.id)}));
     const title='The work behind '+number(all.length)+' Hapa nodes';
-    const when=m=>m?.firstRequest||m?.firstReplyOnly||m?.repoCreated||m?.registered?.first||'9999';
+    const when=m=>m?.firstRequest||m?.firstReplyOnly||m?.repoCreated||m?.registered?.first||m?.lastChange||'9999';
     all.sort((x,y)=>when(x.m).localeCompare(when(y.m))||x.n.name.localeCompare(y.n.name));
     const dated=all.filter(({m})=>m).length;
     return start('Calder Wong · Development record',title,
