@@ -1,21 +1,21 @@
 # Calder’s character sheet
 
-**[Explore activities](../Hapa-Constellations/index.html#origins/tree?activity=research) · [Open the skill tree](../Hapa-Constellations/index.html#origins/tree) · [See the portrait](../Hapa-Constellations/index.html#origins/resume/character-sheet-top) · [Read with an agent](#read-the-same-selection-with-an-agent)**
+**[Explore activities](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?activity=research) · [Open the skill tree](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree) · [See the portrait](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/resume/character-sheet-top) · [Read with an agent](#read-the-same-selection-with-an-agent)**
 
 Which questions did Calder pursue? How often did he ask for changes, make decisions or review results? How do those activities appear across the Hapa projects? Start with **Activity** to see the whole collection. **Skills** narrows an activity to a subject, such as programming or Avatar identity. Each Chakra groups related subjects.
 
-Use the downloaded **design branch**. Open `Hapa-Constellations/index.html` with its folder intact and choose **Living résumé → Skill tree**. Links in this guide point into that file. GitHub’s file viewer shows the source. The public site follows `main`.
+For offline use, [download the map](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/main.zip) and extract it. Open `Hapa-Constellations/index.html` with its folder intact, then choose **Living résumé → Skill tree**.
 
 ![Research across the collection, with separate counts for requests, demonstrated actions and reports](illuminated/research-activity.jpg)
 
 ## Find the evidence behind an activity
 
-Open [Activity → Research](../Hapa-Constellations/index.html#origins/tree?activity=research). Start with the question you want to answer.
+Open [Activity → Research](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?activity=research). Start with the question you want to answer.
 
 - **What did Calder use AI to learn?** Research includes investigating sources, learning how something works, comparing choices and exploring causes. An input can ask for an explanation as well. The same message contributes at most once to each activity. Adding the two counts would count some messages twice.
 - **Where does that show up in the work?** Compare Research with Build. Shared inputs mention both activities in one message. A follow-up finds a later input on the same conversation path. Narrow to the same subject to exclude changes of topic. Sequence alone cannot show that the first activity caused the next.
 - **Who did the work?** Asked counts requests for help. Demonstrated covers an act visible in Calder's words, such as a comparison or a decision. Reported covers his account of doing something earlier. Asking an agent to implement a feature records a request. A reply that describes implementation cannot by itself establish who ran the code.
-- **Which skill?** [Research on identity](../Hapa-Constellations/index.html#origins/tree?skill=identity.research) is one combination of activity and subject. The activity includes many others, such as physics, language and software. An input can have a clear action and no specific subject. It still belongs in the overall activity.
+- **Which skill?** [Research on identity](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?skill=identity.research) is one combination of activity and subject. The activity includes many others, such as physics, language and software. An input can have a clear action and no specific subject. It still belongs in the overall activity.
 
 The [activity data](../Hapa-Constellations/Skill-Activity.json) is a dated aggregate. Its edition connects the map, agent interface and owner's Turn finder. [Copy a filter](#go-from-a-count-to-an-original-exchange) to recover a selection without including personal text in the map. The [Second Brain reader](https://github.com/calderwong/hapa-second-brain-node/blob/ff467986496470485b56c9db5ed2ad98222e8851/docs/HUMAN_TURN_SKILLS.md) explains the identifiers, source checks and corrections.
 
@@ -27,15 +27,15 @@ Search for **Hapa Avatar Builder** at the top of the résumé. This is the studi
 
 ## Follow a skill into a real project
 
-1. Choose [Execution → Programming → Build](../Hapa-Constellations/index.html#origins/tree?skill=code.build). The input and conversation counts here span every project.
+1. Choose [Execution → Programming → Build](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?skill=code.build). The input and conversation counts here span every project.
 2. Open **Skill paths** and select **Hapa Avatar Builder**. The count under the starting skill is now specific to this project. Four branches stay visible. Use the second skill menu to select any of the others, including the less frequent ones.
-3. [Compare building software with reviewing Avatar identity](../Hapa-Constellations/index.html#origins/tree?skill=code.build&via=1305251097&pair=identity.review). The connecting line means both skills appear in inputs that name the project. They may come from different months or different conversations. Play the project clip, follow the second skill to another project, retrace a step or equip the pair.
+3. [Compare building software with reviewing Avatar identity](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?skill=code.build&via=1305251097&pair=identity.review). The connecting line means both skills appear in inputs that name the project. They may come from different months or different conversations. Play the project clip, follow the second skill to another project, retrace a step or equip the pair.
 4. Add a third skill by searching for **Research · Programming**. The picker previews how many projects would match. **Shared work** filters to those combinations. If the intersection is empty, try the suggested replacements.
-5. [Open the three-skill loadout](../Hapa-Constellations/index.html#origins/tree?set=code.build,code.research,identity.review). The URL preserves your selection. Save a Markdown brief or JSON for use with an agent.
+5. [Open the three-skill loadout](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?set=code.build,code.research,identity.review). The URL preserves your selection. Save a Markdown brief or JSON for use with an agent.
 
 ## Turn a card over
 
-The [portrait](../Hapa-Constellations/index.html#origins/tree?set=code.build,code.research,identity.review&card=1305251097) shows the selection across Calder’s record. The [reverse](../Hapa-Constellations/index.html#origins/tree?set=code.build,code.research,identity.review&card=1305251097&face=work) shows counts for Avatar Builder. Saving either face preserves that view without changing the underlying record.
+The [portrait](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?set=code.build,code.research,identity.review&card=1305251097) shows the selection across Calder’s record. The [reverse](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?set=code.build,code.research,identity.review&card=1305251097&face=work) shows counts for Avatar Builder. Saving either face preserves that view without changing the underlying record.
 
 ![Three skills with request counts specific to Avatar Builder](illuminated/project-skill-card.jpg)
 
