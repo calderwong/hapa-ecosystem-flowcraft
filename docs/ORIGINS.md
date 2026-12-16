@@ -4,6 +4,21 @@ Start with [Calder and Hapa](../Hapa-Constellations/index.html#origins). The fir
 
 Open the [map](../Hapa-Constellations/index.html#sky) locally in a current browser. Choose **Calder Wong’s Living Résumé** on the opening map, in **Directory**, or on the existing Living Résumé star. The original illustrated character sheet belongs to the profile. A person, portrait, journal entry or separate edition never adds a star.
 
+## Bring a question to the map
+
+The [design guide](ILLUMINATED.md) explains how to follow the seven Chakra emblems from a tool to its activity. In **Living résumé**, choose **Explore by Chakra**, then choose a group and a tool. Each bar counts the requests mentioning the tool in a given month. Undated requests and matches found only in replies have different meanings. A single request can name several tools, so adding the bars across all projects overcounts turns. **Project history** opens the sources for one tool.
+
+The [agent view](../Hapa-Constellations/index.html#origins/agents) lets a visitor choose a reading path or assemble a brief of one to seven mapped IDs. **Map this selection** shows each documented or proposed exchange with its source wording. A reference outside the map remains a reading link. Save JSON to carry the chosen records into a separate conversation.
+
+```sh
+python3 -B tools/atlas.py origins --trail second-brain-node dreamer
+python3 -B tools/atlas.py origins --card-examples
+```
+
+Use the CLI result's `data` or call `hapaOrigins.trail(['second-brain-node','dreamer'])` in the app. The `hapa.constellations.trail/1` brief includes the edition, ordered members, relevant reading references, all exchanges inside the selection, their source pointers and a short introduction to the protocols. Each note belongs to the corresponding exchange by position. `meaning` can be null after a change. Follow the original wording, status and locator in `connections`. A status belongs to that specific exchange. It cannot certify another connection or a running installation.
+
+The [complete record](../Hapa-Constellations/Living-Resume.json) is available for deeper research. The app does not ask for a visitor's projects or message history. The visitor can ask their own agent to compare the brief with that context.
+
 ## Follow the work
 
 | Question | Route inside the local app | What to look for |

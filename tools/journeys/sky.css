@@ -267,3 +267,14 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
   body>header nav{gap:7px;font-size:12.5px}
   body>header nav:has(a.on:nth-child(n+4)) a:nth-child(2){display:none}
 }
+
+/* Keep the route out of long lists and the guide in reach, including on a
+   deep link from a Chakra. The map and the two book readers have their own rails. */
+@media(min-height:600px){
+  :root:is([data-atlas=index],[data-atlas=guide]){scroll-padding-top:80px}
+  :root:is([data-atlas=index],[data-atlas=guide]) body>header{position:sticky;top:0;z-index:32}
+}
+@media(max-width:870px) and (min-height:600px){
+  :root:is([data-atlas=index],[data-atlas=guide]){scroll-padding-top:94px}
+}
+:root[data-atlas=sky] body{overflow-anchor:none}

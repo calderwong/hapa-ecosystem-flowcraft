@@ -12,9 +12,12 @@ Click the waveform to mute. Use the arrow beside it to adjust the volume. Zero a
 | Focus a gold diamond | Two softer notes distinguish a role or concept from a tool. |
 | Select a Chakra | The first note identifies the group. A short phrase follows the light. A brush and a resolved note mark the Tarot reveal. |
 | Change a Card | Two brief sounds follow the movement of the hand. The visual deck can move faster than the audio. |
+| Open the protocol, Cards, résumé, field guide or a reference page | A soft two-note interval follows the selected link. Ordinary reading and scrolling remain quiet. |
 | Return to the map | The phrase falls back toward the shared low E. |
 
 The notes come from an E minor pentatonic scale chosen to sit alongside *Fiddle Wobble*. From World through Soul, the opening notes are E3, G3, A3, B3, D4, E4 and G4. These are musical design choices. They convey group and direction without adding another legend.
+
+The [design guide](ILLUMINATED.md#motion-light-and-sound) pairs each note with its Chakra and covers the transitions between the map and the record. The visual state stays legible when sound is off.
 
 ## For maintainers
 

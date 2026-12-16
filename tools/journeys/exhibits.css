@@ -113,3 +113,46 @@
   }
 }
 @media print{.he-shell,.he-label{display:none}}
+
+.he-shell>.he-restore{display:none}
+@media screen and (max-width:780px){
+  .he-shell.he-fold,[data-leaf=examples] .guide .he-shell.he-fold{
+    display:flex;flex-direction:column;align-items:stretch;gap:14px;
+    padding:12px clamp(12px,3vw,20px) 16px;overflow-anchor:none
+  }
+  .he-shell.he-fold .he-dial,[data-leaf=examples] .guide .he-fold .he-dial{
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 auto;
+    max-width:436px;order:-2;aspect-ratio:auto;isolation:isolate;
+  }
+  .he-fold .he-dial:before{
+    content:"";position:absolute;inset:50% 6% auto;height:1px;z-index:-1;
+    background:linear-gradient(90deg,#ca9bff,#61d4ff,#6ce5b4,#ffd36b,#ff7f8d)
+  }
+  .he-fold :is(.he-rim,.he-gem,.he-needle,.he-mark span){display:none}
+  .he-fold .he-dial button.he-mark{
+    display:grid;place-items:center;position:relative;left:auto;top:auto;translate:none;
+    width:100%;height:42px;aspect-ratio:auto;border-radius:2px
+  }
+  .he-fold .he-dial button.he-mark svg{width:min(84%,32px);height:auto;background:#071120}
+  .he-fold .he-dial button.he-mark[aria-pressed=true]:after{
+    position:absolute;content:"";background:var(--light);height:2px;width:80%;bottom:-3px;box-shadow:0 0 10px var(--light)
+  }
+  .he-fold:has(.he-restore)>.he-restore{
+    display:inline-flex;align-items:center;align-self:flex-start;gap:9px;position:relative;
+    height:38px;padding:3px 10px;cursor:pointer;color:var(--aqua);letter-spacing:0;
+    background:#071224;border:1px solid var(--glass-line);border-radius:3px;
+    box-shadow:none;font:600 13px var(--hapa-font);text-transform:none
+  }
+  .he-fold>.he-restore:before{
+    content:"";width:14px;height:14px;border:2px dotted currentColor;border-radius:50%;
+    background:radial-gradient(circle at 50%,var(--accent) 24%,transparent 27%)
+  }
+  .he-fold>.he-restore:hover{color:var(--ivory)}
+}
+
+@media screen and (max-width:366px){
+  /* Leave 294 px for seven 42 px buttons even at a 320 px viewport. */
+  .he-shell.he-fold,[data-leaf=examples] .guide .he-shell.he-fold{
+    margin-inline:calc(50% - 49vw);padding-inline:8px
+  }
+}

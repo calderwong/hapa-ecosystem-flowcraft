@@ -41,7 +41,17 @@ const atlasDesign=(()=>{
     if(view==='guide')guide(route);
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
-    if(view==='sky')atlasSelection.show(route||'');
+    if(view==='sky'){
+      atlasSelection.show(route||'');
+      // Cancel even a still-running scroll to an illustration on the prior page.
+      // Browser back and the journey director can restore their saved position.
+      if(changed&&!toRestore&&root.dataset.leaf==='brief'){
+        const opening=app.querySelector('.hc-view');
+        if(opening)requestAnimationFrame(()=>{
+          if(opening.isConnected&&location.hash===route&&scrollY)window.scrollTo({top:0,behavior:'instant'})
+        })
+      }
+    }
     if(view==='star'){
       const last=app.querySelector('.backsky a:last-child');
       const node=getStar(root.dataset.leaf);

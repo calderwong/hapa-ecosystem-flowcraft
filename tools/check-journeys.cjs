@@ -6,6 +6,7 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const base = path.resolve(process.argv[2]);
 const mode = process.argv[3] || 'verify';
+if(mode==='local')assert(process.argv[4],'Choose the checkout to inspect, e.g. local .');
 const target = path.resolve(process.argv[4] || path.join(base,'staged'));
 const file = path.join(target, 'Hapa-Constellations/index.html');
 const url = pathToFileURL(file).href;
@@ -29,6 +30,7 @@ async function shot(p, label, options={}) {
 async function run() {
   const errors=[];
   const result = {mode,html};
+  if(mode==='local')result.scope='checkout only';
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,timeout:13000,
     args:['--mute-audio','--disable-background-networking','--disable-component-update','--disable-sync',
           '--no-first-run','--disable-gpu','--disk-cache-size=1048576','--media-cache-size=1048576']});

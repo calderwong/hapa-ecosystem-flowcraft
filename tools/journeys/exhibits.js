@@ -48,9 +48,44 @@ const atlasExhibits=(()=>{
     center.setAttribute('aria-hidden','true');
     dial.setAttribute('role','group');dial.setAttribute('aria-label','Choose a Chakra');
     dial.append(face,ray,center);host.append(dial,panel);
+    // On a short phone the whole dial and the result can be taller than the
+    // reading area. The same seven buttons can sit above the selected result.
+    // Keep focus on the real control and offer a return to the full dial.
+    const restore=el('button','he-restore','Full dial');
+    restore.type='button';
+    restore.setAttribute('aria-label','Show the full Chakra dial');
+    host.append(restore);
+    const small=matchMedia('(max-width:780px)');
+    const bounds=()=>{
+      const bar=document.querySelector(kind==='profile'?'.topbar':'body>header');
+      const rail=kind==='profile'&&document.querySelector('#rail-nav');
+      const top=bar&&['sticky','fixed'].includes(getComputedStyle(bar).position)?bar.offsetHeight:0;
+      const bottom=rail&&rail.getBoundingClientRect().top>innerHeight*.6?rail.closest('.rail')?.offsetHeight||rail.offsetHeight:0;
+      return [top+12,innerHeight-bottom-12]
+    };
+    function read(){
+      if(!small.matches||!host.isConnected)return;
+      const [t,b]=bounds();
+      if(host.offsetHeight>b-t)host.classList.add('he-fold');
+      const r=host.getBoundingClientRect();
+      // Keep a little context without leaving half a heading under a fixed bar.
+      const anchor=host.previousElementSibling?.getBoundingClientRect();
+      let jump=r.top-t;
+      if(anchor&&r.bottom-anchor.top<=b-t)jump=anchor.top-t;
+      if(Math.abs(jump)>1)window.scrollBy({top:jump,behavior:'instant'})
+    }
+    function reset(){host.classList.remove('he-fold')}
+    restore.addEventListener('click',()=>{
+      reset();
+      buttons[at].focus({preventScroll:true});
+      const [t,b]=bounds(),r=dial.getBoundingClientRect();
+      window.scrollBy({top:r.top-t-Math.max(0,(b-t-r.height)/2),behavior:'instant'})
+    });
+    panel.addEventListener('change',event=>{if(event.isTrusted)read()});
     let at=-1,angle=0;
     function choose(i,event){
-      if(i===at||!groups[i]?.rows.length)return;
+      if(i===at){if(event?.isTrusted)read();return}
+      if(!groups[i]?.rows.length)return;
       const previous=at;
       if(previous>=0)buttons[previous].setAttribute('aria-pressed','false');
       const shift=previous<0?i:i-at;
@@ -62,6 +97,7 @@ const atlasExhibits=(()=>{
       buttons[i].setAttribute('aria-pressed','true');
       center.replaceChildren(el('b','',group.term),el('small','',group.total+' nodes'));
       changed(group,panel,event?.isTrusted===true,previous<i?1:-1);
+      if(event?.isTrusted)read();
     }
     groups.forEach((c,i)=>{
       const b=el('button','he-mark');

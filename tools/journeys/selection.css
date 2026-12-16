@@ -123,3 +123,21 @@
 .hc-view .hc-steps{margin-top:5px}
 .hc-view .hc-shelf{margin-top:11px}
 .hc-view .hc-credit{margin:9px 0}
+
+@media(max-width:920px){
+  .hc-view .hc-notes .hc-steps{display:none}
+  .hc-view .observatory>.hc-article{
+    margin:0 auto;padding:16px 14px 7px;text-align:left;
+    width:min(100%,760px);background:linear-gradient(#0a1527ed,#061122d4);
+    border:1px solid var(--glass-line);border-top:0;overflow-anchor:none
+  }
+  .hc-view .hc-article :is(.hc-tag,.hc-between){display:none}
+  .hc-view .observatory>.hc-article h2{
+    color:var(--ivory);margin:0;letter-spacing:-.028em;font:400 clamp(25px,5.8vw,33px)/1.12 var(--engrave)
+  }
+  .hc-view .observatory>.hc-article p{font-size:15px;margin:8px 0 12px;line-height:1.46}
+  .hc-view .observatory>.hc-article .hc-proof{font-size:13px}
+  .hc-view>.observatory>.hc-mobile{margin:auto;width:min(100%,760px)}
+  .hc-view .observatory>.hc-article details{margin:3px 0 0}
+  .hc-view .hc-controls{align-items:flex-start}
+}

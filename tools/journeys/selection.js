@@ -96,14 +96,18 @@ const atlasSelection=(()=>{
         }
       }
     }
-    const panel=make('div','hc-controls',`<div class="hc-summary" aria-live="polite"></div>
-          ${n>1?`<div class="hc-arrows">${arrows}</div>`:state}`);
+    const panel=make('div','hc-controls',`<div class="hc-summary"></div>
+          ${n>1?`<div class="hc-arrows">${arrows}</div>`:''}`);
     map.after(panel);
-    if(n>1){
-      // The common return controls stay visible on compact, stacked screens.
-      panel.insertAdjacentHTML('afterend',state.replace('hc-top','hc-top hc-mobile'))
-    }
+    panel.insertAdjacentHTML('afterend',state.replace('hc-top','hc-top hc-mobile'));
     const view=notes.querySelector('.hc-article');
+    const compact=matchMedia('(max-width:920px)');
+    // One live explanation. Keep it with the arrows on a stacked screen.
+    const position=()=>{
+      if(compact.matches)panel.after(view);
+      else notes.querySelector('.hc-top').after(view)
+    };
+    compact.addEventListener('change',position);
     const summary=panel.querySelector('.hc-summary');
     let current=0;
     const links=make('div','hc-routes','');
@@ -154,7 +158,15 @@ const atlasSelection=(()=>{
         <div class="hc-proof">${esc(meaning)}<br><span>${esc(item.reference)}</span></div>${atlasPaths.original(item)}`;
       if(manual)mapSounds.read(b.node.center+2,dir)
     }
-    const step=dir=>{current=(current+dir+n)%n;draw(true,dir)};
+    const step=dir=>{
+      current=(current+dir+n)%n;
+      draw(true,dir);
+      if(compact.matches){
+        const start=panel.getBoundingClientRect(),end=view.querySelector('p')?.getBoundingClientRect();
+        if(end&&end.bottom>innerHeight-12&&start.top>12)
+          window.scrollBy({top:Math.min(start.top-12,end.bottom-innerHeight+12),behavior:'instant'})
+      }
+    };
     if(n>1){
       const more=make('div','hc-steps',`<span>Trace connections</span><div class="hc-arrows">${arrows}</div>`);
       view.after(more);
@@ -162,7 +174,7 @@ const atlasSelection=(()=>{
         button.onclick=()=>step(Number(button.dataset.step))
       }
     }
-    draw();
+    position();draw();
     // Put each label inside the original link. A pointer on the text opens the
     // same target, with a single tab stop. Never cover another selected point.
     function layout(){
@@ -205,7 +217,7 @@ const atlasSelection=(()=>{
     layout();
     const size=new ResizeObserver(layout);
     size.observe(map);
-    release=()=>size.disconnect()
+    release=()=>{size.disconnect();compact.removeEventListener('change',position)}
   }
   return {show,off}
 })();

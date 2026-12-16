@@ -70,7 +70,22 @@ async function test(){
       report.steps++
     }
     if(!pack.connections.length)assert.equal(await page.locator('.hc-routes path').count(),0);
-    for(const width of [320,390,768,905])await dimensions(width);
+    for(const width of [320,390,768,905]){
+      await dimensions(width);
+      await page.locator('.observatory>.hc-article').waitFor();
+      assert.equal(await page.locator('.hc-view [data-step="1"]:visible').count(),Number(pack.connections.length>1));
+      assert.equal(await page.locator('.hc-article').count(),1)
+    }
+    if(pack.connections.length>1){
+      await page.locator('.hc-controls [data-step="1"]').click();
+      assert.equal(await page.locator('.hc-article>p').innerText(),pack.connectionNotes[1].meaning);
+      await page.locator('.hc-controls [data-step="-1"]').click();
+    }
+    await dimensions(1280);
+    await page.locator('.hc-notes>.hc-article').waitFor();
+    assert.equal(await page.locator('.hc-article').count(),1);
+    await dimensions(390);
+    await page.locator('.observatory>.hc-article').waitFor();
     const dl=page.waitForEvent('download');
     await page.locator('[data-sky-save]').click();const item=await dl;
     assert.deepEqual(JSON.parse(fs.readFileSync(await item.path())),pack);

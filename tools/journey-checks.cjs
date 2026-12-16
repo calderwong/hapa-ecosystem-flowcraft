@@ -1,5 +1,8 @@
 'use strict';
 module.exports=async function check({base,mode,url,p,shot,sky,assert,fs,path,sha,result}){
+  // A contributor can review the local checkout without an owner's installation
+  // ledger. Keep its report separate from every staging and delivery receipt.
+  const walkthrough=mode==='verify'||mode==='local';
   const sample=async (name,position,t=0)=>{
     await p.evaluate(([v,s])=>window.hapaJourney.sample(v,s),[position,t]);
     await shot(name);
@@ -67,7 +70,7 @@ module.exports=async function check({base,mode,url,p,shot,sky,assert,fs,path,sha
     await p.waitForURL(/#sky$/);
     return;
   }
-  if(mode==='fit'||mode==='verify'){
+  if(mode==='fit'||walkthrough){
     await p.emulateMedia({reducedMotion:'reduce'});
     // Use a genuine reduced-motion load so the fit pass never starts a carousel.
     await p.reload();
@@ -233,7 +236,7 @@ module.exports=async function check({base,mode,url,p,shot,sky,assert,fs,path,sha
     await p.waitForURL(/#sky$/);
     return;
   }
-  if(mode==='links'||mode==='verify'){
+  if(mode==='links'||walkthrough){
     await p.emulateMedia({reducedMotion:'no-preference'});
     await p.setViewportSize({width:1440,height:900});
     await p.goto(url+'#sky');
@@ -292,7 +295,7 @@ module.exports=async function check({base,mode,url,p,shot,sky,assert,fs,path,sha
     result.relay='full, skip, playback, motion, drawer, dialog, replay';
     if(mode==='links')return;
   }
-  if(mode==='verify'||mode==='loops'){
+  if(walkthrough||mode==='loops'){
     await p.setViewportSize({width:1280,height:800});
     await p.goto(url+'#sky');
     await p.waitForSelector('#app .orrery');
@@ -439,9 +442,11 @@ module.exports=async function check({base,mode,url,p,shot,sky,assert,fs,path,sha
       frames:state.samples,audioClockFrames:state.audio,stallOver350ms:state.stalls,maxGap:state.maxGap};
     return;
   }
-  if(mode==='verify'||mode==='readback'||mode==='play'){
-    const pin=JSON.parse(fs.readFileSync(path.join(base,'staging.json')));
-    assert.equal(pin.html,result.html,'wrong stage');
+  if(walkthrough||mode==='readback'||mode==='play'){
+    if(mode!=='local'){
+      const pin=JSON.parse(fs.readFileSync(path.join(base,'staging.json')));
+      assert.equal(pin.html,result.html,'wrong stage');
+    }
     if(mode==='readback'){
       const delivery=JSON.parse(fs.readFileSync(path.join(base,'delivered.json')));
       const proof=JSON.parse(fs.readFileSync(path.join(base,'visual.json')));

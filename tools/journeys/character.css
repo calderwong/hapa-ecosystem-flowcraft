@@ -222,7 +222,8 @@
 /* Reserve the lightest ink for claims. The illuminated space stays outside the column. */
 @media screen{
   #main-content .section{padding-top:clamp(32px,3.1vw,52px);scroll-margin-top:58px}
-  #main-content :is(#practice,#builds,#he-history){scroll-margin-top:60px}
+  #main-content :is(#practice,#builds){scroll-margin-top:60px}
+  #main-content #he-history{scroll-margin-top:86px}
   #main-content #knowledge{--engraving:var(--plate-study);--crest:#ffdba0;--crop:58%}
   #main-content #skills{--engraving:var(--plate-archive);--crest:#80efdf;--crop:36%}
   #main-content #archive{--engraving:var(--plate-valley);--crest:#c5bbff;--crop:59%}

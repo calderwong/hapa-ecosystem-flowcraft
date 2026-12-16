@@ -6,6 +6,16 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 
 [![Open the interactive Hapa star map. Seven constellations group the apps by what they do.](docs/constellations.jpg)](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky)
 
+## Explore this design branch
+
+The screenshot shows the **Neoblade × Constellations** design. [Download this branch](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/design/constellations-illuminated.zip), extract it and open `Hapa-Constellations/index.html`. The live links above follow `main`.
+
+- **Watch seven tools at work** pairs each Chakra with a real recorded action. **Explore** or `/` jumps to a tool, a concept or another part of the atlas.
+- **Living résumé** → **Explore by Chakra** relates Calder's exchanges with AI to the tools on the map. Follow a month, a source or a demo.
+- **For your agent** → **Give a character a memory** → **Map this selection** traces the recorded exchanges. Download that brief or assemble a different one from up to seven stars.
+
+[Design guide and examples](docs/ILLUMINATED.md) · [Selection and evidence format](docs/ORIGINS.md#bring-a-question-to-the-map)
+
 ## Start with a question
 
 - **Where does a memory come from?** Open [Soul](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#cluster/7) and follow Second Brain back to the source of a memory.
@@ -25,7 +35,7 @@ Read the counts with `python3 -B tools/atlas.py origins --document contributions
 
 **For agents** — read the [structured edition](tools/journeys/primer.json) or use `python3 -B tools/atlas.py primer nodes` for just one chapter and its sources. [Reading routes and maintenance](docs/TEACHING.md)
 
-## Open the same edition offline
+## Open the main edition offline
 
 [Download the ZIP](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/main.zip) and extract it, or clone the repository. Open `Hapa-Constellations/index.html` directly in a browser. Keep its folder and the two neighboring HTML files together for the demos and review history. The map, [sounds](docs/SOUND.md), Tarot previews and embedded résumé work offline. Links to other sites need a connection.
 
@@ -42,6 +52,7 @@ GitHub Pages serves the files on `main` from the repository root. [The entry pag
 
 | I want to… | Start here |
 | --- | --- |
+| Change the look, transitions or navigation | [Design guide and examples](docs/ILLUMINATED.md) |
 | Read or refresh the published work history | [Living Résumé and source updates](docs/ORIGINS.md) |
 | Add an app, service, role or concept | [Try a fictional star and a gold diamond in a separate preview](docs/CONTRIBUTING.md) |
 | Replace a looping Tarot preview | [Record and check one meaningful action](docs/DEMO_UPDATES.md) |
@@ -113,6 +124,10 @@ scene.resume()
 ```
 
 Change [chapter examples](tools/journeys/chapters.js), [procedural light](tools/journeys/light.js), [Card staging](tools/journeys/journeys.js) and the [introduction edit](tools/journeys/introduction.js) at their source. Every featured ID must be an existing member of that group. Keep demo, tour, illustration and role labels intact.
+
+### Review a design change in a normal checkout
+
+Run `python3 -B tools/engrave.py --write` after changing the visual sources. Open `Hapa-Constellations/index.html`. With Playwright and Chromium available, run `node tools/check-journeys.cjs .atlas-work/tour local .` to exercise the current file. The local report records its digest and the route checks in `.atlas-work/tour/local.json`. It cannot serve as an installation or deployment receipt. See [illustrations, motion and data checks](docs/ILLUMINATED.md#render-and-check).
 
 ### Owner installation with a previous delivery ledger
 

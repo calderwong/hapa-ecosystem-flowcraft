@@ -16,6 +16,14 @@ The [reading edition](#hapa-protocol-and-hapa-cards) is below. In the app, **Sou
 
 Open the [star map](index.html#sky). Choose a Chakra name or the flower beside it. Its stars light up, the camera follows the light and a Tarot Card opens. **Star map** takes you back. **Replay** repeats the entrance.
 
+**See one real action from each group.** [Seven tools in action](index.html#guide/examples/6) opens the circular selector. Choose a flower to change the recording. Enlarge a clip to see the result, open its star to see how the tool works, or follow **Project history** to see who asked for it. On small screens **Full dial** brings the circle back after a selection.
+
+**Trace a question.** From [For your agent](index.html#origins/agents), choose **Give a character a memory** and then **Map this selection**. Step through the arrows. Each arrow shows a recorded relationship with its status. The numbers give a suggested reading order. **Edit brief** lets you change the selection. Save JSON to give your own agent the same reading list, sources and explanations. See [how to interpret it](../docs/ILLUMINATED.md#read-a-selection-as-a-human-or-an-agent).
+
+**Go to the work.** [Calder’s record](index.html#origins) leads with what he asked, how AI responded, what he studied and what people can use. **Explore by Chakra** connects a tool to monthly requests. Open **Skills in practice** to follow a specific decision to the work that used it.
+
+**Find something quickly.** Choose **Explore** in the header, or press `/`, Command-K or Ctrl-K on the map. Enter part of a name or purpose, use the arrow keys and press Enter. On smaller screens **All pages** opens navigation without bringing up the keyboard.
+
 While you explore, light rises through the seven flowers and flows out to the stars. The stars stay in place. Select **Motion on** below the map to switch to a still view.
 
 **Map sounds.** Click the waveform in the header or interact with the map once to enable sound. Hover over a star or focus it with the keyboard. A gold diamond plays a softer pair of notes. Each Chakra has its own pitch, and the notes descend as you return. Listen for the soft shuffle as a Tarot Card turns. Click the waveform to mute. The arrow beside it adjusts the volume. This setting is separate from the music in the introduction and learning loop.
