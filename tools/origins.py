@@ -782,7 +782,27 @@ def reading_brief(d,primer,ids):
     guide=json.loads(RULES.with_name('brief.json').read_text(encoding='utf-8'))
     index=d['origins']
     chakra={c['id']:c['name'] for c in d['centers']}
-    here=next((p for p in d['readingPaths'] if [r[0] for r in p[1:]]==ids),None)
+    reference={r['id']:(r,i) for i,r in enumerate(d['inventory']) if r['layer']=='reference'}
+    def key_of(row):
+        return tuple(row.get(k) for k in ('source','target','status','reference','layer','label','what'))
+    explanations={}
+    for text in json.loads(RULES.with_name('connections.json').read_text(encoding='utf-8')):
+        signature=key_of(text)
+        explanations[signature]=None if signature in explanations else text['meaning']
+    here,reading=None,[]
+    for title,*steps in d['readingPaths']:
+        keys=[x[0] for x in steps]
+        if (len(set(keys))!=len(keys) or not all(k in stars or k in reference for k in keys)
+                or [k for k in keys if k in stars]!=ids):
+            continue
+        here=[title,*(x for x in steps if x[0] in stars)]
+        for pos,k in enumerate(keys,1):
+            if k in stars:
+                continue
+            r,i=reference[k]
+            reading.append(dict(id=k,title=r['name'],layer=r['layer'],summary=r['summary'],
+                                position=pos,route=r['href'],pointer=f'/inventory/{i}',stable=r['stable']))
+        break
 
     def take(items,limit):
         return dict(total=len(items),items=items[:limit])
@@ -835,8 +855,10 @@ def reading_brief(d,primer,ids):
                 readingPath=here[0] if here else None,purpose=guide['purpose'],
                 edition=dict(mapDate=d['asOf'],contributionDate=index['contributions']['date'],
                              resumeRevision=index['source']['revision'],resumeSHA256=index['digest']),
-                members=[one(sid,i) for i,sid in enumerate(ids)],
+                members=[one(sid,i) for i,sid in enumerate(ids)],readingReferences=reading,
                 connections=[e for e in d['edges'] if e['source'] in ids and e['target'] in ids],
+                connectionNotes=[dict(pointer='/edges/'+str(i),meaning=explanations.get(key_of(e)))
+                                 for i,e in enumerate(d['edges']) if e['source'] in ids and e['target'] in ids],
                 principles=[dict(id=c['id'],route=c['route'],principle=c['title'],meaning=c['lead'])
                             for c in primer['chapters']],
                 interpretation=index['rules'],followUp=guide['followUp'])

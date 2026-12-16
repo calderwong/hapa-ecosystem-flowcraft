@@ -21,9 +21,10 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css'])
-    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js'])
-    for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE')):
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css'])
+    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','selection.js'])
+    for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
+                             ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())
         tag = '/* '+marker+' */null'
         if js.count(tag) != 1:
@@ -52,4 +53,10 @@ function renderAtlasRoute(route){''')
         page = page.replace('Filtering does not remove data from this private file. ',
                             'Filters change what you see. The complete published directory stays available offline. ')
         page = page.replace('Ecosystem Flowcraft evidence · private','Ecosystem Flowcraft evidence')
+    if 'atlasPaths.explain(e)' not in page:
+        page = once(page,'<p>${esc(e.what)}</p><small>${esc(e.reference)}</small></a>',
+                    '<p>${esc(atlasPaths.explain(e)||e.what)}</p><small>${esc(e.reference)}</small></a>${atlasPaths.original(e)}')
+    if " renderAtlasRoute(route);" in page:
+        page = once(page, " renderAtlasRoute(route);",
+                    " renderAtlasRoute(route.startsWith('#sky/brief?')?'#sky':route);")
     return page

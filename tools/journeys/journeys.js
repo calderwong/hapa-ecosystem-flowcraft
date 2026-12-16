@@ -431,7 +431,7 @@ const chakra = (()=>{
     sample(rt,outgoing?1:0);
     if(!manual)schedule(rt);
   }
-  const hashSky=h=>h==='#sky'||h==='#'||!h;
+  const hashSky=h=>h==='#sky'||h==='#'||!h||h.startsWith('#sky/brief?');
   let skyBreath=null;
   function openSky(hash){
     if(!hashSky(hash))return;

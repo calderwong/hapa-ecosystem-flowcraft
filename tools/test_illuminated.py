@@ -18,7 +18,7 @@ def packets():
     for sid in ids:
         yield origins.reading_brief(sky,book,[sid])
     for _,*steps in sky['readingPaths']:
-        selected=[s[0] for s in steps]
+        selected=[s[0] for s in steps if s[0] in ids]
         if len(selected)<=7 and all(s in ids for s in selected) and len(set(selected))==len(selected):
             yield origins.reading_brief(sky,book,selected)
     for index in range(0,len(ids),7):
@@ -60,6 +60,36 @@ class TestBrief(unittest.TestCase):
                 self.assertLessEqual(len(m['evidence']['items']),3)
                 self.assertLessEqual(len(m['otherConnections']['items']),2)
         self.assertEqual(seen,set(ids))
+
+    def test_glosses_and_source_change(self):
+        notes=json.loads(origins.RULES.with_name('connections.json').read_text())
+        self.assertEqual(len(notes),len(sky['edges']))
+        originals=[{k:v for k,v in e.items() if k!='meaning'} for e in notes]
+        for edge in sky['edges']:
+            self.assertEqual(originals.count(edge),1)
+        src=next(e for e in sky['edges'] if e['source'] in ids and e['target'] in ids)
+        pair=[src['source'],src['target']]
+        for k in ('status','reference','layer','label','what'):
+            d=dict(sky,edges=[{**src,k:'changed in the new edition'}])
+            brief=origins.reading_brief(d,book,pair)
+            self.assertIsNone(brief['connectionNotes'][0]['meaning'])
+            self.assertEqual(brief['connections'],d['edges'])
+
+    def test_paths_include_references_without_new_stars(self):
+        for name,*steps in sky['readingPaths']:
+            chosen=[k for k,_ in steps if k in ids]
+            references=[k for k,_ in steps if k not in ids]
+            brief=origins.reading_brief(sky,book,chosen)
+            self.assertEqual(name,brief['readingPath'])
+            self.assertEqual(chosen,[r['id'] for r in brief['members']])
+            self.assertEqual(references,[r['id'] for r in brief['readingReferences']])
+            for r in brief['readingReferences']:
+                self.assertEqual(r['layer'],'reference')
+                self.assertEqual(r['id'],sky['inventory'][int(r['pointer'].split('/')[-1])]['id'])
+            self.assertEqual(len(brief['connections']),len(brief['connectionNotes']))
+            for e,note in zip(brief['connections'],brief['connectionNotes']):
+                self.assertTrue(note['meaning'])
+                self.assertEqual(e,sky['edges'][int(note['pointer'].split('/')[-1])])
 
     def test_unknown_stays_unknown(self):
         m=origins.reading_brief(sky,book,['role-cards'])['members'][0]

@@ -3,11 +3,38 @@
 const atlasPaths=(()=>{
   'use strict';
   const guide=/* BRIEF_GUIDE */null;
+  const glosses=/* EDGE_NOTES */null;
+  const sig=row=>JSON.stringify([row.source,row.target,row.status,row.reference,row.layer,row.label,row.what]);
+  const explained=new Map();
+  for(const row of glosses){
+    const key=sig(row);
+    explained.set(key,explained.has(key)?null:row.meaning)
+  }
+  const explain=row=>explained.get(sig(row))||null;
+  const original=row=>explain(row)?`<details class="hc-original">
+      <summary>Source wording</summary><p>${esc(row.what)}</p><small>${esc(row.reference)}</small></details>`:'';
   const limit=7, book=JSON.parse(document.getElementById('hapa-primer').textContent);
   const base='#origins/agents', byId=new Map([...field.nodes,...field.annotations].map(n=>[n.id,n]));
   const choices=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
-  const sets=field.readingPaths.filter(([, ...rows])=>rows.length<=limit&&rows.length&&
-    new Set(rows.map(row=>row[0])).size===rows.length&&rows.every(row=>byId.has(row[0])));
+  // A route can include a handbook or a shared specification. It belongs
+  // in the reading list but never on the map or in the selection count.
+  const reference=new Map(field.inventory.filter(r=>r.layer==='reference').map(r=>[r.id,r]));
+  const extras=new Map();
+  const sets=field.readingPaths.flatMap(([title,...rows])=>{
+    if(new Set(rows.map(row=>row[0])).size!==rows.length||
+      rows.some(([id])=>!byId.has(id)&&!reference.has(id)))return [];
+    const stars=rows.filter(([id])=>byId.has(id));
+    if(!stars.length||stars.length>limit)return [];
+    const links=[];
+    rows.forEach(([id],i)=>{
+      if(byId.has(id))return;
+      const r=reference.get(id);
+      links.push({id,title:r.name,layer:r.layer,summary:r.summary,position:i+1,route:r.href,
+        pointer:'/inventory/'+field.inventory.indexOf(r),stable:r.stable})
+    });
+    extras.set(title,links);
+    return [[title,...stars]]
+  });
   let picks=[];
   const resolve=ids=>{
     if(!Array.isArray(ids)||!ids.length||ids.length>limit||new Set(ids).size!==ids.length||
@@ -58,12 +85,20 @@ const atlasPaths=(()=>{
       schema:guide.schema,route:few(ids),readingPath:here?.[0]||null,purpose:guide.purpose,
       edition:{mapDate:field.asOf,contributionDate:index.contributions.date,
         resumeRevision:index.source.revision,resumeSHA256:index.digest},
-      members,connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
+      members,readingReferences:extras.get(here?.[0])||[],connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
+      connectionNotes:field.edges.flatMap((e,i)=>keys.has(e.source)&&keys.has(e.target)?
+        [{pointer:'/edges/'+i,meaning:explain(e)}]:[]),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
       interpretation:index.rules,followUp:guide.followUp
     })
   }
   const bytes=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').length;
+  function locate(ids){
+    try{
+      const digest=pack(ids);
+      picks=[...ids];return digest
+    }catch{return null}
+  }
   function item(n){
     if(!n||!byId.has(n.id))return '';
     return `<div class="h-pin" data-key="${esc(n.id)}">${pin(n.id)}</div>`
@@ -80,11 +115,17 @@ const atlasPaths=(()=>{
       <b>${esc(n.name)}</b><span>${esc(presetFor(ids)?.[i+1][1]||n.summary)}</span></span></a>
       <button type="button" data-unpin="${n.id}" aria-label="Remove ${esc(n.name)} from brief">×</button></li>`).join('')
   }
+  function sources(digest){
+    if(!digest.readingReferences.length)return '';
+    return `<div class="hc-footnote"><b>Read alongside the stars</b>${digest.readingReferences.map(row=>
+      `<a href="${esc(row.route)}">${esc(row.title)} <span>Reference ↗</span></a>
+      <p>${esc(row.summary)}</p>`).join('')}</div>`
+  }
   function selection(){
     const current=picks.length?pack(picks):null,used=current?bytes(current):null;
     const exact=current?.connections.length;
     const links=current?.connections.map(c=>`<li><b>${esc(byId.get(c.source).name)} → ${esc(byId.get(c.target).name)}</b>
-      <span>${esc(dataLabel[c.status]||c.status)}</span><p>${esc(c.what)}</p><small>${esc(c.reference)}</small></li>`).join('');
+      <span>${esc(dataLabel[c.status]||c.status)}</span><p>${esc(explain(c)||c.what)}</p><small>${esc(c.reference)}</small>${original(c)}</li>`).join('');
     return `<div class="h-brief-head"><div>
         <span class="or-eyebrow">For your agent &nbsp; / &nbsp; ${picks.length} of ${limit} selected</span>
         <h2>${esc(current?.readingPath||'Make a reading brief')}</h2></div>
@@ -96,7 +137,9 @@ const atlasPaths=(()=>{
         <option value="">${picks.length>=limit?'Remove a selection to add another':'Choose a node or role…'}</option>
         ${choices.filter(n=>!picks.includes(n.id)).map(n=>`<option value="${n.id}">${esc(n.name)} · ${titleOf(n)}</option>`).join('')}</select>
         <a href="#index">Browse the directory ↗</a></div>
-      ${current?`<ol class="h-gather">${members(picks)}</ol>
+      ${current?`<div class="hc-cta"><a href="${few(picks).replace(base,'#sky/brief')}">Map this selection <span>↗</span></a>
+        <span>${exact?`${exact} direct ${exact===1?'connection':'connections'} to explore`:'See where your choices belong'}</span></div>
+        <ol class="h-gather">${members(picks)}</ol>${sources(current)}
         ${exact?`<details class="h-evidence"><summary>${exact} mapped ${exact===1?'connection':'connections'} within this selection</summary>
           <ul>${links}</ul></details>`:'<p class="h-small">No direct connections are mapped within this selection.</p>'}
         <p class="h-small">Reading order does not establish a working integration. The file includes explanations, examples, the seven principles and pointers into the published evidence.</p>
@@ -167,5 +210,5 @@ const atlasPaths=(()=>{
       b.setAttribute('aria-expanded',String(!el.hidden))
     }
   });
-  return {pack,open,item,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
+  return {pack,open,item,locate,sources,explain,original,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
 })();

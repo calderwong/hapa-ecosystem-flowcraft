@@ -27,6 +27,7 @@ const atlasDesign=(()=>{
   }
   let changed=true;
   function enter(route){
+    atlasSelection.off();
     const [,page,part]=String(route||'').match(/^#([\w-]+)\/?([\w.-]*)/)||[];
     changed=root.dataset.atlas!==(page||'sky');
     root.dataset.atlas=page||'sky';root.dataset.leaf=part||'';
@@ -40,6 +41,7 @@ const atlasDesign=(()=>{
     if(view==='guide')guide(route);
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
+    if(view==='sky')atlasSelection.show(route||'');
     if(view==='star'){
       const last=app.querySelector('.backsky a:last-child');
       const node=getStar(root.dataset.leaf);

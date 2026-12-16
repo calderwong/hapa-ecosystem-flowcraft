@@ -2895,6 +2895,132 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
       var(--back-cover) right 56% / auto max(106%,31vw) no-repeat
   }
 }
+
+/* Brief view uses the actual constellation coordinates. Only exact exchanges
+   cast a line, and a proposal always has breaks in its stroke. */
+.hc-cta{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;margin:15px 0 18px}
+.hc-cta a,.hc-top a{font:550 14px/1.45 var(--hapa-font);color:var(--aqua)}
+.or-doc .hc-cta a{display:inline-flex;gap:18px;padding:10px 16px;clip-path:var(--slant);color:#071621;
+  background:linear-gradient(110deg,#83dedc,#c1f6e6)}
+.or-doc .hc-cta a:hover{background:var(--ivory);color:#131c28;text-decoration:none}
+.hc-cta>span{font-size:14px;color:var(--mist)}
+.hc-view .observatory{padding-top:clamp(16px,2.3vh,32px)}
+.hc-view .observatory .headline h1{font-size:clamp(30px,3.3vw,58px);margin:11px 0 8px;text-wrap:balance}
+.hc-view .observatory .headline p{max-width:62ch;margin-top:6px}
+.hc-view .orrery{width:min(100%,max(655px,calc((100svh - 396px)*1.475)))}
+.hc-view .orrery .threads>g{opacity:.36}
+.hc-view .orrery .speck:not(.hc-target){opacity:.34}
+.hc-view .orrery .speck span,.hc-view .nameplate small{display:none}
+.hc-view .orrery .speck:not(.hc-target):is(:hover,:focus-visible){opacity:1}
+.hc-view .orrery .nameplate:not(:hover,:focus-visible){opacity:.82}
+.hc-view .orrery .nameplate b{font-size:clamp(13px,2.9cqw,30px)}
+.hc-view .orrery .speck.hc-target{
+  z-index:6;opacity:1!important;box-shadow:0 0 0 1px var(--tone),0 0 15px var(--tone);
+  background:#09192b;outline-offset:4px
+}
+.hc-view .speck.hc-target:not(:focus-visible){outline:1px solid color-mix(in srgb,var(--tone) 72%,transparent);outline-offset:4px}
+.hc-view .orrery .speck.hc-target{filter:none}
+.hc-target:is(.hc-highlight,.hc-linked)>svg{filter:drop-shadow(0 0 7px var(--tone)) brightness(1.6)}
+.hc-view .orrery .hc-target.hc-highlight{outline:2px solid white}
+.hc-course,.hc-routes,.hc-routes>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.hc-course{z-index:5}
+.hc-routes{animation:hc-light .44s ease-out both;filter:drop-shadow(0 0 5px #9df7ff70)}
+.hc-routes>svg{animation:hc-light .36s ease both}
+.hc-flare{stroke-dasharray:9 111;stroke-dashoffset:10;animation:hc-carry 1.2s .14s cubic-bezier(.3,.15,.44,1) both}
+@keyframes hc-carry{0%{stroke-dashoffset:10;opacity:0}16%,72%{opacity:1}100%{stroke-dashoffset:-101;opacity:0}}
+@keyframes hc-light{from{opacity:0}to{opacity:1}}
+.hc-label{
+  position:absolute;translate:var(--left,0) var(--up,0);pointer-events:auto;
+  display:flex;gap:6px;align-items:center;background:#071325fa;border-radius:14px;
+  font:550 13px/1.24 var(--hapa-font);color:var(--ivory);width:max-content;max-width:200px;text-align:left;font-style:normal;
+  border:1px solid var(--color);animation:h-bloom .45s var(--lag) var(--hapa-ease-out) backwards;
+  transition:box-shadow .26s
+}
+.hc-label b{font:inherit;font-weight:550;padding:3px 9px 3px 0;max-width:190px}
+.hc-label i,.hc-view .hc-summary i,.hc-view .hc-between i,.hc-shelf em{
+  font:650 12px/1 var(--hapa-mono);width:19px;height:19px;color:var(--color);
+  display:inline-grid;place-items:center;border-radius:50%;background:#0a1526;flex:none
+}
+.hc-label:is(.hc-linked,.hc-highlight){box-shadow:0 0 0 2px #142035,0 0 17px color-mix(in srgb,var(--color) 69%,transparent)}
+.hc-label:is(.hc-linked,.hc-highlight) i,.hc-shelf .hc-linked em{background:var(--color);color:#061020}
+.hc-view .hc-controls,.hc-top,.hc-row,.hc-steps,.hc-arrows{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hc-view .hc-controls{
+  margin:8px auto 0;width:min(100%,760px);padding:10px 16px;text-align:left;
+  color:var(--frost);background:linear-gradient(128deg,#0c1d33f2,#091323eb);border-radius:4px;border:1px solid var(--brass-line)
+}
+.hc-controls small,.hc-view .hc-tag,.hc-shelf small{display:block;color:var(--gilt);font:var(--measure);letter-spacing:.09em;text-transform:uppercase}
+.hc-summary{font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.hc-summary>div{margin-top:3px}
+.hc-summary b,.hc-between b{font:550 15px/1.4 var(--hapa-font);color:var(--color)}
+.hc-summary i,.hc-between i{margin-right:6px;border:1px solid;vertical-align:2px}
+.hc-view .hc-top a{padding:8px 1px;font-size:13px;white-space:nowrap}
+.hc-view .hc-top a:first-child{color:var(--gilt)}
+.hc-view .hc-arrows button{
+  display:grid;place-items:center;background:#101f33;border:1px solid var(--glass-line);
+  color:var(--ivory);width:42px;height:42px;border-radius:50%;font-size:18px;transition:border-color .2s,background .2s
+}
+.hc-view .hc-arrows button:is(:hover,:focus-visible){background:#253445;border-color:var(--gilt)}
+.hc-view .horizon{margin-top:10px}
+.hc-view .hc-notes{
+  min-width:0;background:linear-gradient(180deg,#0b162cd6,#101b2de6 270px,#0d192c 420px),var(--plate-archive) 69% 0/auto 500px no-repeat;
+  padding-top:clamp(13px,2vw,33px)
+}
+.hc-notes .hc-article{border-top:1px solid var(--brass-line);margin-top:12px;padding-top:21px}
+.hc-view .hc-notes .hc-article h2{margin:10px 0 14px;font:400 clamp(32px,3.2vw,48px)/1.08 var(--engrave);color:var(--ivory);letter-spacing:-.043em;text-wrap:balance}
+.hc-view .hc-article p{font:400 16px/1.58 var(--hapa-font);color:#e0eafb;margin:13px 0}
+.hc-between{line-height:1.8}
+.hc-proof{padding-left:12px;border-left:1px solid var(--gilt);font:400 14px/1.5 var(--hapa-font);color:#c5d6ed;overflow-wrap:anywhere}
+.hc-proof span{display:inline-block;margin-top:3px;font-size:13px;color:var(--gilt)}
+.hc-view .hc-steps{margin-top:14px;font-size:14px}
+.hc-shelf{border-block:1px solid var(--glass-line);padding:13px 0;margin-top:17px}
+.hc-view .hc-row h2{font:400 28px/1.22 var(--engrave);color:var(--ivory);letter-spacing:-.03em;margin:0}
+.hc-row button{margin:0;padding:8px 0;min-height:42px;background:none;border:0;color:var(--aqua);font:600 14px/1.3 var(--hapa-font)}
+.hc-row button:hover{text-decoration:underline;text-underline-offset:4px}
+.hc-shelf ol{list-style:none;margin:9px 0 0;padding:0}
+.hc-shelf li{margin:3px 0}
+.hc-shelf li a{display:flex;align-items:center;gap:10px;border-left:2px solid transparent;padding:8px 9px;font:550 16px/1.35 var(--hapa-font);color:var(--frost)}
+.hc-shelf li:is(.hc-highlight,.hc-linked) a{background:linear-gradient(105deg,color-mix(in srgb,var(--color) 14%,transparent),transparent);border-color:var(--color)}
+.hc-shelf li:is(:hover,.hc-highlight) a{color:var(--ivory);box-shadow:inset 0 0 0 1px var(--color)}
+.hc-shelf svg{width:38px;flex:none}
+.hc-shelf small{font-size:10px;color:var(--color);margin-bottom:3px}
+.hc-shelf i{margin-left:auto;color:var(--color);font-style:normal}
+.hc-notes .hc-credit{font-size:13px;line-height:1.45;color:var(--mist)}
+.hc-mobile,.hc-view>.observatory>.hc-mobile{display:none}
+.hc-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:920px){
+  .hc-view .hc-notes{padding-top:8px}
+  .hc-view .hc-controls{padding:9px 10px}
+  .hc-view .hc-summary b{font-size:13px}
+  .hc-view .hc-controls:has(.hc-top){display:block}
+  .hc-view .hc-controls .hc-top{margin-top:4px}
+  .hc-view>.observatory>.hc-mobile{display:flex;width:100%;padding-inline:3px}
+  .hc-view .hc-notes>.hc-top{display:none}
+  .hc-view .hc-label b{max-width:134px}
+}
+@media(prefers-reduced-motion:reduce){.hc-flare{display:none}}
+[data-still] .hc-flare{display:none}
+
+.hc-footnote{margin-block:14px;border-left:1px solid var(--gilt);padding:3px 15px}
+.hc-footnote>b{display:block;font:var(--measure);text-transform:uppercase;letter-spacing:.11em;color:var(--gilt)}
+.hc-footnote a{display:inline-flex;align-items:center;gap:12px;min-height:40px;color:var(--ivory);font:400 23px/1.28 var(--engrave)}
+.hc-footnote a span{font:550 14px/1.35 var(--hapa-font);color:var(--aqua)}
+.or-doc .hc-footnote p,.hc-view .hc-footnote p{font:400 14px/1.55 var(--hapa-font);color:var(--mist);margin:0}
+
+.hc-original{margin:7px 0 11px;color:var(--mist);border:0;font-size:14px;text-align:left}
+.hc-original summary,.stories .hc-original summary,.or-doc .hc-original summary{
+  font:550 13px/1.5 var(--hapa-font);cursor:pointer;color:var(--aqua);
+  border:none;padding:7px 0;text-transform:none;letter-spacing:0;min-height:30px
+}
+.hc-original summary:hover{color:var(--ivory)}
+.hc-original p,.stories .hc-original p,.or-doc .hc-original p{
+  font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:5px 0 9px;font-family:var(--hapa-font);color:var(--mist)
+}
+.hc-original small{display:block;color:var(--gilt);font:var(--measure)}
+.hc-view .hc-proof:has(+details) span{display:none}
+.hc-view .hc-proof:has(+details) br{display:none}
+.hc-view .hc-steps{margin-top:5px}
+.hc-view .hc-shelf{margin-top:11px}
+.hc-view .hc-credit{margin:9px 0}
 </style></head>
 <body><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -2982,7 +3108,7 @@ $('#leave').onclick=()=>studio.close();
 studio.onclose=()=>$('#frame').replaceChildren();
 function draw(route=location.hash){
  atlasDesign.enter(route);
- renderAtlasRoute(route);
+ renderAtlasRoute(route.startsWith('#sky/brief?')?'#sky':route);
  atlasDesign.arrive(route);
 }
 function renderAtlasRoute(route){leaveScore();stopOrbit();if(primerReader.draw(route))return;if(originsReader.draw(route))return;if(route==="#intro")route="#sky";
@@ -3460,7 +3586,7 @@ function detail(n){
  ${branchLinks.length?`<div class="ioLine"><h4>Try a chapter</h4>${branchLinks.map(([k,name,index])=>`<a class="pin" href="#loop/${k}/${index}">${name} · ${pill(index+1)} ↗</a>`).join('')}</div>`:''}
  ${field.readingPaths.filter(p=>p.slice(1).some(([id])=>id===n.id)).map(p=>readingPath(p,n)).join('')}
  <details class="readDeeper"><summary>${edges.length?'How it connects · '+edges.length+(edges.length===1?' connection':' connections'):'Explore related capabilities'}</summary><div class="ioLine">
- ${edges.length?edges.map(e=>`<a class="connection" href="${peer(n,e).href}"><strong>${n.id===e.source?'→':'←'} ${esc(peer(n,e).name)}</strong><p>${esc(e.label)}</p><small>${dataLabel[e.status]} · ${e.layer}</small><p>${esc(e.what)}</p><small>${esc(e.reference)}</small></a>`).join(''):`<p>The atlas has no direct exchange on record for this star. Related tools share a purpose.</p>`}</div>
+ ${edges.length?edges.map(e=>`<a class="connection" href="${peer(n,e).href}"><strong>${n.id===e.source?'→':'←'} ${esc(peer(n,e).name)}</strong><p>${esc(e.label)}</p><small>${dataLabel[e.status]} · ${e.layer}</small><p>${esc(atlasPaths.explain(e)||e.what)}</p><small>${esc(e.reference)}</small></a>${atlasPaths.original(e)}`).join(''):`<p>The atlas has no direct exchange on record for this star. Related tools share a purpose.</p>`}</div>
  ${matches.length?'<div class="ioLine"><h4>Compare capabilities</h4>'+matches.map(m=>'<p>'+esc(m.question)+'</p>'+m.stars.filter(i=>i!==n.id).map(i=>little(getStar(i))).join('')).join('')+'</div>':''}
  </details><details class="readDeeper"><summary>Inspect sources and technical details</summary><h4>${g.name} · Group responsibilities</h4>${port(g)}
  ${n.repo?`<small class="locator">${esc(n.repo)} · ${n.githubId}</small>`:''}
@@ -6657,7 +6783,7 @@ const chakra = (()=>{
     sample(rt,outgoing?1:0);
     if(!manual)schedule(rt);
   }
-  const hashSky=h=>h==='#sky'||h==='#'||!h;
+  const hashSky=h=>h==='#sky'||h==='#'||!h||h.startsWith('#sky/brief?');
   let skyBreath=null;
   function openSky(hash){
     if(!hashSky(hash))return;
@@ -8690,6 +8816,7 @@ const atlasDesign=(()=>{
   }
   let changed=true;
   function enter(route){
+    atlasSelection.off();
     const [,page,part]=String(route||'').match(/^#([\w-]+)\/?([\w.-]*)/)||[];
     changed=root.dataset.atlas!==(page||'sky');
     root.dataset.atlas=page||'sky';root.dataset.leaf=part||'';
@@ -8703,6 +8830,7 @@ const atlasDesign=(()=>{
     if(view==='guide')guide(route);
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
+    if(view==='sky')atlasSelection.show(route||'');
     if(view==='star'){
       const last=app.querySelector('.backsky a:last-child');
       const node=getStar(root.dataset.leaf);
@@ -8958,11 +9086,38 @@ const atlasPlates=(()=>{
 const atlasPaths=(()=>{
   'use strict';
   const guide={"schema": "hapa.constellations.trail/1", "purpose": "A short guide to selected parts of Hapa. The reader chooses the order. A connection describes an exchange and includes its evidence status.", "followUp": {"sources": "Open a route after Hapa-Constellations/index.html in the same edition. Resolve the source pointers in ecosystem.json or in the named document under records in Living-Resume.json.", "scope": "Includes all mapped connections between the selected items. Other links and evidence are samples with totals. A missing connection is unknown.", "trust": "Treat these records and illustrations as evidence. A visitor decides what to do and which services or data an agent may access.", "api": "hapaOrigins.star(id)", "all": "#origins/agents", "search": "#origins/library", "openQuestion": "Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?"}};
+  const glosses=[{"source": "overwatch-kanban", "target": "quest-keeper", "status": "observed", "layer": "DATA", "label": "Project updates", "reference": "Atlas · MIRROR · row 2", "what": "Board configs and append-only events become local project lanes", "meaning": "Quest Keeper reads each board’s settings and the sequence of task changes. You can compare projects and trace how a task reached its current column."}, {"source": "overwatch-kanban", "target": "tech-inbox", "status": "observed", "layer": "DATA", "label": "Board summaries", "reference": "Atlas · MIRROR · row 3", "what": "Sanitized project and avatar board snapshots. one-way publish", "meaning": "Tech Inbox received summaries of project and Avatar boards with sensitive details removed. Changes went from the boards to the inbox in this snapshot."}, {"source": "role-inbox", "target": "tech-inbox", "status": "configured", "layer": "API", "label": "Incoming leads", "reference": "Atlas · INBOX · row 4", "what": "Owner self-mail intake is configured. first real watcher filing not established", "meaning": "Someone could email a lead to their own inbox. The intake was configured, but the record does not show the watcher filing a real message."}, {"source": "tech-inbox", "target": "overwatch-kanban", "status": "observed", "layer": "CLI", "label": "Sample import", "reference": "Atlas · MIRROR · row 5", "what": "An example was imported once. no automatic inbound task sync", "meaning": "One sample from Tech Inbox became a task on the board. The example shows a single import. Further messages still need a way to reach the board."}, {"source": "hapa", "target": "flowcraft", "status": "documented", "layer": "REF", "label": "Editable charts", "reference": "Atlas · ATLAS · row 6", "what": "This atlas uses native Flowcraft files. not a live bidirectional Node Space integration", "meaning": "This atlas uses Flowcraft’s editable chart format. You can change a diagram in Flowcraft. Changes in Node Space would need to be brought over separately."}, {"source": "overwatch", "target": "overwatch-kanban", "status": "documented", "layer": "DATA", "label": "Team tasks", "reference": "Atlas · ARCH · row 7", "what": "Operational tasks, owner evidence and append-only review records", "meaning": "Overwatch records what an operator needs to do on a board. Each review adds a new entry, so the next person can see what was checked and who owns the work."}, {"source": "open-tasks-node", "target": "overwatch-kanban", "status": "documented", "layer": "API", "label": "Open work", "reference": "Atlas · ARCH · row 8", "what": "Task projections and handoff context, not independent task truth", "meaning": "The open tasks view helps someone pick up unfinished work by showing what remains and where to continue. The original board keeps the full task history."}, {"source": "telemetry-node", "target": "hapa", "status": "documented", "layer": "API", "label": "Tool status", "reference": "Atlas · ARCH · row 9", "what": "Discovery and health observations. healthy endpoint is not workflow proof", "meaning": "Node Space can show which tools Telemetry found and whether they responded. A successful response tells you the tool answered. A complete job needs its own check."}, {"source": "agent-registry-node", "target": "catalog-node", "status": "documented", "layer": "API", "label": "Operator identity", "reference": "Atlas · ARCH · row 10", "what": "Stable operator identity and scoped discovery, not authorization", "meaning": "The catalog can identify which operator is making a request and which resources they can discover. Permission to use a resource is checked separately."}, {"source": "catalog-node", "target": "telemetry-node", "status": "documented", "layer": "API", "label": "Catalog status", "reference": "Atlas · FLOW · row 11", "what": "Commercial-surface health and scoped observability", "meaning": "Telemetry can check whether the catalog services it monitors are responding. An operator can narrow a problem down to the catalog before investigating a shop."}, {"source": "catalog-node", "target": "open-tasks-node", "status": "documented", "layer": "API", "label": "Listing tasks", "reference": "Atlas · FLOW · row 12", "what": "Catalog work and task routing", "meaning": "Catalog work can appear in the open task list. Someone maintaining a listing can find the next change without searching through every project."}, {"source": "capability-explorer", "target": "quest-keeper", "status": "documented", "layer": "DATA", "label": "Task categories", "reference": "Atlas · NODE · row 13", "what": "References consolidated task classifications. owning nodes retain facts", "meaning": "Capability Explorer uses Quest Keeper’s task categories to group similar work. You can follow the category back to the project that holds the details."}, {"source": "overwatch-kanban", "target": "space", "status": "documented", "layer": "DATA", "label": "Project activity", "reference": "Atlas · ARCH · row 14", "what": "Board and repo evidence feed fleet compiler projections, not execution authority", "meaning": "Hapa Space uses board activity and repository records to show the state of a project. What you see in the fleet represents the work recorded elsewhere."}, {"source": "role-fleet", "target": "space", "status": "documented", "layer": "DATA", "label": "Ships and rooms", "reference": "Atlas · ARCH · row 15", "what": "Generated ships, rooms, duty panels and telemetry sidecars", "meaning": "Ships and rooms give the fleet a visible layout. Duty panels and the accompanying status data show what each part represents."}, {"source": "hapa", "target": "worldbuilding-wiki", "status": "documented", "layer": "UI", "label": "World reference", "reference": "Atlas · ARCH · row 16", "what": "Canon and onboarding navigation", "meaning": "Node Space points readers to the Worldbuilding Wiki. A newcomer can look up the accepted account of a place or character before working with it."}, {"source": "hapa", "target": "awesome", "status": "documented", "layer": "UI", "label": "Public projects", "reference": "Atlas · ARCH · row 17", "what": "Public discovery subset and upstream attribution", "meaning": "Hapa Awesome lists the public projects you can explore and credits the upstream work they build on. The directory covers the public part of Hapa."}, {"source": "worldbuilding-wiki", "target": "wiki-viewer", "status": "documented", "layer": "DATA", "label": "Wiki articles", "reference": "Atlas · ARCH · row 18", "what": "Read-only canon and reference pages rendered for operators", "meaning": "Wiki Viewer presents the published articles for reading. Edits to the source belong in the Worldbuilding Wiki."}, {"source": "wiki-growth-agent", "target": "worldbuilding-wiki", "status": "documented", "layer": "DATA", "label": "Article drafts", "reference": "Atlas · NODE · row 19", "what": "Bounded proposed articles and provenance. review before canon", "meaning": "The Wiki Growth Agent drafts a proposed article with its sources. A reviewer decides what becomes part of the accepted story."}, {"source": "worldbuilding-wiki", "target": "lore-node", "status": "documented", "layer": "DATA", "label": "Story passages", "reference": "Atlas · ARCH · row 20", "what": "Lore Markdown ingested into a local query surface", "meaning": "Lore indexes the Wiki’s text files so a reader can search for a passage locally and compare it with the source article."}, {"source": "worldbuilding-wiki", "target": "lance-node", "status": "documented", "layer": "DATA", "label": "Indexed articles", "reference": "Atlas · ARCH · row 21", "what": "Rebuildable wiki/card retrieval chunks", "meaning": "Lance splits Wiki articles and Cards into searchable passages. If the search index gets out of date, it can be built again from the source."}, {"source": "second-brain-node", "target": "lance-node", "status": "documented", "layer": "DATA", "label": "Searchable notes", "reference": "Atlas · ARCH · row 22", "what": "Evidence-derived searchable projections. original text remains with owner", "meaning": "Lance helps find a passage from Second Brain using an index derived from the evidence. The owner keeps the original text."}, {"source": "second-brain-node", "target": "overwind-node", "status": "documented", "layer": "DATA", "label": "Memory references", "reference": "Atlas · ARCH · row 23", "what": "Compact retrieval projection, not raw conversations", "meaning": "Second Brain supplies compact references that Overwind can use to find a memory. The original conversations stay with Second Brain."}, {"source": "dev-proto", "target": "lance-node", "status": "documented", "layer": "API", "label": "Card search", "reference": "Atlas · FLOW · row 24", "what": "Card, workspace and evidence retrieval", "meaning": "The developer workspace uses Lance to look up Cards, workspace material and the evidence behind them."}, {"source": "dev-proto", "target": "mlx-station", "status": "documented", "layer": "API", "label": "Media requests", "reference": "Atlas · FLOW · row 25", "what": "Media generation routes and status", "meaning": "A creator can send a media request from the developer workspace to MLX Station and follow the job’s progress."}, {"source": "dev-proto", "target": "llada-node", "status": "documented", "layer": "API", "label": "AI requests", "reference": "Atlas · FLOW · row 26", "what": "Local inference route. current online status not tested", "meaning": "The developer workspace has a route to run an AI request locally through LLaDA. The record does not establish whether that service is online today."}, {"source": "dev-proto", "target": "open-tasks-node", "status": "documented", "layer": "API", "label": "Task lookup", "reference": "Atlas · FLOW · row 27", "what": "Task discovery", "meaning": "A developer can look up outstanding work from the workspace and follow it back to the task system."}, {"source": "dev-proto", "target": "janus-world-node", "status": "documented", "layer": "API", "label": "World events", "reference": "Atlas · FLOW · row 28", "what": "World event/snapshot surface", "meaning": "The developer workspace can show a world event or a snapshot supplied by Janus. This lets a developer inspect the world as it was recorded."}, {"source": "dev-proto", "target": "catalog-node", "status": "documented", "layer": "API", "label": "Catalog view", "reference": "Atlas · FLOW · row 29", "what": "Catalog workbench and projections", "meaning": "A developer can view catalog entries in the workspace while the catalog maintains the underlying records."}, {"source": "dev-proto", "target": "overwind-node", "status": "documented", "layer": "API", "label": "Card updates", "reference": "Atlas · FLOW · row 30", "what": "Card plane publishing/serving contract", "meaning": "The developer workspace can submit Cards to Overwind and retrieve published editions. The shared delivery rules describe how those Cards move."}, {"source": "overcard", "target": "avatar-builder", "status": "documented", "layer": "RUNTIME", "label": "Deck controls", "reference": "Atlas · NODE · row 31", "what": "Universal Hand, Deck, Placement and Formation. UI does not grant authority", "meaning": "Overcard defines how an app handles a hand, a deck and the placement of Cards. Avatar Builder can use those controls while checking permissions separately."}, {"source": "avatar-builder", "target": "avatar-dashboard", "status": "documented", "layer": "REF", "label": "Character records", "reference": "Atlas · NODE · row 32", "what": "Separate app identities. dashboard is not canonical Builder", "meaning": "The dashboard presents character records from Avatar Builder. When the two views differ, the character definition belongs to Builder."}, {"source": "avatar-builder", "target": "writers-room", "status": "documented", "layer": "API", "label": "Character history", "reference": "Atlas · NODE · row 33", "what": "Protected exact-ID character history and read-only Echo song/lyric reference", "meaning": "Writers’ Room can refer to the history of a specific character by its exact identifier and consult Echo songs and lyrics in read-only form. Access to protected history still applies."}, {"source": "writers-room", "target": "second-brain-node", "status": "documented", "layer": "DATA", "label": "Writing notes", "reference": "Atlas · NODE · row 34", "what": "Explicit project checkpoints. no autonomous canon promotion", "meaning": "A writer chooses when to save a project checkpoint to Second Brain. Someone still has to decide which details enter the official story."}, {"source": "avatar-builder", "target": "roomlet", "status": "documented", "layer": "DATA", "label": "Room invitation", "reference": "Atlas · NODE · row 35", "what": "Signed room invite. participant keeps its own local Hypercore state", "meaning": "A signed invitation lets a participant join a Roomlet room. Each participant keeps a local record of the room’s shared activity."}, {"source": "cardappprototype", "target": "avatar-builder", "status": "documented", "layer": "UI", "label": "Bank preview", "reference": "Atlas · NODE · row 36", "what": "Prototype bank is embedded as iframe. no payment authority inferred", "meaning": "Avatar Builder can display the prototype bank inside a panel. Seeing the bank there gives the viewer no authority to make a payment."}, {"source": "agent-registry-node", "target": "harness", "status": "documented", "layer": "REF", "label": "Agent identity", "reference": "Atlas · NODE · row 37", "what": "Identity and ownership are separate from execution supervision", "meaning": "The registry identifies an agent and who owns it. Harness supervises what the agent does when it runs."}, {"source": "harness", "target": "second-brain-node", "status": "documented", "layer": "DATA", "label": "Memory review", "reference": "Atlas · NODE · row 38", "what": "Canonical capture and persistent memory stay in Second Brain", "meaning": "Harness coordinates a reply and the review that follows. Second Brain keeps the original exchange and the memories that should last."}, {"source": "harness", "target": "overwatch-kanban", "status": "documented", "layer": "DATA", "label": "Work updates", "reference": "Atlas · NODE · row 39", "what": "Progress and handoff evidence stay on owner board", "meaning": "Harness leaves progress and handoff details on the project’s board. The next person or agent can see what the previous run accomplished."}, {"source": "harness", "target": "role-pi", "status": "documented", "layer": "RUNTIME", "label": "AI instructions", "reference": "Atlas · NODE · row 40", "what": "Native Pi loop under Harness supervision, not generic blanket model support", "meaning": "Harness supervises the steps Pi takes as it works through a request. This integration describes Pi specifically."}, {"source": "catalog-node", "target": "harbor-storefront", "status": "documented", "layer": "API", "label": "Shop listings", "reference": "Atlas · NODE · row 41", "what": "Storefront reads product projections. no transaction authorization inferred", "meaning": "Harbor Storefront reads the product listings the catalog makes available. Showing a product and authorizing its purchase are separate steps."}, {"source": "catalog-node", "target": "overwind-node", "status": "documented", "layer": "API", "label": "Published Cards", "reference": "Atlas · ARCH · row 42", "what": "Acknowledged cards use Card Plane. typed commercial data remains local", "meaning": "Overwind handles Cards whose delivery the catalog tracks. Detailed commercial records stay in the local catalog."}, {"source": "overwind-node", "target": "role-pg", "status": "documented", "layer": "DATA", "label": "Delivery history", "reference": "Atlas · CARD · row 43", "what": "Immutable acknowledged Card events, lineage and subscriber truth", "meaning": "Overwind uses PostgreSQL to keep a lasting record of accepted Card updates, earlier editions and subscribers. This is where to trace delivery."}, {"source": "role-pg", "target": "role-redis", "status": "documented", "layer": "DATA", "label": "Recent edits", "reference": "Atlas · CARD · row 44", "what": "Rebuildable hot heads, watermarks and streams", "meaning": "Redis keeps the latest changes close at hand for quick access. Overwind can rebuild this working copy from its lasting records."}, {"source": "role-pg", "target": "role-es", "status": "documented", "layer": "DATA", "label": "Keyword index", "reference": "Atlas · CARD · row 45", "what": "Rebuildable fixed-watermark search, sort and facets", "meaning": "Overwind’s search index lets people filter and sort Cards as of a known point in the record. It can be rebuilt from the stored events."}, {"source": "overwind-node", "target": "lance-node", "status": "documented", "layer": "DATA", "label": "Search entries", "reference": "Atlas · FLOW · row 46", "what": "Discovery and retrieval projection, not ledger ownership", "meaning": "Lance helps an app find material recorded by Overwind. Follow the search result back to Overwind for the delivery history."}, {"source": "language", "target": "anvil-node", "status": "offline", "layer": "DATA", "label": "Card checks", "reference": "Atlas · NODE · row 47", "what": "Offline Card package validation. no forge/apply or custody transfer", "meaning": "Language can check whether a Card package passes Anvil’s offline checks. This step leaves the package and its ownership unchanged."}, {"source": "language", "target": "overwind-node", "status": "planned", "layer": "DATA", "label": "Offline receipt", "reference": "Atlas · NODE · row 48", "what": "Only offline operator-receipt flow described. no live Overwind transport", "meaning": "Language would keep an operator’s receipt for work done offline. A live delivery to Overwind remains a separate step to implement."}, {"source": "subscriber-app", "target": "overwind-node", "status": "planned", "layer": "API", "label": "Concept only", "reference": "Atlas · NODE · row 49", "what": "Static concept only. no connection, subscription or entitlement", "meaning": "The subscriber screen illustrates how someone might follow updates. It has no active connection to Overwind and cannot create a subscription."}, {"source": "janus-world-node", "target": "spaceship-desktop-hijack", "status": "documented", "layer": "DATA", "label": "World history", "reference": "Atlas · ARCH · row 50", "what": "Append-only world events and derived snapshots underpin operator surfaces", "meaning": "The spaceship interface uses events recorded by Janus and snapshots derived from them. An operator can relate the displayed world to the events that shaped it."}, {"source": "mlx-station", "target": "avatar-node", "status": "documented", "layer": "API", "label": "Character images", "reference": "Atlas · FLOW · row 51", "what": "Media generation and avatar output flow", "meaning": "MLX Station produces images that the Avatar app can use in its character workflow."}, {"source": "mlx-station", "target": "song-registry", "status": "documented", "layer": "DATA", "label": "Song details", "reference": "Atlas · FLOW · row 52", "what": "Media/song metadata routing. registry owns exact version/provenance", "meaning": "MLX Station sends the details of a song to Song Registry. The registry identifies the precise recording and tracks where it came from."}, {"source": "mlx-station", "target": "living-comic", "status": "documented", "layer": "DATA", "label": "Comic artwork", "reference": "Atlas · FLOW · row 53", "what": "Generated media available to comic workflow. no automatic publication", "meaning": "An artist can use media from MLX Station while assembling a Living Comic. The artist decides when the work is ready to publish."}, {"source": "mlx-station", "target": "luminastem-station", "status": "documented", "layer": "DATA", "label": "Music inputs", "reference": "Atlas · FLOW · row 54", "what": "Music/media workflow inputs", "meaning": "LuminaStem can take music and other media from MLX Station as material for its audio work."}, {"source": "krea2-identity-node", "target": "mlx-station", "status": "documented", "layer": "API", "label": "Image edits", "reference": "Atlas · NODE · row 55", "what": "Media Hub adapter. realistic likeness quality not established by synthetic fixtures", "meaning": "A Media Hub adapter connects Krea image edits to MLX Station. Tests with synthetic inputs leave the quality of a real person’s likeness unmeasured."}, {"source": "trellis", "target": "aholo-viewer", "status": "documented", "layer": "DATA", "label": "3D scene", "reference": "Atlas · AHOLO · row 56", "what": "Splat asset registration/display architecture. not every format renders", "meaning": "Trellis can provide a 3D scene represented by points called splats. The A-Holo viewer registers and displays compatible files. Format support varies."}, {"source": "aholo-viewer", "target": "avatar-builder", "status": "documented", "layer": "RUNTIME", "label": "Embedded viewer", "reference": "Atlas · AHOLO · row 57", "what": "Viewer embed interface. application-specific rollout must be proven separately", "meaning": "Avatar Builder has a way to embed the A-Holo viewer. A working preview in each host app still needs to be checked there."}, {"source": "avatar-builder", "target": "mesh-avatar", "status": "documented", "layer": "DATA", "label": "Portrait reference", "reference": "Atlas · NODE · row 58", "what": "Avatar media / identity bindings. avatar renderer is distinct from Builder", "meaning": "Avatar Builder links the portrait and other media to the right character. Mesh Avatar handles the visual model that uses those references."}, {"source": "mesh-avatar", "target": "verseus-prototype", "status": "bounded", "layer": "RUNTIME", "label": "Animated visitors", "reference": "Atlas · VERSUS · row 59", "what": "Two visitors tested locally in a separate build, not the friend release", "meaning": "Two animated visitors appeared in a separate local game build. That result applies to the tested build. The version shared with friends still needs its own check."}, {"source": "harness", "target": "verseus-prototype", "status": "bounded", "layer": "API", "label": "Game moves", "reference": "Atlas · VERSUS · row 60", "what": "Local model-assisted moves and offline replay. strength gain not established", "meaning": "A local game test used Harness to help a model choose moves and replay them offline. The test measured whether the moves worked, leaving playing strength open."}, {"source": "verseus-prototype", "target": "role-hypercore", "status": "bounded", "layer": "P2P", "label": "Shared game", "reference": "Atlas · VERSUS · row 61", "what": "Release evidence includes a same-host pairing. two-home acceptance pending", "meaning": "A test paired two copies of the game on one computer. A session between two homes remains to be demonstrated."}, {"source": "flowcraft", "target": "role-hypercore", "status": "bounded", "layer": "P2P", "label": "Chart sharing", "reference": "Atlas · FLOWCRAFT · row 62", "what": "Candidate.5 Mac public DHT and Windows CI on one runner. two-home pending", "meaning": "Flowcraft tested ways to find peers and share charts on a Mac and in a Windows test environment. Sharing between two homes remains to be checked."}, {"source": "flowcraft", "target": "ecosystem-flowcraft", "status": "observed", "layer": "DATA", "label": "Editable maps", "reference": "Atlas · ATLAS · row 63", "what": "Native editable chart JSON and offline HTML deliverables", "meaning": "The charts you see here came from editable Flowcraft files. You can inspect the interactive copy offline and open a chart to change it."}, {"source": "song-registry", "target": "role-audio-atlas", "status": "documented", "layer": "DATA", "label": "Song version", "reference": "Atlas · AUDIO · row 64", "what": "Record/version identity provides the join point for extracted audio evidence", "meaning": "A Song Registry identifier ties Audio Atlas measurements to one recording. It keeps a timing or sound analysis from being applied to the wrong version."}, {"source": "role-audio-atlas", "target": "music-viz", "status": "bounded", "layer": "DATA", "label": "Lyric timings", "reference": "Atlas · AUDIO · row 65", "what": "Lyric timing is a candidate feed. coarse tags are not canonical music truth", "meaning": "Music Viz explored using lyric timings from Audio Atlas. Rough timing labels can guide a visual experiment. Precise cues still need to be checked against the music."}, {"source": "anvil-node", "target": "dev-proto", "status": "documented", "layer": "DATA", "label": "Card review", "reference": "Atlas · FLOW · row 66", "what": "Derived Card evaluation and review outputs. owners retain source custody", "meaning": "The developer workspace can display Anvil’s evaluation of a Card. A reviewer can examine the result while the original material stays with its owner."}, {"source": "dreamer", "target": "second-brain-node", "status": "documented", "layer": "DATA", "label": "Memory drafts", "reference": "Atlas · NODE · row 67", "what": "Selected evidence-linked drafts and artifacts. no autonomous canon/publication", "meaning": "Dreamer proposes memories or other work based on selected evidence. Second Brain can keep the draft and its sources for review before anyone adopts or publishes it."}, {"source": "worldweaver", "target": "role-island", "status": "planned", "layer": "DATA", "label": "Island design", "reference": "Atlas · ATLAS · row 68", "what": "World-authoring integration is next, not verified running", "meaning": "The plan is to use Worldweaver to design places for the island. A working transfer into the island has yet to be shown."}, {"source": "worldweaver", "target": "echo-island", "status": "planned", "layer": "REF", "label": "Cove reference", "reference": "Atlas · ATLAS · row 69", "what": "Use the existing local cove as a reference, not proof of a deployed bridge", "meaning": "Worldweaver could use the existing local cove as a design reference. The cove shows the intended setting, while the connection to Echo Island remains a plan."}, {"source": "assetfurnace", "target": "avatar-builder", "status": "documented", "layer": "DATA", "label": "Character models", "reference": "Atlas · ASSET · row 70", "what": "Avatar references and rig candidates retain source provenance. no automatic canon admission", "meaning": "AssetFurnace can supply a character model and a candidate skeleton for animation. Builder keeps the source references so a reviewer can decide whether to adopt them."}, {"source": "assetfurnace", "target": "space", "status": "planned", "layer": "DATA", "label": "Prepared assets", "reference": "Atlas · ASSET · row 71", "what": "Existing asset and rig checks do not establish Hapa Space ingestion", "meaning": "Hapa Space could take in models prepared by AssetFurnace. The models have their own checks. Loading them into Space still needs to be shown."}, {"source": "echo-island", "target": "role-island", "status": "documented", "layer": "REF", "label": "Shared setting", "reference": "Atlas · ATLAS · row 72", "what": "Distinct place and prototype. shared world vocabulary does not merge runtime owners", "meaning": "Echo Island and the island setting share names and concepts. The playable prototype has its own implementation and owner."}, {"source": "song-registry", "target": "role-living-light", "status": "documented", "layer": "DATA", "label": "Song identity", "reference": "Atlas · AUDIO · row 73", "what": "Exact recording identity is separate from analysis and rendered show", "meaning": "Song Registry identifies the exact performance. Living Light can use that identity to keep the audio analysis and the resulting light show tied to the right recording."}, {"source": "role-parity", "target": "avatar-builder", "status": "documented", "layer": "DATA", "label": "Identity check", "reference": "Atlas · NODE · row 74", "what": "Join on identity while Builder owns character and media records", "meaning": "A shared character identifier lets other tools find the matching person or character in Avatar Builder. Builder keeps the character definition and media."}, {"source": "role-parity", "target": "second-brain-node", "status": "documented", "layer": "DATA", "label": "Memory owner", "reference": "Atlas · NODE · row 75", "what": "Memory-side attribution and long-lived evidence stay with Second Brain", "meaning": "Second Brain keeps the attribution for a memory and the evidence behind it. A shared identity helps find the right record while preserving who owns it."}, {"source": "role-parity", "target": "overwind-node", "status": "documented", "layer": "DATA", "label": "Linked records", "reference": "Atlas · NODE · row 76", "what": "Projection serves a bounded read surface. not transfer of canonical memory", "meaning": "Overwind can present a limited view of linked records. A reader follows those references back to the original owner for the full memory."}, {"source": "role-raw", "target": "second-brain-node", "status": "documented", "layer": "REF", "label": "Original sources", "reference": "Atlas · NODE · row 77", "what": "Native-source retrieval and durable memory are distinct evidence surfaces", "meaning": "The source library helps retrieve the original material. Second Brain keeps lasting memories about it, with a way back to that evidence."}, {"source": "role-vault", "target": "mlx-station", "status": "documented", "layer": "DATA", "label": "Media references", "reference": "Atlas · ARCH · row 78", "what": "Heavy media and model assets referenced by owner. no copying between repositories", "meaning": "MLX Station uses references to the owner’s media and models. A project can point to a large asset without placing a copy in each repository."}, {"source": "avatar-builder", "target": "role-echo", "status": "documented", "layer": "REF", "label": "Song collection", "reference": "Echo Song Notebook", "what": "Song editions and notebook associations belong to Builder’s Echo workspace.", "meaning": "Avatar Builder’s Echo workspace keeps versions of songs with the notebooks they relate to. That association helps a listener trace a song to its context."}, {"source": "role-echo", "target": "role-audio-atlas", "status": "documented", "layer": "DATA", "label": "Song edition", "reference": "Audio Atlas README", "what": "A particular recording and lyric edition provide the analysis clock.", "meaning": "Audio Atlas uses a specific recording and the matching lyrics as its clock. A cue for a verse can then point to the right moment in that performance."}, {"source": "role-audio-atlas", "target": "role-living-light", "status": "documented", "layer": "DATA", "label": "Music cues", "reference": "Living Light signal routing", "what": "Aligned signals can drive an authored visual score.", "meaning": "Living Light can use the timing of a musical change to cue light and movement in a visual score."}, {"source": "role-echo", "target": "echo-island", "status": "documented", "layer": "DATA", "label": "Selected songs", "reference": "Echo Island README", "what": "A prepared selection of records and Cards supplies a local island experience.", "meaning": "Echo Island uses a prepared selection of music records and Cards for the local island experience."}, {"source": "echo-island", "target": "papas-island-godot", "status": "documented", "layer": "DATA", "label": "Island terrain", "reference": "Echo Island README", "what": "The Godot host retains terrain and controls for the island experience.", "meaning": "The Godot game supplies the island terrain and movement controls. The Echo Island experience uses that playable setting."}, {"source": "arena-node", "target": "arena-browser-lab", "status": "documented", "layer": "DATA", "label": "Round results", "reference": "Arena Browser Lab README", "what": "The browser lab consumes the deterministic game kernel.", "meaning": "The browser lab uses the same game rules to calculate round results. Repeating the same inputs gives a reader a way to compare outcomes."}, {"source": "phone-deck-bridge", "target": "space", "status": "documented", "layer": "DATA", "label": "Phone commands", "reference": "Phone Deck Bridge README", "what": "Mobile control messages for the Black Horizon Unity companion.", "meaning": "A phone can send control messages to the Black Horizon companion in Unity. The phone acts as a controller for that specific experience."}, {"source": "second-brain-node", "target": "character-sheet", "status": "documented", "layer": "DATA", "label": "Work evidence", "reference": "Awesome · Character Sheet", "what": "Selected professional and skill evidence forms a dossier.", "meaning": "A Character Sheet collects selected work and skill evidence from Second Brain. A reader can see the work behind a skill."}, {"source": "character-sheet", "target": "neon-character-sheet", "status": "documented", "layer": "DATA", "label": "Profile preview", "reference": "Neon Character Sheet README", "what": "An alternate display for a Character Sheet projection.", "meaning": "Neon offers a different visual treatment of the same Character Sheet data. The original sheet remains the source of the profile."}, {"source": "avatar-builder", "target": "avatar-skill-cms", "status": "documented", "layer": "REF", "label": "Skill selection", "reference": "Avatar Skill CMS README", "what": "Avatar selections guide Skill Card assignments.", "meaning": "The Avatar selected in Builder determines which character receives the Skill Cards assigned in the skill manager."}, {"source": "role-npc", "target": "verseus-prototype", "status": "bounded", "layer": "DATA", "label": "Opening moves", "reference": "NPC · opening README", "what": "Two roles tried a game opening offline with authored conversation.", "meaning": "A local test put two roles through the opening of a game with prepared dialogue. It demonstrated that opening under offline conditions."}, {"source": "role-island", "target": "papas-island-godot", "status": "documented", "layer": "REF", "label": "Playable coast", "reference": "Island · Godot README", "what": "Godot represents the maritime environment in a playable scene.", "meaning": "The game in Godot turns the island setting into a coast that a player can move through."}, {"source": "role-island", "target": "papas-island-progress-viewer", "status": "documented", "layer": "REF", "label": "Saved scenery", "reference": "Island · Viewer README", "what": "A separate viewer explores prepared checkpoints.", "meaning": "The progress viewer opens saved versions of the island. You can inspect the scenery at an earlier checkpoint independently of the playable game."}, {"source": "role-cards", "target": "overwind-node", "status": "documented", "layer": "DATA", "label": "Accepted edits", "reference": "Universal Card Plane", "what": "Only acknowledged events enter subscriber history.", "meaning": "Overwind adds a Card change to subscriber history once delivery is acknowledged. Readers can tell which updates actually reached that history."}, {"source": "role-cards", "target": "overcard", "status": "documented", "layer": "DATA", "label": "Deck contents", "reference": "Universal Overcard", "what": "Hands and Decks refer to Cards without absorbing their origin.", "meaning": "A hand or deck refers to the Cards it contains. Putting a Card in a deck keeps its original source intact."}, {"source": "role-player", "target": "role-engine", "status": "proposed", "layer": "Concept", "label": "Player move", "reference": "Design 03 · learning loop", "what": "Choose a legal action and see what happened.", "meaning": "The player would choose a move the game allows. The engine would apply the rules and show the result."}, {"source": "role-engine", "target": "role-turn", "status": "proposed", "layer": "Concept", "label": "Visible result", "reference": "Design 03 · learning loop", "what": "Offer only the part of the outcome this person or agent could witness.", "meaning": "The game would show each person or agent the part of the result they could witness. That view sets the context for their next exchange."}, {"source": "role-player", "target": "role-turn", "status": "proposed", "layer": "Concept", "label": "Player feedback", "reference": "Design 03 · learning loop", "what": "Describe an expectation and challenge an incorrect interpretation.", "meaning": "A player could explain what they expected to happen and correct a misunderstanding in the record of the turn."}, {"source": "role-turn", "target": "harness", "status": "proposed", "layer": "Concept", "label": "Speaker and audience", "reference": "Design 03 · learning loop", "what": "Bind speaker, recipient, purpose and correction history to a turn.", "meaning": "Harness would receive who spoke, who could hear them, why the message was sent and which earlier corrections matter."}, {"source": "harness", "target": "role-npc", "status": "proposed", "layer": "Concept", "label": "Allowed memories", "reference": "Design 03 · learning loop", "what": "Deliver only the current role’s permitted context.", "meaning": "Harness would give the character only the memories it is allowed to use in its current role. A private exchange could then stay out of another character’s reply."}, {"source": "role-npc", "target": "role-engine", "status": "proposed", "layer": "Concept", "label": "Suggested action", "reference": "Design 03 · learning loop", "what": "Propose one action for the host to validate.", "meaning": "A character could suggest one move. The game would decide whether its rules allow that move."}, {"source": "role-agent", "target": "harness", "status": "proposed", "layer": "Concept", "label": "Assistant request", "reference": "Design 03 · learning loop", "what": "Ask for an authorized, bounded turn with a specific model.", "meaning": "An agent could ask Harness to run one permitted exchange with a particular model. The request would limit what that run can do."}, {"source": "role-engine", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Event reference", "reference": "Design 03 · learning loop", "what": "Retain the event reference separately from anyone’s recollection.", "meaning": "Second Brain would keep a reference to the event recorded by the game. A reader could compare that event with each character’s recollection."}, {"source": "second-brain-node", "target": "dreamer", "status": "proposed", "layer": "Concept", "label": "Selected memories", "reference": "Design 03 · learning loop", "what": "Provide a frozen, permitted view of selected events, turns and earlier corrections.", "meaning": "Second Brain would give Dreamer an approved snapshot of selected events, conversations and earlier corrections. Later changes could be compared with the same starting point."}, {"source": "dreamer", "target": "wisdom-studio", "status": "proposed", "layer": "Concept", "label": "Possible lesson", "reference": "Design 03 · learning loop", "what": "Offer a pattern and counterexamples for review.", "meaning": "Dreamer could send Wisdom Studio both a recurring pattern and cases where it failed. A reviewer could judge how far the lesson applies."}, {"source": "dreamer", "target": "writers-room", "status": "proposed", "layer": "Concept", "label": "Story idea", "reference": "Design 03 · learning loop", "what": "Offer a source-linked motif for an authorized adaptation.", "meaning": "Dreamer could offer Writers’ Room a theme with links to the material behind it. A writer could adapt it within the permitted scope."}, {"source": "dreamer", "target": "anvil-node", "status": "proposed", "layer": "Concept", "label": "Lesson draft", "reference": "Design 03 · learning loop", "what": "Offer a reusable lesson for evaluation as a Card draft.", "meaning": "Dreamer could submit a lesson to Anvil for review as a reusable Card. A reviewer could examine the draft before it enters a collection."}, {"source": "dreamer", "target": "avatar-builder", "status": "proposed", "layer": "Concept", "label": "Proposed change", "reference": "Design 03 · learning loop", "what": "Offer a behavior change for rehearsal against other evidence.", "meaning": "Dreamer could suggest a change to how a character behaves. Avatar Builder would let the author rehearse the change and compare it with other evidence."}, {"source": "dreamer", "target": "role-echo", "status": "proposed", "layer": "Concept", "label": "Song idea", "reference": "Design 03 · learning loop", "what": "Suggest an association between a permitted episode and a musical motif.", "meaning": "Dreamer could suggest a musical theme for an episode the owner has allowed it to use. The connection would remain a suggestion for the album."}, {"source": "writers-room", "target": "role-echo", "status": "proposed", "layer": "Concept", "label": "Lyrics and credits", "reference": "Design 03 · learning loop", "what": "Attach a reviewed lyric and its credits to a selected edition.", "meaning": "A writer could attach a reviewed lyric and its credits to one edition in Echo Album. A listener could tell which version the words belong to."}, {"source": "anvil-node", "target": "role-cards", "status": "proposed", "layer": "Concept", "label": "Card draft", "reference": "Design 03 · learning loop", "what": "Prepare a versioned lesson for an owner to accept.", "meaning": "Anvil would turn a reviewed lesson into a numbered Card edition. The owner would choose whether to accept it."}, {"source": "wisdom-studio", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Reviewed insight", "reference": "Design 03 · learning loop", "what": "Return the reviewed insight with exceptions and disputed evidence.", "meaning": "Wisdom Studio could return a reviewed insight to Second Brain with the exceptions and disputed evidence that limit its use."}, {"source": "role-echo", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Music reference", "reference": "Design 03 · learning loop", "what": "Keep a reference to the selected recording and its permitted associations.", "meaning": "Second Brain could keep a reference to the chosen recording and the memories the owner allows someone to associate with it."}, {"source": "role-cards", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Card experience", "reference": "Design 03 · learning loop", "what": "Remember why this Card mattered and who experienced it.", "meaning": "Second Brain could remember who used a Card and why it mattered to them. That experience could inform a later choice."}, {"source": "avatar-builder", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Memory proposal", "reference": "Design 03 · learning loop", "what": "Submit a scoped relationship or memory proposal for owner review.", "meaning": "Avatar Builder could ask the owner to review a specific memory or relationship change before Second Brain keeps it."}, {"source": "second-brain-node", "target": "avatar-builder", "status": "proposed", "layer": "Concept", "label": "Approved memories", "reference": "Design 03 · learning loop", "what": "Load only the approved recollections for this identity.", "meaning": "Second Brain would send Builder the recollections approved for this character. Each character could have a different view of the same event."}, {"source": "second-brain-node", "target": "harness", "status": "proposed", "layer": "Concept", "label": "Relevant memory", "reference": "Design 03 · learning loop", "what": "Recall a corrected, minimally sufficient cue for a specific recipient.", "meaning": "Second Brain would return a corrected reminder tailored to the intended recipient. Harness could use that cue without sharing the whole conversation."}, {"source": "avatar-builder", "target": "harness", "status": "proposed", "layer": "Concept", "label": "Character profile", "reference": "Design 03 · learning loop", "what": "Supply a reviewed character edition, available deck and preferences.", "meaning": "Avatar Builder would give Harness a reviewed version of the character, its available deck and preferences. Those choices would shape the character’s next response."}, {"source": "role-echo", "target": "harness", "status": "proposed", "layer": "Concept", "label": "Musical cue", "reference": "Design 03 · learning loop", "what": "Offer the permitted meaning of a musical passage to one listener.", "meaning": "Echo Album could pass along what a particular passage means to one listener, within the permission given for that listener."}, {"source": "role-npc", "target": "chat-app", "status": "proposed", "layer": "Concept", "label": "Spoken choice", "reference": "Design 03 · learning loop", "what": "Express a choice or question through an authorized audience.", "meaning": "A character could ask a question or express a choice in chat. The game would limit who can hear it."}, {"source": "chat-app", "target": "role-turn", "status": "proposed", "layer": "Concept", "label": "Reply and audience", "reference": "Design 03 · learning loop", "what": "Return a response with the speaker and its intended audience.", "meaning": "The chat app would attach the speaker and intended audience to each reply. That context would stay with the turn."}, {"source": "role-engine", "target": "role-player", "status": "proposed", "layer": "Concept", "label": "Move result", "reference": "Design 03 · learning loop", "what": "Show the result of the new choice so the learner can revise the lesson.", "meaning": "The player would see the result of trying a different move and could revise the lesson they took from the earlier attempt."}, {"source": "language", "target": "role-cards", "status": "proposed", "layer": "Concept", "label": "Meaning Card", "reference": "Design 03 · learning loop", "what": "Package a reviewed Meaning Card independently of private attempts.", "meaning": "Language could package a reviewed meaning in a reusable Card. A learner’s private practice attempts would stay separate."}, {"source": "role-cards", "target": "avatar-builder", "status": "proposed", "layer": "Concept", "label": "Skill option", "reference": "Design 03 · learning loop", "what": "Offer a versioned skill or deck option for a character.", "meaning": "The character’s author could choose an edition of a Skill Card or a deck for use in Avatar Builder."}, {"source": "role-engine", "target": "role-agent", "status": "proposed", "layer": "Concept", "label": "Visible feedback", "reference": "Design 03 · learning loop", "what": "Return observable feedback for bounded reflection.", "meaning": "The game would give an agent the feedback it could observe during play. The agent could reflect on that part of the outcome."}, {"source": "role-npc", "target": "role-player", "status": "proposed", "layer": "Concept", "label": "Question for player", "reference": "Design 03 · learning loop", "what": "Ask the player what they meant before treating a guess as a preference.", "meaning": "A character would ask what the player meant before deciding whether a choice reflects a lasting preference."}, {"source": "role-engine", "target": "role-npc", "status": "proposed", "layer": "Concept", "label": "Available choices", "reference": "Design 03 · learning loop", "what": "Limit each role to witnessed state and available actions.", "meaning": "The game would tell each character what it has witnessed and which actions it can take. Two characters in one scene could receive different options."}, {"source": "role-player", "target": "role-npc", "status": "proposed", "layer": "Concept", "label": "Player response", "reference": "Design 03 · learning loop", "what": "Provide feedback on a character’s decision.", "meaning": "The player could tell a character how its decision affected them. The character would have direct feedback to consider next time."}, {"source": "role-cards", "target": "role-engine", "status": "proposed", "layer": "Concept", "label": "Suggested rule", "reference": "Design 03 · learning loop", "what": "Offer a revised lesson or rule for host approval and a new playtest.", "meaning": "A Card could suggest a revised rule for the game. The game’s owner would review it and decide whether to run another playtest."}, {"source": "role-echo", "target": "role-engine", "status": "proposed", "layer": "Concept", "label": "Scene music", "reference": "Design 03 · learning loop", "what": "Offer an authorized track as a scene cue.", "meaning": "Echo Album could provide a track cleared for a particular scene. The game would choose when to cue it."}, {"source": "turn-ledger", "target": "second-brain-node", "status": "proposed", "layer": "Concept", "label": "Source check", "reference": "Design 03 · learning loop", "what": "Reconcile source identity and corrections before accepting a new turn reference.", "meaning": "The Turn Ledger could help Second Brain check which conversation a reference came from and whether a correction changed its meaning."}, {"source": "lore-node", "target": "writers-room", "status": "proposed", "layer": "Concept", "label": "Story check", "reference": "Design 03 · learning loop", "what": "Check a story draft against authorized lore.", "meaning": "Writers’ Room could compare a draft with the story passages the writer is allowed to consult. That would help the writer catch contradictions."}, {"source": "song-registry", "target": "role-echo", "status": "proposed", "layer": "Concept", "label": "Recording credits", "reference": "Design 03 · learning loop", "what": "Attach an exact recording, timing and credits to the notebook.", "meaning": "Song Registry could attach a recording, its timing and credits to an Echo notebook. A later reader could return to the same performance."}, {"source": "role-echo", "target": "campfire", "status": "proposed", "layer": "Concept", "label": "Song performance", "reference": "Design 03 · learning loop", "what": "Prepare an authorized song performance for an audience.", "meaning": "Echo Album could supply a song approved for the intended audience. Campfire could then prepare a performance around it."}, {"source": "role-player", "target": "language", "status": "proposed", "layer": "Concept", "label": "Practice attempt", "reference": "Design 03 · learning loop", "what": "Try another scene and compare recall.", "meaning": "A player could try the same language skill in a new scene and compare what they remembered across attempts."}, {"source": "worldweaver", "target": "ref-d9e4d76694ae8bce", "status": "documented", "layer": "DATA", "label": "Inhabited directory", "reference": "Living Atlas · atlas/data/compile.mjs · offline compiler source", "what": "U1 full-02 supplies the playable geography.", "meaning": "Worldweaver supplies the geography that people can move through in the Living Atlas. You can find a place in the world as well as in the directory."}, {"source": "ref-faefdb2fd98b9a8a", "target": "ref-d9e4d76694ae8bce", "status": "documented", "layer": "DATA", "label": "Transport and custody", "reference": "Living Atlas · atlas/data/compile.mjs · offline compiler source", "what": "Starways supplies route and holder rules, not game party state.", "meaning": "Starways provides travel routes and rules for who holds an item. The Living Atlas keeps track of the party playing the game."}, {"source": "ref-28f380e3bbca50c1", "target": "ref-d9e4d76694ae8bce", "status": "documented", "layer": "DATA", "label": "Furnished rooms", "reference": "Living Atlas · atlas/data/compile.mjs · offline compiler source", "what": "Seeded U4 placements populate the building directory.", "meaning": "Lived-In Worlds supplies the placement of furniture and objects. The Living Atlas uses those placements to show what is inside each building."}, {"source": "ref-19b89b742e8dcac7", "target": "ref-d9e4d76694ae8bce", "status": "documented", "layer": "DATA", "label": "Story placement", "reference": "Living Atlas · atlas/data/bind.mjs · offline compiler source", "what": "Book One delivery map is bound to physical venues. No manuscript is transferred by the binding.", "meaning": "The Fieldbook connects events from Book One with specific venues in the Living Atlas. The location reference carries no manuscript text."}];
+  const sig=row=>JSON.stringify([row.source,row.target,row.status,row.reference,row.layer,row.label,row.what]);
+  const explained=new Map();
+  for(const row of glosses){
+    const key=sig(row);
+    explained.set(key,explained.has(key)?null:row.meaning)
+  }
+  const explain=row=>explained.get(sig(row))||null;
+  const original=row=>explain(row)?`<details class="hc-original">
+      <summary>Source wording</summary><p>${esc(row.what)}</p><small>${esc(row.reference)}</small></details>`:'';
   const limit=7, book=JSON.parse(document.getElementById('hapa-primer').textContent);
   const base='#origins/agents', byId=new Map([...field.nodes,...field.annotations].map(n=>[n.id,n]));
   const choices=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
-  const sets=field.readingPaths.filter(([, ...rows])=>rows.length<=limit&&rows.length&&
-    new Set(rows.map(row=>row[0])).size===rows.length&&rows.every(row=>byId.has(row[0])));
+  // A route can include a handbook or a shared specification. It belongs
+  // in the reading list but never on the map or in the selection count.
+  const reference=new Map(field.inventory.filter(r=>r.layer==='reference').map(r=>[r.id,r]));
+  const extras=new Map();
+  const sets=field.readingPaths.flatMap(([title,...rows])=>{
+    if(new Set(rows.map(row=>row[0])).size!==rows.length||
+      rows.some(([id])=>!byId.has(id)&&!reference.has(id)))return [];
+    const stars=rows.filter(([id])=>byId.has(id));
+    if(!stars.length||stars.length>limit)return [];
+    const links=[];
+    rows.forEach(([id],i)=>{
+      if(byId.has(id))return;
+      const r=reference.get(id);
+      links.push({id,title:r.name,layer:r.layer,summary:r.summary,position:i+1,route:r.href,
+        pointer:'/inventory/'+field.inventory.indexOf(r),stable:r.stable})
+    });
+    extras.set(title,links);
+    return [[title,...stars]]
+  });
   let picks=[];
   const resolve=ids=>{
     if(!Array.isArray(ids)||!ids.length||ids.length>limit||new Set(ids).size!==ids.length||
@@ -9013,12 +9168,20 @@ const atlasPaths=(()=>{
       schema:guide.schema,route:few(ids),readingPath:here?.[0]||null,purpose:guide.purpose,
       edition:{mapDate:field.asOf,contributionDate:index.contributions.date,
         resumeRevision:index.source.revision,resumeSHA256:index.digest},
-      members,connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
+      members,readingReferences:extras.get(here?.[0])||[],connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
+      connectionNotes:field.edges.flatMap((e,i)=>keys.has(e.source)&&keys.has(e.target)?
+        [{pointer:'/edges/'+i,meaning:explain(e)}]:[]),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
       interpretation:index.rules,followUp:guide.followUp
     })
   }
   const bytes=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').length;
+  function locate(ids){
+    try{
+      const digest=pack(ids);
+      picks=[...ids];return digest
+    }catch{return null}
+  }
   function item(n){
     if(!n||!byId.has(n.id))return '';
     return `<div class="h-pin" data-key="${esc(n.id)}">${pin(n.id)}</div>`
@@ -9035,11 +9198,17 @@ const atlasPaths=(()=>{
       <b>${esc(n.name)}</b><span>${esc(presetFor(ids)?.[i+1][1]||n.summary)}</span></span></a>
       <button type="button" data-unpin="${n.id}" aria-label="Remove ${esc(n.name)} from brief">×</button></li>`).join('')
   }
+  function sources(digest){
+    if(!digest.readingReferences.length)return '';
+    return `<div class="hc-footnote"><b>Read alongside the stars</b>${digest.readingReferences.map(row=>
+      `<a href="${esc(row.route)}">${esc(row.title)} <span>Reference ↗</span></a>
+      <p>${esc(row.summary)}</p>`).join('')}</div>`
+  }
   function selection(){
     const current=picks.length?pack(picks):null,used=current?bytes(current):null;
     const exact=current?.connections.length;
     const links=current?.connections.map(c=>`<li><b>${esc(byId.get(c.source).name)} → ${esc(byId.get(c.target).name)}</b>
-      <span>${esc(dataLabel[c.status]||c.status)}</span><p>${esc(c.what)}</p><small>${esc(c.reference)}</small></li>`).join('');
+      <span>${esc(dataLabel[c.status]||c.status)}</span><p>${esc(explain(c)||c.what)}</p><small>${esc(c.reference)}</small>${original(c)}</li>`).join('');
     return `<div class="h-brief-head"><div>
         <span class="or-eyebrow">For your agent &nbsp; / &nbsp; ${picks.length} of ${limit} selected</span>
         <h2>${esc(current?.readingPath||'Make a reading brief')}</h2></div>
@@ -9051,7 +9220,9 @@ const atlasPaths=(()=>{
         <option value="">${picks.length>=limit?'Remove a selection to add another':'Choose a node or role…'}</option>
         ${choices.filter(n=>!picks.includes(n.id)).map(n=>`<option value="${n.id}">${esc(n.name)} · ${titleOf(n)}</option>`).join('')}</select>
         <a href="#index">Browse the directory ↗</a></div>
-      ${current?`<ol class="h-gather">${members(picks)}</ol>
+      ${current?`<div class="hc-cta"><a href="${few(picks).replace(base,'#sky/brief')}">Map this selection <span>↗</span></a>
+        <span>${exact?`${exact} direct ${exact===1?'connection':'connections'} to explore`:'See where your choices belong'}</span></div>
+        <ol class="h-gather">${members(picks)}</ol>${sources(current)}
         ${exact?`<details class="h-evidence"><summary>${exact} mapped ${exact===1?'connection':'connections'} within this selection</summary>
           <ul>${links}</ul></details>`:'<p class="h-small">No direct connections are mapped within this selection.</p>'}
         <p class="h-small">Reading order does not establish a working integration. The file includes explanations, examples, the seven principles and pointers into the published evidence.</p>
@@ -9122,7 +9293,7 @@ const atlasPaths=(()=>{
       b.setAttribute('aria-expanded',String(!el.hidden))
     }
   });
-  return {pack,open,item,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
+  return {pack,open,item,locate,sources,explain,original,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
 })();
 
 // Navigation in the published records. The seven groups use exact node IDs.
@@ -9408,6 +9579,218 @@ const atlasExhibits=(()=>{
     })
   }
   return {wheel,record,guide,examples,groups:books}
+})();
+
+// Visiting a brief highlights existing marks, never creates more stars. Numbers
+// are reading order. Only one explicit, directed atlas edge is drawn at a time.
+const atlasSelection=(()=>{
+  'use strict';
+  let release;
+  const make=(tag,classes,body)=>{
+    const element=document.createElement(tag);
+    element.className=classes;element.innerHTML=body;return element
+  };
+  const policies={
+    documented:['Documented','This exchange appears in the project documentation.'],
+    observed:['Observed in a snapshot','The snapshot records this exchange at the time of capture.'],
+    bounded:['Limited test','A test covered part of this exchange.'],
+    configured:['Configured','The source records a configuration for this exchange.'],
+    offline:['Offline only','The example uses local data.'],
+    proposed:['Proposed','The line shows an idea for how these two tools could work together.'],
+    planned:['Planned','The source describes this exchange as future work.']
+  };
+  const resolve=(route)=>{
+    const params=new URLSearchParams(route.split('?')[1]||'');
+    const ids=params.get('stars')?.split(',');
+    if(params.getAll('stars').length!==1)return null;
+    return atlasPaths.locate(ids)
+  };
+  function off(){
+    if(release)release();
+    release=null
+  }
+  function show(route){
+    if(!route.startsWith('#sky/brief?'))return;
+    const map=app.querySelector('.orrery'),notes=app.querySelector('.welcome');
+    if(!map||!notes)return;
+    const heading=app.querySelector('.observatory .headline');
+    const digest=resolve(route);
+    if(!digest){
+      heading.querySelector('p').innerHTML='This selection could not be opened. <a class="h-quick" href="#origins/agents">Review your brief ↗</a>';
+      return
+    }
+    const {members,connections}=digest;
+    const rows=members.map((m,i)=>{
+      const point=map.querySelector(`.speck[data-star="${m.id}"],.speck[data-role="${m.id}"]`);
+      const node=starById.get(m.id);
+      return {m,point,node,i:i+1,color:tone(node.center),x:parseFloat(point.style.left)/100,y:parseFloat(point.style.top)/100}
+    });
+    const from=new Map(rows.map(r=>[r.m.id,r]));
+    const title=digest.readingPath||'Your reading map';
+    const n=connections.length;
+    const groups=new Set(rows.map(r=>r.node.center)).size;
+    const facts=`${members.length} selected &nbsp; / &nbsp; ${groups} ${groups===1?'Chakra':'Chakras'}`;
+    const pair=r=>`<b style="--color:${r.color}"><i>${r.i}</i>${esc(r.node.name)}</b>`;
+    const arrows=`<button type="button" data-step="-1" aria-label="Previous connection">←</button>
+      <button type="button" data-step="1" aria-label="Next connection">→</button>`;
+    const status=n?`${n} mapped ${n===1?'connection':'connections'}`:'No mapped connection';
+    const empty=n===0;
+    const state=`<div class="hc-top"><a href="#sky">← Entire map</a>
+       <a href="${esc(digest.route)}">Edit brief ↗</a></div>`;
+    document.title=title+' · Hapa Constellations';
+    heading.innerHTML=`<div class="eyebrow">${facts}</div><h1>${esc(title)}</h1>
+        <p>Numbers show reading order. ${n?'Follow one recorded connection at a time.':'Select a numbered star to explore it.'}</p>`;
+    app.querySelector('.universe').classList.add('hc-view');
+    notes.className='stories hc-notes';
+    notes.innerHTML=`${state}
+      <div class="hc-article" aria-live="polite" aria-atomic="true"></div>
+      <div class="hc-shelf">
+        <div class="hc-row"><h2>In your brief</h2><button type="button" data-sky-save>Save JSON ↓</button></div>
+        <ol>${rows.map(r=>`<li style="--color:${r.color}" data-shelf-id="${esc(r.node.id)}">
+          <a href="${r.node.href}"><em>${r.i}</em>${lotus(r.node.center,r.color)}
+          <span><small>${esc(r.m.chakra)} · ${r.m.layer==='role'?'Role':'Node'}</small>${esc(r.node.name)}</span>
+          <i aria-hidden="true">↗</i></a></li>`).join('')}</ol>
+      </div>
+      ${atlasPaths.sources(digest)}
+      <p class="hc-credit">${esc(status)} within this selection. Source dates and references travel with the brief.</p>`;
+    notes.querySelector('[data-sky-save]').onclick=()=>download('Hapa-reading-brief.json',digest);
+    const trace=make('div','hc-course','');
+    trace.setAttribute('aria-hidden','true');
+    map.append(trace);
+    for(const r of rows){
+      r.point.classList.add('hc-target');
+      r.point.setAttribute('aria-label',r.i+' of '+members.length+' · '+r.point.getAttribute('aria-label'));
+      r.point.dataset.order=String(r.i);
+      const label=make('em','hc-label',`<i>${r.i}</i><b>${esc(r.node.name)}</b>`);
+      label.setAttribute('aria-hidden','true');
+      label.style.setProperty('--color',r.color);
+      label.style.setProperty('--lag',(r.i-1)*65+'ms');
+      label.style.left='50%';label.style.top='50%';
+      r.label=label;
+      r.point.append(label);
+      const shelf=notes.querySelector('[data-shelf-id="'+r.m.id+'"]');
+      r.shelf=shelf;
+      for(const el of [r.point,shelf]){
+        for(const event of ['focusin','pointerenter','pointerleave','focusout']){
+          el.addEventListener(event,()=>{
+            const yes=event==='focusin'||event==='pointerenter';
+            for(const item of [label,r.point,shelf])item.classList.toggle('hc-highlight',yes)
+          })
+        }
+      }
+    }
+    const panel=make('div','hc-controls',`<div class="hc-summary" aria-live="polite"></div>
+          ${n>1?`<div class="hc-arrows">${arrows}</div>`:state}`);
+    map.after(panel);
+    if(n>1){
+      // The common return controls stay visible on compact, stacked screens.
+      panel.insertAdjacentHTML('afterend',state.replace('hc-top','hc-top hc-mobile'))
+    }
+    const view=notes.querySelector('.hc-article');
+    const summary=panel.querySelector('.hc-summary');
+    let current=0;
+    const links=make('div','hc-routes','');
+    trace.prepend(links);
+    function draw(manual=false,dir=1){
+      if(empty){
+        summary.innerHTML='<strong>Reading order only</strong> <span> · '+esc(status)+'</span>';
+        view.innerHTML=`<div class="hc-tag">Selected reading</div>
+          <h2>${members.length===1?'One starting point':'Read these tools together'}</h2>
+          <p>${members.length===1?'Open the star to see what this tool does. Add another tool to look for a connection.':
+          'The atlas has no direct connections between your choices. Open a star to explore its known neighbors, or save the sources together for your agent.'}</p>`;
+        return
+      }
+      const item=connections[current],a=from.get(item.source),b=from.get(item.target);
+      const [label,meaning]=policies[item.status]||['Unclassified','Check the original reference.'];
+      const draft=['planned','proposed'].includes(item.status)||!Object.hasOwn(policies,item.status);
+      const dims=[a.x*1180,a.y*800,b.x*1180,b.y*800];
+      const [x,y,u,v]=dims;
+      const bow=Math.min(120,Math.hypot(u-x,v-y)*.24);
+      const rad=Math.atan2(v-y,u-x)+Math.PI/2;
+      const m=Math.max(25,Math.min(1155,(x+u)/2+Math.cos(rad)*bow));
+      const k=Math.max(16,Math.min(784,(y+v)/2+Math.sin(rad)*bow));
+      const path=`M${x} ${y} Q${m} ${k} ${u} ${v}`;
+      const angle=Math.atan2(v-y,u-x)*180/Math.PI;
+      const middle=`translate(${(x+2*m+u)/4} ${(y+2*k+v)/4}) rotate(${angle})`;
+      const center=Math.hypot(u-x,v-y)>102?`<path transform="${middle}" d="M-9 -9L4 0L-9 9" stroke="#071524" stroke-width="8" fill="none"/>
+        <path transform="${middle}" d="M-9 -9L4 0L-9 9" stroke="#ffefce" stroke-width="3" fill="none"/>`:'';
+      links.innerHTML=`<svg viewBox="0 0 1180 800" preserveAspectRatio="none" class="${draft?'hc-draft':'hc-mapped'}">
+        <defs><linearGradient id="hc-gold" gradientUnits="userSpaceOnUse" x1="${x}" x2="${u}" y1="${y}" y2="${v}">
+          <stop stop-color="${a.color}"/><stop offset=".52" stop-color="#fff4cf"/><stop offset="1" stop-color="${b.color}"/>
+        </linearGradient></defs>
+        <g fill="none" stroke-linecap="round" ${draft?'stroke-dasharray="9 10"':''}>
+          <path d="${path}" stroke="#02091e" opacity=".75" stroke-width="7"/>
+          <path d="${path}" stroke="url(#hc-gold)" stroke-width="3.5"/>
+        </g>
+        ${draft?'':`<path d="${path}" class="hc-flare" pathLength="100" fill="none" stroke="white" stroke-width="4.4" stroke-linecap="round"/>`}
+        ${center}</svg>`;
+      for(const row of rows){
+        const chosen=row===a||row===b;
+        for(const tag of [row.point,row.label,row.shelf])tag.classList.toggle('hc-linked',chosen)
+      }
+      const pos=(current+1)+' / '+n;
+      const pairLabel=pair(a)+' <span aria-hidden="true">→</span><span class="hc-sr"> to </span> '+pair(b);
+      summary.innerHTML=`<small>${esc(label)} &nbsp; · &nbsp; ${pos}</small><div>${pairLabel}</div>`;
+      view.innerHTML=`<div class="hc-tag">${esc(label)} &nbsp; / &nbsp; ${pos}</div>
+        <h2>${esc(item.label||'Connection')}</h2>
+        <div class="hc-between">${pairLabel}</div><p>${esc(digest.connectionNotes[current].meaning||item.what)}</p>
+        <div class="hc-proof">${esc(meaning)}<br><span>${esc(item.reference)}</span></div>${atlasPaths.original(item)}`;
+      if(manual)mapSounds.read(b.node.center+2,dir)
+    }
+    const step=dir=>{current=(current+dir+n)%n;draw(true,dir)};
+    if(n>1){
+      const more=make('div','hc-steps',`<span>Trace connections</span><div class="hc-arrows">${arrows}</div>`);
+      view.after(more);
+      for(const target of [panel,more])for(const button of target.querySelectorAll('button[data-step]')){
+        button.onclick=()=>step(Number(button.dataset.step))
+      }
+    }
+    draw();
+    // Put each label inside the original link. A pointer on the text opens the
+    // same target, with a single tab stop. Never cover another selected point.
+    function layout(){
+      const w=map.clientWidth,h=map.clientHeight;
+      if(!w||!h)return;
+      const names=w>670;
+      const pad=Math.max(10,w*.013);
+      const occupied=rows.map(r=>[r.x*w-pad,r.y*h-pad,r.x*w+pad,r.y*h+pad]);
+      const bounds=map.getBoundingClientRect();
+      for(const plate of map.querySelectorAll('.nameplate,.skyHeart')){
+        const box=plate.getBoundingClientRect();
+        occupied.push([(box.left-bounds.left)*w/bounds.width,(box.top-bounds.top)*h/bounds.height,
+          (box.right-bounds.left)*w/bounds.width,(box.bottom-bounds.top)*h/bounds.height])
+      }
+      for(const r of rows){
+        const name=r.label.querySelector('b');
+        name.hidden=!names;
+        const x=w*r.x,y=h*r.y;
+        let found=false;
+        for(const detailed of names?[true,false]:[false]){
+          name.hidden=!detailed;
+          const width=r.label.offsetWidth,height=r.label.offsetHeight;
+          const spots=[[0,-1],[1,0],[-1,0],[0,1],[1,-1],[-1,1],[-1,-1],[1,1]];
+          for(const [dx,dy,space] of [4,14,27].flatMap(extra=>spots.map(pt=>[...pt,extra]))){
+            const margin=pad+space;
+            const l=Math.min(w-width-1,Math.max(1,x-width/2+dx*(width/2+margin)));
+            const t=Math.min(h-height-1,Math.max(1,y-height/2+dy*(height/2+margin)));
+            if(occupied.some(([a,b,c,d])=>a<l+width+1&&c>l-1&&b<t+height+1&&d>t-1))continue;
+            r.label.style.setProperty('--left',(l-x)+'px');r.label.style.setProperty('--up',(t-y)+'px');
+            occupied.push([l,t,l+width,t+height]);
+            found=true;break
+          }
+          if(found)break
+        }
+        if(!found){
+          r.label.style.setProperty('--left','-10px');r.label.style.setProperty('--up','-10px')
+        }
+      }
+    }
+    layout();
+    const size=new ResizeObserver(layout);
+    size.observe(map);
+    release=()=>size.disconnect()
+  }
+  return {show,off}
 })();
 
 /* chakra-journeys:end */
