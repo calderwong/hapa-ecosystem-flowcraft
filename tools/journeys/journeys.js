@@ -14,7 +14,7 @@ const chakra = (()=>{
   const play=outline('<path d="M6 4v16l14-8Z" fill="currentColor"/>');
   const orbit = ['','I','II','III','IV','V','VI','VII'];
   const phases = [0,0,3,6,1,0,5,4];
-  const shots = Object.freeze({in:4260, out:2020, turn:615, cinematic:5370, hold:10850});
+  const shots = Object.freeze({in:4260, out:2020, turn:615, revisit:330, cinematic:5370, hold:10850});
   const selectedByHash=new Map();
   const chapter = hash=>+(hash?.match(/^#cluster\/([1-7])(?:\/\d+)?$/)?.[1]||0);
   const groupIndex=hash=>hash.match(/^#cluster\/[1-7]\/(\d+)$/)?.[1];
@@ -421,6 +421,7 @@ const chakra = (()=>{
     root.classList.add('j-flying');
     root.dataset.phase=outgoing?'return':'arrival';filmWake();
     if(!outgoing)rt.elapsed=0;
+    ray?.remove();ray=null;
     rt.key=outgoing?key:parkSky(key,rt);
     rt.dirty=true;
     for(const part of all(root,'.j-stage,.j-notes'))part.inert=true;
@@ -464,7 +465,63 @@ const chakra = (()=>{
     // Keep the player's current frame, native repeat and pan on both sides.
     next.replaceWith(previous);filmWake();
   }
+  // One visit per Chakra, one saved selection per route, one parked player.
+  // Never retain an outgoing sky or deck. A direct replay still uses the full score.
+  const seen=new Set(),places=new Map();
+  let parked=null,ray=null;
+  function centerOf(el){
+    if(!el)return null;
+    const b=el.getBoundingClientRect();
+    if(!b.width||b.bottom<0||b.top>innerHeight)return null;
+    return {x:b.x+b.width/2,y:b.y+b.height/2}
+  }
+  function remember(rt,hash){
+    const {root,m}=rt,n=m.order[m.pos];
+    const card=$in(root,'.j-card:not(.leaving)');
+    const focused=document.activeElement;
+    const target=['.j-more','.j-card:not(.leaving)','.j-next','.j-prev','.j-browse',
+      '.j-point[aria-pressed="true"]'].find(q=>focused===$in(root,q));
+    const notes=$in(root,'.j-notes');
+    selectedByHash.set(hash,n.id);
+    places.set(hash,{id:n.id,focus:target,y:scrollY,top:notes?.scrollTop||0});
+    parked={id:n.id,film:$in(card,'.tinyFilm')};
+    return centerOf(card)
+  }
+  function resume(rt,hash,back,fromStar,retained){
+    const prev=places.get(hash),{root,m}=rt;
+    const same=prev?.id===m.order[m.pos].id;
+    const face=$in(root,'.j-card:not(.leaving)');
+    if(!retained&&same&&parked?.id===prev.id)transplant(parked,face);
+    parked=null;
+    if(same&&(back||fromStar)){
+      if(!back)window.scrollTo(0,prev.y);
+      $in(root,'.j-notes').scrollTop=prev.top;
+    }
+    const active=same&&(back||fromStar)&&prev.focus?$in(root,prev.focus):
+      fromStar?$in(root,'.j-more'):face;
+    if(active)active.focus({preventScroll:true})
+  }
+  function thread(from,to,c){
+    if(calm||!to)return;
+    const a=from||{x:to.x-38,y:to.y-51},x=to.x-a.x,y=to.y-a.y;
+    const d=Math.hypot(x,y);
+    if(d<4)return;
+    const mark=ray=document.createElement('i');
+    mark.className='j-return-ray';mark.setAttribute('aria-hidden','true');
+    const width=Math.min(122,d*.8);
+    Object.assign(mark.style,{left:a.x+'px',top:a.y+'px',width:width+'px',color:tone(c),
+      rotate:Math.atan2(y,x)+'rad'});
+    document.body.append(mark);
+    const anim=mark.animate([{opacity:0,transform:'scaleX(.05)'},{opacity:1,offset:.25,
+      transform:'translateX('+((d-width)*.18)+'px)'},{opacity:.85,offset:.7,transform:'translateX('+(d-width)+'px)'},
+      {opacity:0,transform:'translateX('+d+'px) scaleX(0)'}],{duration:shots.revisit,easing:'cubic-bezier(.25,.55,.32,1)'});
+    anim.oncancel=anim.onfinish=()=>{mark.remove();if(ray===mark)ray=null}
+  }
   function leave(from,to,back){
+    ray?.remove();ray=null;
+    const c=chapter(to),repeat=!!c&&seen.has(c);
+    const quick=repeat||hashSky(to)&&(back||current?.repeat);
+    let source=centerOf(c&&hashSky(from)?$in(app,'.skyHeart[href="#cluster/'+c+'"]'):null);
     skyBreath?.freeze();
     skyBreath=null;
     const wasTour=!!tour;
@@ -476,8 +533,9 @@ const chakra = (()=>{
     const relay=chapter(from)&&chapter(to)&&chapter(from)!==chapter(to)&&groupIndex(to)==null;
     if(current){
       const rt=current;current=null;
+      source=remember(rt,from)||source;
       $in(rt.root,'.j-library')?.close();
-      const canReturn=(hashSky(to)||relay)&&!calm&&!wasTour&&rt.stage.getBoundingClientRect().bottom>0;
+      const canReturn=!quick&&(hashSky(to)||relay)&&!calm&&!wasTour&&rt.stage.getBoundingClientRect().bottom>0;
       if(canReturn){
         departing=rt;
         pauseClock(rt);rt.listens.abort();rt.size.disconnect();rt.screen.disconnect();
@@ -486,13 +544,13 @@ const chakra = (()=>{
         freeze(rt.root);rt.root.style.top=top+'px';
       }else rt.dispose();
     }
-    if(!calm&&chapter(to)&&hashSky(from)&&app.querySelector('.skyHeart')){
+    if(!repeat&&!calm&&chapter(to)&&hashSky(from)&&app.querySelector('.skyHeart')){
       key=freeze(app.firstElementChild);key.remove();
     }
-    return {from,to,back,key,departing,retained,relay};
+    return {from,to,back,key,departing,retained,relay,quick,source,repeat};
   }
   function enter(flight){
-    const {from,to,key,back,departing,retained,relay}=flight;
+    const {from,to,key,back,departing,retained,relay,quick,source,repeat}=flight;
     openSky(to);
     if(departing&&!relay){
       begin(departing,app.firstElementChild,true);
@@ -508,10 +566,15 @@ const chakra = (()=>{
       key?.remove();
       mapSounds.route(from,to,back);
       if(retained)transplant(retained,$in(app,'.focusCard'));
+      if(quick&&chapter(from)&&hashSky(to)){
+        const home=$in(app,'.skyHeart[href="#cluster/'+chapter(from)+'"]');
+        thread(source,centerOf(home),chapter(from));return true
+      }
       return false;
     }
     const m=nextModel;
     const rt=current=runtime(root,m);
+    rt.repeat=!!repeat;seen.add(m.c);
     mount(rt);
     if(departing&&relay){
       rt.waiting=true;
@@ -526,7 +589,7 @@ const chakra = (()=>{
       return true;
     }
     const backToSpread=from.startsWith('#star/')&&back;
-    const skip=backToSpread||retained||calm||groupIndex(to)!=null||from.startsWith('#index');
+    const skip=repeat||backToSpread||retained||calm||groupIndex(to)!=null||from.startsWith('#index');
     if(skip){
       mapSounds.route(from,to,back);
       key?.remove();root.dataset.phase='rest';rt.paint();filmWake();schedule(rt);
@@ -535,7 +598,12 @@ const chakra = (()=>{
         transplant(retained,face);
         if(!calm&&retained.rect.bottom>0&&retained.rect.top<innerHeight)morph(retained.rect,face);
       }
-      if(backToSpread)$in(root,'.j-more')?.focus({preventScroll:true});
+      if(repeat||backToSpread)resume(rt,to,back,backToSpread,retained);
+      if(repeat&&!retained){
+        const face=$in(root,'.j-card:not(.leaving)');
+        thread(source,centerOf(face),m.c);
+        if(!calm&&face)finishAnim(face,[{scale:'.966',filter:'brightness(1.14)'},{scale:'1',filter:'none'}],shots.revisit)
+      }
     }else{
       begin(rt,key);
     }
@@ -548,6 +616,7 @@ const chakra = (()=>{
   function motion(rt,value){
     ensureArrival();
     calm=!value;
+    if(calm){ray?.remove();ray=null}
     const button=$in(rt.root,'[data-j="motion"]');
     button.setAttribute('aria-pressed',String(!calm));
     button.innerHTML=(calm?play:pause)+'<span>Motion '+(calm?'off':'on')+'</span>';

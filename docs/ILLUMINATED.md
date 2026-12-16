@@ -91,7 +91,8 @@ Give every transition a departure, a destination and a way back.
 3. **At selection**, use about 240 ms to indicate the chosen object. A Card can turn with a paper sound. In a reading selection highlight just one recorded exchange, show the two endpoints and let the visitor advance. Use a dashed line and explicit status for a proposal.
 4. **At a page change**, give the new title about 550 ms to settle. A short resolving interval marks deliberate navigation. Keep long reading passages stable. Never make the user wait through the choreography to follow a link.
 5. **For a full journey**, the chosen flower leads into the constellation, then the Tarot window takes over. Keep the return to the original view, skip, replay, independent music controls and the existing song clock. See [directing a shot](../README.md#directing-a-shot).
-6. **For stillness**, honor reduced motion, the in-app motion control and hidden tabs. Keep the chosen state, the transcript or explanation and play controls legible. Do not turn on music to indicate selection. The [sound score](SOUND.md) describes the mix.
+6. **When comparing tools**, preserve the last selection in each Chakra for the life of the tab. A return uses a 330 ms stroke with the controls ready from the start. Back restores the reader’s position. Replay always runs the whole entrance. Check the first entrance and the second visit separately with `node tools/check-revisit.cjs .`.
+7. **For stillness**, honor reduced motion, the in-app motion control and hidden tabs. Keep the chosen state, the transcript or explanation and play controls legible. Do not turn on music to indicate selection. The [sound score](SOUND.md) describes the mix.
 
 ![The four illustrated proposals from Avatar Builder in their reading position](illuminated/cards.jpg)
 

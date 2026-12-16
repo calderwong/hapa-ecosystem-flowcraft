@@ -432,3 +432,11 @@
  .j-cover p {font-size:14px}
  .j-begin {padding:7px 16px}
 }
+
+/* The return stroke stays above the spread, out of the input and focus order. */
+.j-return-ray{position:fixed;z-index:80;height:2px;pointer-events:none;transform-origin:0 50%;
+  background:linear-gradient(90deg,transparent,currentColor 74%,#fff1b5);border-radius:100%;
+  filter:drop-shadow(0 0 5px currentColor)}
+.j-return-ray::after{content:"";position:absolute;right:0;top:-2px;inline-size:6px;block-size:6px;
+  background:#fff7cd;transform:rotate(45deg);box-shadow:0 0 9px 2px currentColor}
+@media(prefers-reduced-motion:reduce){.j-return-ray{display:none}}
