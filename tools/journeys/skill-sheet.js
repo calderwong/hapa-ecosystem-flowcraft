@@ -123,6 +123,85 @@ function mountSkillSheet(options){
       ()=>{switchTo(id==='agent-interface'?'loadout':'skills',false);navigate(note.id)}))
   }
 
+  // The original Avatar Builder card and knowledge loop remain here. Bind the
+  // character's seven attributes to the very same IDs as the explorer.
+  function showCharacter(){
+    const profile=document.getElementById('character-sheet-top');
+    const left=profile?.querySelector('.sheet-avatar'),old=left?.querySelector('.operator-card-shell');
+    if(!heroLinks||!old)return;
+    const book=div('sk-person'),face=div('sk-face'),obverse=div('sk-obverse');
+    const portrait=el('img','');portrait.alt='';portrait.src=sky.portrait;
+    const engraving=div('sk-aureole');engraving.innerHTML=sky.ring;engraving.setAttribute('aria-hidden','true');
+    const signals=div('sk-lights');
+    for(const a of tree.areas){
+      const g=symbol(a.id);g.style.setProperty('--hue',a.color);signals.append(g)
+    }
+    const crest=div('sk-actor',tag('Hapa   /   Human'),el('b','','Calder Wong'),signals);
+    obverse.append(engraving,div('sk-window',portrait),crest);
+    const reverse=div('sk-reverse',old);
+    const flip=button('','sk-turn',()=>{
+      const back=!book.hasAttribute('data-back');
+      book.toggleAttribute('data-back',back);
+      pressed(flip,back);
+      reverse.setAttribute('aria-hidden',String(!back));
+      obverse.setAttribute('aria-hidden',String(back));
+      status.textContent=back?'See portrait':'See source card';
+      send('picked',{id:groupFor('Mind').start})
+    });
+    const status=el('span','','See source card');
+    flip.append(status,el('span','','⟳'));
+    reverse.setAttribute('aria-hidden','true');
+    pressed(flip,false);face.append(obverse,reverse);
+    const operator=label(button('','sk-turn-area',()=>flip.click()),'Turn Calder’s portrait card over');
+    operator.tabIndex=-1;face.append(operator);
+    book.append(face,flip);
+    const personalStat=div('sk-totals',div('',el('b','',count(totals.personal)),el('small','','Skill patterns')),
+      div('',el('b','',count(totals.recurring)),el('small','','In multiple conversations')));
+    left.append(book,personalStat);
+    const copy=profile.querySelector('.sheet-main>p');
+    if(copy)copy.textContent='Each skill pairs an action with a subject from Calder’s exchanges with AI. Choose one to trace it to a project or combine it with skills from other Chakras.';
+    const select=label(el('select','sk-filter'),'Featured skill per Chakra');
+    for(const [key,title] of [['conversations','Most conversations'],['projects','Most linked projects'],['first','Newest first appearance']])
+      select.add(new Option(title,key));
+    const caption=el('p','sk-note'),rows=div('sk-facets');
+    const holder=div('sk-signatures',div('sk-split',tag('Skills by Chakra'),select),caption,rows);
+    heroLinks.before(holder);
+    const chooseColor=a=>{
+      book.style.setProperty('--signature',a.color);
+      [...signals.children].forEach((g,i)=>g.classList.toggle('sk-accented',tree.areas[i].id===a.id))
+    };
+    function drawSignatures(){
+      const metric=select.value,dated=metric==='first';
+      rows.replaceChildren();
+      caption.textContent=dated?'Each date marks the first recorded exchange for that skill.':
+        metric==='projects'?'These skills appear in the most project records for their Chakra.':'These skills appear in the most conversations for their Chakra.';
+      const maximum=dated?1:Math.max(1,...tree.areas.map(a=>a.featured[metric]?.value||0));
+      for(const a of tree.areas){
+        const leader=a.featured[metric];
+        const name=div('sk-area',symbol(a.id),el('strong','',a.name)),item=div('sk-facet',name);
+        item.style.setProperty('--hue',a.color);
+        const feats=div('sk-feats');
+        for(const id of leader?.tied||[]){
+          const x=lookup.get(id);
+          const hit=button('','sk-jump-skill',()=>openSkill(id));
+          const display=dated?fmt(leader.value):how(leader.value,metric==='projects'?'project':'conversation');
+          hit.append(el('span','',x.name),el('b','',display),el('i','','↗'));
+          hit.setAttribute('aria-label',a.name+' · '+x.name+' · '+display);
+          hit.addEventListener('focus',()=>chooseColor(a));
+          if(!dated)hit.style.setProperty('--score',100*leader.value/maximum+'%');
+          feats.append(hit)
+        }
+        if(!leader)feats.append(el('span','','No record for this measure'));
+        item.onpointerenter=()=>chooseColor(a);
+        item.append(feats);rows.append(item)
+      }
+      chooseColor(areaBy(c.term))
+    }
+    select.addEventListener('change',()=>{drawSignatures();sound()});
+    drawSignatures()
+  }
+  showCharacter();
+
   // Respect the résumé's own filtering and paging. Only exact published labels
   // or a decision's exact project-and-title pair may lead back to a skill.
   const underIndex=document.getElementById('complete-skill-codex');

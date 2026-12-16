@@ -61,7 +61,9 @@
       {"id":"schema","topic":"Schema / Data Modeling","name":"Data models","purpose":"Define the fields, identifiers and rules that different pieces of software can rely on."},
       {"id":"systems","topic":"Technical Architecture","name":"System design","purpose":"Divide a system into parts with clear responsibilities and dependencies."},
       {"id":"runs","topic":"Operations","name":"Operations","purpose":"Keep a running system observable and recoverable."},
-      {"id":"forensics","topic":"IDE Session Forensics","name":"Session history","purpose":"Reconstruct what happened during a development session from its recorded steps."}
+      {"id":"forensics","topic":"IDE Session Forensics","name":"Session history","purpose":"Reconstruct what happened during a development session from its recorded steps."},
+      {"id":"validation","topic":"Validation / Testing Harnesses","name":"Behavior testing","purpose":"Run controlled scenarios to compare actual behavior with the rules of a system."},
+      {"id":"browser","topic":"Browser QA / Screenshot Verification","name":"Screen verification","purpose":"Check what a person can actually see and do in a running interface."}
     ]
   },
   "Self": {
@@ -95,12 +97,10 @@
     ]
   },
   "World": {
-    "purpose": "Set the rules of a playable world and test what a person experiences.",
+    "purpose": "Set the rules of a playable world and connect player choices to consequences.",
     "subjects": [
       {"id":"games","topic":"Game / Simulation Systems","name":"Games & simulation","purpose":"Define how a world responds to a player’s choices and how play changes its state."},
-      {"id":"story","topic":"Narrative Systems / Game Mechanics","name":"Story mechanics","purpose":"Connect character choices to consequences in a story or game."},
-      {"id":"validation","topic":"Validation / Testing Harnesses","name":"Behavior testing","purpose":"Run controlled scenarios to compare actual behavior with the rules of a system."},
-      {"id":"browser","topic":"Browser QA / Screenshot Verification","name":"Screen verification","purpose":"Check what a person can actually see and do in a running interface."}
+      {"id":"story","topic":"Narrative Systems / Game Mechanics","name":"Story mechanics","purpose":"Connect character choices to consequences in a story or game."}
     ]
   }
 }

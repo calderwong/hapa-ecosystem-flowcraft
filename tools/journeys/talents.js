@@ -136,7 +136,18 @@ const atlasTalents=(()=>{
       const list=subjects.filter(t=>t.chakra===a.name);
       a.personal=list.reduce((n,t)=>n+t.personal,0);a.recurring=list.reduce((n,t)=>n+t.recurring,0);
       a.subjects=list.filter(t=>t.personal).length;
-      a.nodes=field.nodes.filter(n=>!n.staged&&n.layer==='capability'&&n.center===a.id).length
+      a.nodes=field.nodes.filter(n=>!n.staged&&n.layer==='capability'&&n.center===a.id).length;
+      const group=skills.filter(s=>s.chakra===a.name&&s.exchanges);
+      const projectSets=new Map(group.map(x=>[x.id,work.filter(w=>w.leading?.some(l=>l.id===x.id)).map(w=>w.key)]));
+      a.projects=new Set([...projectSets.values()].flat()).size;
+      a.featured={};
+      for(const measure of ['conversations','projects','first']){
+        const value=x=>measure==='projects'?projectSets.get(x.id).length:x[measure];
+        const eligible=group.filter(value);
+        eligible.sort((x,y)=>value(x)===value(y)?x.id.localeCompare(y.id,'en'):value(x)>value(y)?-1:1);
+        const winner=eligible[0];
+        a.featured[measure]=winner?{id:winner.id,value:value(winner),tied:eligible.filter(x=>value(x)===value(winner)).map(x=>x.id)}:null
+      }
     }
     const totals={personal:skills.filter(s=>s.exchanges).length,recurring:skills.filter(s=>s.conversations>1).length,
       archiveOnly:skills.filter(s=>!s.exchanges).length,subjects:subjects.filter(t=>t.personal).length,

@@ -592,3 +592,115 @@ html:is([data-still],[data-sleep]) :is(#he-history,#sk-stage,.sk-under,.sk-catal
   .sk-options:has(.sk-filter:nth-child(2):last-child) .sk-filter:last-child{grid-column:auto}
   .sk-catalog .sk-list-row>span:last-child{white-space:nowrap}
 }
+
+/* The original source card sits on the reverse. The portrait is a window
+   onto the same operator sheet. It keeps the person distinct from a node. */
+@media screen{
+  .main .content #character-sheet-top{container-type:inline-size;--accent:var(--gilt)}
+  .main #character-sheet-top .sheet-shell{
+    display:grid;grid-template-columns:minmax(0,30fr) minmax(0,70fr);align-items:center;gap:clamp(20px,3.8cqw,52px);
+    margin:8px 0 25px
+  }
+  .main #character-sheet-top .sheet-main{padding:0;min-width:0}
+  .main #character-sheet-top .sheet-main h2{font-size:clamp(35px,5cqw,65px);margin:6px 0 13px}
+  .main #character-sheet-top .sheet-main p{margin:0;max-width:65ch;font:400 15px/1.52 var(--hapa-font)}
+  .main #character-sheet-top .sheet-avatar{min-width:0;min-height:0;padding:0;display:grid;justify-items:center;gap:20px}
+  .sk-person{width:100%;max-width:336px;text-align:center;perspective:920px}
+  .sk-face{
+    position:relative;aspect-ratio:.702;isolation:isolate;margin:0 auto 14px;
+    perspective:920px
+  }
+  .sk-person[data-back] .sk-obverse{transform:rotateY(-180deg)}
+  .sk-person[data-back] .sk-reverse{transform:rotateY(0deg)}
+  .sk-obverse,.sk-reverse{
+    position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--gilt);
+    box-shadow:0 0 0 3px #040818,0 0 0 4px var(--brass-line),0 12px 33px #010716cc,0 0 37px color-mix(in srgb,var(--signature) 32%,transparent);
+    transition:box-shadow .25s,transform .6s cubic-bezier(.3,.05,.25,1);overflow:hidden;border-radius:12px;
+    background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--signature) 36%,transparent),transparent 57%),
+      linear-gradient(10deg,#070f22 7%,#06101daf 68%,#142445ad),var(--plate-observatory) 60% center/cover
+  }
+  .sk-obverse:before,.sk-reverse:before{content:"";position:absolute;inset:5px;border:1px solid var(--brass-line);border-radius:8px;pointer-events:none}
+  .sk-obverse:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 36%,#fff2d42d 48%,transparent 63%) 130% 0/400% 100%;
+    transition:background-position 1.2s var(--hapa-ease-out)}
+  .sk-person:is(:hover,:focus-within) .sk-obverse:after{background-position:-10% 0}
+  .sk-aureole{position:absolute;top:-9%;left:-11%;width:122%;color:var(--signature);opacity:.9}
+  .sk-aureole .h-ring{width:100%;height:auto;filter:drop-shadow(0 0 4px var(--signature))}
+  .sk-window{position:absolute;inset:8% 12% 28%;border:1px solid var(--gilt);border-radius:50% 50% 5px 5px/42% 42% 5px 5px;
+    overflow:hidden;box-shadow:0 0 0 4px #04122c,0 0 0 5px var(--brass-line),0 0 22px var(--signature)}
+  .sk-window img{position:absolute;width:303%;height:auto;max-width:none;left:-9%;top:-3%}
+  .sk-window:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050d1d 1%,transparent 46%);box-shadow:inset 0 0 15px #0005}
+  .sk-actor{position:absolute;bottom:4%;left:4%;width:92%;display:flex;align-items:center;flex-direction:column;gap:6px}
+  .sk-actor .sk-tag{color:var(--gilt);letter-spacing:.16em;padding:4px 10px;background:#081224e8;border:1px solid var(--brass-line);font-size:clamp(9px,.95cqw,12px)}
+  .sk-actor b{font:400 clamp(20px,3.25cqw,40px)/1 var(--engrave);letter-spacing:-.045em;color:var(--ivory)}
+  .sk-lights{display:flex;gap:3%;width:85%;justify-content:center;align-items:center;padding:5px 0 2px}
+  .sk-lights .sk-seal{width:11.3%;opacity:.76;transition:opacity .2s,transform .2s}
+  .sk-lights .sk-accented{opacity:1;transform:scale(1.2);filter:drop-shadow(0 0 5px var(--hue))}
+  .sk-reverse{transform:rotateY(180deg);display:grid;place-items:center}
+  .main .content #character-sheet-top .sk-reverse .operator-card-shell{
+    transform:none;max-width:97%;height:auto;width:94%;margin:auto;background:none;border:0;box-shadow:none
+  }
+  .sk-reverse .operator-card-art{background:none}
+  .sk-reverse .operator-card-art img{object-fit:contain}
+  .main .content #character-sheet-top .sk-face button.sk-turn-area{
+    z-index:4;position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:none;cursor:pointer;box-shadow:none;padding:0;clip-path:none
+  }
+  #character-sheet-top button.sk-turn,.sk-signatures button.sk-jump-skill{
+    display:inline-flex;justify-content:center;gap:9px;font:550 14px/1.45 var(--hapa-font);background:none;
+    box-shadow:none;border:0;border-radius:0;cursor:pointer;clip-path:none;color:var(--gilt);padding:6px 0;min-height:36px;text-transform:none;letter-spacing:0
+  }
+  #character-sheet-top button.sk-turn:hover{color:var(--aqua)}
+  .sk-totals{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px;align-items:start;color:var(--ivory);width:100%;max-width:342px}
+  .sk-totals>div{border-top:1px solid var(--brass-line);padding-top:12px}
+  .sk-totals b{display:block;font:400 clamp(26px,3.1cqw,40px)/1 var(--engrave);letter-spacing:-.045em;color:var(--gilt)}
+  .sk-totals small{font:500 12px/1.35 var(--hapa-font);color:var(--frost)}
+  .sk-signatures{margin:18px 0 13px;background:linear-gradient(110deg,#091426c2,#050f20ea);border-block:1px solid var(--brass-line);padding:12px 16px}
+  #character-sheet-top .sheet-main .sk-signatures p{font-size:13px;color:#c9dbef;margin:3px 0 9px}
+  .sk-signatures .sk-filter{font:550 14px/1.35 var(--hapa-font);color:var(--ivory);background:#0a182b;
+    width:auto;max-width:100%;min-height:36px;padding:5px 12px;border:1px solid var(--glass-line)}
+  .sk-facet{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;gap:12px;border-top:1px solid var(--glass-line)}
+  .sk-area{display:flex;align-items:center;gap:11px;color:var(--hue)}
+  .sk-area strong{font:550 14px/1.25 var(--hapa-font)}
+  .sk-area .sk-seal{width:28px}
+  .sk-signatures button.sk-jump-skill{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;width:100%;
+    color:var(--frost);gap:10px;min-height:45px;text-align:left;font-weight:500;white-space:normal
+  }
+  .sk-jump-skill b{font:500 12px/1.35 var(--hapa-mono);color:var(--hue)}
+  .sk-jump-skill i{font-style:normal;color:var(--gilt)}
+  .sk-jump-skill:after{content:"";position:absolute;bottom:0;left:0;width:var(--score,0);height:2px;opacity:.85;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 27%,transparent),var(--hue));box-shadow:0 0 10px color-mix(in srgb,var(--hue) 29%,transparent)}
+  .sk-facet:focus-within,.sk-facet:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 13%,transparent),transparent)}
+  .sk-facet .sk-jump-skill:is(:focus-visible,:hover){color:var(--hue)}
+  @container(max-width:1000px){
+    .sk-facet{grid-template-columns:123px minmax(0,1fr)}
+    .sk-signatures button.sk-jump-skill{grid-template-columns:1fr auto;gap:1px 8px;padding:9px 0}
+    .sk-jump-skill i{grid-row:1/3;grid-column:2}
+    .sk-jump-skill b{grid-column:1;grid-row:2}
+    .sk-signatures .sk-split{flex-wrap:wrap;gap:6px}
+  }
+  @container(max-width:720px){
+    .main #character-sheet-top .sheet-shell{grid-template-columns:1fr;gap:15px}
+    .main #character-sheet-top .sheet-avatar{width:100%;max-width:none;grid-template-columns:minmax(126px,200px) 1fr;align-items:center}
+    .sk-person{width:95%}
+    .sk-actor{gap:3px}
+    .sk-totals{grid-template-columns:1fr}
+    .sk-totals small{font-size:13px}
+    .sk-signatures{padding:14px 9px}
+    .sk-facet{grid-template-columns:minmax(80px,31%) minmax(0,1fr)}
+    .sk-area{flex-direction:column;justify-content:center;gap:3px;padding:5px 0}
+    .sk-area strong{font-size:12px}
+  }
+  @container(max-width:395px){
+    .main #character-sheet-top .sheet-avatar{grid-template-columns:1.35fr 1fr;gap:12px}
+    .sk-actor b{font-size:17px}
+    .sk-actor .sk-tag{padding:2px 4px;font-size:8px}
+    .sk-lights{padding-top:3px}
+    .sk-signatures .sk-filter{width:100%}
+    .sk-signatures button.sk-jump-skill{font-size:13px}
+    .sk-jump-skill b{font-size:11px}
+  }
+}
+@media(prefers-reduced-motion:reduce){.sk-person *,.sk-signatures *{animation:none!important;transition:none!important}}
+html:is([data-still],[data-sleep]) :is(.sk-person,.sk-signatures) *{animation:none!important;transition:none!important}
+@media print{.sk-signatures,.sk-turn-area,.sk-turn,.sk-totals,.sk-obverse,.sk-reveal{display:none!important}}
