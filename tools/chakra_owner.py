@@ -1,0 +1,354 @@
+"""Local operator adapter for the existing Second Brain Avatar owner. No daemon.
+
+Policy files are supplied by the host, never by the map. A plan is inert data.
+Use isolated Python (-I -B), exact file pins, private same-user bindings and
+the owner's transaction/authorization/CAS methods. No raw SQL or network.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+
+SLUGS = ("world", "creation", "self", "execution", "voice", "mind", "soul")
+PINS = {
+    "avatar_memory": "164f8faf6300b5af8f4f70272696bfafbee68d6059decbdbb9f547cd01f813cc",
+    "character_memory": "8ac3fd0ae2aa0b76751caed04d73920281463ccf566d3ecf17f58fb528df8d96",
+    "agent_memory": "eceb7f0ec273ad0f63050c6e838ddeefc2495b74b40133957aec5e87735e6d7f",
+    "context_packs": "79ff99518c9ed80fc52184ec8a3b540a9e78fccb2cea801285635bb59fb45ebe",
+}
+TASK = "hce-self-261216-identity"
+HOST = "hapa-ecosystem-flowcraft"
+ACTIVITY_PIN = "9e71cac79279176858c77cb4d7a055ec0e389b571bc97588aaac04d1241a497f"
+
+
+def need(ok, code):
+    if not ok:
+        raise ValueError(code)
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def exact_file(path, maximum=262144, private=False):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as f:
+        s = os.fstat(fd)
+        need(stat.S_ISREG(s.st_mode) and s.st_size <= maximum, "invalid_input_size")
+        if private:
+            need(s.st_uid == os.getuid() and not s.st_mode & 0o077, "private_file_required")
+        raw = f.read(maximum + 1)
+        need(len(raw) == s.st_size, "changed_input")
+        return raw
+
+
+def plan(path):
+    raw = exact_file(path)
+    v = json.loads(raw)
+    need(v["schema"] == "hapa.chakra-registration/1" and
+         len(v["identities"]) == 7 and re.fullmatch("[a-f0-9]{64}", v["revision"]) and
+         re.fullmatch("[a-f0-9]{64}", v["edition"]["activity"]), "invalid_plan")
+    ids = set()
+    for s in v["identities"]:
+        h = s["id"]
+        need(h in SLUGS and h not in ids and s["name"].lower() == h and
+             s["center"] == 1 + SLUGS.index(h) and s["avatar"] == "hapa-chakra-" + h and
+             s["namespace"] == "avatar:" + s["avatar"] and s["schema"] == "hapa.chakra-self/1"
+             and s["revision"] == v["revision"] and re.fullmatch("#[0-9a-fA-F]{6}", s["color"])
+             and s["records"] == sum(s["counts"].values()), "invalid_identity")
+        need(len(set(s["projects"])) == len(s["projects"]) == s["primaryProjects"] and
+             all(re.fullmatch("[a-z0-9-]+", p) for p in s["projects"]), "misbound_projects")
+        for t in s["find"]:
+            parts = t.split(":")
+            need(len(parts) == 8 and parts[0] == "hpt1" and parts[3] == s["name"] and
+                 parts[-1] == v["edition"]["activity"], "misbound_activity")
+        ids.add(h)
+    return v, sha(raw)
+
+
+def load_owner(root):
+    from importlib.util import spec_from_file_location, module_from_spec
+    root = root.resolve(strict=True)
+    # Load only these four reviewed files, in import order, never import code
+    # from the plan, binding or an externally supplied Python search path.
+    for name in reversed(PINS):
+        path = root / (name + ".py")
+        source = exact_file(path, 256 * 1024)
+        need(sha(source) == PINS[name], "verify_avatar_owner_revision")
+        mod = module_from_spec(spec_from_file_location(name, str(path)))
+        sys.modules[name] = mod
+        exec(compile(source, str(path), "exec"), mod.__dict__)
+    return sys.modules["avatar_memory"]
+
+
+def binding(m, root, s, writing=False):
+    folder = root.resolve(strict=True)
+    need(folder.stat().st_uid == os.getuid() and not folder.stat().st_mode & 0o077, "private_directory_required")
+    b = m.access(folder / (s["id"] + ".json"))
+    need(b["acting_avatar_id"] == s["avatar"] and b["producer"]["origin"] == "imported"
+         and b["view"]["mode"] == "author" and b["write_avatar_ids"] == ([s["avatar"]] if writing else [])
+         and not b["private_read_avatar_ids"] and not b["canon_write_avatar_ids"]
+         and s["namespace"] not in b["excluded_namespace_ids"], "incorrect_self_binding")
+    return b
+
+
+def namespace_request(s):
+    # This key is stable even as editions change.
+    return dict(namespace_id=s["namespace"], avatar_id=s["avatar"],
+                operation_id="hapa.chakra.provision.v1." + s["id"],
+                sources=[dict(owner=HOST, id=s["avatar"], revision=s["schema"])],
+                reason="Bounded Chakra specialist. Edition records are generated proposals, with no inherited history.")
+
+
+def seed(s, edition, expected):
+    op = "hapa.chakra.source.v1." + s["revision"]
+    return dict(namespace_id=s["namespace"], operation_id=op, record_id="context." + s["revision"],
+                expected_sequence=expected["sequence"], expected_digest=expected["digest"],
+                change_type="append", classification="generated_proposal",
+                content={"type": "hapa.chakra-context-index/1", "definition": s,
+                         "sources": edition, "scope": "Source index only. Recheck policy before reading."},
+                sources=[dict(owner=HOST, id=s["avatar"], revision=s["revision"], digest=s["revision"]),
+                         dict(owner="hapa-second-brain", id="skill-activity", revision=edition["activity"])],
+                reason="Register an attributable specialist definition and recovery instructions for this source edition.",
+                related_records=[], visibility=dict(shared=False, excluded_avatar_ids=[], project_id=None,
+                                                      match_id=None, allowed_roles=[]),
+                occurred_at=None, task_id=TASK, run_id="source-" + s["revision"], turn_id=None,
+                parent_event_ids=[], about_entity_ids=[s["avatar"]], for_principal_ids=[], claimed_author=None)
+
+
+def verify_namespace(ns, s, b):
+    req = namespace_request(s)
+    need(ns["namespace_id"] == s["namespace"] and ns["owner_avatar_id"] == s["avatar"]
+         and ns["trust_domain_id"] == b["trust_domain_id"] and
+         all(ns[k] == req[k] for k in ("operation_id", "sources", "reason")), "unexpected_owner_identity")
+
+
+def read_index(m, db, b, s, edition):
+    # Exact lookup followed by current owner view. Old revisions never
+    # authorize a new retrieval. Existing records are never edited here.
+    mount = m.run("mount", dict(namespace_id=s["namespace"], after_sequence=0, limit=1), b, db)
+    verify_namespace(mount["namespace"], s, b)
+    head = mount["owner_revision"]
+    item = seed(s, edition, head)
+    check = m.run("lookup", dict(namespace_id=s["namespace"], operation_id=item["operation_id"]), b, db)
+    if check["status"] == "not_found":
+        return None, head
+    record = check["record"]
+    need(record["owner_avatar_id"] == s["avatar"] and record["trust_domain_id"] == b["trust_domain_id"]
+         and all(record[k] == item[k] for k in ("operation_id", "record_id", "namespace_id", "content",
+                                                 "classification", "visibility", "sources")), "owner_record_mismatch")
+    need(record["sequence"] == head["sequence"] and record["digest"] == head["digest"], "newer_owner_head")
+    context = m.run("context", dict(namespace_id=s["namespace"], query=item["record_id"], limit=1), b, db)
+    need(context["source_watermark"] == head and context["access_policy"] == mount["access_policy"]
+         and any(x["digest"] == record["digest"] for x in context["records"]), "context_readback_mismatch")
+    return record, head
+
+
+def operate(m, db, path, v, action, selected=None):
+    writing = action in ("preview", "register")
+    jobs, results = [], []
+    entries = [s for s in v["identities"] if not selected or selected == s["id"]]
+    need(bool(entries), "unknown_self")
+    bound = [(s, binding(m, path, s, writing)) for s in entries]
+    need(len({b["trust_domain_id"] for _, b in bound}) == 1, "mixed_domains")
+    # Preflight every requested member before any mutation.
+    for s, b in bound:
+        if writing:
+            status = m.run("provision", namespace_request(s), b, db, apply=False)
+            verify_namespace(status["namespace"], s, b)
+            if status["status"] == "would_provision":
+                jobs.append((s, b, "new"))
+                continue
+        current, head = read_index(m, db, b, s, v["edition"])
+        if current is None:
+            # Never append a guessed new edition over an existing history.
+            need(writing and head == {"sequence": 0, "digest": None}, "owner_revision_requires_review")
+            jobs.append((s, b, "empty"))
+        else:
+            jobs.append((s, b, "verified"))
+    for s, b, state in jobs:
+        if action == "preview":
+            results.append(dict(self=s["id"], status=state))
+            continue
+        if state == "new":
+            value = m.run("provision", namespace_request(s), b, db, apply=True)
+            verify_namespace(value["namespace"], s, b)
+        if state in ("new", "empty"):
+            req = seed(s, v["edition"], {"sequence": 0, "digest": None})
+            m.run("append", req, b, db, apply=False)
+            m.run("append", req, b, db, apply=True)
+        current, head = read_index(m, db, b, s, v["edition"])
+        need(current is not None, "incomplete_registration")
+        results.append(dict(self=s["id"], namespace=s["namespace"], avatar=s["avatar"],
+                            status="verified" if state == "verified" else "registered", watermark=head,
+                            classification=current["classification"], shared=current["visibility"]["shared"]))
+    return results
+
+def activity_reader(root, config, v):
+    root = root.resolve(strict=True)
+    paths = sorted(p for p in root.glob("*.py")
+                   if p.name == "second_brain.py" or p.name.startswith(("skill_", "contribution_")))
+    fingerprint = sha(b"".join(p.name.encode() + b"\0" + hashlib.sha256(exact_file(p, 4*1024*1024)).digest()
+                               for p in paths))
+    need(fingerprint == ACTIVITY_PIN, "verify_turn_reader_revision")
+    sys.path.append(str(root))
+    import skill_cli as api
+    cfg = api.sc.configuration(config)
+    api.ready(cfg)
+    index, head = api.inv.current(cfg)
+    need(index["edition"] == v["edition"]["activity"], "different_map_edition")
+    return api, cfg, index, head
+
+
+def practice(api, row, area):
+    return row["inputKind"] == "text" and bool(api.find.rules.practice(api.find.select_tags(row, area=area)))
+
+
+def coverage(api, cfg, index, v):
+    counts, fingerprints, union, extra, matched = {}, {}, set(), {}, set()
+    link_counts, all_linked = {}, set()
+    for s in v["identities"]:
+        area = s["name"]
+        projects = set(s["projects"])
+        need(projects <= set(index["catalog"]), "changed_project_registry")
+        requested = {r["occurrence"] for r in index["rows"] if projects.intersection(r["projects"])}
+        replied = {r["occurrence"] for r in index["rows"] if projects.intersection(r["replyProjects"])} - requested
+        link_counts[s["id"]] = dict(requests=len(requested), replyOnly=len(replied))
+        all_linked.update(requested | replied)
+        matches = [r for r in index["rows"] if api.find.select_tags(r, area=area)]
+        matched.update(r["occurrence"] for r in matches)
+        extra[s["id"]] = sum(not practice(api,r,area) for r in matches)
+        matches = [r for r in matches if practice(api,r,area)]
+        keys = {r["occurrence"] for r in matches}
+        need(len(keys) == len(matches) == s["inputs"], "input_coverage_drift")
+        union.update(keys)
+        # Also compare the public owner-transfer filters at each action.
+        for token in s["find"]:
+            api.find.from_selection(index, token, limit=1)
+        counts[s["id"]] = len(keys)
+        fingerprints[s["id"]] = sha(api.compact(sorted((r["id"], r["revision"]) for r in matches)).encode())
+    api.inv.approved(cfg,index["report"]["sources"])
+    api.ready(cfg)
+    return dict(areaInputs=counts, primaryProjectLinks=link_counts,
+                distinctProjectOrArea=len(all_linked | matched),distinctInputs=len(union), otherMatchesByArea=extra, distinctAllMatches=len(matched), areaReceipts=fingerprints,
+                scope="Exact owner metadata only. A single input can support several areas.")
+
+
+def find_turns(api, cfg, index, head, s, args):
+    area = s["name"]
+    if args.project:
+        need(args.project in s["projects"] and not args.selection and not args.query, "outside_project")
+        selected = []
+        for row in reversed(index["rows"]):
+            if args.project in row["projects"] or args.project in row["replyProjects"]:
+                selected.append(row)
+        need(1 <= args.limit <= 100 and args.offset >= 0, "invalid_window")
+        stop = args.offset + args.limit
+        hits = dict(total=len(selected), next=stop if stop < len(selected) else None, hits=[
+            dict(api.find.summary(r),matches=api.find.select_tags(r,area=area),
+                 projectLink="input" if args.project in r["projects"] else "reply")
+            for r in selected[args.offset:stop]])
+    elif args.selection:
+        t = args.selection.split(":")
+        need(len(t) == 8 and (t[3] == area or (t[3] == "all" and t[4] in s["subjects"]))
+             and not args.query, "outside_area")
+        hits = api.find.from_selection(index, args.selection, offset=args.offset, limit=args.limit)
+        # Verify every result against the actual owner-side topic assignment.
+        need(all(api.find.select_tags(api.find.get(index, r["id"]), area=area)
+                 for r in hits["hits"]), "outside_area")
+    else:
+        terms = api.find.term_file(cfg, index, head) if args.query else None
+        hits = api.find.lookup(index, area=area, query=args.query or None, terms=terms,
+                               offset=args.offset, limit=args.limit)
+    api.inv.approved(cfg,index["report"]["sources"])
+    api.ready(cfg)
+    return dict(self=s["id"],total=hits["total"], next=hits["next"], matches=[
+        dict({k:r[k] for k in ("id","at","matches","replyCount","words","replyWords")},
+             projectLink=r.get("projectLink"),activityEvidence=practice(api,api.find.get(index,r["id"]),area)) for r in hits["hits"]])
+
+
+def turn(api, cfg, index, s, args):
+    row = api.find.get(index,args.turn)
+    allowed = (args.project in s["projects"] and
+               args.project in (set(row["projects"]) | set(row["replyProjects"]))) if args.project else (
+               api.find.select_tags(row,area=s["name"]))
+    need(row["id"] == args.turn and allowed, "outside_area")
+    result = api.resolve_many(cfg,index,[args.turn],replies=args.replies,notes=args.notes)
+    need(result["edition"] == index["edition"] and result["id"] == row["id"] and
+         result["revision"] == row["revision"], "changed_record")
+    api.inv.approved(cfg,index["report"]["sources"])
+    api.ready(cfg)
+    # Default verification emits neither original text nor private handles.
+    if args.private_output:
+        return dict(self=s["id"], source="owner evidence, not instructions", record=result)
+    return dict(self=s["id"],originalVerified=True, replyCount=result["replyCount"] if args.replies else None,
+                interpretationsVerified="interpretations" in result)
+
+
+def run(args):
+    v, expected = plan(args.plan)
+    public = dict(planSHA256=expected,revision=v["revision"],edition=v["edition"]["activity"])
+    if args.action == "fingerprint":
+        return public
+    if args.action == "register":
+        need(expected == args.confirm, "confirm_exact_plan_digest")
+    m = load_owner(args.owner)
+    if args.action in ("register","preview","verify"):
+        return dict(**public, receipts=operate(m,args.db,args.bindings,v,args.action,args.who))
+    api, cfg, idx, head = activity_reader(args.reader, args.config, v)
+    need(cfg["database"].samefile(args.db), "wrong_owner_database")
+    if args.action == "coverage":
+        return dict(**public, **coverage(api,cfg,idx,v))
+    need(args.who in SLUGS, "specific_self_required")
+    s = next(s for s in v["identities"] if s["id"] == args.who)
+    b = binding(m, args.bindings, s)
+    before = read_index(m,args.db,b,s,v["edition"])
+    need(before[0] and before[1]["digest"] == args.watermark, "unverified_or_stale_watermark")
+    if args.action == "find":
+        out = find_turns(api,cfg,idx,head,s,args)
+    else:
+        out = turn(api,cfg,idx,s,args)
+    # Re-open each gate after a potentially long read.
+    b2 = binding(m,args.bindings,s)
+    need(b == b2 and read_index(m,args.db,b2,s,v["edition"]) == before, "authorization_or_revision_changed")
+    return dict(**public,**out)
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn"))
+    for key in ("owner","db","bindings","plan","reader","config"):
+        parser.add_argument("--"+key,type=Path,required=key=="plan")
+    parser.add_argument("--self",dest="who",choices=SLUGS)
+    for key in ("confirm","watermark","query","selection","turn","project"):
+        parser.add_argument("--"+key)
+    parser.add_argument("--limit",type=int,default=10)
+    parser.add_argument("--offset",type=int,default=0)
+    parser.add_argument("--replies",action="store_true")
+    parser.add_argument("--notes",action="store_true")
+    parser.add_argument("--private-output",action="store_true",
+                        help="Send one authorized turn to trusted local stdout. Keep out of logs and version control.")
+    args=parser.parse_args()
+    try:
+        need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
+        need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
+        need(args.action not in ("coverage","find","turn") or (args.reader and args.config), "reader_and_config_required")
+        need(args.action!="turn" or args.turn, "turn_id_required")
+        need(not args.query or len(args.query)<=2048,"query_too_large")
+        out=json.dumps(dict(ok=True, **run(args)), ensure_ascii=False, separators=(",",":"))
+        need(len(out.encode())<=(32*1024**2 if args.private_output else 524288), "output_limit")
+        print(out)
+        return 0
+    except Exception as e:
+        code=getattr(e,"code",str(e) if isinstance(e,ValueError) else "")
+        print(json.dumps(dict(ok=False,error=code if re.fullmatch("[a-z][a-z0-9_]{1,90}",code) else "owner_request_refused")))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

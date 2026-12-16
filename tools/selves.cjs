@@ -11,14 +11,21 @@ async function load(dir=path.join(__dirname,'..','Hapa-Constellations')){
   return S.collect({sky,packet:JSON.parse(data),tree:readTree(dir),
     primer:require('./journeys/primer.json'),turnFilter})
 }
+function ownerPlan(c){
+  return {schema:'hapa.chakra-registration/1',revision:c.revision,edition:c.edition,
+    identities:c.selves.map(s=>({...s,projects:c.view(s.id).filter(x=>x.kind==='project'&&x.primary===s.id)
+      .map(x=>x.id.slice('project:'.length)),find:c.view(s.id).filter(x=>x.kind==='activity')
+      .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
+}
 async function run([command='catalog',...args]){
   const c=await load();
+  if(command==='owner-plan'&&!args.length)return ownerPlan(c);
   if(command==='catalog'&&!args.length)return S.summary(c);
   if(command==='self'&&args.length===1)return S.choose(c,args[0]);
   if(command==='records'&&args.length===1)return {revision:c.revision,rows:c.view(args[0])};
   if(command==='resolve'&&args.length===3)return c.resolve({who:args[0],id:args[1],atRevision:args[2]});
-  throw Error('Use catalog | self ID | records ID | resolve ID RECORD REVISION')
+  throw Error('Use catalog | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
 }
 if(require.main===module)run(process.argv.slice(2)).then(result=>console.log(JSON.stringify(result,null,2)))
   .catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={load,run};
+module.exports={load,run,ownerPlan};
