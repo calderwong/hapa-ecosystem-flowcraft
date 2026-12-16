@@ -8,8 +8,37 @@
       '<div class="or-presentation"><p role="status">Opening the character sheet…</p>'+
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
+  let metricFetch, metricValue;
+  function resumeMetrics(){
+    return metricFetch??=(async()=>{
+      if(!/^https?:$/.test(location.protocol))return null;
+      try{
+        const r=await fetch(new URL('Resume-Metrics.json',location.href),{cache:'no-cache',signal:AbortSignal.timeout(4000)});
+        if(!r.ok)return null;
+        const x=await r.json();
+        const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
+        const count=v=>Number.isSafeInteger(v)&&v>=0;
+        const pick=(o,keys)=>Object.fromEntries(keys.map(k=>{
+          if(!count(o?.[k]))throw Error('Invalid count');
+          return [k,o[k]]
+        }));
+        if(x.schema!=='hapa.constellations.resume-metrics/1'||!date(x.asOf)||!date(x.youtube?.historyImportedThrough))return null;
+        const youtube=pick(x.youtube,['watched','watchEvents','transcribed','transcriptWords']);
+        if(!youtube.watched||youtube.transcribed>youtube.watched||youtube.watchEvents<youtube.watched)return null;
+        return {asOf:x.asOf,youtube:{...youtube,historyImportedThrough:x.youtube.historyImportedThrough},
+          conversations:pick(x.conversations,['exchanges','threads','sentWords','replyWords','withoutReply']),
+          skills:pick(x.skills,['personal','crossConversation']),cards:pick(x.cards,['wiki','indexed']),
+          registrations:pick(x,['registrations']).registrations};
+      }catch{return null}
+    })().then(value=>{metricValue=value;return value})
+  }
+  const frozenMetrics=()=>{
+    const d=data[recordKey], y=d.learning.channels.youtube;
+    return {asOf:d.asOf,youtube:{watched:y.items,watchEvents:y.events,transcribed:y.transcriptItems,
+      transcriptWords:y.transcriptWords,historyImportedThrough:y.importThrough},snapshot:true}
+  };
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects){
+  function client(anchor,knownDocuments,knownProjects,metrics){
     'use strict';
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
@@ -47,7 +76,36 @@
       if( !destination.matches('a,button,input') )destination.tabIndex=-1;
       destination.focus({preventScroll:true})
     }
+    function presentCounts(){
+      const el=(selector,value)=>{const a=document.querySelector(selector);if(a)a.textContent=value};
+      const n=x=>x.toLocaleString('en-US');
+      const y=metrics.youtube;
+      el('.cr-track [data-insight=learning] strong',n(y.watched));
+      el('.cr-track [data-insight=learning] b','Unique YouTube videos watched');
+      el('.cr-track [data-insight=learning] small',n(y.transcribed)+' with transcripts in Second Brain · '+n(y.transcriptWords)+' transcript words');
+      if(metrics.conversations){
+        const c=metrics.conversations;
+        el('.cr-totals button:not([data-measure]) strong',n(c.exchanges));
+        el('.cr-totals button:not([data-measure]) span',n(c.threads)+' conversations');
+        el('.cr-totals [data-measure=sentWords] strong',n(c.sentWords));
+        el('.cr-totals [data-measure=replyWords] strong',n(c.replyWords));
+        el('.cr-track [data-insight=cards] strong',n(metrics.cards.wiki));
+        el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' cards indexed in Second Brain (separate scope)');
+        el('.cr-track [data-insight=skills] strong',n(metrics.skills.personal));
+        el('.cr-track [data-insight=skills] small',n(metrics.skills.crossConversation)+' recur across conversations');
+      }
+      el('.cr-track [data-insight=nodes] b','Entries on this map');
+      el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
+      const note=document.createElement('p');
+      note.className='cr-code';
+      const stale=Date.now()-Date.parse(metrics.asOf)>2*86400000;
+      note.textContent=(metrics.snapshot?'Pinned offline figures':stale?'Last synced figures (not current)':'Second Brain and wiki counts synced')+
+        ' · '+metrics.asOf+' UTC. YouTube history imported through '+y.historyImportedThrough+
+        '. Charts, project directory, and detailed records remain the reviewed edition.';
+      document.querySelector('.cr-ledger')?.before(note);
+    }
     window.addEventListener('DOMContentLoaded',()=>{
+      presentCounts();
       // Ignore base-URL inheritance from the parent file when jumping to a section.
       document.addEventListener('click',ev=>{
         const a=ev.target.closest('a[href]');
@@ -109,9 +167,11 @@
         if(packet.files[key]?.blob!==member.source)throw Error('New source media');
         media[key]='data:'+(key.endsWith('.mp4')?'video/mp4':'image/jpeg')+';base64,'+member.payload
       }
+      const figures=await resumeMetrics() || frozenMetrics();
+      if(!live||!frame.isConnected)return;
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
-        JSON.stringify(data[G].projects.filter((p,i)=>mappedProject(i)).map(p=>p.projectKey))+')';
+        JSON.stringify(data[G].projects.filter((p,i)=>mappedProject(i)).map(p=>p.projectKey))+','+JSON.stringify(figures)+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';

@@ -1,0 +1,27 @@
+{
+  "asOf": "2026-12-16",
+  "cards": {
+    "indexed": 11330,
+    "wiki": 11220
+  },
+  "conversations": {
+    "exchanges": 9609,
+    "replyWords": 9287350,
+    "sentWords": 1661117,
+    "threads": 935,
+    "withoutReply": 1172
+  },
+  "registrations": 152,
+  "schema": "hapa.constellations.resume-metrics/1",
+  "skills": {
+    "crossConversation": 328,
+    "personal": 416
+  },
+  "youtube": {
+    "historyImportedThrough": "2026-07-26",
+    "transcribed": 9798,
+    "transcriptWords": 54367896,
+    "watchEvents": 28982,
+    "watched": 22259
+  }
+}
