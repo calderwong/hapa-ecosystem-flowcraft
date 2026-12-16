@@ -20,11 +20,15 @@ def edition(css, js, art):
                       base64.b64encode(data).decode('ascii')+'")')
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
-    palette = files(['palette.css'])
+    palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css'])
-    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js'])
-    cards = json.loads((art/'plates.json').read_text())
-    js = js.replace('/* PLATES_DATA */null', json.dumps(cards,ensure_ascii=False))
+    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js'])
+    for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE')):
+        payload = json.loads((art/filename).read_text())
+        tag = '/* '+marker+' */null'
+        if js.count(tag) != 1:
+            raise ValueError('Missing or ambiguous reader data slot: '+marker)
+        js = js.replace(tag, json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
     frame = palette+'\n'+files(['character.css'])
     if '</' in frame or '<script' in frame:
         raise ValueError('Invalid inline reader style')

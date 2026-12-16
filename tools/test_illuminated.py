@@ -1,0 +1,74 @@
+"""Test the compact, offline reading contract across exact node and role IDs."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import journeys
+import origins
+
+sky=json.loads((origins.ROOT/'Hapa-Constellations/ecosystem.json').read_text(encoding='utf-8'))
+book=journeys.primer()
+mapped=sky['nodes']+sky['annotations']
+ids=[n['id'] for n in mapped]
+
+
+def packets():
+    for sid in ids:
+        yield origins.reading_brief(sky,book,[sid])
+    for _,*steps in sky['readingPaths']:
+        selected=[s[0] for s in steps]
+        if len(selected)<=7 and all(s in ids for s in selected) and len(set(selected))==len(selected):
+            yield origins.reading_brief(sky,book,selected)
+    for index in range(0,len(ids),7):
+        yield origins.reading_brief(sky,book,ids[index:index+7])
+
+
+class TestBrief(unittest.TestCase):
+    def test_reject(self):
+        for bad in ([],{},None,[None],ids[0],ids[:1]*2,ids[:8],[sky['inventory'][0]['id']],['__proto__']):
+            with self.assertRaises(ValueError):
+                origins.reading_brief(sky,book,bad)
+
+    def test_complete(self):
+        seen=set()
+        for brief in packets():
+            self.assertEqual(len(brief['principles']),7)
+            self.assertEqual(brief['edition']['resumeSHA256'],sky['origins']['digest'])
+            members=brief['members']
+            keys={m['id'] for m in members}
+            self.assertEqual(brief['connections'],[e for e in sky['edges']
+                                                 if e['source'] in keys and e['target'] in keys])
+            for m in members:
+                seen.add(m['id'])
+                _,kind,ix=m['source']['pointer'].split('/')
+                node=sky[kind][int(ix)]
+                self.assertEqual((node['id'],node['layer']),(m['id'],m['layer']))
+                if node.get('visibility')!='public':
+                    self.assertIsNone(m['source']['repository'])
+                for demo in m['demo']['recordings']:
+                    rid=sky['clips'][demo['id']]['appId']
+                    self.assertEqual(rid,demo['recordedFor'])
+                    if rid!=m['id']:
+                        role=next(x for x in mapped if x['id']==rid)
+                        self.assertEqual(role['actionOwner'],m['id'])
+                        self.assertEqual(node['actionFrom'],rid)
+                        self.assertEqual(node['primaryAction'],demo['id'])
+                        self.assertFalse(origins.reading_brief(sky,book,[rid])['members'][0]['demo']['recordings'])
+                self.assertEqual(m['evidence']['total'],len(sky['origins']['byStar'].get(m['id'],[])))
+                self.assertLessEqual(len(m['evidence']['items']),3)
+                self.assertLessEqual(len(m['otherConnections']['items']),2)
+        self.assertEqual(seen,set(ids))
+
+    def test_unknown_stays_unknown(self):
+        m=origins.reading_brief(sky,book,['role-cards'])['members'][0]
+        self.assertEqual(m['layer'],'role')
+        self.assertIsNone(m['activity'])
+
+
+if __name__=='__main__':
+    if sys.argv[1:]==['--contracts']:
+        print(json.dumps(list(packets()),ensure_ascii=False,separators=(',',':')))
+    else:
+        unittest.main()

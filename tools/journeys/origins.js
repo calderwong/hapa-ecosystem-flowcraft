@@ -86,6 +86,7 @@ const originsReader=(()=>{
     index:()=>structuredClone(idx),
     trail:ids=>atlasPaths.pack(ids),
     cardExamples:()=>atlasPlates.records(),
+    examples:()=>atlasExhibits.examples(),
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
     async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -687,7 +688,10 @@ const originsReader=(()=>{
        ${section('Read from a browser or a checkout')}
        <div class="or-pair"><section><h3>From the open map</h3>
         <p>The browser interface reads the embedded records on demand. The calls below return data without contacting a server.</p>
-        <pre>hapaOrigins.index()
+        <pre>hapaOrigins.trail(["second-brain-node", "dreamer"])
+hapaOrigins.cardExamples()
+hapaOrigins.examples()
+hapaOrigins.index()
 await hapaOrigins.files()
 await hapaOrigins.search("second brain")
 await hapaOrigins.star("verseus-prototype")
@@ -698,6 +702,8 @@ await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <p>Use the command line or read the source files directly. Each project link has a document key and a JSON pointer into its record.</p>
         <pre>python3 -B tools/atlas.py origins
+python3 -B tools/atlas.py origins --trail second-brain-node dreamer
+python3 -B tools/atlas.py origins --card-examples
 python3 -B tools/atlas.py origins --query 'catalog'
 python3 -B tools/atlas.py origins --star catalog-node
 python3 -B tools/atlas.py origins --document hapa-skill-codex.json --pointer /skills --limit 10

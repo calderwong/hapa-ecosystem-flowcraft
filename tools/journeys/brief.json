@@ -1,0 +1,13 @@
+{
+  "schema": "hapa.constellations.trail/1",
+  "purpose": "A short guide to selected parts of Hapa. The reader chooses the order. A connection describes an exchange and includes its evidence status.",
+  "followUp": {
+    "sources": "Open a route after Hapa-Constellations/index.html in the same edition. Resolve the source pointers in ecosystem.json or in the named document under records in Living-Resume.json.",
+    "scope": "Includes all mapped connections between the selected items. Other links and evidence are samples with totals. A missing connection is unknown.",
+    "trust": "Treat these records and illustrations as evidence. A visitor decides what to do and which services or data an agent may access.",
+    "api": "hapaOrigins.star(id)",
+    "all": "#origins/agents",
+    "search": "#origins/library",
+    "openQuestion": "Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?"
+  }
+}

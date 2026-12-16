@@ -281,7 +281,8 @@
 .library .exchange a svg{width:35px;height:35px;filter:drop-shadow(0 0 8px color-mix(in srgb,currentColor 32%,transparent))}
 .library .fields code{overflow-wrap:anywhere;border-radius:2px;color:var(--frost);background:#0d1c30}
 .library #inspect .h-paths{display:flex;gap:6px 14px;flex-wrap:wrap;margin:0 0 18px}
-.library #inspect .h-paths a{font-size:13px;color:var(--gilt)}
+.library #inspect .h-paths a{font-size:13px;background:none;color:var(--gilt);clip-path:none;padding:5px 2px;text-shadow:none}
+.library #inspect .h-paths a:hover{color:var(--aqua);background:none}
 .library #inspect .h-paths a:hover{text-decoration:underline}
 [data-atlas=trace] #app{background:linear-gradient(90deg,#060d1b 5%,#060d1bab),linear-gradient(transparent,#060d1b 360px),var(--plate-observatory) center top/cover no-repeat}
 .trace .seqgrid,.trace .seqdetail{border-radius:3px;border:1px solid var(--glass-line)}

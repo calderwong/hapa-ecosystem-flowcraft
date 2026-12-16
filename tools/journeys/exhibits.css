@@ -1,0 +1,115 @@
+
+/* A shared instrument for the guide and the measured contribution record. */
+@media screen{
+  .he-shell{
+    --sail:color-mix(in srgb,var(--accent) 17%,transparent);
+    position:relative;isolation:isolate;
+    display:grid;align-items:center;grid-template-columns:minmax(0,.97fr) minmax(0,1fr);gap:3.75%;
+    padding:clamp(18px,2.55vw,38px);container-type:inline-size;
+    border:1px solid var(--brass-line);border-radius:3px;
+    background:radial-gradient(circle at 25% 45%,var(--sail),transparent 53%),linear-gradient(128deg,#0e1e35,#070e1d 60%,#0a1529);
+    box-shadow:0 17px 55px #0003,inset 0 0 42px #0409128c;
+    color:var(--frost);margin-block:23px;
+  }
+  .he-shell:before{
+    content:"";position:absolute;inset:4px;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,#07122177,#071222 67%),var(--plate-observatory) 68% center/cover;
+    opacity:.31;border:1px solid #fbe1a333
+  }
+  .he-dial{position:relative;container-type:inline-size;width:100%;max-width:455px;margin:auto;aspect-ratio:1}
+  .he-rim,.he-needle,.he-gem{position:absolute;pointer-events:none}
+  .he-rim{inset:6%;opacity:.82;mask-image:radial-gradient(ellipse closest-side,#0007 18%,#000)}
+  .he-rim svg.h-ring{width:100%;height:100%;color:var(--gilt)}
+  .he-rim .h-lotus{color:var(--accent);opacity:.9}
+  .he-needle{inset:10%;background:conic-gradient(from -23deg,transparent 0deg,var(--sail) 23deg,transparent 46deg);
+    transform:rotate(var(--az));transition:transform .56s var(--hapa-ease-out);border-radius:100%}
+  .he-needle:before,.he-needle:after{content:"";position:absolute;left:50%;translate:-50%;background-color:var(--accent)}
+  .he-needle:before{height:30%;width:1px;top:16%;box-shadow:0 0 8px var(--accent)}
+  .he-needle:after{top:25.7%;width:2.4cqw;aspect-ratio:1;rotate:45deg;border:1px solid var(--ivory);box-shadow:0 0 14px var(--accent)}
+  .he-gem{
+    inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;line-height:1;
+    box-shadow:inset 0 0 24px var(--sail),0 0 14px var(--sail),0 0 0 3px #040b19,0 0 0 4px var(--brass-line);
+    background:radial-gradient(circle at 35% 35%,#1a3046,#060d1b 77%);border-radius:50%;border:1px solid var(--accent)
+  }
+  .he-gem b{font:normal clamp(16px,6.8cqw,32px)/1.1 var(--engrave);letter-spacing:-.05em;color:var(--accent)}
+  .he-gem small{font:550 clamp(9px,2.7cqw,12px)/1.3 var(--hapa-mono);color:var(--ivory)}
+  .he-shell .he-dial button.he-mark{
+    font:600 clamp(12px,3.55cqw,16px)/1.1 var(--hapa-font);letter-spacing:0;text-transform:none;
+    display:grid;gap:0;justify-items:center;align-content:center;margin:0;padding:0;
+    position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;
+    width:23%;aspect-ratio:1/1.03;color:var(--light);background:none;border:0;
+    cursor:pointer;box-shadow:none;min-width:0;min-height:0;filter:none;transform:none;clip-path:none
+  }
+  .he-shell .he-mark svg{
+    overflow:visible;display:block;position:relative;width:77%;height:auto;aspect-ratio:1;border-radius:50%;
+    color:var(--light);background:radial-gradient(circle,#0a1323a3 42%,#060a1a9c 55%,transparent 70%);
+    transition:scale .34s var(--hapa-ease-out),filter .24s
+  }
+  .he-mark span{position:relative;top:-.22em;padding:.26em .5em;border-radius:3px;background:#071120ed;color:var(--light)}
+  .he-shell .he-dial .he-mark:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+  .he-mark:is([aria-pressed=true],:hover,:focus-visible) svg{scale:1.13;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--light) 62%,transparent))}
+  .he-mark[aria-pressed=true] span{background:var(--light);color:#050d19;box-shadow:0 3px 10px #010a1d66}
+  .he-panel{min-width:0;position:relative;z-index:1}
+  .he-shell .he-brow,.he-label .he-brow{
+    display:block;padding:0;background:none;font:var(--measure);text-transform:uppercase;color:var(--accent,var(--aqua));letter-spacing:.12em
+  }
+  .he-shell select.he-choice{
+    font:normal clamp(24px,3.4cqw,35px)/1.15 var(--engrave);letter-spacing:-.04em;
+    background-color:#071224;color:var(--ivory);border:0;border-bottom:1px solid var(--accent);border-radius:0;
+    height:auto;min-height:2em;padding:5px 3px 6px 0;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;margin:6px 0 8px
+  }
+  .he-shell .he-choice option{font:normal 15px var(--hapa-font);color:var(--frost)}
+  .he-entrance{animation:h-appear .45s var(--hapa-ease-out) backwards}
+  .he-label{scroll-margin-block-start:84px;margin-top:46px}
+  .he-label[tabindex]:focus{outline:none}
+  .he-profile :is(button,select,.he-bar){scroll-margin-block:80px}
+  .he-dial{overflow:clip;overflow-clip-margin:9px}
+  #contribution .cr-nav{flex-wrap:wrap}
+  #contribution .cr-nav a.he-locate{color:var(--gilt)}
+  .content #contribution .he-label h2{
+    font:400 clamp(29px,4.3cqw,53px)/1.1 var(--engrave);letter-spacing:-.046em;color:var(--ivory);margin:8px 0 12px
+  }
+  .content .he-label p,.content .he-panel p,.guide .he-panel p{font:400 clamp(14px,1.62cqw,16px)/1.56 var(--hapa-font);margin:8px 0 12px;color:#cddbea;max-width:71ch}
+  .he-shell .he-panel p.he-history{color:var(--accent);border-left:2px solid;padding-left:13px;margin:21px 0}
+  .he-shell .he-total{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap;margin:10px 0;color:var(--frost);font:500 15px var(--hapa-font)}
+  .he-total b{font:500 32px var(--engrave);font-variant-numeric:tabular-nums;color:var(--accent)}
+  .he-total small{font:var(--measure);color:var(--mist)}
+  .he-grid{display:flex;align-items:stretch;gap:3px;height:54px;position:relative;background:repeating-linear-gradient(transparent 0 17px,#99cad316 17px 18px)}
+  .he-grid .he-bar{display:flex;align-items:end;min-width:4px;flex:1;cursor:crosshair}
+  .he-bar i{display:block;width:100%;height:var(--level);min-height:1px;background:linear-gradient(var(--accent),var(--sail));border-top:1px solid var(--accent);
+    transform-origin:bottom;animation:he-rise .5s calc(18ms * var(--order)) var(--hapa-ease-out) backwards}
+  .he-bar:is(:hover,:focus) i{background:linear-gradient(var(--ivory),var(--accent));box-shadow:0 0 14px var(--sail)}
+  @keyframes he-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .he-ticks{display:flex;justify-content:space-between;gap:7px;align-items:center;color:var(--mist);font:var(--measure);font-size:clamp(10px,1.34cqw,12px);margin:8px 0 16px}
+  .he-readout{color:var(--accent);text-align:center}
+  .he-shell .he-links{display:flex;gap:8px 17px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+  .he-shell .he-links :is(button.he-open,a){
+    display:inline-block;min-height:30px;padding:8px 0;color:var(--gilt);background:none;letter-spacing:0;
+    text-decoration:none;text-transform:none;box-shadow:none;border:0;border-radius:0;font:590 14px/1.3 var(--hapa-font);cursor:pointer
+  }
+  .he-shell .he-links :is(button.he-open,a):hover{color:var(--aqua);text-decoration:underline;text-underline-offset:4px}
+  .he-shell .he-links button.he-open:first-child{color:#060e1b;background:var(--accent);clip-path:var(--slant);padding:12px 17px}
+  .he-shell .he-links button.he-open:first-child:is(:hover,:focus-visible){background:var(--ivory);text-decoration:none}
+  .guide .he-shell h3{font:400 clamp(25px,3.3cqw,35px)/1.05 var(--engrave);letter-spacing:-.034em;color:var(--ivory);margin:13px 0 17px}
+  .guide .he-shell .or-screen{
+    position:relative;isolation:isolate;width:100%;display:block;aspect-ratio:16/10;background:#030815;
+    border:1px solid var(--accent);box-shadow:0 9px 26px #01071180,0 0 0 4px #d9cba11a;padding:0;
+    overflow:hidden;border-radius:4px
+  }
+  .guide .he-shell .or-screen:hover{border-color:var(--ivory)}
+  .guide .he-shell .or-screen>span:last-child{background:#040c1eef;color:var(--ivory);font:var(--measure);z-index:1;bottom:4px;left:4px}
+  @media(max-width:780px){
+    .he-shell{display:block;padding:18px 22px 23px}
+    .he-dial{max-width:330px;margin:0 auto 20px}
+    .he-shell .he-panel p,.content .he-label p{font-size:15px}
+  }
+  @media(max-width:440px){
+    .he-shell{padding:13px 15px 18px}
+    .he-mark span{font-size:11px}
+    .he-shell .he-links{gap:7px 14px}
+    .he-shell .he-links :is(button.he-open,a){font-size:13px}
+    .he-ticks{font-size:10px}
+    .he-dial{max-width:300px}
+  }
+}
+@media print{.he-shell,.he-label{display:none}}

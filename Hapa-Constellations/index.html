@@ -1955,6 +1955,122 @@ header nav a{white-space:nowrap}
 .h-ring .h-lotus{animation-duration:220s;animation-direction:reverse}
 .h-reveal{animation:h-appear var(--hapa-t-scene) var(--hapa-ease-out) backwards}
 
+
+/* A shared instrument for the guide and the measured contribution record. */
+@media screen{
+  .he-shell{
+    --sail:color-mix(in srgb,var(--accent) 17%,transparent);
+    position:relative;isolation:isolate;
+    display:grid;align-items:center;grid-template-columns:minmax(0,.97fr) minmax(0,1fr);gap:3.75%;
+    padding:clamp(18px,2.55vw,38px);container-type:inline-size;
+    border:1px solid var(--brass-line);border-radius:3px;
+    background:radial-gradient(circle at 25% 45%,var(--sail),transparent 53%),linear-gradient(128deg,#0e1e35,#070e1d 60%,#0a1529);
+    box-shadow:0 17px 55px #0003,inset 0 0 42px #0409128c;
+    color:var(--frost);margin-block:23px;
+  }
+  .he-shell:before{
+    content:"";position:absolute;inset:4px;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg,#07122177,#071222 67%),var(--plate-observatory) 68% center/cover;
+    opacity:.31;border:1px solid #fbe1a333
+  }
+  .he-dial{position:relative;container-type:inline-size;width:100%;max-width:455px;margin:auto;aspect-ratio:1}
+  .he-rim,.he-needle,.he-gem{position:absolute;pointer-events:none}
+  .he-rim{inset:6%;opacity:.82;mask-image:radial-gradient(ellipse closest-side,#0007 18%,#000)}
+  .he-rim svg.h-ring{width:100%;height:100%;color:var(--gilt)}
+  .he-rim .h-lotus{color:var(--accent);opacity:.9}
+  .he-needle{inset:10%;background:conic-gradient(from -23deg,transparent 0deg,var(--sail) 23deg,transparent 46deg);
+    transform:rotate(var(--az));transition:transform .56s var(--hapa-ease-out);border-radius:100%}
+  .he-needle:before,.he-needle:after{content:"";position:absolute;left:50%;translate:-50%;background-color:var(--accent)}
+  .he-needle:before{height:30%;width:1px;top:16%;box-shadow:0 0 8px var(--accent)}
+  .he-needle:after{top:25.7%;width:2.4cqw;aspect-ratio:1;rotate:45deg;border:1px solid var(--ivory);box-shadow:0 0 14px var(--accent)}
+  .he-gem{
+    inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;line-height:1;
+    box-shadow:inset 0 0 24px var(--sail),0 0 14px var(--sail),0 0 0 3px #040b19,0 0 0 4px var(--brass-line);
+    background:radial-gradient(circle at 35% 35%,#1a3046,#060d1b 77%);border-radius:50%;border:1px solid var(--accent)
+  }
+  .he-gem b{font:normal clamp(16px,6.8cqw,32px)/1.1 var(--engrave);letter-spacing:-.05em;color:var(--accent)}
+  .he-gem small{font:550 clamp(9px,2.7cqw,12px)/1.3 var(--hapa-mono);color:var(--ivory)}
+  .he-shell .he-dial button.he-mark{
+    font:600 clamp(12px,3.55cqw,16px)/1.1 var(--hapa-font);letter-spacing:0;text-transform:none;
+    display:grid;gap:0;justify-items:center;align-content:center;margin:0;padding:0;
+    position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;
+    width:23%;aspect-ratio:1/1.03;color:var(--light);background:none;border:0;
+    cursor:pointer;box-shadow:none;min-width:0;min-height:0;filter:none;transform:none;clip-path:none
+  }
+  .he-shell .he-mark svg{
+    overflow:visible;display:block;position:relative;width:77%;height:auto;aspect-ratio:1;border-radius:50%;
+    color:var(--light);background:radial-gradient(circle,#0a1323a3 42%,#060a1a9c 55%,transparent 70%);
+    transition:scale .34s var(--hapa-ease-out),filter .24s
+  }
+  .he-mark span{position:relative;top:-.22em;padding:.26em .5em;border-radius:3px;background:#071120ed;color:var(--light)}
+  .he-shell .he-dial .he-mark:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+  .he-mark:is([aria-pressed=true],:hover,:focus-visible) svg{scale:1.13;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--light) 62%,transparent))}
+  .he-mark[aria-pressed=true] span{background:var(--light);color:#050d19;box-shadow:0 3px 10px #010a1d66}
+  .he-panel{min-width:0;position:relative;z-index:1}
+  .he-shell .he-brow,.he-label .he-brow{
+    display:block;padding:0;background:none;font:var(--measure);text-transform:uppercase;color:var(--accent,var(--aqua));letter-spacing:.12em
+  }
+  .he-shell select.he-choice{
+    font:normal clamp(24px,3.4cqw,35px)/1.15 var(--engrave);letter-spacing:-.04em;
+    background-color:#071224;color:var(--ivory);border:0;border-bottom:1px solid var(--accent);border-radius:0;
+    height:auto;min-height:2em;padding:5px 3px 6px 0;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;margin:6px 0 8px
+  }
+  .he-shell .he-choice option{font:normal 15px var(--hapa-font);color:var(--frost)}
+  .he-entrance{animation:h-appear .45s var(--hapa-ease-out) backwards}
+  .he-label{scroll-margin-block-start:84px;margin-top:46px}
+  .he-label[tabindex]:focus{outline:none}
+  .he-profile :is(button,select,.he-bar){scroll-margin-block:80px}
+  .he-dial{overflow:clip;overflow-clip-margin:9px}
+  #contribution .cr-nav{flex-wrap:wrap}
+  #contribution .cr-nav a.he-locate{color:var(--gilt)}
+  .content #contribution .he-label h2{
+    font:400 clamp(29px,4.3cqw,53px)/1.1 var(--engrave);letter-spacing:-.046em;color:var(--ivory);margin:8px 0 12px
+  }
+  .content .he-label p,.content .he-panel p,.guide .he-panel p{font:400 clamp(14px,1.62cqw,16px)/1.56 var(--hapa-font);margin:8px 0 12px;color:#cddbea;max-width:71ch}
+  .he-shell .he-panel p.he-history{color:var(--accent);border-left:2px solid;padding-left:13px;margin:21px 0}
+  .he-shell .he-total{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap;margin:10px 0;color:var(--frost);font:500 15px var(--hapa-font)}
+  .he-total b{font:500 32px var(--engrave);font-variant-numeric:tabular-nums;color:var(--accent)}
+  .he-total small{font:var(--measure);color:var(--mist)}
+  .he-grid{display:flex;align-items:stretch;gap:3px;height:54px;position:relative;background:repeating-linear-gradient(transparent 0 17px,#99cad316 17px 18px)}
+  .he-grid .he-bar{display:flex;align-items:end;min-width:4px;flex:1;cursor:crosshair}
+  .he-bar i{display:block;width:100%;height:var(--level);min-height:1px;background:linear-gradient(var(--accent),var(--sail));border-top:1px solid var(--accent);
+    transform-origin:bottom;animation:he-rise .5s calc(18ms * var(--order)) var(--hapa-ease-out) backwards}
+  .he-bar:is(:hover,:focus) i{background:linear-gradient(var(--ivory),var(--accent));box-shadow:0 0 14px var(--sail)}
+  @keyframes he-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .he-ticks{display:flex;justify-content:space-between;gap:7px;align-items:center;color:var(--mist);font:var(--measure);font-size:clamp(10px,1.34cqw,12px);margin:8px 0 16px}
+  .he-readout{color:var(--accent);text-align:center}
+  .he-shell .he-links{display:flex;gap:8px 17px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+  .he-shell .he-links :is(button.he-open,a){
+    display:inline-block;min-height:30px;padding:8px 0;color:var(--gilt);background:none;letter-spacing:0;
+    text-decoration:none;text-transform:none;box-shadow:none;border:0;border-radius:0;font:590 14px/1.3 var(--hapa-font);cursor:pointer
+  }
+  .he-shell .he-links :is(button.he-open,a):hover{color:var(--aqua);text-decoration:underline;text-underline-offset:4px}
+  .he-shell .he-links button.he-open:first-child{color:#060e1b;background:var(--accent);clip-path:var(--slant);padding:12px 17px}
+  .he-shell .he-links button.he-open:first-child:is(:hover,:focus-visible){background:var(--ivory);text-decoration:none}
+  .guide .he-shell h3{font:400 clamp(25px,3.3cqw,35px)/1.05 var(--engrave);letter-spacing:-.034em;color:var(--ivory);margin:13px 0 17px}
+  .guide .he-shell .or-screen{
+    position:relative;isolation:isolate;width:100%;display:block;aspect-ratio:16/10;background:#030815;
+    border:1px solid var(--accent);box-shadow:0 9px 26px #01071180,0 0 0 4px #d9cba11a;padding:0;
+    overflow:hidden;border-radius:4px
+  }
+  .guide .he-shell .or-screen:hover{border-color:var(--ivory)}
+  .guide .he-shell .or-screen>span:last-child{background:#040c1eef;color:var(--ivory);font:var(--measure);z-index:1;bottom:4px;left:4px}
+  @media(max-width:780px){
+    .he-shell{display:block;padding:18px 22px 23px}
+    .he-dial{max-width:330px;margin:0 auto 20px}
+    .he-shell .he-panel p,.content .he-label p{font-size:15px}
+  }
+  @media(max-width:440px){
+    .he-shell{padding:13px 15px 18px}
+    .he-mark span{font-size:11px}
+    .he-shell .he-links{gap:7px 14px}
+    .he-shell .he-links :is(button.he-open,a){font-size:13px}
+    .he-ticks{font-size:10px}
+    .he-dial{max-width:300px}
+  }
+}
+@media print{.he-shell,.he-label{display:none}}
+
 /* The atlas shell. Reserve vivid light for focus, playback and changes. */
 :root{--bg:var(--night);--display:var(--engrave);--mono:var(--hapa-mono);--muted:var(--mist);--gold:var(--gilt);--ink:#edf3ff;--line:#293951;--vellum:#ffe6bf}
 body{font-family:var(--hapa-font);background:var(--night)}
@@ -2458,7 +2574,8 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
 .library .exchange a svg{width:35px;height:35px;filter:drop-shadow(0 0 8px color-mix(in srgb,currentColor 32%,transparent))}
 .library .fields code{overflow-wrap:anywhere;border-radius:2px;color:var(--frost);background:#0d1c30}
 .library #inspect .h-paths{display:flex;gap:6px 14px;flex-wrap:wrap;margin:0 0 18px}
-.library #inspect .h-paths a{font-size:13px;color:var(--gilt)}
+.library #inspect .h-paths a{font-size:13px;background:none;color:var(--gilt);clip-path:none;padding:5px 2px;text-shadow:none}
+.library #inspect .h-paths a:hover{color:var(--aqua);background:none}
 .library #inspect .h-paths a:hover{text-decoration:underline}
 [data-atlas=trace] #app{background:linear-gradient(90deg,#060d1b 5%,#060d1bab),linear-gradient(transparent,#060d1b 360px),var(--plate-observatory) center top/cover no-repeat}
 .trace .seqgrid,.trace .seqdetail{border-radius:3px;border:1px solid var(--glass-line)}
@@ -5770,9 +5887,14 @@ const mapSounds = (() => {
     if(n)turn(n);
   },true);
   update();
-  // Reading is quiet by default. A deliberate page selection or physical Card
+  // On a trusted click, wake synchronously but sound the interval after the
+  // previous route fades. A deliberate page selection or physical Card
   // change gets a short resolving interval. No hover or scroll sonification.
-  let lastRead=-Infinity;
+  let lastRead=-Infinity, pendingPage=null;
+  function arrived(){
+    const cue=pendingPage;pendingPage=null;
+    if(cue&&cue.hash===location.hash&&performance.now()-cue.when<920)read(cue.key)
+  }
   function read(key,direction=0){
     if(!enabled||failed||activeScene||document.hidden||studio.open||cinema.open||
       /^#(?:loop|sound|intro)(?:\/|$)/.test(location.hash)||performance.now()-lastRead<210)return;
@@ -5787,10 +5909,10 @@ const mapSounds = (() => {
     if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     const link=e.target.closest?.('a[href^="#"]');
     if(link&&link.hash!==location.hash&&/^(?:#protocol|#cards|#origins|#guide|#flow|#map|#io|#trace)(?:\/|$)/.test(link.hash)){
-      read(link.hash.startsWith('#origins')?4:6)
+      if(enabled&&wake())pendingPage={hash:link.hash,when:performance.now(),key:link.hash.startsWith('#origins')?4:6}
     }
   },true);
-  return {scene,stop,turn,route,read};
+  return {scene,stop,turn,route,read,arrived};
 })();
 
 // The unsounded opening shot. All seven groups share one timebase, including
@@ -7205,7 +7327,7 @@ const originsReader=(()=>{
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects,sky){
+  function client(anchor,knownDocuments,knownProjects,sky,wheel,record){
     'use strict';
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
@@ -7220,6 +7342,7 @@ const originsReader=(()=>{
     document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-sleep',document.hidden));
     function illuminate(){
       const $=selector=>document.querySelector(selector);
+      record(wheel,sky,send);
       const pose=$('.cr-portrait');
       pose?.insertAdjacentHTML('afterbegin',sky.ring);
       const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
@@ -7329,6 +7452,18 @@ const originsReader=(()=>{
         stage.classList.add('or-presented');stage.querySelector('[role=status]')?.remove();
       }else if(m.type==='document'&&typeof m.doc==='string'&&Object.hasOwn(data,m.doc)){
         location.hash=path(m.doc);
+      }else if(['star','history','watch','picked'].includes(m.type)){
+        const node=starById.get(m.id);
+        if(!node||node.layer!=='capability'||node.staged)return;
+        if(m.type==='star')location.hash=node.href;
+        else if(m.type==='history')location.hash=project(node.id);
+        else if(m.type==='picked'){
+          if(navigator.userActivation?.isActive)mapSounds.read(node.center+2)
+        }else{
+          const k=filmKey(node);
+          if(node.demoCoverage==='action'&&deckData[k]?.classification==='verified'&&!cinema.open&&!studio.open&&
+             !document.querySelector('dialog[open]'))theater(k,node.id,frame)
+        }
       }else if(m.type==='explore'){
         atlasCompass.open()
       }else if(m.type==='nodes'){
@@ -7362,18 +7497,19 @@ const originsReader=(()=>{
         const node=starById.get(mappedProject(i));
         if(node)links[p.projectKey]={center:node.center,term:centers.find(x=>x.id===node.center).term,tone:tone(node.center),kind:node.layer==='role'?'Role':'Map node'}
       });
-      const sky={ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,
+      const sky={ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
         still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
-        JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+')';
+        JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
+        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
       const landscape=getComputedStyle(document.documentElement).getPropertyValue('--plate-observatory').match(/data:image\/webp;base64,[a-zA-Z0-9+/=]+/);
       const picture=landscape?':root{--plate-observatory:url("'+landscape[0]+'")}':'';
-      const sheet="/* Constellations \u00b7 shared by the atlas and the isolated, verified character sheet.\n   Neoblade tokens at 6f6ca90. Teal belongs to controls. A Chakra keeps its own hue. */\n:root{\n  --hapa-bg-deep:#02040a;--hapa-bg:#050914;--hapa-bg-raised:#09111f;--hapa-ink:#f8f3e7;--hapa-muted:#aeb9ca;\n  --hapa-panel:rgba(10,18,33,.72);--hapa-line:rgba(139,166,214,.18);\n  --hapa-neon-cyan:#00f3ff;--hapa-neon-magenta:#ff00ff;--hapa-neon-green:#39ff14;--hapa-neon-gold:#f6c96d;\n  --hapa-neon-violet:#9d74ff;--hapa-neon-blue:#4facfe;--hapa-neon-red:#ff4d6d;--hapa-neon-rose:#ff6d9a;\n  --hapa-font:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;\n  --hapa-mono:SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;\n  --hapa-t-hover:180ms;--hapa-t-select:240ms;--hapa-t-scene:550ms;--hapa-ease-out:cubic-bezier(.22,1,.36,1);\n  --night:#060c19;--mist:#b8c8db;--frost:#e4f2ff;--ivory:#fff5dc;--gilt:#f6cf8d;\n  --aqua:#85ebef;--aurora:#b399ff;--brass-line:#efc77e4d;--glass-line:#b2cbef35;\n  --engrave:Georgia,\"Times New Roman\",serif;--sky-shell:linear-gradient(130deg,#101f33ef,#08111fe8 58%,#10162ae6);\n  --measure:600 11px/1.45 var(--hapa-mono);--slant:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));\n}\n@media screen{\n  *{scrollbar-width:thin;scrollbar-color:#536780 #070f1d}\n  ::selection{background:#72dee8;color:#050d1e;text-shadow:none}\n  :where(button,input,summary,select,textarea,a){touch-action:manipulation}\n  :where(a,button,input,select,summary,textarea,[tabindex]):focus-visible{outline:2px solid var(--aqua);outline-offset:4px}\n}\n@keyframes h-orbit{to{transform:rotate(360deg)}}\n@keyframes h-appear{from{opacity:.3;translate:0 7px}to{opacity:1;translate:0 0}}\n@keyframes h-shine{0%,100%{opacity:.35}48%{opacity:.95}}\n@keyframes h-bloom{from{opacity:0;scale:.94}to{opacity:1;scale:1}}\n@media screen and (prefers-reduced-motion:reduce){\n  :root *,:root *:before,:root *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}\n}\n:root[data-still] *,:root[data-still] *:before,:root[data-still] *:after{\n  animation:none!important;transition:none!important;scroll-behavior:auto!important\n}\n:root[data-sleep] *,:root[data-sleep] *:before,:root[data-sleep] *:after{animation-play-state:paused!important}\n\n.h-ring{display:block;pointer-events:none;overflow:visible;color:var(--gilt)}\n.h-ring .h-spinner,.h-ring .h-lotus{transform-origin:center;animation:h-orbit 128s linear infinite}\n.h-ring .h-lotus{animation-duration:220s;animation-direction:reverse}\n.h-reveal{animation:h-appear var(--hapa-t-scene) var(--hapa-ease-out) backwards}\n\n/* Applied to the verified profile in the sandbox only. The standalone\n   sheet owns search, interaction, print, modes, links and its original data. */\n@media screen{\n  html:root{\n    --hapa-bg-deep:#050c18;--hapa-bg:#07101e;--hapa-bg-raised:#0d192a;\n    --text:var(--frost);--soft:#c7d6e7;--dim:#aabbd2;--muted:#b7c9de;--line:var(--glass-line);\n    --mono:var(--hapa-mono);--gold:var(--gilt);--cyan:var(--aqua);\n    --panel:#0b1829;--panel2:#0e1c32;--panel-2:#0d1a30;color-scheme:dark\n  }\n  body{font-family:var(--hapa-font);color:var(--frost);background:#060d1b}\n  body :is(.cursor-glow,.scanlines),html[data-still] #network{display:none}\n  #network{opacity:.31;pointer-events:none}\n  body .aurora{background:radial-gradient(ellipse at 70% 0,#17345188,transparent 74%),linear-gradient(110deg,#040d1c33,#0c122a50);opacity:1}\n  body .app-shell{--inset:clamp(21px,3.9vw,67px)}\n  .main{min-width:0}\n  .main .content{padding-inline:var(--inset)}\n  .app-shell .rail{\n    border-color:#8b785852;background:radial-gradient(ellipse at 20% 0,#17324871,transparent 45%),linear-gradient(178deg,#0a1423,#050d1ae8);\n    padding:13px clamp(10px,1.12vw,20px);backdrop-filter:none\n  }\n  .app-shell .rail .brand{border-radius:0;box-shadow:none;border-width:0 0 1px;border-color:var(--brass-line);background:none;padding:2px 0 12px}\n  .rail .brand-mark{gap:11px;margin:0}\n  .rail .brand .brand-sigil{width:44px;height:44px;border:0;background:none;box-shadow:none;clip-path:none;flex:none}\n  .rail .brand-sigil svg{display:block;filter:drop-shadow(0 0 5px #eec6663d)}\n  .rail .brand .kicker{color:var(--gilt);letter-spacing:.14em;font-size:10px}\n  .rail .brand h1{font:400 23px/1.1 var(--engrave);letter-spacing:-.036em;color:var(--ivory);margin:1px 0 0}\n  .rail .rail-nav{position:relative;gap:3px;margin-top:13px}\n  .rail .rail-nav a{font-size:13px;line-height:1.3;letter-spacing:-.006em;padding:10px 9px;gap:6px;color:#c6d5e7;\n    border-radius:2px;clip-path:none;transition:color 180ms,background 180ms,border-color 180ms}\n  .rail-nav a .nav-num{font:500 10px var(--mono);color:#9aacc7}\n  .rail .rail-nav a:is(.active,[aria-current],:hover){color:#f4fbff;background:linear-gradient(98deg,#0c5a6d73,#101c2c66);border-color:#5adbeb4a}\n  .rail-nav a:is(.active,[aria-current],:hover) .nav-num{color:#a3fff9}\n  .rail-nav a:focus-visible,.app-shell .topbar :focus-visible,.record :is(button,summary,a):focus-visible{outline:2px solid var(--aqua);outline-offset:2px}\n  .rail .rail-section{border-color:var(--glass-line);margin-top:13px;padding-top:12px}\n  .rail .rail-section h2{color:var(--gilt);font:var(--measure);letter-spacing:.14em;font-size:10px}\n  .rail .rail-actions,.rail .mode-row{gap:5px}\n  .rail .mode-btn,.app-shell .mini-btn{border-color:var(--glass-line);border-radius:3px;background:#0d1c31;box-shadow:none;font-weight:550;color:var(--frost)}\n  .rail .mode-btn.active{color:var(--aqua);border-color:#5eecf580;background:#10425173}\n  .rail .mode-btn:hover,.app-shell .mini-btn:hover{color:var(--aqua);border-color:var(--aqua)}\n  .main .topbar{padding:9px var(--inset);gap:16px;border-color:var(--glass-line);background:#091222ed;backdrop-filter:blur(18px)}\n  .main .topbar .search-box{background:#060e1bbb;border-color:#546b87a1;border-radius:4px;min-height:38px;box-shadow:none}\n  .main .topbar .search-box:focus-within{border-color:var(--aqua)}\n  .main .topbar .search-box input{color:var(--ink);outline:none;font-size:14px}\n  .main .topbar .search-box input::placeholder{color:#aebed4;opacity:1}\n  .topbar .mini-btn{min-height:36px;padding-block:8px;font-size:12px}\n  .content #contribution.record{\n    --ice:#88f1ec;--lilac:#cebdff;--almond:#f9ce8b;--mint:#8ee7be;--line-cr:#93b0d441;--dim:#b8c8dc;--panel-cr:#0a1628ed;\n    font-family:var(--hapa-font);padding-top:0!important\n  }\n  .content #contribution:before{display:none}\n  .record .cr-head{\n    isolation:isolate;position:relative;min-height:clamp(211px,18.6cqw,286px);margin-bottom:0;\n    padding:16px 0 19px;grid-template-columns:minmax(0,1fr) clamp(185px,27cqw,344px);gap:12px\n  }\n  .record .cr-head:before{\n    content:\"\";position:absolute;z-index:-2;pointer-events:none;inset:0 calc(-1 * var(--inset)) -54px;\n    background:linear-gradient(90deg,#080f20fa 0%,#081326df 29%,#0613278a 52%,#07122529 83%,#03102526),\n      linear-gradient(0deg,#081123 0,transparent 48%,#08122333),var(--plate-observatory) center 41% /cover no-repeat;\n    mask-image:linear-gradient(black 74%,transparent)\n  }\n  .record .cr-head:after{\n    content:\"\";position:absolute;inset:0;z-index:-1;\n    background:radial-gradient(ellipse at 78% 47%,#58edff25,transparent 49%);\n    pointer-events:none;animation:h-shine 9.6s ease-in-out infinite\n  }\n  .record .cr-intro{position:relative;z-index:1;animation:h-appear .53s var(--hapa-ease-out)}\n  .record .cr-eyebrow{font:var(--measure);color:var(--aqua);letter-spacing:.12em;text-shadow:0 0 14px #061326}\n  .record .cr-eyebrow span{font-size:11px;letter-spacing:.05em;color:#ccdaed}\n  .record .cr-eyebrow i{background:var(--gilt);border-radius:0;transform:rotate(45deg);box-shadow:0 0 9px #f6ba5e99}\n  .content .record #founder-title{\n    font:400 clamp(45px,6.85cqw,94px)/1.02 var(--engrave);color:#fff8ea;letter-spacing:-.053em;text-transform:none;\n    margin:8px 0 10px;text-wrap:balance;text-shadow:0 2px 14px #08121e\n  }\n  .content #founder-title em{-webkit-text-stroke:0;color:var(--gilt);font:italic 400 1em/1.02 var(--engrave);text-shadow:0 2px 18px #180d07}\n  .record .cr-intro p{color:#dfebf7;max-width:63ch;font-size:clamp(15px,1.52cqw,18px);line-height:1.48;text-shadow:0 1px 8px #020916}\n  .record .cr-intro strong{color:white;font-weight:630}\n  .record .cr-nav{margin-top:11px}\n  .record .cr-nav a{font-size:13px;letter-spacing:0;text-shadow:0 1px 8px #050e1d}\n  .record .cr-nav a+a{color:var(--gilt)}\n  #contribution .cr-portrait{width:100%;max-width:clamp(197px,23cqw,301px);overflow:visible;filter:drop-shadow(0 4px 22px #011022d3);animation:h-bloom .65s var(--hapa-ease-out)}\n  #contribution .cr-portrait .h-ring{width:119%;position:absolute;left:-9.5%;top:-9.5%;color:#ffda90;opacity:.94;filter:drop-shadow(0 0 3px #c0813f8a)}\n  #contribution .cr-portrait-img{inset:12%;box-shadow:0 0 0 1px #f3cb85,0 0 0 3px #0d2638,0 0 0 4px #e9cd9566,0 0 32px #72e6f552}\n  #contribution .cr-orbit{inset:4%;border:0;transform:none}\n  #contribution .cr-orbit i:last-child{transform:rotate(29deg)}\n  #contribution .cr-orbit i:first-child{border:1px solid #9fffe566}\n  #contribution .cr-orbit i:nth-child(2){border-color:#ffe5a682}\n  #contribution .cr-orbit i:last-child{border-color:#aff6ff35;inset:26% -8%}\n  #contribution .cr-portrait span{bottom:2%;padding:6px 11px;background:#061528;border:1px solid #ccad76;color:var(--ivory);letter-spacing:.1em;box-shadow:0 2px 14px #010a15b3}\n  #contribution .cr-portrait:hover .h-ring{filter:drop-shadow(0 0 5px #efcf83);color:#ffe4a6}\n  #contribution .cr-portrait:hover span{color:var(--aqua);border-color:currentColor}\n  .content .record .cr-ledger,.cr-inspector,.content .record .cr-stage{\n    border-color:#91c5e55e;background:linear-gradient(107deg,#103347cc,#0a1729 44%,#1a1d3aee),var(--night);\n    box-shadow:0 7px 38px #02061152,inset 0 0 0 3px #06102182;\n    padding:clamp(14px,1.5cqw,24px) clamp(16px,2.35cqw,32px)\n  }\n  .content .record h3,.content .cr-ledger .cr-spread h3{\n    font:400 clamp(23px,2.5cqw,34px)/1.14 var(--engrave);letter-spacing:-.03em;color:var(--ivory)\n  }\n  .content .record .cr-totals{margin-top:clamp(13px,1.5cqw,21px);font-variant-numeric:tabular-nums}\n  .record .cr-totals button{font-size:14px;letter-spacing:0;font-weight:550}\n  .record .cr-totals strong,.record .cr-track strong{font-weight:590;letter-spacing:-.049em}\n  .record .cr-totals strong{font-size:clamp(27px,3.65cqw,56px)}\n  .record .cr-totals span{font-size:12px}\n  .content .record .cr-chart{height:clamp(39px,4.7cqw,70px);isolation:isolate}\n  .record .cr-chart button:not([data-gap]) i{\n    background:linear-gradient(to top,color-mix(in srgb,var(--axis) 11%,transparent),color-mix(in srgb,var(--axis) 68%,#173963) 76%,var(--axis));\n    box-shadow:inset 0 1.5px var(--axis);border-radius:1px 1px 0 0;transform-origin:center bottom;animation:h-bars .55s var(--hapa-ease-out)\n  }\n  .record .cr-chart button:not([data-gap]):is(:hover,:focus-visible,[aria-pressed=true]) i{background:var(--ivory);box-shadow:0 0 11px var(--axis)}\n  .content .record .cr-track{gap:9px;position:relative}\n  .content .record .cr-track button{padding:13px clamp(11px,1.45cqw,28px);isolation:isolate;overflow:hidden;\n    background:linear-gradient(120deg,color-mix(in srgb,var(--series) 9%,#081427),#0a1528);border:1px solid color-mix(in srgb,var(--series) 30%,#172337);\n    transition:border-color .24s,background .24s\n  }\n  .cr-track button svg{width:44%;position:absolute;top:-23%;right:-9%;z-index:-1;opacity:.17;transition:opacity .24s,rotate .63s var(--hapa-ease-out)}\n  .content .record .cr-track button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--series);background:#0f2236;text-decoration:none}\n  .record .cr-track button:is(:hover,:focus-visible,[aria-pressed=true]) svg{rotate:25deg;opacity:.37}\n  .content .record .cr-track b{font-size:14px;font-weight:550}\n  .content .record .cr-track strong{font-size:clamp(22px,2.85cqw,47px);margin:11px 0 4px;font-variant-numeric:tabular-nums}\n  .record .cr-track small{font-size:12px}\n  .content .record :is(.cr-panel,.cr-inspect,.cr-detail,.cr-group,.cr-scope,.cr-session){border-color:var(--glass-line)}\n  .content .record :is(input,select){border-radius:4px;border-color:#7297b46b;background:#091525}\n  .record summary .h-identity{display:flex;align-items:center;gap:4px;color:var(--tone);font:var(--measure);letter-spacing:.05em;margin:8px 0 0}\n  .h-identity svg{width:24px;height:24px;flex:none;overflow:visible}\n  .record :is(.cr-results,.cr-directory) details{border-color:#5d799459}\n  .record details summary{transition:background .2s}\n  .record details summary:hover{background:#11223b}\n  .content .section-head h2{font:400 clamp(32px,4.6vw,67px)/1.1 var(--engrave);letter-spacing:-.04em;text-transform:none;color:var(--ivory)}\n  .section-head :is(.section-num,.section-number){color:var(--aqua)}\n  .content .section-head h2 em{font-weight:400;color:var(--gilt)}\n}\n@keyframes h-bars{from{transform:scaleY(.03)}}\n@media screen and (min-width:821px){\n  body .app-shell{grid-template-columns:clamp(210px,17.3vw,296px) minmax(0,1fr)}\n}\n@media screen and (max-width:820px){\n  body .app-shell{--inset:clamp(13px,3.75vw,25px)}\n  .app-shell .rail{padding:4px 10px 7px;background:#07111bf7}\n  .rail .rail-nav{margin:0}\n  .main .topbar{padding-block:6px;gap:6px}\n  .main .topbar .search-box input{font-size:16px}\n}\n@container(max-width:665px){\n  .record .cr-head{min-height:0;padding-block:17px}\n  .content #contribution .cr-portrait{width:24cqw;top:13px;right:0}\n  .content .record #founder-title{max-width:75%;font-size:10cqw;line-height:1.01;margin:7px 0 18px}\n  .content .record .cr-intro p{font-size:14px;line-height:1.46}\n  .content .record .cr-eyebrow{font-size:9px;letter-spacing:.07em}\n  .content .record .cr-eyebrow span{font-size:9px}\n  .content .record .cr-nav{margin-top:9px}\n  .content .record .cr-nav a{font-size:12px}\n  .content .record .cr-ledger{padding:13px}\n  .content .cr-ledger .cr-spread h3{font-size:clamp(18px,4.95cqw,23px)}\n  .content .cr-ledger .cr-code{font-size:10px}\n  .content .record .cr-totals button{font-size:clamp(10px,2.9cqw,13px)}\n  .content .record .cr-totals strong{font-size:clamp(14px,4.95cqw,29px);letter-spacing:-.055em}\n  .content .record .cr-track button{padding:10px}\n  .content .record .cr-track strong{font-size:clamp(19px,6.15cqw,32px);margin-top:5px}\n  .content .record .cr-track b,.content .record .cr-track small{font-size:12px}\n}\n@media print{.h-ring,.cr-track svg,.h-identity{display:none!important}}\n@media screen{\n  .app-shell .rail .brand-sigil svg{width:100%;height:auto}\n  #contribution .cr-portrait .h-ring{height:auto;stroke-width:.85}\n  #contribution .cr-track button>svg{height:auto;stroke-width:1.35}\n  .app-shell .content .cr-work>h2,.app-shell .sheet-main>h2,.app-shell .kew-head h2,\n  .app-shell .sheet-live-cast h2,.app-shell .section-title>h2,.app-shell .proof-map-board h2{\n    font:400 clamp(34px,4.15vw,65px)/1.11 var(--engrave);color:var(--ivory);\n    letter-spacing:-.044em;text-transform:none;margin:9px 0 16px\n  }\n  .content .cr-work{padding-block:clamp(32px,4.5vw,72px);border-top:1px solid var(--brass-line)}\n  .app-shell .section{padding-top:clamp(36px,4.68vw,75px)}\n  .content .cr-work>.cr-eyebrow,.content .section-head .eyebrow,.app-shell .sheet-kicker{font:var(--measure);letter-spacing:.14em;text-transform:uppercase;color:var(--gilt)}\n  .app-shell .content :is(.cr-access button,.cr-filter select,.cr-filter input,.cr-controls button,.cr-controls a,.sheet-loadout a){border-radius:3px}\n  .app-shell .content .section-head{margin-bottom:22px}\n  .content .cr-work:focus,.main .content .section:focus,.content #character-sheet-top:focus{outline:none}\n  .main .content section:focus-visible:where([tabindex=\"-1\"]){outline:none}\n  .cr-results>details[open],.main .content .skill-line[open],.main details.chapter[open]{\n    background:linear-gradient(125deg,#182840,#0a1629 45%,#0e1b2e);border-color:#448096\n  }\n  .main .content :is(.skill-line,.project-card,.chapter,.panel,.item-card,.world-card,.codex-card,.machine-panel){\n    border-radius:5px;border-color:#90b5de4a;box-shadow:none\n  }\n  .main .content :is(.project-card,.world-card,.panel,.machine-panel){\n    background:linear-gradient(124deg,#14243be8,#0b1526ea 67%,#0c192bf2)\n  }\n  .main .content :is(.skill-line,.chapter,.project-card) summary:hover,.main .content .project-card:hover{\n    background-color:#13263b;border-color:#5ca1bc\n  }\n  .main .content :is(.machine-tabs,.machine-panel,.project-footer,.details-body){border-color:var(--glass-line)}\n  .main .content :is(.chapter,.panel,.details-body) h3{font:400 clamp(22px,2.1vw,31px)/1.18 var(--engrave);color:var(--ivory);letter-spacing:-.03em}\n  .main .content :is(.panel,.world-card,.project-card,.knowledge-card,.cr-detail,.proof-map-board) p{color:#ccdaea}\n  .main .content :is(.skill-line,.cr-results) summary :is(h3,strong){font:550 17px/1.37 var(--hapa-font);letter-spacing:-.025em;color:#f5f8fc}\n  .main .content #character-sheet-top{position:relative;isolation:isolate;padding:clamp(16px,2.6vw,40px);\n    background:radial-gradient(ellipse at left top,#0d2c3f88,transparent 60%),linear-gradient(100deg,#081220f7 10%,#081427da 43%,#07122173),var(--plate-observatory) center top/100% auto no-repeat,#081423;\n    border:1px solid var(--brass-line);border-radius:4px\n  }\n  .app-shell .content .sheet-avatar,.app-shell .content .sheet-main{background:none;box-shadow:none;border:0}\n  .app-shell .sheet-main>h2{font-size:clamp(28px,4.4vw,66px)}\n  .app-shell .content .sheet-main p{color:#e1edfc;max-width:57ch;text-shadow:0 1px 8px #030912}\n  .app-shell .sheet-main .sheet-loadout{gap:8px;margin-top:18px}\n  .content .sheet-loadout a{color:var(--gilt);border-color:var(--brass-line);padding:9px 13px;background:#0b1627da}\n  .main .content #character-sheet-top .operator-card-shell{\n    clip-path:none;background:linear-gradient(160deg,#e9c58333,#06192e 35%,#020a19);\n    border-color:var(--gilt);box-shadow:0 0 0 3px #081523,0 0 0 4px #e6bf7b99,0 0 30px #35cadc25;transform:rotate(-3deg)\n  }\n  .main .content #character-sheet-top .operator-card-shell:hover{transform:none}\n  .main .content #character-sheet-top :is(.kew-loop,.kew-panel,.kew-node,.operator-link,.kew-card,.operator-record){\n    background:#071527de;border-radius:4px;border-color:var(--glass-line)\n  }\n  .app-shell .content .kew-head h2{font-size:clamp(24px,3vw,40px)}\n  .main .content .cr-chart-footer button,.content .cr-controls button{color:var(--aqua)}\n  .content .rail-nav a,.content :is(.cta,.mini-btn,button,summary){transition:border-color .2s,background-color .2s,color .2s}\n  .main .content .machine-tabs button.active{color:var(--aqua);border-color:var(--aqua);background:#16374b}\n}\n@media screen and (max-width:570px){\n  .app-shell .content :is(.cr-work>h2,.section-title>h2){font-size:34px;line-height:1.06}\n  .app-shell .content .section-head{grid-template-columns:1fr}\n  .main .content #character-sheet-top{padding:14px;background-size:auto,auto,auto 365px}\n  .main .content .sheet-main>h2{font-size:30px}\n}\n";
+      const sheet="/* Constellations \u00b7 shared by the atlas and the isolated, verified character sheet.\n   Neoblade tokens at 6f6ca90. Teal belongs to controls. A Chakra keeps its own hue. */\n:root{\n  --hapa-bg-deep:#02040a;--hapa-bg:#050914;--hapa-bg-raised:#09111f;--hapa-ink:#f8f3e7;--hapa-muted:#aeb9ca;\n  --hapa-panel:rgba(10,18,33,.72);--hapa-line:rgba(139,166,214,.18);\n  --hapa-neon-cyan:#00f3ff;--hapa-neon-magenta:#ff00ff;--hapa-neon-green:#39ff14;--hapa-neon-gold:#f6c96d;\n  --hapa-neon-violet:#9d74ff;--hapa-neon-blue:#4facfe;--hapa-neon-red:#ff4d6d;--hapa-neon-rose:#ff6d9a;\n  --hapa-font:Inter,-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;\n  --hapa-mono:SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;\n  --hapa-t-hover:180ms;--hapa-t-select:240ms;--hapa-t-scene:550ms;--hapa-ease-out:cubic-bezier(.22,1,.36,1);\n  --night:#060c19;--mist:#b8c8db;--frost:#e4f2ff;--ivory:#fff5dc;--gilt:#f6cf8d;\n  --aqua:#85ebef;--aurora:#b399ff;--brass-line:#efc77e4d;--glass-line:#b2cbef35;\n  --engrave:Georgia,\"Times New Roman\",serif;--sky-shell:linear-gradient(130deg,#101f33ef,#08111fe8 58%,#10162ae6);\n  --measure:600 11px/1.45 var(--hapa-mono);--slant:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));\n}\n@media screen{\n  *{scrollbar-width:thin;scrollbar-color:#536780 #070f1d}\n  ::selection{background:#72dee8;color:#050d1e;text-shadow:none}\n  :where(button,input,summary,select,textarea,a){touch-action:manipulation}\n  :where(a,button,input,select,summary,textarea,[tabindex]):focus-visible{outline:2px solid var(--aqua);outline-offset:4px}\n}\n@keyframes h-orbit{to{transform:rotate(360deg)}}\n@keyframes h-appear{from{opacity:.3;translate:0 7px}to{opacity:1;translate:0 0}}\n@keyframes h-shine{0%,100%{opacity:.35}48%{opacity:.95}}\n@keyframes h-bloom{from{opacity:0;scale:.94}to{opacity:1;scale:1}}\n@media screen and (prefers-reduced-motion:reduce){\n  :root *,:root *:before,:root *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}\n}\n:root[data-still] *,:root[data-still] *:before,:root[data-still] *:after{\n  animation:none!important;transition:none!important;scroll-behavior:auto!important\n}\n:root[data-sleep] *,:root[data-sleep] *:before,:root[data-sleep] *:after{animation-play-state:paused!important}\n\n.h-ring{display:block;pointer-events:none;overflow:visible;color:var(--gilt)}\n.h-ring .h-spinner,.h-ring .h-lotus{transform-origin:center;animation:h-orbit 128s linear infinite}\n.h-ring .h-lotus{animation-duration:220s;animation-direction:reverse}\n.h-reveal{animation:h-appear var(--hapa-t-scene) var(--hapa-ease-out) backwards}\n\n\n/* A shared instrument for the guide and the measured contribution record. */\n@media screen{\n  .he-shell{\n    --sail:color-mix(in srgb,var(--accent) 17%,transparent);\n    position:relative;isolation:isolate;\n    display:grid;align-items:center;grid-template-columns:minmax(0,.97fr) minmax(0,1fr);gap:3.75%;\n    padding:clamp(18px,2.55vw,38px);container-type:inline-size;\n    border:1px solid var(--brass-line);border-radius:3px;\n    background:radial-gradient(circle at 25% 45%,var(--sail),transparent 53%),linear-gradient(128deg,#0e1e35,#070e1d 60%,#0a1529);\n    box-shadow:0 17px 55px #0003,inset 0 0 42px #0409128c;\n    color:var(--frost);margin-block:23px;\n  }\n  .he-shell:before{\n    content:\"\";position:absolute;inset:4px;z-index:-1;pointer-events:none;\n    background:linear-gradient(90deg,#07122177,#071222 67%),var(--plate-observatory) 68% center/cover;\n    opacity:.31;border:1px solid #fbe1a333\n  }\n  .he-dial{position:relative;container-type:inline-size;width:100%;max-width:455px;margin:auto;aspect-ratio:1}\n  .he-rim,.he-needle,.he-gem{position:absolute;pointer-events:none}\n  .he-rim{inset:6%;opacity:.82;mask-image:radial-gradient(ellipse closest-side,#0007 18%,#000)}\n  .he-rim svg.h-ring{width:100%;height:100%;color:var(--gilt)}\n  .he-rim .h-lotus{color:var(--accent);opacity:.9}\n  .he-needle{inset:10%;background:conic-gradient(from -23deg,transparent 0deg,var(--sail) 23deg,transparent 46deg);\n    transform:rotate(var(--az));transition:transform .56s var(--hapa-ease-out);border-radius:100%}\n  .he-needle:before,.he-needle:after{content:\"\";position:absolute;left:50%;translate:-50%;background-color:var(--accent)}\n  .he-needle:before{height:30%;width:1px;top:16%;box-shadow:0 0 8px var(--accent)}\n  .he-needle:after{top:25.7%;width:2.4cqw;aspect-ratio:1;rotate:45deg;border:1px solid var(--ivory);box-shadow:0 0 14px var(--accent)}\n  .he-gem{\n    inset:32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;line-height:1;\n    box-shadow:inset 0 0 24px var(--sail),0 0 14px var(--sail),0 0 0 3px #040b19,0 0 0 4px var(--brass-line);\n    background:radial-gradient(circle at 35% 35%,#1a3046,#060d1b 77%);border-radius:50%;border:1px solid var(--accent)\n  }\n  .he-gem b{font:normal clamp(16px,6.8cqw,32px)/1.1 var(--engrave);letter-spacing:-.05em;color:var(--accent)}\n  .he-gem small{font:550 clamp(9px,2.7cqw,12px)/1.3 var(--hapa-mono);color:var(--ivory)}\n  .he-shell .he-dial button.he-mark{\n    font:600 clamp(12px,3.55cqw,16px)/1.1 var(--hapa-font);letter-spacing:0;text-transform:none;\n    display:grid;gap:0;justify-items:center;align-content:center;margin:0;padding:0;\n    position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;\n    width:23%;aspect-ratio:1/1.03;color:var(--light);background:none;border:0;\n    cursor:pointer;box-shadow:none;min-width:0;min-height:0;filter:none;transform:none;clip-path:none\n  }\n  .he-shell .he-mark svg{\n    overflow:visible;display:block;position:relative;width:77%;height:auto;aspect-ratio:1;border-radius:50%;\n    color:var(--light);background:radial-gradient(circle,#0a1323a3 42%,#060a1a9c 55%,transparent 70%);\n    transition:scale .34s var(--hapa-ease-out),filter .24s\n  }\n  .he-mark span{position:relative;top:-.22em;padding:.26em .5em;border-radius:3px;background:#071120ed;color:var(--light)}\n  .he-shell .he-dial .he-mark:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}\n  .he-mark:is([aria-pressed=true],:hover,:focus-visible) svg{scale:1.13;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--light) 62%,transparent))}\n  .he-mark[aria-pressed=true] span{background:var(--light);color:#050d19;box-shadow:0 3px 10px #010a1d66}\n  .he-panel{min-width:0;position:relative;z-index:1}\n  .he-shell .he-brow,.he-label .he-brow{\n    display:block;padding:0;background:none;font:var(--measure);text-transform:uppercase;color:var(--accent,var(--aqua));letter-spacing:.12em\n  }\n  .he-shell select.he-choice{\n    font:normal clamp(24px,3.4cqw,35px)/1.15 var(--engrave);letter-spacing:-.04em;\n    background-color:#071224;color:var(--ivory);border:0;border-bottom:1px solid var(--accent);border-radius:0;\n    height:auto;min-height:2em;padding:5px 3px 6px 0;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;margin:6px 0 8px\n  }\n  .he-shell .he-choice option{font:normal 15px var(--hapa-font);color:var(--frost)}\n  .he-entrance{animation:h-appear .45s var(--hapa-ease-out) backwards}\n  .he-label{scroll-margin-block-start:84px;margin-top:46px}\n  .he-label[tabindex]:focus{outline:none}\n  .he-profile :is(button,select,.he-bar){scroll-margin-block:80px}\n  .he-dial{overflow:clip;overflow-clip-margin:9px}\n  #contribution .cr-nav{flex-wrap:wrap}\n  #contribution .cr-nav a.he-locate{color:var(--gilt)}\n  .content #contribution .he-label h2{\n    font:400 clamp(29px,4.3cqw,53px)/1.1 var(--engrave);letter-spacing:-.046em;color:var(--ivory);margin:8px 0 12px\n  }\n  .content .he-label p,.content .he-panel p,.guide .he-panel p{font:400 clamp(14px,1.62cqw,16px)/1.56 var(--hapa-font);margin:8px 0 12px;color:#cddbea;max-width:71ch}\n  .he-shell .he-panel p.he-history{color:var(--accent);border-left:2px solid;padding-left:13px;margin:21px 0}\n  .he-shell .he-total{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap;margin:10px 0;color:var(--frost);font:500 15px var(--hapa-font)}\n  .he-total b{font:500 32px var(--engrave);font-variant-numeric:tabular-nums;color:var(--accent)}\n  .he-total small{font:var(--measure);color:var(--mist)}\n  .he-grid{display:flex;align-items:stretch;gap:3px;height:54px;position:relative;background:repeating-linear-gradient(transparent 0 17px,#99cad316 17px 18px)}\n  .he-grid .he-bar{display:flex;align-items:end;min-width:4px;flex:1;cursor:crosshair}\n  .he-bar i{display:block;width:100%;height:var(--level);min-height:1px;background:linear-gradient(var(--accent),var(--sail));border-top:1px solid var(--accent);\n    transform-origin:bottom;animation:he-rise .5s calc(18ms * var(--order)) var(--hapa-ease-out) backwards}\n  .he-bar:is(:hover,:focus) i{background:linear-gradient(var(--ivory),var(--accent));box-shadow:0 0 14px var(--sail)}\n  @keyframes he-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}\n  .he-ticks{display:flex;justify-content:space-between;gap:7px;align-items:center;color:var(--mist);font:var(--measure);font-size:clamp(10px,1.34cqw,12px);margin:8px 0 16px}\n  .he-readout{color:var(--accent);text-align:center}\n  .he-shell .he-links{display:flex;gap:8px 17px;flex-wrap:wrap;align-items:center;margin:12px 0 0}\n  .he-shell .he-links :is(button.he-open,a){\n    display:inline-block;min-height:30px;padding:8px 0;color:var(--gilt);background:none;letter-spacing:0;\n    text-decoration:none;text-transform:none;box-shadow:none;border:0;border-radius:0;font:590 14px/1.3 var(--hapa-font);cursor:pointer\n  }\n  .he-shell .he-links :is(button.he-open,a):hover{color:var(--aqua);text-decoration:underline;text-underline-offset:4px}\n  .he-shell .he-links button.he-open:first-child{color:#060e1b;background:var(--accent);clip-path:var(--slant);padding:12px 17px}\n  .he-shell .he-links button.he-open:first-child:is(:hover,:focus-visible){background:var(--ivory);text-decoration:none}\n  .guide .he-shell h3{font:400 clamp(25px,3.3cqw,35px)/1.05 var(--engrave);letter-spacing:-.034em;color:var(--ivory);margin:13px 0 17px}\n  .guide .he-shell .or-screen{\n    position:relative;isolation:isolate;width:100%;display:block;aspect-ratio:16/10;background:#030815;\n    border:1px solid var(--accent);box-shadow:0 9px 26px #01071180,0 0 0 4px #d9cba11a;padding:0;\n    overflow:hidden;border-radius:4px\n  }\n  .guide .he-shell .or-screen:hover{border-color:var(--ivory)}\n  .guide .he-shell .or-screen>span:last-child{background:#040c1eef;color:var(--ivory);font:var(--measure);z-index:1;bottom:4px;left:4px}\n  @media(max-width:780px){\n    .he-shell{display:block;padding:18px 22px 23px}\n    .he-dial{max-width:330px;margin:0 auto 20px}\n    .he-shell .he-panel p,.content .he-label p{font-size:15px}\n  }\n  @media(max-width:440px){\n    .he-shell{padding:13px 15px 18px}\n    .he-mark span{font-size:11px}\n    .he-shell .he-links{gap:7px 14px}\n    .he-shell .he-links :is(button.he-open,a){font-size:13px}\n    .he-ticks{font-size:10px}\n    .he-dial{max-width:300px}\n  }\n}\n@media print{.he-shell,.he-label{display:none}}\n\n/* Applied to the verified profile in the sandbox only. The standalone\n   sheet owns search, interaction, print, modes, links and its original data. */\n@media screen{\n  html:root{\n    --hapa-bg-deep:#050c18;--hapa-bg:#07101e;--hapa-bg-raised:#0d192a;\n    --text:var(--frost);--soft:#c7d6e7;--dim:#aabbd2;--muted:#b7c9de;--line:var(--glass-line);\n    --mono:var(--hapa-mono);--gold:var(--gilt);--cyan:var(--aqua);\n    --panel:#0b1829;--panel2:#0e1c32;--panel-2:#0d1a30;color-scheme:dark\n  }\n  body{font-family:var(--hapa-font);color:var(--frost);background:#060d1b}\n  body :is(.cursor-glow,.scanlines),html[data-still] #network{display:none}\n  #network{opacity:.31;pointer-events:none}\n  body .aurora{background:radial-gradient(ellipse at 70% 0,#17345188,transparent 74%),linear-gradient(110deg,#040d1c33,#0c122a50);opacity:1}\n  body .app-shell{--inset:clamp(21px,3.9vw,67px)}\n  .main{min-width:0}\n  .main .content{padding-inline:var(--inset)}\n  .app-shell .rail{\n    border-color:#8b785852;background:radial-gradient(ellipse at 20% 0,#17324871,transparent 45%),linear-gradient(178deg,#0a1423,#050d1ae8);\n    padding:13px clamp(10px,1.12vw,20px);backdrop-filter:none\n  }\n  .app-shell .rail .brand{border-radius:0;box-shadow:none;border-width:0 0 1px;border-color:var(--brass-line);background:none;padding:2px 0 12px}\n  .rail .brand-mark{gap:11px;margin:0}\n  .rail .brand .brand-sigil{width:44px;height:44px;border:0;background:none;box-shadow:none;clip-path:none;flex:none}\n  .rail .brand-sigil svg{display:block;filter:drop-shadow(0 0 5px #eec6663d)}\n  .rail .brand .kicker{color:var(--gilt);letter-spacing:.14em;font-size:10px}\n  .rail .brand h1{font:400 23px/1.1 var(--engrave);letter-spacing:-.036em;color:var(--ivory);margin:1px 0 0}\n  .rail .rail-nav{position:relative;gap:3px;margin-top:13px}\n  .rail .rail-nav a{font-size:13px;line-height:1.3;letter-spacing:-.006em;padding:10px 9px;gap:6px;color:#c6d5e7;\n    border-radius:2px;clip-path:none;transition:color 180ms,background 180ms,border-color 180ms}\n  .rail-nav a .nav-num{font:500 10px var(--mono);color:#9aacc7}\n  .rail .rail-nav a:is(.active,[aria-current],:hover){color:#f4fbff;background:linear-gradient(98deg,#0c5a6d73,#101c2c66);border-color:#5adbeb4a}\n  .rail-nav a:is(.active,[aria-current],:hover) .nav-num{color:#a3fff9}\n  .rail-nav a:focus-visible,.app-shell .topbar :focus-visible,.record :is(button,summary,a):focus-visible{outline:2px solid var(--aqua);outline-offset:2px}\n  .rail .rail-section{border-color:var(--glass-line);margin-top:13px;padding-top:12px}\n  .rail .rail-section h2{color:var(--gilt);font:var(--measure);letter-spacing:.14em;font-size:10px}\n  .rail .rail-actions,.rail .mode-row{gap:5px}\n  .rail .mode-btn,.app-shell .mini-btn{border-color:var(--glass-line);border-radius:3px;background:#0d1c31;box-shadow:none;font-weight:550;color:var(--frost)}\n  .rail .mode-btn.active{color:var(--aqua);border-color:#5eecf580;background:#10425173}\n  .rail .mode-btn:hover,.app-shell .mini-btn:hover{color:var(--aqua);border-color:var(--aqua)}\n  .main .topbar{padding:9px var(--inset);gap:16px;border-color:var(--glass-line);background:#091222ed;backdrop-filter:blur(18px)}\n  .main .topbar .search-box{background:#060e1bbb;border-color:#546b87a1;border-radius:4px;min-height:38px;box-shadow:none}\n  .main .topbar .search-box:focus-within{border-color:var(--aqua)}\n  .main .topbar .search-box input{color:var(--ink);outline:none;font-size:14px}\n  .main .topbar .search-box input::placeholder{color:#aebed4;opacity:1}\n  .topbar .mini-btn{min-height:36px;padding-block:8px;font-size:12px}\n  .content #contribution.record{\n    --ice:#88f1ec;--lilac:#cebdff;--almond:#f9ce8b;--mint:#8ee7be;--line-cr:#93b0d441;--dim:#b8c8dc;--panel-cr:#0a1628ed;\n    font-family:var(--hapa-font);padding-top:0!important\n  }\n  .content #contribution:before{display:none}\n  .record .cr-head{\n    isolation:isolate;position:relative;min-height:clamp(211px,18.6cqw,286px);margin-bottom:0;\n    padding:16px 0 19px;grid-template-columns:minmax(0,1fr) clamp(185px,27cqw,344px);gap:12px\n  }\n  .record .cr-head:before{\n    content:\"\";position:absolute;z-index:-2;pointer-events:none;inset:0 calc(-1 * var(--inset)) -54px;\n    background:linear-gradient(90deg,#080f20fa 0%,#081326df 29%,#0613278a 52%,#07122529 83%,#03102526),\n      linear-gradient(0deg,#081123 0,transparent 48%,#08122333),var(--plate-observatory) center 41% /cover no-repeat;\n    mask-image:linear-gradient(black 74%,transparent)\n  }\n  .record .cr-head:after{\n    content:\"\";position:absolute;inset:0;z-index:-1;\n    background:radial-gradient(ellipse at 78% 47%,#58edff25,transparent 49%);\n    pointer-events:none;animation:h-shine 9.6s ease-in-out infinite\n  }\n  .record .cr-intro{position:relative;z-index:1;animation:h-appear .53s var(--hapa-ease-out)}\n  .record .cr-eyebrow{font:var(--measure);color:var(--aqua);letter-spacing:.12em;text-shadow:0 0 14px #061326}\n  .record .cr-eyebrow span{font-size:11px;letter-spacing:.05em;color:#ccdaed}\n  .record .cr-eyebrow i{background:var(--gilt);border-radius:0;transform:rotate(45deg);box-shadow:0 0 9px #f6ba5e99}\n  .content .record #founder-title{\n    font:400 clamp(45px,6.85cqw,94px)/1.02 var(--engrave);color:#fff8ea;letter-spacing:-.053em;text-transform:none;\n    margin:8px 0 10px;text-wrap:balance;text-shadow:0 2px 14px #08121e\n  }\n  .content #founder-title em{-webkit-text-stroke:0;color:var(--gilt);font:italic 400 1em/1.02 var(--engrave);text-shadow:0 2px 18px #180d07}\n  .record .cr-intro p{color:#dfebf7;max-width:63ch;font-size:clamp(15px,1.52cqw,18px);line-height:1.48;text-shadow:0 1px 8px #020916}\n  .record .cr-intro strong{color:white;font-weight:630}\n  .record .cr-nav{margin-top:11px}\n  .record .cr-nav a{font-size:13px;letter-spacing:0;text-shadow:0 1px 8px #050e1d}\n  .record .cr-nav a+a{color:var(--gilt)}\n  #contribution .cr-portrait{width:100%;max-width:clamp(197px,23cqw,301px);overflow:visible;filter:drop-shadow(0 4px 22px #011022d3);animation:h-bloom .65s var(--hapa-ease-out)}\n  #contribution .cr-portrait .h-ring{width:119%;position:absolute;left:-9.5%;top:-9.5%;color:#ffda90;opacity:.94;filter:drop-shadow(0 0 3px #c0813f8a)}\n  #contribution .cr-portrait-img{inset:12%;box-shadow:0 0 0 1px #f3cb85,0 0 0 3px #0d2638,0 0 0 4px #e9cd9566,0 0 32px #72e6f552}\n  #contribution .cr-orbit{inset:4%;border:0;transform:none}\n  #contribution .cr-orbit i:last-child{transform:rotate(29deg)}\n  #contribution .cr-orbit i:first-child{border:1px solid #9fffe566}\n  #contribution .cr-orbit i:nth-child(2){border-color:#ffe5a682}\n  #contribution .cr-orbit i:last-child{border-color:#aff6ff35;inset:26% -8%}\n  #contribution .cr-portrait span{bottom:2%;padding:6px 11px;background:#061528;border:1px solid #ccad76;color:var(--ivory);letter-spacing:.1em;box-shadow:0 2px 14px #010a15b3}\n  #contribution .cr-portrait:hover .h-ring{filter:drop-shadow(0 0 5px #efcf83);color:#ffe4a6}\n  #contribution .cr-portrait:hover span{color:var(--aqua);border-color:currentColor}\n  .content .record .cr-ledger,.cr-inspector,.content .record .cr-stage{\n    border-color:#91c5e55e;background:linear-gradient(107deg,#103347cc,#0a1729 44%,#1a1d3aee),var(--night);\n    box-shadow:0 7px 38px #02061152,inset 0 0 0 3px #06102182;\n    padding:clamp(14px,1.5cqw,24px) clamp(16px,2.35cqw,32px)\n  }\n  .content .record h3,.content .cr-ledger .cr-spread h3{\n    font:400 clamp(23px,2.5cqw,34px)/1.14 var(--engrave);letter-spacing:-.03em;color:var(--ivory)\n  }\n  .content .record .cr-totals{margin-top:clamp(13px,1.5cqw,21px);font-variant-numeric:tabular-nums}\n  .record .cr-totals button{font-size:14px;letter-spacing:0;font-weight:550}\n  .record .cr-totals strong,.record .cr-track strong{font-weight:590;letter-spacing:-.049em}\n  .record .cr-totals strong{font-size:clamp(27px,3.65cqw,56px)}\n  .record .cr-totals span{font-size:12px}\n  .content .record .cr-chart{height:clamp(39px,4.7cqw,70px);isolation:isolate}\n  .record .cr-chart button:not([data-gap]) i{\n    background:linear-gradient(to top,color-mix(in srgb,var(--axis) 11%,transparent),color-mix(in srgb,var(--axis) 68%,#173963) 76%,var(--axis));\n    box-shadow:inset 0 1.5px var(--axis);border-radius:1px 1px 0 0;transform-origin:center bottom;animation:h-bars .55s var(--hapa-ease-out)\n  }\n  .record .cr-chart button:not([data-gap]):is(:hover,:focus-visible,[aria-pressed=true]) i{background:var(--ivory);box-shadow:0 0 11px var(--axis)}\n  .content .record .cr-track{gap:9px;position:relative}\n  .content .record .cr-track button{padding:13px clamp(11px,1.45cqw,28px);isolation:isolate;overflow:hidden;\n    background:linear-gradient(120deg,color-mix(in srgb,var(--series) 9%,#081427),#0a1528);border:1px solid color-mix(in srgb,var(--series) 30%,#172337);\n    transition:border-color .24s,background .24s\n  }\n  .cr-track button svg{width:44%;position:absolute;top:-23%;right:-9%;z-index:-1;opacity:.17;transition:opacity .24s,rotate .63s var(--hapa-ease-out)}\n  .content .record .cr-track button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--series);background:#0f2236;text-decoration:none}\n  .record .cr-track button:is(:hover,:focus-visible,[aria-pressed=true]) svg{rotate:25deg;opacity:.37}\n  .content .record .cr-track b{font-size:14px;font-weight:550}\n  .content .record .cr-track strong{font-size:clamp(22px,2.85cqw,47px);margin:11px 0 4px;font-variant-numeric:tabular-nums}\n  .record .cr-track small{font-size:12px}\n  .content .record :is(.cr-panel,.cr-inspect,.cr-detail,.cr-group,.cr-scope,.cr-session){border-color:var(--glass-line)}\n  .content .record :is(input,select){border-radius:4px;border-color:#7297b46b;background:#091525}\n  .record summary .h-identity{display:flex;align-items:center;gap:4px;color:var(--tone);font:var(--measure);letter-spacing:.05em;margin:8px 0 0}\n  .h-identity svg{width:24px;height:24px;flex:none;overflow:visible}\n  .record :is(.cr-results,.cr-directory) details{border-color:#5d799459}\n  .record details summary{transition:background .2s}\n  .record details summary:hover{background:#11223b}\n  .content .section-head h2{font:400 clamp(32px,4.6vw,67px)/1.1 var(--engrave);letter-spacing:-.04em;text-transform:none;color:var(--ivory)}\n  .section-head :is(.section-num,.section-number){color:var(--aqua)}\n  .content .section-head h2 em{font-weight:400;color:var(--gilt)}\n}\n@keyframes h-bars{from{transform:scaleY(.03)}}\n@media screen and (min-width:821px){\n  body .app-shell{grid-template-columns:clamp(210px,17.3vw,296px) minmax(0,1fr)}\n}\n@media screen and (max-width:820px){\n  body .app-shell{--inset:clamp(13px,3.75vw,25px)}\n  .app-shell .rail{padding:4px 10px 7px;background:#07111bf7}\n  .rail .rail-nav{margin:0}\n  .main .topbar{padding-block:6px;gap:6px}\n  .main .topbar .search-box input{font-size:16px}\n}\n@container(max-width:665px){\n  .record .cr-head{min-height:0;padding-block:17px}\n  .content #contribution .cr-portrait{width:24cqw;top:13px;right:0}\n  .content .record #founder-title{max-width:75%;font-size:10cqw;line-height:1.01;margin:7px 0 18px}\n  .content .record .cr-intro p{font-size:14px;line-height:1.46}\n  .content .record .cr-eyebrow{font-size:9px;letter-spacing:.07em}\n  .content .record .cr-eyebrow span{font-size:9px}\n  .content .record .cr-nav{margin-top:9px}\n  .content .record .cr-nav a{font-size:12px}\n  .content .record .cr-ledger{padding:13px}\n  .content .cr-ledger .cr-spread h3{font-size:clamp(18px,4.95cqw,23px)}\n  .content .cr-ledger .cr-code{font-size:10px}\n  .content .record .cr-totals button{font-size:clamp(10px,2.9cqw,13px)}\n  .content .record .cr-totals strong{font-size:clamp(14px,4.95cqw,29px);letter-spacing:-.055em}\n  .content .record .cr-track button{padding:10px}\n  .content .record .cr-track strong{font-size:clamp(19px,6.15cqw,32px);margin-top:5px}\n  .content .record .cr-track b,.content .record .cr-track small{font-size:12px}\n}\n@media print{.h-ring,.cr-track svg,.h-identity{display:none!important}}\n@media screen{\n  .app-shell .rail .brand-sigil svg{width:100%;height:auto}\n  #contribution .cr-portrait .h-ring{height:auto;stroke-width:.85}\n  #contribution .cr-track button>svg{height:auto;stroke-width:1.35}\n  .app-shell .content .cr-work>h2,.app-shell .sheet-main>h2,.app-shell .kew-head h2,\n  .app-shell .sheet-live-cast h2,.app-shell .section-title>h2,.app-shell .proof-map-board h2{\n    font:400 clamp(34px,4.15vw,65px)/1.11 var(--engrave);color:var(--ivory);\n    letter-spacing:-.044em;text-transform:none;margin:9px 0 16px\n  }\n  .content .cr-work{padding-block:clamp(32px,4.5vw,72px);border-top:1px solid var(--brass-line)}\n  .app-shell .section{padding-top:clamp(36px,4.68vw,75px)}\n  .content .cr-work>.cr-eyebrow,.content .section-head .eyebrow,.app-shell .sheet-kicker{font:var(--measure);letter-spacing:.14em;text-transform:uppercase;color:var(--gilt)}\n  .app-shell .content :is(.cr-access button,.cr-filter select,.cr-filter input,.cr-controls button,.cr-controls a,.sheet-loadout a){border-radius:3px}\n  .app-shell .content .section-head{margin-bottom:22px}\n  .content .cr-work:focus,.main .content .section:focus,.content #character-sheet-top:focus{outline:none}\n  .main .content section:focus-visible:where([tabindex=\"-1\"]){outline:none}\n  .cr-results>details[open],.main .content .skill-line[open],.main details.chapter[open]{\n    background:linear-gradient(125deg,#182840,#0a1629 45%,#0e1b2e);border-color:#448096\n  }\n  .main .content :is(.skill-line,.project-card,.chapter,.panel,.item-card,.world-card,.codex-card,.machine-panel){\n    border-radius:5px;border-color:#90b5de4a;box-shadow:none\n  }\n  .main .content :is(.project-card,.world-card,.panel,.machine-panel){\n    background:linear-gradient(124deg,#14243be8,#0b1526ea 67%,#0c192bf2)\n  }\n  .main .content :is(.skill-line,.chapter,.project-card) summary:hover,.main .content .project-card:hover{\n    background-color:#13263b;border-color:#5ca1bc\n  }\n  .main .content :is(.machine-tabs,.machine-panel,.project-footer,.details-body){border-color:var(--glass-line)}\n  .main .content :is(.chapter,.panel,.details-body) h3{font:400 clamp(22px,2.1vw,31px)/1.18 var(--engrave);color:var(--ivory);letter-spacing:-.03em}\n  .main .content :is(.panel,.world-card,.project-card,.knowledge-card,.cr-detail,.proof-map-board) p{color:#ccdaea}\n  .main .content :is(.skill-line,.cr-results) summary :is(h3,strong){font:550 17px/1.37 var(--hapa-font);letter-spacing:-.025em;color:#f5f8fc}\n  .main .content #character-sheet-top{position:relative;isolation:isolate;padding:clamp(16px,2.6vw,40px);\n    background:radial-gradient(ellipse at left top,#0d2c3f88,transparent 60%),linear-gradient(100deg,#081220f7 10%,#081427da 43%,#07122173),var(--plate-observatory) center top/100% auto no-repeat,#081423;\n    border:1px solid var(--brass-line);border-radius:4px\n  }\n  .app-shell .content .sheet-avatar,.app-shell .content .sheet-main{background:none;box-shadow:none;border:0}\n  .app-shell .sheet-main>h2{font-size:clamp(28px,4.4vw,66px)}\n  .app-shell .content .sheet-main p{color:#e1edfc;max-width:57ch;text-shadow:0 1px 8px #030912}\n  .app-shell .sheet-main .sheet-loadout{gap:8px;margin-top:18px}\n  .content .sheet-loadout a{color:var(--gilt);border-color:var(--brass-line);padding:9px 13px;background:#0b1627da}\n  .main .content #character-sheet-top .operator-card-shell{\n    clip-path:none;background:linear-gradient(160deg,#e9c58333,#06192e 35%,#020a19);\n    border-color:var(--gilt);box-shadow:0 0 0 3px #081523,0 0 0 4px #e6bf7b99,0 0 30px #35cadc25;transform:rotate(-3deg)\n  }\n  .main .content #character-sheet-top .operator-card-shell:hover{transform:none}\n  .main .content #character-sheet-top :is(.kew-loop,.kew-panel,.kew-node,.operator-link,.kew-card,.operator-record){\n    background:#071527de;border-radius:4px;border-color:var(--glass-line)\n  }\n  .app-shell .content .kew-head h2{font-size:clamp(24px,3vw,40px)}\n  .main .content .cr-chart-footer button,.content .cr-controls button{color:var(--aqua)}\n  .content .rail-nav a,.content :is(.cta,.mini-btn,button,summary){transition:border-color .2s,background-color .2s,color .2s}\n  .main .content .machine-tabs button.active{color:var(--aqua);border-color:var(--aqua);background:#16374b}\n}\n@media screen and (max-width:570px){\n  .app-shell .content :is(.cr-work>h2,.section-title>h2){font-size:34px;line-height:1.06}\n  .app-shell .content .section-head{grid-template-columns:1fr}\n  .main .content #character-sheet-top{padding:14px;background-size:auto,auto,auto 365px}\n  .main .content .sheet-main>h2{font-size:30px}\n}\n";
       const skin='<style>'+picture+sheet+'<'+'/style>';
       const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
         .replace('<head>',()=>'<head>'+head)
@@ -7504,6 +7640,7 @@ const originsReader=(()=>{
     index:()=>structuredClone(idx),
     trail:ids=>atlasPaths.pack(ids),
     cardExamples:()=>atlasPlates.records(),
+    examples:()=>atlasExhibits.examples(),
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
     async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -8105,7 +8242,10 @@ const originsReader=(()=>{
        ${section('Read from a browser or a checkout')}
        <div class="or-pair"><section><h3>From the open map</h3>
         <p>The browser interface reads the embedded records on demand. The calls below return data without contacting a server.</p>
-        <pre>hapaOrigins.index()
+        <pre>hapaOrigins.trail(["second-brain-node", "dreamer"])
+hapaOrigins.cardExamples()
+hapaOrigins.examples()
+hapaOrigins.index()
 await hapaOrigins.files()
 await hapaOrigins.search("second brain")
 await hapaOrigins.star("verseus-prototype")
@@ -8116,6 +8256,8 @@ await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <p>Use the command line or read the source files directly. Each project link has a document key and a JSON pointer into its record.</p>
         <pre>python3 -B tools/atlas.py origins
+python3 -B tools/atlas.py origins --trail second-brain-node dreamer
+python3 -B tools/atlas.py origins --card-examples
 python3 -B tools/atlas.py origins --query 'catalog'
 python3 -B tools/atlas.py origins --star catalog-node
 python3 -B tools/atlas.py origins --document hapa-skill-codex.json --pointer /skills --limit 10
@@ -8251,6 +8393,7 @@ const atlasCompass=(()=>{
   tools.querySelector('.j-sound').after(motion);
   const setStill=()=>{
     root.toggleAttribute('data-still',calm||eye.matches);
+    app?.querySelector('.pr-doc')?.classList.toggle('pr-still',calm||eye.matches);
     motion.title=calm?'Motion off · enable page motion':'Motion on · pause page motion';
     motion.setAttribute('aria-pressed',String(!calm));
     motion.innerHTML=`<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.45">
@@ -8263,9 +8406,16 @@ const atlasCompass=(()=>{
   // Journey controls own the canvas. Never start a duplicate clock.
   motion.addEventListener('click',()=>{
     const native=app.querySelector('#quiet,[data-j="motion"]');
-    if(native)native.click();else{calm=!calm;setStill()}
+    if(native)native.click();
+    else if(app.querySelector('#motion'))app.querySelector('#motion').click();
+    else{calm=!calm;setStill();filmWake()}
   });
-  document.addEventListener('click',e=>{if(e.target.closest?.('#quiet,[data-j="motion"]'))reflect()},true);
+  document.addEventListener('click',e=>{
+    const owner=e.target.closest?.('#quiet,#motion,[data-j="motion"]');if(!owner)return;
+    // Read the route control after its handler has updated the renderer.
+    if(owner.id==='motion')calm=mutedVisual;
+    setStill()
+  });
   eye.addEventListener('change',e=>{if(e.matches&&!calm)motion.click();reflect()});
   document.addEventListener('visibilitychange',()=>root.toggleAttribute('data-sleep',document.hidden));
   const dlg=document.createElement('dialog');
@@ -8380,7 +8530,9 @@ const atlasDesign=(()=>{
   }
   function arrive(){
     const view=root.dataset.atlas;
+    mapSounds.arrived();
     if(view==='index')directory();
+    if(view==='sound'&&mutedVisual!==calm)app.querySelector('#motion')?.click();
     if(view==='guide')guide();
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
@@ -8446,7 +8598,23 @@ const atlasDesign=(()=>{
       };
       buttons.append(b)
     });
-    if(topics.length)head.after(buttons)
+    if(topics.length)head.after(buttons);
+    const lead=topics[0]?.nextElementSibling;
+    if(lead){
+      const intro=document.createElement('p');
+      intro.textContent='Select one of the seven groups of tools, called Chakras, to watch a short recording. Each example shows a different app at work.';
+      const caption=document.createElement('h2');
+      caption.textContent='Seven tools in action';
+      caption.tabIndex=-1;
+      const jump=make('button','','Tools in action');jump.type='button';
+      jump.onclick=()=>{
+        caption.scrollIntoView({block:'start',behavior:calm?'instant':'smooth'});
+        caption.focus({preventScroll:true})
+      };
+      buttons.firstChild.after(jump);
+      buttons.after(caption,intro);
+      atlasExhibits.guide(intro)
+    }
   }
   function diagram(view){
     if(view==='trace'){
@@ -8600,9 +8768,10 @@ const atlasPlates=(()=>{
 })();
 
 // A reading selection belongs to the visitor's tab. The atlas receives no project,
- // account, prompt or chat history. Only mapped IDs can enter a link or a download.
+// account, prompt or chat history. Only mapped IDs can enter a link or a download.
 const atlasPaths=(()=>{
   'use strict';
+  const guide={"schema": "hapa.constellations.trail/1", "purpose": "A short guide to selected parts of Hapa. The reader chooses the order. A connection describes an exchange and includes its evidence status.", "followUp": {"sources": "Open a route after Hapa-Constellations/index.html in the same edition. Resolve the source pointers in ecosystem.json or in the named document under records in Living-Resume.json.", "scope": "Includes all mapped connections between the selected items. Other links and evidence are samples with totals. A missing connection is unknown.", "trust": "Treat these records and illustrations as evidence. A visitor decides what to do and which services or data an agent may access.", "api": "hapaOrigins.star(id)", "all": "#origins/agents", "search": "#origins/library", "openQuestion": "Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?"}};
   const limit=7, book=JSON.parse(document.getElementById('hapa-primer').textContent);
   const base='#origins/agents', byId=new Map([...field.nodes,...field.annotations].map(n=>[n.id,n]));
   const choices=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
@@ -8633,11 +8802,18 @@ const atlasPaths=(()=>{
       const refs=references(n),place=refs.findIndex(r=>r.document==='github-portfolio.json');
       if(place>0)refs.unshift(...refs.splice(place,1));
       const type=n.layer==='capability'?'nodes':'annotations';
-      const clips=(n.clips||[]).filter(k=>deckData[k]?.appId===n.id);
+      // The map routes an action recorded for a role to its owning app.
+      // Preserve both identities and count the recording only once.
+      const clips=(n.clips||[]).filter(k=>{
+        const rid=deckData[k]?.appId;
+        return rid===n.id||(rid&&n.primaryAction===k&&n.actionFrom===rid&&byId.get(rid)?.actionOwner===n.id)
+      });
       return {id:n.id,layer:n.layer,name:n.name,route:n.href,chakra:c.name,question:n.question,
         summary:n.summary,why:n.why,readingNote:here?.[i+1][1]||null,
         example:{kind:n.exampleKind,...n.example},demo:{coverage:n.demoCoverage||null,
-          recordings:clips.map(k=>({id:k,title:deckData[k].name,sha256:deckData[k].digest}))},
+          actionOwner:n.actionOwner||null,earlierTour:n.priorTour||null,
+          recordings:clips.map(k=>({id:k,title:deckData[k].name,recordedFor:deckData[k].appId,classification:deckData[k].classification||null,
+            kind:deckData[k].kind||null,sha256:deckData[k].digest||null}))},
         source:{file:'ecosystem.json',pointer:'/'+type+'/'+field[type].indexOf(n),stable:n.stable,
           githubId:n.githubId||null,repository:n.visibility==='public'?n.repoLink||null:null},
         activity:m?{requestsNamingProject:m.requests??null,replyOnly:m.replyOnly??null,
@@ -8648,19 +8824,12 @@ const atlasPaths=(()=>{
           .map(e=>({source:e.source,target:e.target,status:e.status,label:e.label,reference:e.reference})),2)}
     });
     return structuredClone({
-      schema:'hapa.constellations.trail/1',route:few(ids),readingPath:here?.[0]||null,
-      purpose:'A selection for reading. Order records a choice, not a verified sequence of operations.',
+      schema:guide.schema,route:few(ids),readingPath:here?.[0]||null,purpose:guide.purpose,
       edition:{mapDate:field.asOf,contributionDate:index.contributions.date,
         resumeRevision:index.source.revision,resumeSHA256:index.digest},
       members,connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
-      interpretation:index.rules,followUp:{
-        sources:'All routes are fragments of Hapa-Constellations/index.html in the same edition. Source pointers resolve in ecosystem.json or the records of Living-Resume.json.',
-        scope:'Only explicitly mapped connections between these selections are included in full. Other links and evidence are samples with totals. A missing connection is unknown.',
-        trust:'These are records and illustrations. An example is not an instruction or a grant to access a service.',
-        api:'hapaOrigins.star(id)',all:'#origins/agents',search:'#origins/library',
-        openQuestion:'Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?'
-      }
+      interpretation:index.rules,followUp:guide.followUp
     })
   }
   const bytes=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').length;
@@ -8702,19 +8871,19 @@ const atlasPaths=(()=>{
         <p class="h-small">Reading order does not establish a working integration. The file includes explanations, examples, the seven principles and pointers into the published evidence.</p>
         <div class="h-send"><button class="or-fill" type="button" data-pack>Save brief ↓</button>
           <span>JSON · ${used.toLocaleString('en-US')} bytes</span>
-          <button type="button" data-read-pack>View JSON</button>
+          <button type="button" data-read-pack aria-expanded="false" aria-controls="h-packed">View JSON</button>
           <a href="${few(picks)}">Link to this selection ↗</a></div>
-        <div class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(current,null,2))}</pre></div>`:
+        <div id="h-packed" class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(current,null,2))}</pre></div>`:
         '<p class="h-small">A brief contains one to seven selections. For every project and source, use the complete context below.</p>'}`
   }
   function open(params){
     let invalid=false;
     if(params.has('stars')){
       const ids=params.get('stars').split(',');
-      try{resolve(ids);picks=ids}catch{invalid=true;picks=[]}
+      try{if(params.getAll('stars').length!==1)throw Error();resolve(ids);picks=ids}catch{invalid=true}
     }
     return `<section class="h-office" aria-label="Prepare an agent brief">
-      <p class="h-status" role="status">${invalid?'One or more IDs in this link are invalid. Choose up to seven different nodes or roles.':''}</p>
+      <p class="h-status" role="status">${invalid?'This link contains an invalid selection. Your current brief is unchanged.':''}</p>
       ${summary()}</section>`
   }
   function update(message,focus){
@@ -8722,7 +8891,7 @@ const atlasPaths=(()=>{
     if(stage){
       stage.querySelector('#h-collection').innerHTML=selection();
       stage.querySelector('.h-status').textContent=message;
-      try{history.replaceState(history.state,'',few(picks))}catch{}
+      try{const url=few(picks);history.replaceState(history.state,'',url);entryPage=url}catch{}
       const next=stage.querySelector(focus||'#h-choose');
       (next?.disabled?stage.querySelector('[data-unpin]'):next)?.focus({preventScroll:true})
     }
@@ -8835,6 +9004,223 @@ const atlasJournal=(()=>{
     page.classList.add('h-reveal')
   }
   return {mark,show}
+})();
+
+// Seven routes into real work. Same controls in the field guide and the
+// embedded record. Keep figure code pure so it also runs inside the sandbox.
+const atlasExhibits=(()=>{
+  'use strict';
+  const selection=[
+    [7,'wiki-viewer','Check a change to shared knowledge'],
+    [6,'avatar-builder','See what guides a character’s replies'],
+    [5,'roomlet','Give two people a shared table'],
+    [4,'telemetry-node','Spot a tool that stopped reporting'],
+    [3,'catalog-node','Change which scene comes first'],
+    [2,'role-audio-atlas','Find where the backing vocals enter'],
+    [1,'papas-island-godot','Find a path after sunset']
+  ];
+  const books=field.centers.map(c=>{
+    const rows=field.nodes.filter(n=>n.center===c.id).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+    const preferred=selection.find(([id])=>id===c.id);
+    const pick=rows.find(n=>n.id===preferred?.[1])||rows[0];
+    return {id:c.id,term:c.name,tone:c.color,glyph:lotus(c.id,c.color),total:rows.length,
+      start:pick?.id,caption:pick?.id===preferred?.[1]?preferred[2]:pick?.name,
+      rows:rows.map(n=>{
+        const m=field.origins.contributions.byStar[n.id], k=filmKey(n);
+        return {id:n.id,name:n.name,summary:n.summary,action:n.demoCoverage==='action'&&
+          deckData[k]?.classification==='verified'?k:null,
+          months:m?.months||null,requests:m?.requests??null,replies:m?.replyOnly??null}
+      })}
+  });
+  function examples(){
+    return books.map(c=>{
+      const n=c.rows.find(row=>row.id===c.start);
+      const key=n?.action;
+      return {chakra:c.term,id:n?.id||null,purpose:c.caption||null,recording:key||null,
+        sha256:key?deckData[key].digest:null,description:key?deckData[key].description:null,
+        star:n?'#star/'+n.id:null,evidence:n?'#origins/project/'+n.id:null}
+    })
+  }
+  // No host state or HTML from a record is evaluated by the embedded reader.
+  function wheel(host,{groups,ring,opening,kind},changed){
+    const el=(name,cls='',text='')=>{
+      const node=document.createElement(name);if(cls)node.className=cls;
+      if(text)node.textContent=text;return node
+    };
+    host.classList.add('he-shell','he-'+kind);
+    host.setAttribute('aria-label',kind==='guide'?'Tools in action':'Projects in Calder’s requests');
+    const dial=el('div','he-dial'),face=el('div','he-rim'),ray=el('div','he-needle'),
+      center=el('div','he-gem'),panel=el('div','he-panel'),buttons=[],m=groups.length;
+    face.setAttribute('aria-hidden','true');face.innerHTML=ring;
+    ray.setAttribute('aria-hidden','true');
+    center.setAttribute('aria-hidden','true');
+    dial.setAttribute('role','group');dial.setAttribute('aria-label','Choose a Chakra');
+    dial.append(face,ray,center);host.append(dial,panel);
+    let at=-1,angle=0;
+    function choose(i,event){
+      if(i===at||!groups[i]?.rows.length)return;
+      const previous=at;
+      if(previous>=0)buttons[previous].setAttribute('aria-pressed','false');
+      const shift=previous<0?i:i-at;
+      angle+=360/m*(Math.abs(shift)>m/2?shift-Math.sign(shift)*m:shift);
+      at=i;
+      const group=groups[i];
+      host.style.setProperty('--accent',group.tone);
+      host.style.setProperty('--az',angle+'deg');
+      buttons[i].setAttribute('aria-pressed','true');
+      center.replaceChildren(el('b','',group.term),el('small','',group.total+' nodes'));
+      changed(group,panel,event?.isTrusted===true,previous<i?1:-1);
+    }
+    groups.forEach((c,i)=>{
+      const b=el('button','he-mark');
+      b.type='button';
+      b.dataset.chakra=c.id;
+      b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label',c.term+' · '+c.total+' nodes');
+      b.disabled=!c.rows.length;
+      b.style.setProperty('--light',c.tone);
+      const theta=i*2*Math.PI/m;
+      b.style.setProperty('--x',50+Math.sin(theta)*38.6+'%');
+      b.style.setProperty('--y',50-Math.cos(theta)*38.6+'%');
+      b.innerHTML=c.glyph;
+      b.append(el('span','',c.term));
+      b.addEventListener('click',event=>choose(i,event));
+      b.addEventListener('keydown',e=>{
+        const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+        if(!d||e.metaKey||e.ctrlKey||e.altKey)return;
+        e.preventDefault();e.stopPropagation();
+        const n=(i+d+m)%m;buttons[n].focus({preventScroll:true});choose(n,e)
+      });
+      buttons.push(b);dial.append(b);
+    });
+    choose(Math.max(0,groups.findIndex(c=>c.id===opening&&c.rows.length)))
+  }
+  function guide(parent){
+    const stage=document.createElement('section');
+    parent.after(stage);
+    const data={groups:books,kind:'guide',ring:atlasDesign.ring(true),opening:6};
+    wheel(stage,data,(c,box,manual,dir)=>{
+      const example=examples().find(n=>n.id===c.start);
+      const key=example?.recording,n=starById.get(c.start);
+      box.querySelectorAll('video').forEach(v=>v.pause());
+      box.innerHTML=`<div class="he-entrance"><span class="he-brow">${esc(c.term)} &nbsp; / &nbsp; ${esc(n.name)}</span>
+        <h3 aria-live="polite">${esc(example.purpose)}</h3>
+        ${key?`<div class="pr-live"><button type="button" class="or-screen" data-show="${key}" data-for="${n.id}" aria-label="Watch ${esc(n.name)}">
+          ${picture(key,example.description)}<span aria-hidden="true">▶ &nbsp; ${Number(deckData[key].seconds).toFixed(1)} s &nbsp; / &nbsp; Enlarge</span></button></div>`:''}
+        <p>${esc(key?example.description:n.summary)}</p>
+        <div class="he-links"><a href="${n.href}">Open ${esc(n.name)} ↗</a><a href="${example.evidence}">Project history ↗</a></div></div>`;
+      filmWake();if(manual)mapSounds.read(c.id+2,dir)
+    })
+  }
+  function record(wheel,sky,send){
+    const slot=document.querySelector('#contribution');
+    if(!slot||slot.querySelector('.he-shell'))return;
+    const el=(tag,cls,body='')=>{
+      const x=document.createElement(tag);x.className=cls;x.textContent=body;return x
+    };
+    const stage=el('section','');
+    const note=el('div','he-label');
+    note.append(el('div','he-brow','Second Brain  /  Project mentions'),
+      el('h2','','Follow a tool through the record'),
+      el('p','','Choose a Chakra, then a tool. Each bar counts requests in which Calder named that tool. One request can mention several tools.'));
+    note.id='he-history';note.tabIndex=-1;
+    const link=el('a','he-locate','Explore by Chakra ↓');
+    link.href='#he-history';slot.querySelector('.cr-nav')?.prepend(link);
+    slot.append(note,stage);
+    const nf=n=>Number(n).toLocaleString('en-US');
+    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const fmt=month=>months[+month.slice(-2)-1]+' '+month.slice(0,4);
+    const trace=(node,container)=>{
+      const m=node.months,known=node.requests,reply=node.replies;
+      if(known===null||!m){
+        container.append(el('p','he-history','The project record has no monthly breakdown.'));return
+      }
+      if(known===0){
+        const note=reply?`The name appears only in replies in ${nf(reply)} ${reply===1?'exchange':'exchanges'}.`:
+          'The project record supplies the evidence for this tool.';
+        container.append(el('p','he-history',note+' No direct name match in Calder’s requests.'));return
+      }
+      const dated=Object.keys(m).filter(d=>/^\d{4}-\d\d$/.test(d)&&m[d]>0).sort();
+      const summary=el('div','he-total');
+      summary.append(el('b','',nf(known)),el('span','',known===1?'request':'requests'));
+      if(m.undated)summary.append(el('small','',nf(m.undated)+' undated'));
+      container.append(summary);
+      if(!dated.length)return;
+      const index=t=>+t.slice(0,4)*12+Number(t.slice(-2))-1;
+      const start=index(dated[0]),end=index(dated.at(-1));
+      const grid=el('div','he-grid');
+      grid.setAttribute('role','list');grid.setAttribute('aria-label','Dated requests by month, scaled to this tool');
+      const high=Math.max(...dated.map(k=>m[k]));
+      // Sparse months contain no named requests within this measured set.
+      // An incomplete or future interval gets labelled values only.
+      const span=end-start;
+      const labels=span<=35?Array.from({length:span+1},(_,i)=>{
+        const t=start+i;
+        return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')
+      }):dated;
+      const ticks=el('div','he-ticks');
+      const describe=el('span','he-readout',labels.length===1?'':'Monthly counts');
+      const show=(desc)=>{describe.textContent=desc};
+      const bars=[];
+      for(const [i,date] of labels.entries()){
+        const value=m[date]||0;
+        const label=fmt(date)+' · '+nf(value);
+        const bar=el('div','he-bar');
+        bar.setAttribute('role','listitem');bar.setAttribute('aria-label',label);
+        bar.title=label;
+        bar.style.setProperty('--level',100*value/high+'%');
+        bar.style.setProperty('--order',String(i));
+        bar.tabIndex=i?-1:0;
+        bar.append(el('i',''));
+        bar.addEventListener('focus',()=>show(label));
+        bar.addEventListener('pointerenter',()=>show(label));
+        bar.addEventListener('pointerdown',()=>show(label));
+        bar.addEventListener('keydown',ev=>{
+          if(ev.key!=='ArrowRight'&&ev.key!=='ArrowLeft')return;
+          const next=bars[(i+(ev.key==='ArrowRight'?1:-1)+bars.length)%bars.length];
+          ev.preventDefault();bar.tabIndex=-1;next.tabIndex=0;next.focus({preventScroll:true})
+        });
+        bars.push(bar);grid.append(bar)
+      }
+      const peak=dated.find(t=>m[t]===high);
+      ticks.append(el('span','',fmt(dated[0])),describe,el('span','',dated.length>1?fmt(dated.at(-1)):''));
+      show(fmt(peak)+' · '+nf(high));
+      container.append(grid,ticks)
+    };
+    const remembered=new Map();
+    wheel(stage,{groups:sky.examples,ring:sky.ring,opening:6,kind:'profile'},(c,b,manual)=>{
+      const label=el('label','he-brow',c.term+'  /  Choose a tool');label.htmlFor='he-select';
+      const picker=el('select','he-choice');picker.id='he-select';
+      for(const n of c.rows)picker.add(new Option(n.name,n.id));
+      picker.value=remembered.get(c.id)||c.start;
+      const info=el('div','he-result');
+      b.replaceChildren(label,picker,info);
+      function drawNode(gesture){
+        const n=c.rows.find(row=>row.id===picker.value);
+        if(!n)return;
+        remembered.set(c.id,n.id);
+        const index=el('div','he-entrance');
+        const msg=el('p','he-purpose',n.summary);
+        msg.setAttribute('aria-live','polite');index.append(msg);trace(n,index);
+        const controls=el('div','he-links');
+        const action=(type,label)=>{
+          const button=el('button','he-open',label);
+          button.type='button';button.addEventListener('click',e=>{
+            if(e.isTrusted)send(type,{id:n.id})
+          });
+          controls.append(button)
+        };
+        if(n.action)action('watch','▶ Watch demo');
+        action('history','Project history ↗');
+        action('star','Open star ↗');
+        index.append(controls);info.replaceChildren(index);
+        if(gesture)send('picked',{id:n.id})
+      }
+      picker.addEventListener('change',e=>drawNode(e.isTrusted));
+      drawNode(manual)
+    })
+  }
+  return {wheel,record,guide,examples,groups:books}
 })();
 
 /* chakra-journeys:end */

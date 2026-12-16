@@ -773,8 +773,82 @@ def context(s,primer,packet):
     return dict(schema='hapa.origins.context/1',map=s['meta'],protocol=primer,work=packet)
 
 
+def reading_brief(d,primer,ids):
+    """The browser's compact reading contract. No access to raw records or network."""
+    stars={row['id']:(row,k,i) for k in ('nodes','annotations') for i,row in enumerate(d[k])}
+    require(isinstance(ids,list) and 1<=len(ids)<=7 and
+            all(isinstance(x,str) and x in stars for x in ids) and len(set(ids))==len(ids),
+            'Choose one to seven different node or role IDs from this map.')
+    guide=json.loads(RULES.with_name('brief.json').read_text(encoding='utf-8'))
+    index=d['origins']
+    chakra={c['id']:c['name'] for c in d['centers']}
+    here=next((p for p in d['readingPaths'] if [r[0] for r in p[1:]]==ids),None)
+
+    def take(items,limit):
+        return dict(total=len(items),items=items[:limit])
+
+    def key(s):
+        return quote(s,safe="-_.!~*'()")
+
+    def one(sid,j):
+        n,k,i=stars[sid]
+        refs=[]
+        for r in index['byStar'].get(sid,[]):
+            document,pointer=r['document'],r['pointer']
+            route='#origins/record/'+key(document)+('/'+key(pointer) if pointer else '')
+            refs.append(dict(document=document,pointer=pointer,title=r['title'],basis=r['basis'],route=route))
+        portfolio=next((i for i,r in enumerate(refs) if r['document']=='github-portfolio.json'),0)
+        if portfolio:
+            refs.insert(0,refs.pop(portfolio))
+        others=[{k:e[k] for k in ('source','target','status','label','reference')}
+                for e in d['edges'] if (e['source']==sid and e['target'] not in ids)
+                or (e['target']==sid and e['source'] not in ids)]
+        m=index['contributions']['byStar'].get(sid)
+        recordings=[]
+        primary=n.get('primaryAction')
+        active=[] if n.get('actionOwner') else [primary] if primary else n.get('clips',[])
+        prior=next(iter(n.get('clips',[])),None) if primary else None
+        for token in active:
+            clip=d['clips'].get(token)
+            rid=clip.get('appId') if clip else None
+            via_role=(rid in stars and token==primary and n.get('actionFrom')==rid
+                      and stars[rid][0].get('actionOwner')==sid)
+            if rid==sid or via_role:
+                recordings.append(dict(id=token,title=clip['name'],recordedFor=rid,
+                                       classification=clip.get('classification') or None,
+                                       kind=clip.get('kind') or None,sha256=clip.get('digest') or None))
+        return dict(id=sid,layer=n['layer'],name=n['name'],route=n['href'],chakra=chakra[n['center']],
+                    question=n['question'],summary=n['summary'],why=n['why'],readingNote=here[j+1][1] if here else None,
+                    example={'kind':n['exampleKind'],**n['example']},
+                    demo=dict(coverage=n.get('demoCoverage') or None,actionOwner=n.get('actionOwner') or None,
+                              earlierTour=prior,recordings=recordings),
+                    source=dict(file='ecosystem.json',pointer=f'/{k}/{i}',stable=n['stable'],
+                                githubId=n.get('githubId') or None,
+                                repository=(n.get('repoLink') or None) if n.get('visibility')=='public' else None),
+                    activity=dict(requestsNamingProject=m.get('requests'),replyOnly=m.get('replyOnly'),
+                                  firstNamedInRequest=m.get('firstRequest') or None,
+                                  lastNamedInRequest=m.get('lastRequest') or None,
+                                  sourceRevision=m.get('revision') or None,route='#origins/project/'+sid) if m else None,
+                    evidence=take(refs,3),otherConnections=take(others,2))
+
+    return dict(schema=guide['schema'],route='#origins/agents?stars='+','.join(map(key,ids)),
+                readingPath=here[0] if here else None,purpose=guide['purpose'],
+                edition=dict(mapDate=d['asOf'],contributionDate=index['contributions']['date'],
+                             resumeRevision=index['source']['revision'],resumeSHA256=index['digest']),
+                members=[one(sid,i) for i,sid in enumerate(ids)],
+                connections=[e for e in d['edges'] if e['source'] in ids and e['target'] in ids],
+                principles=[dict(id=c['id'],route=c['route'],principle=c['title'],meaning=c['lead'])
+                            for c in primer['chapters']],
+                interpretation=index['rules'],followUp=guide['followUp'])
+
+
 def result(args,s,primer):
     index = s['data']['origins']
+    if getattr(args,'trail',None) is not None or getattr(args,'card_examples',False):
+        require(not args.pointer and args.offset==0 and args.limit is None,'Paging applies to source documents.')
+        if getattr(args,'card_examples',False):
+            return json.loads(RULES.with_name('plates.json').read_text(encoding='utf-8'))
+        return reading_brief(s['data'],primer,args.trail)
     packet,_ = packet_at(s['root']/'Hapa-Constellations'/FILE)
     if args.query is not None:
         return search(s,primer,packet,args.query,args.offset,args.limit or 20)

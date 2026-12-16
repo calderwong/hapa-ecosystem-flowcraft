@@ -1,7 +1,8 @@
 // A reading selection belongs to the visitor's tab. The atlas receives no project,
- // account, prompt or chat history. Only mapped IDs can enter a link or a download.
+// account, prompt or chat history. Only mapped IDs can enter a link or a download.
 const atlasPaths=(()=>{
   'use strict';
+  const guide=/* BRIEF_GUIDE */null;
   const limit=7, book=JSON.parse(document.getElementById('hapa-primer').textContent);
   const base='#origins/agents', byId=new Map([...field.nodes,...field.annotations].map(n=>[n.id,n]));
   const choices=[...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
@@ -32,11 +33,18 @@ const atlasPaths=(()=>{
       const refs=references(n),place=refs.findIndex(r=>r.document==='github-portfolio.json');
       if(place>0)refs.unshift(...refs.splice(place,1));
       const type=n.layer==='capability'?'nodes':'annotations';
-      const clips=(n.clips||[]).filter(k=>deckData[k]?.appId===n.id);
+      // The map routes an action recorded for a role to its owning app.
+      // Preserve both identities and count the recording only once.
+      const clips=(n.clips||[]).filter(k=>{
+        const rid=deckData[k]?.appId;
+        return rid===n.id||(rid&&n.primaryAction===k&&n.actionFrom===rid&&byId.get(rid)?.actionOwner===n.id)
+      });
       return {id:n.id,layer:n.layer,name:n.name,route:n.href,chakra:c.name,question:n.question,
         summary:n.summary,why:n.why,readingNote:here?.[i+1][1]||null,
         example:{kind:n.exampleKind,...n.example},demo:{coverage:n.demoCoverage||null,
-          recordings:clips.map(k=>({id:k,title:deckData[k].name,sha256:deckData[k].digest}))},
+          actionOwner:n.actionOwner||null,earlierTour:n.priorTour||null,
+          recordings:clips.map(k=>({id:k,title:deckData[k].name,recordedFor:deckData[k].appId,classification:deckData[k].classification||null,
+            kind:deckData[k].kind||null,sha256:deckData[k].digest||null}))},
         source:{file:'ecosystem.json',pointer:'/'+type+'/'+field[type].indexOf(n),stable:n.stable,
           githubId:n.githubId||null,repository:n.visibility==='public'?n.repoLink||null:null},
         activity:m?{requestsNamingProject:m.requests??null,replyOnly:m.replyOnly??null,
@@ -47,19 +55,12 @@ const atlasPaths=(()=>{
           .map(e=>({source:e.source,target:e.target,status:e.status,label:e.label,reference:e.reference})),2)}
     });
     return structuredClone({
-      schema:'hapa.constellations.trail/1',route:few(ids),readingPath:here?.[0]||null,
-      purpose:'A selection for reading. Order records a choice, not a verified sequence of operations.',
+      schema:guide.schema,route:few(ids),readingPath:here?.[0]||null,purpose:guide.purpose,
       edition:{mapDate:field.asOf,contributionDate:index.contributions.date,
         resumeRevision:index.source.revision,resumeSHA256:index.digest},
       members,connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
-      interpretation:index.rules,followUp:{
-        sources:'All routes are fragments of Hapa-Constellations/index.html in the same edition. Source pointers resolve in ecosystem.json or the records of Living-Resume.json.',
-        scope:'Only explicitly mapped connections between these selections are included in full. Other links and evidence are samples with totals. A missing connection is unknown.',
-        trust:'These are records and illustrations. An example is not an instruction or a grant to access a service.',
-        api:'hapaOrigins.star(id)',all:'#origins/agents',search:'#origins/library',
-        openQuestion:'Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?'
-      }
+      interpretation:index.rules,followUp:guide.followUp
     })
   }
   const bytes=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').length;
@@ -101,19 +102,19 @@ const atlasPaths=(()=>{
         <p class="h-small">Reading order does not establish a working integration. The file includes explanations, examples, the seven principles and pointers into the published evidence.</p>
         <div class="h-send"><button class="or-fill" type="button" data-pack>Save brief ↓</button>
           <span>JSON · ${used.toLocaleString('en-US')} bytes</span>
-          <button type="button" data-read-pack>View JSON</button>
+          <button type="button" data-read-pack aria-expanded="false" aria-controls="h-packed">View JSON</button>
           <a href="${few(picks)}">Link to this selection ↗</a></div>
-        <div class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(current,null,2))}</pre></div>`:
+        <div id="h-packed" class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(current,null,2))}</pre></div>`:
         '<p class="h-small">A brief contains one to seven selections. For every project and source, use the complete context below.</p>'}`
   }
   function open(params){
     let invalid=false;
     if(params.has('stars')){
       const ids=params.get('stars').split(',');
-      try{resolve(ids);picks=ids}catch{invalid=true;picks=[]}
+      try{if(params.getAll('stars').length!==1)throw Error();resolve(ids);picks=ids}catch{invalid=true}
     }
     return `<section class="h-office" aria-label="Prepare an agent brief">
-      <p class="h-status" role="status">${invalid?'One or more IDs in this link are invalid. Choose up to seven different nodes or roles.':''}</p>
+      <p class="h-status" role="status">${invalid?'This link contains an invalid selection. Your current brief is unchanged.':''}</p>
       ${summary()}</section>`
   }
   function update(message,focus){
@@ -121,7 +122,7 @@ const atlasPaths=(()=>{
     if(stage){
       stage.querySelector('#h-collection').innerHTML=selection();
       stage.querySelector('.h-status').textContent=message;
-      try{history.replaceState(history.state,'',few(picks))}catch{}
+      try{const url=few(picks);history.replaceState(history.state,'',url);entryPage=url}catch{}
       const next=stage.querySelector(focus||'#h-choose');
       (next?.disabled?stage.querySelector('[data-unpin]'):next)?.focus({preventScroll:true})
     }

@@ -34,7 +34,9 @@ const atlasDesign=(()=>{
   }
   function arrive(){
     const view=root.dataset.atlas;
+    mapSounds.arrived();
     if(view==='index')directory();
+    if(view==='sound'&&mutedVisual!==calm)app.querySelector('#motion')?.click();
     if(view==='guide')guide();
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
@@ -100,7 +102,23 @@ const atlasDesign=(()=>{
       };
       buttons.append(b)
     });
-    if(topics.length)head.after(buttons)
+    if(topics.length)head.after(buttons);
+    const lead=topics[0]?.nextElementSibling;
+    if(lead){
+      const intro=document.createElement('p');
+      intro.textContent='Select one of the seven groups of tools, called Chakras, to watch a short recording. Each example shows a different app at work.';
+      const caption=document.createElement('h2');
+      caption.textContent='Seven tools in action';
+      caption.tabIndex=-1;
+      const jump=make('button','','Tools in action');jump.type='button';
+      jump.onclick=()=>{
+        caption.scrollIntoView({block:'start',behavior:calm?'instant':'smooth'});
+        caption.focus({preventScroll:true})
+      };
+      buttons.firstChild.after(jump);
+      buttons.after(caption,intro);
+      atlasExhibits.guide(intro)
+    }
   }
   function diagram(view){
     if(view==='trace'){

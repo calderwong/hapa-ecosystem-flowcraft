@@ -16,6 +16,7 @@ const atlasCompass=(()=>{
   tools.querySelector('.j-sound').after(motion);
   const setStill=()=>{
     root.toggleAttribute('data-still',calm||eye.matches);
+    app?.querySelector('.pr-doc')?.classList.toggle('pr-still',calm||eye.matches);
     motion.title=calm?'Motion off · enable page motion':'Motion on · pause page motion';
     motion.setAttribute('aria-pressed',String(!calm));
     motion.innerHTML=`<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.45">
@@ -28,9 +29,16 @@ const atlasCompass=(()=>{
   // Journey controls own the canvas. Never start a duplicate clock.
   motion.addEventListener('click',()=>{
     const native=app.querySelector('#quiet,[data-j="motion"]');
-    if(native)native.click();else{calm=!calm;setStill()}
+    if(native)native.click();
+    else if(app.querySelector('#motion'))app.querySelector('#motion').click();
+    else{calm=!calm;setStill();filmWake()}
   });
-  document.addEventListener('click',e=>{if(e.target.closest?.('#quiet,[data-j="motion"]'))reflect()},true);
+  document.addEventListener('click',e=>{
+    const owner=e.target.closest?.('#quiet,#motion,[data-j="motion"]');if(!owner)return;
+    // Read the route control after its handler has updated the renderer.
+    if(owner.id==='motion')calm=mutedVisual;
+    setStill()
+  });
   eye.addEventListener('change',e=>{if(e.matches&&!calm)motion.click();reflect()});
   document.addEventListener('visibilitychange',()=>root.toggleAttribute('data-sleep',document.hidden));
   const dlg=document.createElement('dialog');

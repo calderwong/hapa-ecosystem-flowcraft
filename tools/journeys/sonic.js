@@ -415,9 +415,14 @@ const mapSounds = (() => {
     if(n)turn(n);
   },true);
   update();
-  // Reading is quiet by default. A deliberate page selection or physical Card
+  // On a trusted click, wake synchronously but sound the interval after the
+  // previous route fades. A deliberate page selection or physical Card
   // change gets a short resolving interval. No hover or scroll sonification.
-  let lastRead=-Infinity;
+  let lastRead=-Infinity, pendingPage=null;
+  function arrived(){
+    const cue=pendingPage;pendingPage=null;
+    if(cue&&cue.hash===location.hash&&performance.now()-cue.when<920)read(cue.key)
+  }
   function read(key,direction=0){
     if(!enabled||failed||activeScene||document.hidden||studio.open||cinema.open||
       /^#(?:loop|sound|intro)(?:\/|$)/.test(location.hash)||performance.now()-lastRead<210)return;
@@ -432,8 +437,8 @@ const mapSounds = (() => {
     if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     const link=e.target.closest?.('a[href^="#"]');
     if(link&&link.hash!==location.hash&&/^(?:#protocol|#cards|#origins|#guide|#flow|#map|#io|#trace)(?:\/|$)/.test(link.hash)){
-      read(link.hash.startsWith('#origins')?4:6)
+      if(enabled&&wake())pendingPage={hash:link.hash,when:performance.now(),key:link.hash.startsWith('#origins')?4:6}
     }
   },true);
-  return {scene,stop,turn,route,read};
+  return {scene,stop,turn,route,read,arrived};
 })();

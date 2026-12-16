@@ -707,6 +707,8 @@ def main():
     which.add_argument('--query',help='search the map, activities, protocol and public records')
     which.add_argument('--topic',help='exact evidence topic from the origins index')
     which.add_argument('--star',help='stable atlas ID')
+    which.add_argument('--trail',nargs='+',metavar='ID',help='reading brief for one to seven node or role IDs, in order')
+    which.add_argument('--card-examples',action='store_true',help='four annotated Avatar Builder designs')
     which.add_argument('--document',help='exact document key from the index')
     which.add_argument('--full',action='store_true',help='return the full map, protocol and Living Résumé')
     query.add_argument('--pointer',default='',help='JSON pointer within a document')
