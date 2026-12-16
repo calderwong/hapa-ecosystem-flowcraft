@@ -18,6 +18,7 @@ function ownerPlan(c){
       .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
 }
 const C=require('./journeys/chakra-context.js');
+const T=require('./journeys/chakra-trials.js');
 function input(pathname){
   const f=fs.openSync(pathname,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
   try{
@@ -28,6 +29,17 @@ function input(pathname){
 }
 async function run([command='catalog',...args]){
   const c=await load();
+  if(command==='cases'&&!args.length)return {revision:c.revision,questions:T.cases(c)};
+  if(command==='controls'&&!args.length)return {kind:'synthetic policy probes',checks:T.policyTests()};
+  if(command==='trial'&&args.length===1){
+    const spec=input(args[0]);
+    S.insist(spec.revision===c.revision,'Trial needs this edition');
+    const known=new Map(T.cases(c).map(x=>[x.id,x]));
+    const questions=spec.questions.map(k=>typeof k==='string'?known.get(k):k);
+    S.insist(questions.every(Boolean),'Unknown case');
+    return T.run(c,spec.teams,questions)
+  }
+  if(command==='study'&&!args.length)return study(c);
   if(command==='build'&&args.length>=1&&args.length<=2)return C.build(c,args[0],args[1]?input(args[1]):{});
   if(command==='pack'&&args.length>=1&&args.length<=2)return C.pack(c,input(args[0]),args[1]);
   if(command==='search'&&args.length===2)return C.lookup(c,input(args[0]),args[1]);
@@ -37,8 +49,23 @@ async function run([command='catalog',...args]){
   if(command==='self'&&args.length===1)return S.choose(c,args[0]);
   if(command==='records'&&args.length===1)return {revision:c.revision,rows:c.view(args[0])};
   if(command==='resolve'&&args.length===3)return c.resolve({who:args[0],id:args[1],atRevision:args[2]});
-  throw Error('Use catalog | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | open BUILD RECORD REVISION | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
+  throw Error('Use catalog | cases | controls | trial JSON | study | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | open BUILD RECORD REVISION | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
+}
+function study(c){
+  const qs=T.cases(c).filter(q=>q.split==='practice'),rows=[];
+  for(const mode of C.modes){
+    for(const budget of mode==='full'?[C.maxBytes]:mode==='bare'?[4096]:[1024,1536,2048,3072,4096,8192]){
+      const parts=qs.map(q=>{
+        const member=C.build(c,q.home,{mode,budget});
+        return T.run(c,[T.party(c,[member],budget)],[q]).sides[0].rows[0]
+      });
+      const {cases,completed,refused,completeSupport,bytes}=T.summarize(parts);
+      rows.push({mode,budget,cases,completed,refused,completeSupport,bytes,
+        detail:parts.map(p=>({id:p.id,status:p.status,found:p.found,bytes:p.bytes}))})
+    }
+  }
+  return {kind:'evidence-delivery',revision:c.revision,split:'practice',unit:'UTF-8 bytes',rows}
 }
 if(require.main===module)run(process.argv.slice(2)).then(result=>console.log(JSON.stringify(result,null,2)))
   .catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={load,run,ownerPlan,input};
+module.exports={load,run,ownerPlan,input,study};
