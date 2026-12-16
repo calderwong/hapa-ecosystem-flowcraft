@@ -6,6 +6,8 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 
 [![Open the interactive Hapa star map. Seven constellations group the apps by what they do.](docs/constellations.jpg)](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky)
 
+**[How much context does an Avatar need?](docs/CHAKRA_MEMORY_RESEARCH.md)** Read the research behind seven Chakra specialists, how they can recover evidence and how to compare a team against a solo Avatar.
+
 ## Explore the character sheet
 
 [Open the skill tree](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree) to explore Calder’s work by Chakra. [Compare learning and building](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/tree?activity=research) to see which questions led into later work in the same conversation.
