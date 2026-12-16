@@ -3157,6 +3157,67 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
  [data-atlas=sky][data-leaf=""] .orrery .nameplate small{display:none}
  [data-atlas=sky][data-leaf=""] .orrery .nameplate{line-height:1}
 }
+
+/* One object in flight. The status describes the current directed link. */
+.tracing .observatory{padding-block:12px}
+.tracing .headline h1{font-size:clamp(27px,2.8vw,44px);margin:4px 0}
+.tracing .headline p:has(#passage){height:auto;max-width:66ch;margin:5px auto;font-size:14px;line-height:1.4}
+.tracing .headline:has(.rl-story){display:flex;flex-direction:column;align-items:center;width:100%;margin:0 auto}
+.tracing .headline:has(.rl-story) p:has(#passage){order:4;min-height:1.5em;color:#cad9ee}
+.rl-story{width:min(100%,750px);margin:3px auto 0;background:linear-gradient(110deg,#0a17277a,#102237a6,#0b162777);
+ border-block:1px solid #dcb77446;padding:7px 14px 9px}
+.rl-actions,.rl-path{display:grid;align-items:center;justify-items:center}
+.rl-actions{grid-template-columns:42px 1fr 42px;gap:4px}
+.rl-actions button{width:40px;height:40px;background:#0f1f36;border:1px solid #43556d;border-radius:50%;color:#f6daa6;font-size:19px}
+.rl-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.rl-actions h2{font:500 clamp(19px,1.9vw,26px)/1.14 var(--engrave);letter-spacing:-.03em;color:#fff0ce;margin:0}
+.rl-path{grid-template-columns:minmax(0,1fr) minmax(82px,26%) minmax(0,1fr);gap:7px;margin:3px 0 6px}
+.rl-path a,.rl-source a{font-size:15px;font-weight:620;line-height:1.25;color:var(--who,#b8ebe4)}
+.rl-path a{display:flex;align-items:center;justify-content:center;min-height:35px}
+.rl-path a:hover,.rl-source a:hover{text-decoration:underline;text-underline-offset:3px}
+.rl-thread{position:relative;width:90%;padding:4px 0 0;display:block}
+.rl-thread:before{content:"";display:block;background:linear-gradient(90deg,var(--from),#fff2bf,var(--to));width:100%;height:1px}
+.rl-path[data-proof=proposed] .rl-thread:before{mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 10px)}
+.rl-thread b{display:block;font:550 11px/1.25 var(--hapa-mono);color:#edcf94;margin-top:10px}
+.rl-thread i{position:absolute;top:-6px;left:-7px;width:14px;height:20px;border-radius:2px;border:1px solid #ffe5a1;
+ font:14px/18px var(--engrave);color:#ffe5a1;background:#101b2d;box-shadow:0 0 9px #ffc47185}
+.rl-change{display:flex;align-items:center;text-align:left;gap:17px;max-width:620px;margin:0 auto;padding-block:4px}
+.rl-change b{flex:0 0 28%;text-align:right;color:var(--accent);font-size:14px;line-height:1.36}
+.rl-change span{flex:1;line-height:1.4;color:#eef4ff;font-size:15px;border-left:1px solid #506680;padding-left:17px}
+.rl-source{font-size:14px;line-height:1.5;border-block:1px solid #485467;margin-top:18px}
+.rl-source summary{cursor:pointer;min-height:45px;padding-block:13px;color:#ffe0ae;font-weight:600}
+.rl-source>div{padding:12px 0;border-top:1px solid #485467}
+.rl-source strong{display:block;color:#ffe0ae;margin-top:6px}
+.rl-source p{margin:4px 0 8px;color:#d5e4fa}.rl-source small{overflow-wrap:anywhere}
+.rl-source>a{display:block;padding-bottom:16px}
+@media(min-width:921px){
+ .tracing .orrery{width:min(100%,max(525px,calc((100svh - 497px)*1.475)));margin-block:10px}
+ .tracing .deck{margin-top:0}
+}
+@media(max-width:920px){
+ .tracing .headline:has(.rl-story) p:has(#passage){min-height:2.6em;font-size:13px;line-height:1.3}
+ .rl-story{max-width:650px;padding:6px 9px 9px}
+ .rl-path a{font-size:13px;overflow-wrap:anywhere}
+ .rl-change{flex-direction:column;text-align:center;gap:4px;padding-block:0}
+ .rl-change b{flex:auto;font-size:13px;text-align:center}
+ .rl-change span{font-size:14px;line-height:1.35;padding:0;border-left:0;text-wrap:pretty}
+ .tracing .orrery{margin:0 auto;max-width:560px}
+ .tracing .headline h1{font-size:26px}
+ .tracing .observatory{padding-top:8px}
+ .tracing .deck{margin-top:2px}
+}
+@media(max-width:390px){
+ .rl-actions h2{font-size:18px}
+ .rl-thread b{font-size:10px}
+ .rl-path{gap:2px;grid-template-columns:1fr 26% 1fr}
+}
+.rl-next-leg{margin-left:8px;min-height:36px;padding-inline:9px;font-weight:560;
+ font-size:12px;color:#f3d395;text-decoration:underline;text-underline-offset:4px}
+.tracing .observatory .headline p:has(#passage){display:flex;align-items:center;justify-content:center;min-height:39px;margin-block:0}
+.rl-next-leg:not([hidden]){display:inline-block;flex-shrink:0}
+.rl-next-leg[hidden]{display:none}
+.tracing .headline #passage{font-size:13px;line-height:1.24;text-align:center}
+@media(max-width:500px){.tracing .headline:has(.rl-next-leg:not([hidden])) #passage{text-align:left}}
 </style></head>
 <body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -3663,7 +3724,7 @@ function skyPageHTML(tab,a,b){
  const loop=tab==='loop';
  if(loop){cursor=Number(b)>=0&&Number(b)<8?Number(b):0;branch=Object.hasOwn(field.cycles,a)?a:'avatar'}
  return `<div class="universe ${loop?'tracing':''}"><section class="observatory">
- ${head(loop?'Learning loop &nbsp; / &nbsp; From experience to action':'138 verified unique nodes shown &nbsp; / &nbsp; Hapa Constellations',(loop?'How Hapa <i>learns</i>':'Seven <i>constellations</i>'),loop?'<span id="passage"></span>':'Stars are tools you can use. Gold diamonds explain the people, ideas and relationships that connect them.')}
+ ${head(loop?'Learning loop &nbsp; / &nbsp; Illustrated example':'138 verified unique nodes shown &nbsp; / &nbsp; Hapa Constellations',(loop?'How Hapa <i>learns</i>':'Seven <i>constellations</i>'),loop?'<span id="passage"></span>':'Stars are tools you can use. Gold diamonds explain the people, ideas and relationships that connect them.')}
  ${skydome()}${loop?player():moonNav()}</section>${loop?loopAside():landing()}</div>`
 }
 
@@ -3881,11 +3942,11 @@ function player(){
  <div id="orbitError" role="status" hidden></div></div>`
 }
 function loopAside(){
- return `<aside class="stories loopStory" id="panel"><div class="meta">One match · Four possibilities</div><div class="gTabs">${Object.entries(field.cycles).map(([k,v])=>`<button data-cycle="${k}">${v.name}</button>`).join('')}</div><p class="scopeLine">Fictional story · Recorded app previews</p><div class="row"><span id="progressText"></span><div class="pager"><button id="prev" aria-label="Previous step">←</button><button id="next" aria-label="Next step">→</button></div></div><div id="caption"></div>
+ return `<aside class="stories loopStory" id="panel"><div class="meta">One match · Four possibilities</div><div class="gTabs">${Object.entries(field.cycles).map(([k,v])=>`<button data-cycle="${k}">${v.name}</button>`).join('')}</div><p class="scopeLine">Illustrated match · Separate app recordings</p><div class="row"><span id="progressText"></span><div class="pager"><button id="prev" aria-label="Previous step">←</button><button id="next" aria-label="Next step">→</button></div></div><div id="caption"></div>
  <details id="parts"><summary>What makes the stars twinkle?</summary><p>Each constellation follows one instrument or voice in Fiddle Wobble. A louder phrase lights up more stars. The full mix sets the pace of the moving light.</p>${fiddle.stems.map((s,i)=>`<div class="part" style="--tone:${tone(i+1)}"><b>${C(i+1).term}</b><i></i><span>${s.label}</span></div>`).join('')}</details>
  <a class="jump" href="#flow/13/0">Inspect the Avatar flowchart <span>↗</span></a><a class="jump" href="#sky">Back to the star map <span>↗</span></a></aside>`
 }
-function currentBeat(){return field.cycles[branch].beats[cursor]}
+function currentBeat(){return atlasLearning.beat(branch,cursor)}
 let cuts=[],shownLeg=-1;
 let halo=null,afterglow=[],twinkles=[],pointCache=[],lastGlow=-1;
 function mountScore(){
@@ -3944,7 +4005,7 @@ function light(continuous=false){
  $('#progressText').textContent=pill(cursor+1)+' / 08   ·   '+field.phaseLabels[s.phase];
  paintStep(s,nodes,continuous);
  document.querySelectorAll('[data-beat]').forEach(el=>{
-  const i=+el.dataset.beat,label=field.cycles[branch].beats[i].title;
+  const i=+el.dataset.beat,label=atlasLearning.beat(branch,i).title;
   el.setAttribute('aria-pressed',i===cursor);el.title=label;el.setAttribute('aria-label','Step '+(i+1)+' · '+label)
  });
  document.querySelectorAll('[data-cycle]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.cycle===branch));
@@ -3967,7 +4028,7 @@ function light(continuous=false){
  $('#pathLight').innerHTML=`<defs><linearGradient id="current" x1="0%" y1="0%" x2="85%" y2="95%">${nodes.map((n,i)=>`<stop offset="${i/(nodes.length-1)}" stop-color="${tone(n.center)}"/>`).join('')}</linearGradient></defs>
  ${old?`<path d="${old}" class="lastArc" fill="none" stroke="#ffdaa2" stroke-width="2.3"/>`:''}
  <path d="${d}" stroke="${t}" opacity=".3" stroke-width="12" fill="none" style="filter:blur(6px)"/><path id="travel" d="${d}" stroke="${t}" stroke-width="2.5" fill="none"/><path d="${d}" stroke="#fff" stroke-width="1.35" stroke-dasharray="3 6" fill="none"/>
- <g id="seed"><circle r="17" fill="${t}" opacity=".44" style="filter:blur(4px)"/><circle r="6" fill="#fff5cc"/></g>`;
+ <g id="seed"><circle r="17" fill="${t}" opacity=".44" style="filter:blur(4px)"/><g class="rl-mini"><rect x="-10" y="-14" width="20" height="28" rx="3" fill="#081628" stroke="#ffe4a6" stroke-width="2"/><path d="M0 -10L6 0 0 10 -6 0Z" fill="none" stroke="#ffe4a6" stroke-width="1.6"/><circle r="2.8" fill="#fff5cc"/></g></g>`;
  const path=$('#travel');if(path.getBBox().width&&path.getBBox().height)path.setAttribute('stroke','url(#current)');
  path.len=path.getTotalLength();
  pointCache=Array.from({length:257},(_,i)=>path.getPointAtLength(path.len*i/256));
@@ -3981,11 +4042,11 @@ function alignClock(){
  if(leg>=0&&leg!==shownLeg){
   shownLeg=leg;
   const label=$('#passage');
-  label.textContent=currentBeat().captions[leg];
+  label.textContent=currentBeat().captions[leg];atlasLearning.legAt(leg);
   if(!calm&&running)label.animate([{opacity:.4},{opacity:1}],{duration:420});
   document.querySelectorAll('.cast>span').forEach((el,n)=>el.classList.toggle('passing',n===leg));
  }
- const progress=calm?.52:phase;
+ const progress=calm?((cuts[leg-1]||0)+cuts[leg])/(2*cuts.at(-1)):phase;
  const x=progress*256,i=Math.floor(x),f=x-i,u=pointCache[i],v=pointCache[i+1];
  const pt={x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f};
  const frac=orbitSec/secondsLong;
@@ -4576,7 +4637,7 @@ function paintStep(s,nodes,continuous){
  const cast=[...new Set([...nodes,focus,getStar(deckData[s.film].appId)])];
  if(branch==='wisdom'&&cursor===3)cast.push(getStar('writers-room'));
  if(branch==='wisdom'&&cursor===4)cast.push(getStar('worldbuilding-wiki'));
- const nextTitle=field.cycles[branch].beats[(cursor+1)%8].title;
+ const nextTitle=atlasLearning.beat(branch,(cursor+1)%8).title;
  a.innerHTML=`<div class="spread">
  <button class="wing leftWing" aria-label="Deal previous card" title="Previous card" style="--t:${tone(getStar(field.cycles[branch].beats[(cursor+7)%8].focus).center)}">${brass(2)}</button>
  <button class="wing rightWing" aria-label="Deal next card" title="Next card" style="--t:${tone(getStar(field.cycles[branch].beats[(cursor+1)%8].focus).center)}">${brass(5)}</button>
@@ -4591,6 +4652,7 @@ function paintStep(s,nodes,continuous){
  <details id="record" ${open?'open':''}><summary>What does each app do?</summary>
  ${cast.map(n=>`<a class="appFact" style="--t:${tone(n.center)}" href="${n.href}"><b>${esc(n.name)} ↗</b><span>${esc(n.summary)}</span></a>`).join('')}
  <p>${esc(s.owner)}</p><p>${esc(s.guard)}</p><details><summary>Inspect the technical handoff</summary>${contractLink(K(s.protocol))}</details></details>`;
+ atlasLearning.paint(s);
  a.querySelector('.leftWing').onclick=()=>goBeat(cursor-1);
  a.querySelector('.rightWing').onclick=()=>goBeat(cursor+1);
  bindMoment(a);
@@ -8365,6 +8427,7 @@ const originsReader=(()=>{
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
     trail:ids=>atlasPaths.pack(ids),
+    learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
     async skillTree(){await load();return structuredClone(talentModel())},
@@ -9463,6 +9526,80 @@ const skyPicker=(()=>{
   return {clear(){dismiss();off?.();off=null},init(room){off=bind(room)}}
 })();
 
+// Keep the demonstrated app separate from the illustrated exchange.
+// The reader, the memory trail and the animated diagram share this packet.
+const atlasLearning=(()=>{
+ const paths={"avatar":{"schema":"hapa.learning-loop/1","kind":"Illustrative example","source":"ecosystem.json","owner":"second-brain-node","premise":"A player turns back to let a teammate finish alongside them. A later review can change how the teammate offers help.","steps":[{"route":"#loop/avatar/0","pointer":"/cycles/avatar/beats/0","title":"A teammate falls behind","input":"Move","output":"Turn and reason","change":"A player turns back to finish with a teammate. The replay shows the move. Only the player can explain why.","reason":"Keep the move and the player’s explanation together. A later reviewer can check each source.","exchanges":[{"source":"role-player","target":"role-engine","status":"proposed","pointer":"/edges/92","reference":"Design 03 · learning loop","action":"The engine checks the player’s move."},{"source":"role-engine","target":"role-turn","status":"proposed","pointer":"/edges/93","reference":"Design 03 · learning loop","action":"A turn links the result to the player’s explanation."}],"recording":{"pointer":"/clips/closeup","app":"verseus-prototype","kind":"verified"}},{"route":"#loop/avatar/1","pointer":"/cycles/avatar/beats/1","title":"Keep the original","input":"Turn and reason","output":"Reviewed turn","change":"Harness prepares a match review. The memory owner can edit or decline the draft. Second Brain keeps the original and any approved note linked.","reason":"The replay and the player’s explanation remain separate sources. A correction adds context to the first account.","exchanges":[{"source":"role-turn","target":"harness","status":"proposed","pointer":"/edges/95","reference":"Design 03 · learning loop","action":"Harness receives the result and the player’s reason."},{"source":"harness","target":"second-brain-node","status":"documented","pointer":"/edges/36","reference":"Atlas · NODE · row 38","action":"Second Brain links an approved review to its sources."}],"recording":{"pointer":"/clips/retain","app":"harness","kind":"preview"}},{"route":"#loop/avatar/2","pointer":"/cycles/avatar/beats/2","title":"Suggest a pattern","input":"Reviewed turn","output":"Possible pattern","change":"Dreamer can compare this turn with earlier encounters. It might suggest that finishing together matters to this player.","reason":"One turn might also reflect a blocked route. A reviewer checks the idea against the original before using it.","exchanges":[{"source":"second-brain-node","target":"dreamer","status":"proposed","pointer":"/edges/100","reference":"Design 03 · learning loop","action":"Dreamer receives selected records and proposes an interpretation."}],"recording":{"pointer":"/clips/compare","app":"dreamer","kind":"preview"}},{"route":"#loop/avatar/3","pointer":"/cycles/avatar/beats/3","title":"Review a habit","input":"Possible pattern","output":"Draft habit","change":"A designer checks the idea in Avatar Builder. A possible habit is to ask a teammate before moving ahead.","reason":"A general instruction can guide a character in another game. The player’s private reason still belongs with the original turn.","exchanges":[{"source":"dreamer","target":"avatar-builder","status":"proposed","pointer":"/edges/104","reference":"Design 03 · learning loop","action":"Avatar Builder receives a suggestion for the designer to review."}],"recording":{"pointer":"/clips/stage","app":"avatar-builder","kind":"verified"}},{"route":"#loop/avatar/4","pointer":"/cycles/avatar/beats/4","title":"Set who can recall it","input":"Draft habit","output":"Approved memory","change":"The owner can allow this teammate to recall the encounter. Other characters keep their own histories.","reason":"Builder keeps the character’s behavior. Second Brain keeps the relationship record, its source and the permission to use it.","exchanges":[{"source":"avatar-builder","target":"second-brain-node","status":"proposed","pointer":"/edges/111","reference":"Design 03 · learning loop","action":"Second Brain keeps the approved account for this relationship."}],"recording":{"pointer":"/clips/retain","app":"harness","kind":"preview"}},{"route":"#loop/avatar/5","pointer":"/cycles/avatar/beats/5","title":"Prepare the next turn","input":"Approved memory","output":"Turn context","change":"Avatar Builder supplies the character’s priorities. Harness combines them with the memory permitted for this turn.","reason":"The player may have changed their mind. Harness should only use a recollection if the audience and permission still match.","exchanges":[{"source":"second-brain-node","target":"avatar-builder","status":"proposed","pointer":"/edges/112","reference":"Design 03 · learning loop","action":"The permitted memory adds context to the character’s priorities."},{"source":"avatar-builder","target":"harness","status":"proposed","pointer":"/edges/114","reference":"Design 03 · learning loop","action":"Harness prepares the character’s next turn."}],"recording":{"pointer":"/clips/roster","app":"harness","kind":"preview"}},{"route":"#loop/avatar/6","pointer":"/cycles/avatar/beats/6","title":"Ask before moving","input":"Turn context","output":"Game choice","change":"In the next game, the teammate can offer to wait. Hapa NPC limits what the character knows and the engine checks the move.","reason":"The player may want to finish together or go ahead alone. The memory changes which choice the teammate offers.","exchanges":[{"source":"harness","target":"role-npc","status":"proposed","pointer":"/edges/96","reference":"Design 03 · learning loop","action":"Hapa NPC limits the character to this role’s knowledge."},{"source":"role-npc","target":"role-engine","status":"proposed","pointer":"/edges/97","reference":"Design 03 · learning loop","action":"The engine decides which moves are legal."}],"recording":{"pointer":"/clips/passing","app":"role-engine","kind":"related_proof"}},{"route":"#loop/avatar/7","pointer":"/cycles/avatar/beats/7","title":"Record the new choice","input":"Game choice","output":"New turn","change":"If the player chooses to go ahead this time, the next review can capture that difference.","reason":"Second Brain can keep both encounters. Next time the character can ask what the player wants instead of assuming a fixed preference.","exchanges":[{"source":"role-engine","target":"role-player","status":"proposed","pointer":"/edges/118","reference":"Design 03 · learning loop","action":"The player sees the result and can explain a different choice."}],"recording":{"pointer":"/clips/resolve","app":"verseus-prototype","kind":"preview"}}]},"card":{"schema":"hapa.learning-loop/1","kind":"Illustrative example","source":"ecosystem.json","owner":"second-brain-node","premise":"A player turns back to let a teammate finish alongside them. A later review can change how the teammate offers help.","steps":[{"route":"#loop/card/0","pointer":"/cycles/card/beats/0","title":"A teammate falls behind","input":"Move","output":"Turn and reason","change":"A player turns back to finish with a teammate. The replay shows the move. Only the player can explain why.","reason":"Keep the move and the player’s explanation together. A later reviewer can check each source.","exchanges":[{"source":"role-player","target":"role-engine","status":"proposed","pointer":"/edges/92","reference":"Design 03 · learning loop","action":"The engine checks the player’s move."},{"source":"role-engine","target":"role-turn","status":"proposed","pointer":"/edges/93","reference":"Design 03 · learning loop","action":"A turn links the result to the player’s explanation."}],"recording":{"pointer":"/clips/closeup","app":"verseus-prototype","kind":"verified"}},{"route":"#loop/card/1","pointer":"/cycles/card/beats/1","title":"Keep the original","input":"Turn and reason","output":"Reviewed turn","change":"Harness prepares a match review. The memory owner can edit or decline the draft. Second Brain keeps the original and any approved note linked.","reason":"The replay and the player’s explanation remain separate sources. A correction adds context to the first account.","exchanges":[{"source":"role-turn","target":"harness","status":"proposed","pointer":"/edges/95","reference":"Design 03 · learning loop","action":"Harness receives the result and the player’s reason."},{"source":"harness","target":"second-brain-node","status":"documented","pointer":"/edges/36","reference":"Atlas · NODE · row 38","action":"Second Brain links an approved review to its sources."}],"recording":{"pointer":"/clips/retain","app":"harness","kind":"preview"}},{"route":"#loop/card/2","pointer":"/cycles/card/beats/2","title":"Suggest a pattern","input":"Reviewed turn","output":"Possible pattern","change":"Dreamer can compare this turn with earlier encounters. It might suggest that finishing together matters to this player.","reason":"One turn might also reflect a blocked route. A reviewer checks the idea against the original before using it.","exchanges":[{"source":"second-brain-node","target":"dreamer","status":"proposed","pointer":"/edges/100","reference":"Design 03 · learning loop","action":"Dreamer receives selected records and proposes an interpretation."}],"recording":{"pointer":"/clips/compare","app":"dreamer","kind":"preview"}},{"route":"#loop/card/3","pointer":"/cycles/card/beats/3","title":"Draft a question","input":"Possible pattern","output":"Draft Card","change":"Anvil can check a Card that asks when a player would turn back. Its reverse explains the first decision.","reason":"The reader can consider the choice before seeing the original reason.","exchanges":[{"source":"dreamer","target":"anvil-node","status":"proposed","pointer":"/edges/103","reference":"Design 03 · learning loop","action":"Anvil receives the proposed lesson."},{"source":"anvil-node","target":"role-cards","status":"proposed","pointer":"/edges/107","reference":"Design 03 · learning loop","action":"The Card pairs a question with its source."}],"recording":{"pointer":"/clips/forge","app":"anvil-node","kind":"preview"}},{"route":"#loop/card/4","pointer":"/cycles/card/beats/4","title":"Keep a source link","input":"Draft Card","output":"Reviewed Card","change":"The editor checks the answer against the game and conversation before adding the Card to a deck.","reason":"The Card can travel with the character while access to its sources stays separate.","exchanges":[{"source":"role-cards","target":"second-brain-node","status":"proposed","pointer":"/edges/110","reference":"Design 03 · learning loop","action":"Second Brain keeps the source behind the approved Card."}],"recording":{"pointer":"/clips/gallery","app":"avatar-builder","kind":"preview"}},{"route":"#loop/card/5","pointer":"/cycles/card/beats/5","title":"Choose a reveal","input":"Reviewed Card","output":"Reveal plan","change":"A designer decides when the answer should appear. Harness uses the selected deck to prepare the turn.","reason":"The player can try the question first or ask to see the earlier situation.","exchanges":[{"source":"second-brain-node","target":"avatar-builder","status":"proposed","pointer":"/edges/112","reference":"Design 03 · learning loop","action":"Avatar Builder identifies the character’s deck."},{"source":"avatar-builder","target":"harness","status":"proposed","pointer":"/edges/114","reference":"Design 03 · learning loop","action":"Harness prepares the chosen reveal."}],"recording":{"pointer":"/clips/context","app":"avatar-builder","kind":"preview"}},{"route":"#loop/card/6","pointer":"/cycles/card/beats/6","title":"Deal a new scene","input":"Reveal plan","output":"Playable choice","change":"A game can present the question at a closing gate. Hapa NPC limits what the character can reveal.","reason":"The engine checks how much time remains and which moves are available.","exchanges":[{"source":"harness","target":"role-npc","status":"proposed","pointer":"/edges/96","reference":"Design 03 · learning loop","action":"Hapa NPC receives the question for this scene."},{"source":"role-npc","target":"role-engine","status":"proposed","pointer":"/edges/97","reference":"Design 03 · learning loop","action":"The engine offers a legal choice."}],"recording":{"pointer":"/clips/stargate","app":"avatar-builder","kind":"preview"}},{"route":"#loop/card/7","pointer":"/cycles/card/beats/7","title":"Compare answers","input":"Playable choice","output":"New response","change":"A player could go ahead and hold the gate open. That gives the author another response to consider.","reason":"A new edition can include a second solution while keeping the earlier answer.","exchanges":[{"source":"role-engine","target":"role-player","status":"proposed","pointer":"/edges/118","reference":"Design 03 · learning loop","action":"The player responds to the question in the new game."}],"recording":{"pointer":"/clips/supply","app":"verseus-prototype","kind":"preview"}}]},"song":{"schema":"hapa.learning-loop/1","kind":"Illustrative example","source":"ecosystem.json","owner":"second-brain-node","premise":"A player turns back to let a teammate finish alongside them. A later review can change how the teammate offers help.","steps":[{"route":"#loop/song/0","pointer":"/cycles/song/beats/0","title":"A teammate falls behind","input":"Move","output":"Turn and reason","change":"A player turns back to finish with a teammate. The replay shows the move. Only the player can explain why.","reason":"Keep the move and the player’s explanation together. A later reviewer can check each source.","exchanges":[{"source":"role-player","target":"role-engine","status":"proposed","pointer":"/edges/92","reference":"Design 03 · learning loop","action":"The engine checks the player’s move."},{"source":"role-engine","target":"role-turn","status":"proposed","pointer":"/edges/93","reference":"Design 03 · learning loop","action":"A turn links the result to the player’s explanation."}],"recording":{"pointer":"/clips/closeup","app":"verseus-prototype","kind":"verified"}},{"route":"#loop/song/1","pointer":"/cycles/song/beats/1","title":"Keep the original","input":"Turn and reason","output":"Reviewed turn","change":"Harness prepares a match review. The memory owner can edit or decline the draft. Second Brain keeps the original and any approved note linked.","reason":"The replay and the player’s explanation remain separate sources. A correction adds context to the first account.","exchanges":[{"source":"role-turn","target":"harness","status":"proposed","pointer":"/edges/95","reference":"Design 03 · learning loop","action":"Harness receives the result and the player’s reason."},{"source":"harness","target":"second-brain-node","status":"documented","pointer":"/edges/36","reference":"Atlas · NODE · row 38","action":"Second Brain links an approved review to its sources."}],"recording":{"pointer":"/clips/retain","app":"harness","kind":"preview"}},{"route":"#loop/song/2","pointer":"/cycles/song/beats/2","title":"Suggest a pattern","input":"Reviewed turn","output":"Possible pattern","change":"Dreamer can compare this turn with earlier encounters. It might suggest that finishing together matters to this player.","reason":"One turn might also reflect a blocked route. A reviewer checks the idea against the original before using it.","exchanges":[{"source":"second-brain-node","target":"dreamer","status":"proposed","pointer":"/edges/100","reference":"Design 03 · learning loop","action":"Dreamer receives selected records and proposes an interpretation."}],"recording":{"pointer":"/clips/compare","app":"dreamer","kind":"preview"}},{"route":"#loop/song/3","pointer":"/cycles/song/beats/3","title":"Write a refrain","input":"Possible pattern","output":"Chorus","change":"Writers’ Room can turn the wish to finish together into a refrain. Echo Album keeps music with the character.","reason":"A short melody can help someone remember the feeling behind a longer exchange.","exchanges":[{"source":"dreamer","target":"writers-room","status":"proposed","pointer":"/edges/102","reference":"Design 03 · learning loop","action":"Writers’ Room receives the idea for a lyric."},{"source":"writers-room","target":"role-echo","status":"proposed","pointer":"/edges/106","reference":"Design 03 · learning loop","action":"Echo Album links the recording to the character."}],"recording":{"pointer":"/clips/album","app":"avatar-builder","kind":"preview"}},{"route":"#loop/song/4","pointer":"/cycles/song/beats/4","title":"Keep what music omits","input":"Chorus","output":"Listening note","change":"A searchable note can point from the chorus to the original conversation. The song alone may leave out the need to ask first.","reason":"An AI can start with a short note and look up the source when the exact wording matters.","exchanges":[{"source":"role-echo","target":"second-brain-node","status":"proposed","pointer":"/edges/109","reference":"Design 03 · learning loop","action":"Second Brain connects the recording and the full exchange."}],"recording":{"pointer":"/clips/album","app":"avatar-builder","kind":"preview"}},{"route":"#loop/song/5","pointer":"/cycles/song/beats/5","title":"Choose a passage","input":"Listening note","output":"Music cue","change":"A creator can inspect the music with Audio Atlas and choose a passage for a race or a homecoming.","reason":"The listener supplies the meaning. The waveform shows the sound, including where its intensity changes.","exchanges":[{"source":"second-brain-node","target":"avatar-builder","status":"proposed","pointer":"/edges/112","reference":"Design 03 · learning loop","action":"The creator finds the character’s musical reference."},{"source":"avatar-builder","target":"role-echo","status":"documented","pointer":"/edges/77","reference":"Echo Song Notebook","action":"Echo Album identifies the passage."},{"source":"role-echo","target":"harness","status":"proposed","pointer":"/edges/115","reference":"Design 03 · learning loop","action":"Harness receives the selected cue."}],"recording":{"pointer":"/clips/album","app":"avatar-builder","kind":"preview"}},{"route":"#loop/song/6","pointer":"/cycles/song/beats/6","title":"Play a reminder","input":"Music cue","output":"Game cue","change":"The first notes at the last gate could remind someone about the earlier race.","reason":"The music can prompt a conversation while the game still controls the outcome.","exchanges":[{"source":"harness","target":"role-npc","status":"proposed","pointer":"/edges/96","reference":"Design 03 · learning loop","action":"Hapa NPC checks whether the character knows this cue."},{"source":"role-npc","target":"role-engine","status":"proposed","pointer":"/edges/97","reference":"Design 03 · learning loop","action":"The engine can play the cue in the scene."}],"recording":{"pointer":"/clips/sound","app":"verseus-prototype","kind":"preview"}},{"route":"#loop/song/7","pointer":"/cycles/song/beats/7","title":"Check what remained","input":"Game cue","output":"Recall note","change":"The player can identify what the melody brought back and what it missed.","reason":"If the promise survived but the choice to ask first disappeared, the next lyric can address it.","exchanges":[{"source":"role-engine","target":"role-player","status":"proposed","pointer":"/edges/118","reference":"Design 03 · learning loop","action":"The player can compare the reminder with the original."}],"recording":{"pointer":"/clips/resolve","app":"verseus-prototype","kind":"preview"}}]},"wisdom":{"schema":"hapa.learning-loop/1","kind":"Illustrative example","source":"ecosystem.json","owner":"second-brain-node","premise":"A player turns back to let a teammate finish alongside them. A later review can change how the teammate offers help.","steps":[{"route":"#loop/wisdom/0","pointer":"/cycles/wisdom/beats/0","title":"A teammate falls behind","input":"Move","output":"Turn and reason","change":"A player turns back to finish with a teammate. The replay shows the move. Only the player can explain why.","reason":"Keep the move and the player’s explanation together. A later reviewer can check each source.","exchanges":[{"source":"role-player","target":"role-engine","status":"proposed","pointer":"/edges/92","reference":"Design 03 · learning loop","action":"The engine checks the player’s move."},{"source":"role-engine","target":"role-turn","status":"proposed","pointer":"/edges/93","reference":"Design 03 · learning loop","action":"A turn links the result to the player’s explanation."}],"recording":{"pointer":"/clips/closeup","app":"verseus-prototype","kind":"verified"}},{"route":"#loop/wisdom/1","pointer":"/cycles/wisdom/beats/1","title":"Keep the original","input":"Turn and reason","output":"Reviewed turn","change":"Harness prepares a match review. The memory owner can edit or decline the draft. Second Brain keeps the original and any approved note linked.","reason":"The replay and the player’s explanation remain separate sources. A correction adds context to the first account.","exchanges":[{"source":"role-turn","target":"harness","status":"proposed","pointer":"/edges/95","reference":"Design 03 · learning loop","action":"Harness receives the result and the player’s reason."},{"source":"harness","target":"second-brain-node","status":"documented","pointer":"/edges/36","reference":"Atlas · NODE · row 38","action":"Second Brain links an approved review to its sources."}],"recording":{"pointer":"/clips/retain","app":"harness","kind":"preview"}},{"route":"#loop/wisdom/2","pointer":"/cycles/wisdom/beats/2","title":"Suggest a pattern","input":"Reviewed turn","output":"Possible pattern","change":"Dreamer can compare this turn with earlier encounters. It might suggest that finishing together matters to this player.","reason":"One turn might also reflect a blocked route. A reviewer checks the idea against the original before using it.","exchanges":[{"source":"second-brain-node","target":"dreamer","status":"proposed","pointer":"/edges/100","reference":"Design 03 · learning loop","action":"Dreamer receives selected records and proposes an interpretation."}],"recording":{"pointer":"/clips/compare","app":"dreamer","kind":"preview"}},{"route":"#loop/wisdom/3","pointer":"/cycles/wisdom/beats/3","title":"Draft the scene","input":"Possible pattern","output":"Scene draft","change":"Writers’ Room helps draft the scene. Wisdom Studio compares a statement about friendship with the visible act of turning around.","reason":"The writer chooses which details to keep. A revision still points back to the original idea.","exchanges":[{"source":"dreamer","target":"wisdom-studio","status":"proposed","pointer":"/edges/101","reference":"Design 03 · learning loop","action":"Wisdom Studio compares ways to express the same lesson."}],"recording":{"pointer":"/clips/revision","app":"wisdom-studio","kind":"preview"}},{"route":"#loop/wisdom/4","pointer":"/cycles/wisdom/beats/4","title":"Keep two viewpoints","input":"Scene draft","output":"Story note","change":"The player and the teammate may understand the same move differently. A writer can preserve both perspectives.","reason":"A story inspired by the event has its own record. It cannot change what the player originally said.","exchanges":[{"source":"wisdom-studio","target":"second-brain-node","status":"proposed","pointer":"/edges/108","reference":"Design 03 · learning loop","action":"Second Brain can link the approved scene to its inspiration."}],"recording":{"pointer":"/clips/revision","app":"wisdom-studio","kind":"preview"}},{"route":"#loop/wisdom/5","pointer":"/cycles/wisdom/beats/5","title":"Give the character a motive","input":"Story note","output":"Story motive","change":"A writer can use the scene to explain why the character looks back for others.","reason":"Avatar Builder carries the motive into a later role. Harness supplies it for the turn.","exchanges":[{"source":"second-brain-node","target":"avatar-builder","status":"proposed","pointer":"/edges/112","reference":"Design 03 · learning loop","action":"The writer selects a motive in Avatar Builder."},{"source":"avatar-builder","target":"harness","status":"proposed","pointer":"/edges/114","reference":"Design 03 · learning loop","action":"Harness receives the character’s priorities."}],"recording":{"pointer":"/clips/stage","app":"avatar-builder","kind":"verified"}},{"route":"#loop/wisdom/6","pointer":"/cycles/wisdom/beats/6","title":"Use it in another role","input":"Story motive","output":"Action at a gate","change":"As a gatekeeper, the character might check whether everyone is through before closing the gate.","reason":"The role determines what the character can see. The engine decides whether closing the gate is possible.","exchanges":[{"source":"harness","target":"role-npc","status":"proposed","pointer":"/edges/96","reference":"Design 03 · learning loop","action":"Hapa NPC applies the limits of the new role."},{"source":"role-npc","target":"role-engine","status":"proposed","pointer":"/edges/97","reference":"Design 03 · learning loop","action":"The engine checks what can happen at the gate."}],"recording":{"pointer":"/clips/roster","app":"harness","kind":"preview"}},{"route":"#loop/wisdom/7","pointer":"/cycles/wisdom/beats/7","title":"Invite a different ending","input":"Action at a gate","output":"Next scene","change":"The player’s response can give the writer a different ending to consider.","reason":"A review can connect the new scene to the old without replacing either version.","exchanges":[{"source":"role-engine","target":"role-player","status":"proposed","pointer":"/edges/118","reference":"Design 03 · learning loop","action":"The player sees the result and can respond."}],"recording":{"pointer":"/clips/resolve","app":"verseus-prototype","kind":"preview"}}]}};
+ const group=['avatar-builder','role-npc','harness','second-brain-node','dreamer'];
+ function read(key='avatar'){
+   if(!Object.hasOwn(paths,key))throw Error('Unknown learning path');
+   return structuredClone(paths[key])
+ }
+ function beat(k,i){
+   const src=field.cycles[k].beats[i],step=paths[k].steps[i];
+   return {...src,title:step.title,meaning:step.reason,example:step.change,output:step.output,
+     captions:step.exchanges.map(x=>x.action),step}
+ }
+ function link(id){
+   const n=getStar(id);
+   return '<a style="--who:'+tone(n.center)+'" href="'+esc(n.href)+'">'+esc(n.name)+'</a>'
+ }
+ function status(x){
+   return x.status==='proposed'?'Proposed':dataLabel[x.status]||'Unclassified'
+ }
+ function legAt(i){
+   const step=paths[branch].steps[cursor],x=step.exchanges[i],row=$('.rl-path');
+   if(!x||!row)return;
+   const a=getStar(x.source),b=getStar(x.target);
+   row.style.setProperty('--from',tone(a.center));row.style.setProperty('--to',tone(b.center));
+   row.dataset.proof=x.status;
+   row.innerHTML=link(x.source)+'<span class="rl-thread"><i aria-hidden="true">✧</i><b>'+esc(status(x))+' →</b></span>'+link(x.target);
+   const control=$('.rl-next-leg'),count=step.exchanges.length;
+   control.hidden=count===1;
+   control.textContent='Link '+(i+1)+' of '+count+'  ↻';
+   control.title='Show the next exchange in this step';
+   control.onclick=()=>{
+     const next=(i+1)%count,at=((cuts[next-1]||0)+cuts[next])/(2*cuts.at(-1));
+     pauseOrbit();seekTo(stepStart(cursor+at),false)
+   };
+   if(!calm&&!scrubbing){
+     const stamp=row.querySelector('i'),w=stamp.parentElement.clientWidth;
+     stamp.animate([{transform:'translateX(0) rotateY(-50deg)'},{transform:'translateX('+w*.5+'px) rotateY(0deg) scale(1.2)'},{transform:'translateX('+w+'px) rotateY(50deg)'}],
+       {duration:850,easing:'cubic-bezier(.18,.58,.27,1)',fill:'forwards'})
+   }
+ }
+ function paint(s){
+   const step=s.step,heading=$('.tracing .headline'),aside=$('#caption');
+   if(!step||!heading||!aside)return;
+   let box=$('.rl-story');
+   if(!box){
+     box=document.createElement('section');box.className='rl-story';box.setAttribute('aria-label','Follow the example');
+     box.innerHTML='<div class="rl-actions"><button type="button" aria-label="Previous illustrated step">←</button><h2></h2><button type="button" aria-label="Next illustrated step">→</button></div><div class="rl-path"></div><div class="rl-change"></div>';
+     heading.append(box);
+     const linkStep=document.createElement('button');
+     linkStep.className='rl-next-leg';linkStep.type='button';
+     $('#passage').after(linkStep);
+     box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>goBeat(cursor+(i?1:-1)));
+   }
+   box.style.setProperty('--accent',tone(getStar(s.route.at(-1)).center));
+   box.querySelector('h2').textContent=pill(cursor+1)+' / 08 · '+step.title;
+   box.querySelector('.rl-change').innerHTML='<b>'+esc(step.input)+' → '+esc(step.output)+'</b><span>'+esc(step.change)+'</span>';
+   box.querySelector('h2').setAttribute('aria-live',running?'off':'polite');
+   const asideMenu=aside.querySelector('.castTitle');
+   aside.querySelector('.scene').textContent=step.exchanges.map(x=>x.action).join(' ');
+   const story=paths[branch],clip=step.recording;
+   const label=clip.kind==='verified'?'Recorded action':clip.kind==='related_proof'?'Related recording':'Recorded preview';
+   const screen=aside.querySelector('.screenNote');
+   screen.innerHTML='<b>'+label+' · '+esc(getStar(clip.app).name)+'</b> '+esc(s.screen);
+   const extra=document.createElement('details');extra.className='rl-source';
+   extra.innerHTML='<summary>Which links have evidence?</summary><p>Second Brain keeps the original. The moving Card represents the example. Each recording shows one app.</p>'+
+     step.exchanges.map(x=>'<div>'+link(x.source)+' → '+link(x.target)+'<strong>'+esc(status(x))+'</strong><p>'+esc(x.action)+'</p><small>'+esc(x.reference)+' · '+esc(story.source+'#'+x.pointer)+'</small></div>').join('')+
+     '<a href="#origins/agents?stars='+group.join(',')+'">Read the memory trail →</a>';
+   asideMenu.before(extra);
+ }
+ return {read,beat,legAt,paint,group}
+})();
+
 // Positions, names, filters and targets come from the published graph.
 const atlasDesign=(()=>{
   'use strict';
@@ -9867,6 +10004,7 @@ const atlasPaths=(()=>{
       connectionNotes:field.edges.flatMap((e,i)=>keys.has(e.source)&&keys.has(e.target)?
         [{pointer:'/edges/'+i,meaning:explain(e)}]:[]),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
+      ...(ids.length===atlasLearning.group.length&&atlasLearning.group.every(id=>keys.has(id))?{illustration:atlasLearning.read()}:{}),
       interpretation:index.rules,followUp:guide.followUp
     })
   }

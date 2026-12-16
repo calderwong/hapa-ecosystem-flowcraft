@@ -89,6 +89,7 @@ const atlasPaths=(()=>{
       connectionNotes:field.edges.flatMap((e,i)=>keys.has(e.source)&&keys.has(e.target)?
         [{pointer:'/edges/'+i,meaning:explain(e)}]:[]),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
+      ...(ids.length===atlasLearning.group.length&&atlasLearning.group.every(id=>keys.has(id))?{illustration:atlasLearning.read()}:{}),
       interpretation:index.rules,followUp:guide.followUp
     })
   }

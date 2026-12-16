@@ -52,8 +52,8 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css'])
-    js += '\n'+files(['compass.js','sky-picker.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css'])
+    js += '\n'+files(['compass.js','sky-picker.js','learning.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
                              ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
@@ -67,6 +67,12 @@ def edition(css, js, art):
     if js.count(slot)!=1:
         raise ValueError('Missing or ambiguous skill edition')
     edition=art.parents[1]/'Hapa-Constellations'
+    import learning
+    story_sky=json.loads((edition/'ecosystem.json').read_bytes())
+    journeys={key:learning.journey(story_sky,key) for key in story_sky['cycles']}
+    if js.count('/* LEARNING */null')!=1:
+        raise ValueError('Missing or ambiguous example reader')
+    js=js.replace('/* LEARNING */null',json.dumps(journeys,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c'))
     source=edition/skill_activity.NAME
     activity=None
     if source.exists() or source.is_symlink():
@@ -108,6 +114,20 @@ def install(page, once, splice):
         folder = Path(__file__).parent/'journeys'
         page = splice(page,'function constellation(c){','function skydome(){',
                       (folder/'constellation.js').read_text().rstrip()+'\n')
+    if 'function currentBeat(){return atlasLearning.beat(' not in page:
+        page=once(page,'function currentBeat(){return field.cycles[branch].beats[cursor]}',
+                  'function currentBeat(){return atlasLearning.beat(branch,cursor)}')
+        page=once(page,'label=field.cycles[branch].beats[i].title','label=atlasLearning.beat(branch,i).title')
+        page=once(page,'const nextTitle=field.cycles[branch].beats[(cursor+1)%8].title;',
+                  'const nextTitle=atlasLearning.beat(branch,(cursor+1)%8).title;')
+        page=once(page,'label.textContent=currentBeat().captions[leg];','label.textContent=currentBeat().captions[leg];atlasLearning.legAt(leg);')
+        page=once(page," a.querySelector('.leftWing').onclick"," atlasLearning.paint(s);\n a.querySelector('.leftWing').onclick")
+        page=once(page,'Learning loop &nbsp; / &nbsp; From experience to action','Learning loop &nbsp; / &nbsp; Illustrated example')
+        page=once(page,'Fictional story · Recorded app previews','Illustrated match · Separate app recordings')
+        page=once(page,'<circle r="6" fill="#fff5cc"/>','<g class="rl-mini"><rect x="-10" y="-14" width="20" height="28" rx="3" fill="#081628" stroke="#ffe4a6" stroke-width="2"/><path d="M0 -10L6 0 0 10 -6 0Z" fill="none" stroke="#ffe4a6" stroke-width="1.6"/><circle r="2.8" fill="#fff5cc"/></g>')
+    if 'const progress=calm?.52:phase' in page:
+        page=once(page,'const progress=calm?.52:phase',
+                  'const progress=calm?((cuts[leg-1]||0)+cuts[leg])/(2*cuts.at(-1)):phase')
     if 'function renderAtlasRoute(' not in page:
         hook = 'function draw(route=location.hash){'
         page = once(page,hook,hook+'''

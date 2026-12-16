@@ -1,0 +1,342 @@
+{
+  "schema": "hapa.learning-loop/1",
+  "kind": "Illustrative example",
+  "source": "ecosystem.json",
+  "owner": "second-brain-node",
+  "premise": "A player turns back to let a teammate finish alongside them. A later review can change how the teammate offers help.",
+  "paths": {
+    "avatar": [
+      {
+        "title": "A teammate falls behind",
+        "input": "Move",
+        "output": "Turn and reason",
+        "meaning": "A player turns back to finish with a teammate. The replay shows the move. Only the player can explain why.",
+        "example": "Keep the move and the player’s explanation together. A later reviewer can check each source.",
+        "captions": [
+          "The engine checks the player’s move.",
+          "A turn links the result to the player’s explanation."
+        ],
+        "edges": [
+          92,
+          93
+        ]
+      },
+      {
+        "title": "Keep the original",
+        "input": "Turn and reason",
+        "output": "Reviewed turn",
+        "meaning": "Harness prepares a match review. The memory owner can edit or decline the draft. Second Brain keeps the original and any approved note linked.",
+        "example": "The replay and the player’s explanation remain separate sources. A correction adds context to the first account.",
+        "captions": [
+          "Harness receives the result and the player’s reason.",
+          "Second Brain links an approved review to its sources."
+        ],
+        "edges": [
+          95,
+          36
+        ]
+      },
+      {
+        "title": "Suggest a pattern",
+        "input": "Reviewed turn",
+        "output": "Possible pattern",
+        "meaning": "Dreamer can compare this turn with earlier encounters. It might suggest that finishing together matters to this player.",
+        "example": "One turn might also reflect a blocked route. A reviewer checks the idea against the original before using it.",
+        "captions": [
+          "Dreamer receives selected records and proposes an interpretation."
+        ],
+        "edges": [
+          100
+        ]
+      },
+      {
+        "title": "Review a habit",
+        "input": "Possible pattern",
+        "output": "Draft habit",
+        "meaning": "A designer checks the idea in Avatar Builder. A possible habit is to ask a teammate before moving ahead.",
+        "example": "A general instruction can guide a character in another game. The player’s private reason still belongs with the original turn.",
+        "captions": [
+          "Avatar Builder receives a suggestion for the designer to review."
+        ],
+        "edges": [
+          104
+        ]
+      },
+      {
+        "title": "Set who can recall it",
+        "input": "Draft habit",
+        "output": "Approved memory",
+        "meaning": "The owner can allow this teammate to recall the encounter. Other characters keep their own histories.",
+        "example": "Builder keeps the character’s behavior. Second Brain keeps the relationship record, its source and the permission to use it.",
+        "captions": [
+          "Second Brain keeps the approved account for this relationship."
+        ],
+        "edges": [
+          111
+        ]
+      },
+      {
+        "title": "Prepare the next turn",
+        "input": "Approved memory",
+        "output": "Turn context",
+        "meaning": "Avatar Builder supplies the character’s priorities. Harness combines them with the memory permitted for this turn.",
+        "example": "The player may have changed their mind. Harness should only use a recollection if the audience and permission still match.",
+        "captions": [
+          "The permitted memory adds context to the character’s priorities.",
+          "Harness prepares the character’s next turn."
+        ],
+        "edges": [
+          112,
+          114
+        ]
+      },
+      {
+        "title": "Ask before moving",
+        "input": "Turn context",
+        "output": "Game choice",
+        "meaning": "In the next game, the teammate can offer to wait. Hapa NPC limits what the character knows and the engine checks the move.",
+        "example": "The player may want to finish together or go ahead alone. The memory changes which choice the teammate offers.",
+        "captions": [
+          "Hapa NPC limits the character to this role’s knowledge.",
+          "The engine decides which moves are legal."
+        ],
+        "edges": [
+          96,
+          97
+        ]
+      },
+      {
+        "title": "Record the new choice",
+        "input": "Game choice",
+        "output": "New turn",
+        "meaning": "If the player chooses to go ahead this time, the next review can capture that difference.",
+        "example": "Second Brain can keep both encounters. Next time the character can ask what the player wants instead of assuming a fixed preference.",
+        "captions": [
+          "The player sees the result and can explain a different choice."
+        ],
+        "edges": [
+          118
+        ]
+      }
+    ],
+    "card": [
+      {
+        "title": "Draft a question",
+        "input": "Possible pattern",
+        "output": "Draft Card",
+        "meaning": "Anvil can check a Card that asks when a player would turn back. Its reverse explains the first decision.",
+        "example": "The reader can consider the choice before seeing the original reason.",
+        "captions": [
+          "Anvil receives the proposed lesson.",
+          "The Card pairs a question with its source."
+        ],
+        "edges": [
+          103,
+          107
+        ]
+      },
+      {
+        "title": "Keep a source link",
+        "input": "Draft Card",
+        "output": "Reviewed Card",
+        "meaning": "The editor checks the answer against the game and conversation before adding the Card to a deck.",
+        "example": "The Card can travel with the character while access to its sources stays separate.",
+        "captions": [
+          "Second Brain keeps the source behind the approved Card."
+        ],
+        "edges": [
+          110
+        ]
+      },
+      {
+        "title": "Choose a reveal",
+        "input": "Reviewed Card",
+        "output": "Reveal plan",
+        "meaning": "A designer decides when the answer should appear. Harness uses the selected deck to prepare the turn.",
+        "example": "The player can try the question first or ask to see the earlier situation.",
+        "captions": [
+          "Avatar Builder identifies the character’s deck.",
+          "Harness prepares the chosen reveal."
+        ],
+        "edges": [
+          112,
+          114
+        ]
+      },
+      {
+        "title": "Deal a new scene",
+        "input": "Reveal plan",
+        "output": "Playable choice",
+        "meaning": "A game can present the question at a closing gate. Hapa NPC limits what the character can reveal.",
+        "example": "The engine checks how much time remains and which moves are available.",
+        "captions": [
+          "Hapa NPC receives the question for this scene.",
+          "The engine offers a legal choice."
+        ],
+        "edges": [
+          96,
+          97
+        ]
+      },
+      {
+        "title": "Compare answers",
+        "input": "Playable choice",
+        "output": "New response",
+        "meaning": "A player could go ahead and hold the gate open. That gives the author another response to consider.",
+        "example": "A new edition can include a second solution while keeping the earlier answer.",
+        "captions": [
+          "The player responds to the question in the new game."
+        ],
+        "edges": [
+          118
+        ]
+      }
+    ],
+    "song": [
+      {
+        "title": "Write a refrain",
+        "input": "Possible pattern",
+        "output": "Chorus",
+        "meaning": "Writers’ Room can turn the wish to finish together into a refrain. Echo Album keeps music with the character.",
+        "example": "A short melody can help someone remember the feeling behind a longer exchange.",
+        "captions": [
+          "Writers’ Room receives the idea for a lyric.",
+          "Echo Album links the recording to the character."
+        ],
+        "edges": [
+          102,
+          106
+        ]
+      },
+      {
+        "title": "Keep what music omits",
+        "input": "Chorus",
+        "output": "Listening note",
+        "meaning": "A searchable note can point from the chorus to the original conversation. The song alone may leave out the need to ask first.",
+        "example": "An AI can start with a short note and look up the source when the exact wording matters.",
+        "captions": [
+          "Second Brain connects the recording and the full exchange."
+        ],
+        "edges": [
+          109
+        ]
+      },
+      {
+        "title": "Choose a passage",
+        "input": "Listening note",
+        "output": "Music cue",
+        "meaning": "A creator can inspect the music with Audio Atlas and choose a passage for a race or a homecoming.",
+        "example": "The listener supplies the meaning. The waveform shows the sound, including where its intensity changes.",
+        "captions": [
+          "The creator finds the character’s musical reference.",
+          "Echo Album identifies the passage.",
+          "Harness receives the selected cue."
+        ],
+        "edges": [
+          112,
+          77,
+          115
+        ]
+      },
+      {
+        "title": "Play a reminder",
+        "input": "Music cue",
+        "output": "Game cue",
+        "meaning": "The first notes at the last gate could remind someone about the earlier race.",
+        "example": "The music can prompt a conversation while the game still controls the outcome.",
+        "captions": [
+          "Hapa NPC checks whether the character knows this cue.",
+          "The engine can play the cue in the scene."
+        ],
+        "edges": [
+          96,
+          97
+        ]
+      },
+      {
+        "title": "Check what remained",
+        "input": "Game cue",
+        "output": "Recall note",
+        "meaning": "The player can identify what the melody brought back and what it missed.",
+        "example": "If the promise survived but the choice to ask first disappeared, the next lyric can address it.",
+        "captions": [
+          "The player can compare the reminder with the original."
+        ],
+        "edges": [
+          118
+        ]
+      }
+    ],
+    "wisdom": [
+      {
+        "title": "Draft the scene",
+        "input": "Possible pattern",
+        "output": "Scene draft",
+        "meaning": "Writers’ Room helps draft the scene. Wisdom Studio compares a statement about friendship with the visible act of turning around.",
+        "example": "The writer chooses which details to keep. A revision still points back to the original idea.",
+        "captions": [
+          "Wisdom Studio compares ways to express the same lesson."
+        ],
+        "edges": [
+          101
+        ]
+      },
+      {
+        "title": "Keep two viewpoints",
+        "input": "Scene draft",
+        "output": "Story note",
+        "meaning": "The player and the teammate may understand the same move differently. A writer can preserve both perspectives.",
+        "example": "A story inspired by the event has its own record. It cannot change what the player originally said.",
+        "captions": [
+          "Second Brain can link the approved scene to its inspiration."
+        ],
+        "edges": [
+          108
+        ]
+      },
+      {
+        "title": "Give the character a motive",
+        "input": "Story note",
+        "output": "Story motive",
+        "meaning": "A writer can use the scene to explain why the character looks back for others.",
+        "example": "Avatar Builder carries the motive into a later role. Harness supplies it for the turn.",
+        "captions": [
+          "The writer selects a motive in Avatar Builder.",
+          "Harness receives the character’s priorities."
+        ],
+        "edges": [
+          112,
+          114
+        ]
+      },
+      {
+        "title": "Use it in another role",
+        "input": "Story motive",
+        "output": "Action at a gate",
+        "meaning": "As a gatekeeper, the character might check whether everyone is through before closing the gate.",
+        "example": "The role determines what the character can see. The engine decides whether closing the gate is possible.",
+        "captions": [
+          "Hapa NPC applies the limits of the new role.",
+          "The engine checks what can happen at the gate."
+        ],
+        "edges": [
+          96,
+          97
+        ]
+      },
+      {
+        "title": "Invite a different ending",
+        "input": "Action at a gate",
+        "output": "Next scene",
+        "meaning": "The player’s response can give the writer a different ending to consider.",
+        "example": "A review can connect the new scene to the old without replacing either version.",
+        "captions": [
+          "The player sees the result and can respond."
+        ],
+        "edges": [
+          118
+        ]
+      }
+    ]
+  }
+}

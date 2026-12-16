@@ -98,6 +98,7 @@ const originsReader=(()=>{
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
     trail:ids=>atlasPaths.pack(ids),
+    learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
     async skillTree(){await load();return structuredClone(talentModel())},

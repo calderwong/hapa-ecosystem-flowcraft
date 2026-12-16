@@ -882,7 +882,9 @@ def reading_brief(d,primer,ids):
                                   sourceRevision=m.get('revision') or None,route='#origins/project/'+sid) if m else None,
                     evidence=take(refs,3),otherConnections=take(others,2))
 
-    return dict(schema=guide['schema'],route='#origins/agents?stars='+','.join(map(key,ids)),
+    import learning
+    example={'illustration':learning.journey(d)} if set(ids)==set(learning.MEMORY) else {}
+    return dict(**example,schema=guide['schema'],route='#origins/agents?stars='+','.join(map(key,ids)),
                 readingPath=here[0] if here else None,purpose=guide['purpose'],
                 edition=dict(mapDate=d['asOf'],contributionDate=index['contributions']['date'],
                              resumeRevision=index['source']['revision'],resumeSHA256=index['digest']),
