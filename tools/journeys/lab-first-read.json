@@ -11,5 +11,23 @@
     "publishedAggregate": "Selected numeric summaries from private sources, with their own dates; not access to private data.",
     "publicArtifact": "Source, demo, or record available publicly; inspect its status and exact scope.",
     "publicReproducibility": "Rerun the specific published check against its named inputs. It verifies only that claim, not protocol adoption elsewhere."
-  }
+  },
+  "countingNotes": [
+    [
+      "Registered node IDs in Second Brain",
+      "One per declared node ID even if the record is revised. Not people, installations, or public releases. The dated capability map is a separate selection, not a subset to subtract."
+    ],
+    [
+      "Human input words and linked assistant reply words",
+      "Human words count all measured text inputs, including unanswered inputs. Assistant words count only recorded text replies linked to those inputs. These are words, not tokens, cost, or a matched measure of verbosity."
+    ],
+    [
+      "Wiki Markdown cards and indexed card records",
+      "The wiki counts Markdown files. Second Brain counts index records, not necessarily distinct cards. In the December 16 audit, all 11,220 wiki Markdown files matched the index; the 110 additional records were 2 JSON icon cards, 16 protocol cards, and 92 skill records pointing to wiki files. That breakdown is a dated audit, not a live counter."
+    ],
+    [
+      "What you can verify",
+      "Public links, hashes, and the CLI let you check that this published edition agrees across views. Aggregates selected from private sources do not expose those sources or let outsiders reconstruct the counts. A public artifact is not automatically a reproducible result."
+    ]
+  ]
 }

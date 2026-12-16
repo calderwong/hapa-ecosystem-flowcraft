@@ -208,7 +208,7 @@
         el('.cr-totals [data-measure=sentWords] strong',n(c.sentWords));
         el('.cr-totals [data-measure=replyWords] strong',n(c.replyWords));
         el('.cr-track [data-insight=cards] strong',n(metrics.cards.wiki));
-        el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' indexed in Second Brain · '+metrics.asOf+' (separate scope)');
+        el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' Second Brain indexed card records · '+metrics.asOf+' (separate scope)');
         el('.cr-track [data-insight=skills] strong',n(metrics.skills.personal));
         el('.cr-track [data-insight=skills] small',n(metrics.skills.crossConversation)+' recur across conversations');
       }
@@ -232,8 +232,11 @@
         el('.cr-totals button:not([data-measure]) span','Activity edition unavailable');
         el('.cr-track [data-insight=skills] small','Activity edition unavailable');
       }
+      const sentLabel=document.querySelector('.cr-totals [data-measure=sentWords]');
+      for(const child of (sentLabel?.childNodes || []))if(child.nodeType===3 && child.textContent.trim()){child.textContent='Human input words';break;}
+      el('.cr-track [data-insight=cards] b','Wiki Markdown cards');
       el('.cr-track [data-insight=nodes] b',sky.mapAsOf?'Mapped capabilities · '+sky.mapAsOf:'Mapped capabilities');
-      el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations · '+metrics.asOf+' (separate scope)');
+      el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' registered node IDs in Second Brain · '+metrics.asOf+' (separate scope)');
       const note=document.createElement('p');
       note.className='cr-code';
       const stale=metrics.retained||Date.now()-Date.parse(metrics.asOf)>2*86400000;
@@ -250,6 +253,18 @@
         const paragraph=document.createElement('p');
         paragraph.textContent=text;
         evidence.append(paragraph);
+      }
+      if(sky.labContext?.countingNotes?.length){
+        const heading=document.createElement('h3');
+        heading.textContent='What these figures count';
+        const list=document.createElement('dl');
+        for(const [label,text] of sky.labContext.countingNotes){
+          const term=document.createElement('dt'),definition=document.createElement('dd');
+          term.textContent=label;
+          definition.textContent=text;
+          list.append(term,definition);
+        }
+        evidence.append(heading,list);
       }
       if(sky.labContextURL){
         const link=document.createElement('a');
@@ -474,7 +489,8 @@
     swap('window.hapaProfile='+source,'window.hapaProfile=window.readActivity('+source+')');
     swap("n(t.dated)+' dated turns · '","n(t.dated)+' dated inputs · '");
     swap('>Personal turns<span>', '>Human inputs<span>');
-    swap('>Words AI returned<span>', '>Linked reply words<span>');
+    swap('>Words AI returned<span>', '>Linked assistant reply words<span>');
+
     between('    const scope = z.withinHapa,',"+'<div class=\"cr-controls\"><label>Year",
       `    const a=window.inputSummary,m=a.measurements
     return heading('What counts as one input?', 'A human text message counts once. '+n(m.textPairs)+' of the '+n(t.exchanges)+' messages have a linked text reply. '+n(t.withoutReply)+' have no visible reply text. The '+n(m.nontext)+' additional attachment-only or empty records are outside these totals.')`);

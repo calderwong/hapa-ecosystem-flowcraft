@@ -132,6 +132,12 @@ const number=n=>n.toLocaleString('en-US');
     const plainReader=plain.getByRole('region',{name:'How to read this evidence'});
     const reread=await plainReader.locator('p').allTextContents();
     assert.deepEqual(reread.slice(0,2),copy.paragraphs);
+    assert.deepEqual(await plainReader.locator('dd').allTextContents(),copy.countingNotes.map(x=>x[1]));
+    await p.goto(url+'#origins',{waitUntil:'domcontentloaded'});
+    const human=p.frameLocator('iframe').getByRole('region',{name:'How to read this evidence'});
+    await human.waitFor();
+    assert.deepEqual(await human.locator('dd').allTextContents(),copy.countingNotes.map(x=>x[1]));
+
     assert(await plainReader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
     await p.goto(url+'#sky',{waitUntil:'domcontentloaded'});
     await p.getByRole('link',{name:'Hapa’s R&D lab: what these counts mean',exact:false}).first().waitFor();

@@ -55,6 +55,9 @@ def render_lab_context(page):
     context=lab_context()
     body = ''.join('<p>'+escape(t)+'</p>\n' for t in context['paragraphs'])
     body += '<p><a href="../docs/EVIDENCE.md">Evidence scope and what you can verify</a>. Try matching this page’s figures against its linked JSON and the CLI. That tests this edition’s published parity, not protocol adoption.</p>\n'
+    body += '<h2>What these figures count</h2>\n<dl>\n' + ''.join(
+        f'<dt><strong>{escape(label)}</strong></dt><dd>{escape(note)}</dd>\n'
+        for label, note in context['countingNotes']) + '</dl>\n'
     data=json.dumps(context,ensure_ascii=True,sort_keys=True,separators=(',',':')).replace('<',chr(92)+'u003c')
 
     return (before+LAB_BEGIN+'\n<section aria-label="How to read this evidence" data-hapa-lab-context="">\n'+body+
@@ -80,7 +83,7 @@ def render_agent_page(root=BASE, overrides=None):
     block += rows('Human activity and portfolio',
         f"Reviewed edition through {a['through']} UTC; source snapshot {a['snapshot']}. Not the legacy turn baseline.",
         [('Human text inputs', a['humanInputs']), ('Conversations with human text input', a['conversations']),
-         ('Words sent', a['inputWords']), ('Linked reply words', a['linkedReplyWords']),
+         ('Human input words', a['inputWords']), ('Linked assistant reply words', a['linkedReplyWords']),
          ('Inputs with a linked reply', a['inputsWithReply']), ('Activity–subject skill patterns', a['skills']),
          ('Skill patterns in multiple conversations', a['recurring']), ('Portfolio projects', a['portfolioProjects'])])
     block += rows('Map and inventory', f"Reviewed map as of {m['asOf']}. Inventory records are not nodes.",
@@ -88,8 +91,8 @@ def render_agent_page(root=BASE, overrides=None):
     y = d['youtube']
     block += rows('Learning, cards and registrations',
         f"Separate daily aggregate published {d['asOf']} UTC; YouTube source history imported through {y['historyImportedThrough']}. A publication date is not a data-coverage cutoff.",
-        [('Second Brain registrations', d['registrations']), ('Hapa Cards in the wiki', d['cards']['wiki']),
-         ('Cards indexed in Second Brain', d['cards']['indexed']), ('Distinct watched YouTube videos', y['watched']),
+        [('Registered node IDs in Second Brain', d['registrations']), ('Wiki Markdown cards', d['cards']['wiki']),
+         ('Second Brain indexed card records', d['cards']['indexed']), ('Distinct watched YouTube videos', y['watched']),
          ('Watched videos with a transcript in Second Brain', y['transcribed']), ('Watch events', y['watchEvents']),
          ('Transcript words', y['transcriptWords'])])
     block += '<details><summary>Source edition and SHA-256 hashes</summary>\n'
