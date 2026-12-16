@@ -48,6 +48,63 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='equip'){
+    stage='Find every linked skill by the exact project name and preview shared projects';
+    const one=compare(tree,['experience.build']),pair=compare(tree,['experience.build','layout.build']);
+    await route(one.route);await click('.sk-edit .sk-slot:nth-child(2) button');
+    await query.fill('Hapa Avatar Builder');
+    const rows=modal.locator('.sk-list-row');
+    const listed=tree.work.find(w=>w.key==='1305251097').leading.map(h=>h.id).filter(id=>id!=='experience.build');
+    assert.deepEqual(new Set(await rows.evaluateAll(all=>all.map(r=>r.dataset.item))),new Set(listed));
+    assert.equal(await modal.locator('[data-item="layout.build"]').getAttribute('data-fit'),String(pair.coverage.all));
+    assert.equal(await modal.locator('.sk-via').count(),listed.length);
+    await query.fill('');
+    await modal.locator('[aria-label="Filter by evidence"]').selectOption('together');
+    assert((await modal.locator('.sk-summary').innerText()).startsWith(one.companions.length+' skill'));
+    const expected=new Map(one.companions.map(p=>[p.id,p.projects.length]));
+    const hits=await rows.evaluateAll(all=>all.map(r=>[r.dataset.item,Number(r.dataset.fit)]));
+    assert(hits.every(([id,n],i)=>expected.get(id)===n&&(!i||n<=hits[i-1][1])));
+    await query.fill('responsive');await query.press('Enter');await waitHash('set=experience.build,layout.build');
+    assert.equal(await inPage('.sk-outcome b').textContent(),String(pair.coverage.all));
+    done();
+    stage='The third slot previews all three skills and keeps unrelated choices available';
+    await click('.sk-edit .sk-slot:nth-child(3) button');
+    assert.equal(await modal.locator('[data-item="runtime.build"]').getAttribute('data-fit'),'4');
+    await query.fill('games simulation');
+    assert.equal(await modal.locator('[data-item="games.build"]').getAttribute('data-fit'),'0');
+    await p.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
+    assert.equal(await inPage('.sk-edit .sk-remove').count(),2);
+    done();
+    stage='Recover a combination by changing one skill, then follow the exact returned project';
+    const original=compare(tree,['games.build','graphs.build']);
+    await route(original.route);
+    await click('.sk-outcome button');
+    const expectedCount=original.swaps.length;
+    assert.equal(await inPage('.sk-revise').count(),expectedCount);
+    const packet=JSON.parse(await download('.sk-combo .sk-ctas button:nth-child(2)'));
+    assert.deepEqual(packet,original);
+    const md=await download('.sk-combo .sk-ctas button:first-child');
+    for(const option of packet.swaps)assert(md.includes(option.inspect));
+    const change=packet.swaps.find(x=>x.add==='browser.build');
+    await click('.sk-revise[data-add="browser.build"]');await waitHash(change.inspect.slice(1));
+    const next=compare(tree,change.ids);
+    assert.equal(await inPage('.sk-outcome b').textContent(),String(change.projects.length));
+    assert.equal(await inPage('.sk-evidence .sk-card').first().getAttribute('data-project-key'),next.matches[0].key);
+    assert.equal(await inPage('.sk-revise').count(),0);
+    done();
+    stage='Review additions and swaps at 320 px';
+    await p.setViewportSize({width:320,height:700});
+    await route(original.route);await click('.sk-outcome button');
+    const fits=e=>e.scrollWidth<=e.clientWidth+2&&document.documentElement.scrollWidth<=innerWidth+1;
+    assert(await inPage('.sk-swaps').evaluate(fits));
+    await click('.sk-revise');
+    await click('.sk-edit .sk-slot:nth-child(3) button');
+    assert(await modal.evaluate(fits));
+    await query.fill('Hapa Avatar Builder');
+    assert(await modal.evaluate(fits));
+    await modal.locator('.sk-dhead button').click();
+    done();report.ok=true;return
+  }
   if(process.argv[3]==='cards'){
     const ids=['experience.build','layout.build','runtime.build'];
     const doc=compare(tree,ids),dialog=inPage('.sc-stage[open]');
@@ -58,6 +115,7 @@ async function check(){
       const json=await download('.sc-buttons .sk-text');
       const packet=JSON.parse(json),expected=card(doc,key);
       assert.deepEqual(packet,expected);
+      assert.equal(new URL(p.url()).hash,back?packet.reverse:packet.route);
       assert.deepEqual(await p.evaluate(({ids,key})=>hapaOrigins.characterCard(ids,key),{ids,key}),expected);
       const png=await download('.sc-buttons .sk-primary',true);
       assert.equal(png.subarray(1,4).toString(),'PNG');
@@ -86,7 +144,10 @@ async function check(){
     await inPage('.sc-flipped .sc-reverse').waitFor();await waitHash('face=work');
     assert((await dialog.locator('.sc-decision').innerText()).includes('Keep a character recognizable'));
     await click('.sc-decision');await inPage('#practice .sk-reveal[data-pattern="layout.build"]').waitFor();
-    await route(doc.route);await click('.sc-open');await canvas.waitFor();
+    await click('#practice .sk-reveal[data-pattern="layout.build"]');
+    await waitHash('skill=layout.build');await tab('loadout');await waitHash(doc.route);
+    assert.equal(await inPage('.sk-edit .sk-remove').count(),3);
+    await click('.sc-open');await canvas.waitFor();
     if(process.argv[4]){
       const out=path.resolve(process.argv[4]);
       for(const [suffix,content] of [['-Front.png',avatar.png],['-Work.png',back.png],['.json',avatar.json]]){

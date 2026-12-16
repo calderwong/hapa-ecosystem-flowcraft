@@ -221,7 +221,7 @@
         else if(m.view==='work'&&talentModel().work.some(w=>w.star&&w.star===m.node))params.push('node='+encodeURIComponent(m.node));
         else if(m.view==='growth'&&talentModel().growth.months.some(t=>t.month===m.month)&&talentModel().areas.some(a=>a.name===m.area))
           params.push('month='+m.month,'area='+m.area);
-        else if(m.view==='loadout')params.push('view=loadout');
+        else if(m.view==='loadout'){if(!m.set.length)params.push('view=loadout')}
         else return;
         if(m.view==='growth'){
           if(m.scope==='chakra')params.push('scope=chakra');

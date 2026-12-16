@@ -205,3 +205,33 @@ test('Project face uses the actual request denominator, and decisions require bo
   assert.deepEqual(one.decisions,[]);
   assert.deepEqual(card(compare(tree,['graphs.build','games.build'])).decisions,[])
 });
+
+test('A suggested swap changes one slot, preserves order and lists every exact example for the revision',()=>{
+  const has=(p,id)=>p.leading?.some(h=>h.id===id);
+  const linked=new Set(tree.work.flatMap(w=>w.leading?.map(h=>h.id)||[]));
+  let checked=0;
+  for(const id of linked)for(const other of linked){
+    if(id===other)continue;
+    const original=[id,other],plan=compare(tree,original);
+    if(plan.coverage.all){assert.deepEqual(plan.swaps,[]);continue}
+    for(const edit of plan.swaps){
+      assert.deepEqual(edit.ids,original.map(s=>s===edit.remove?edit.add:s));
+      assert(!original.includes(edit.add));
+      assert.equal(edit.inspect,'#origins/tree?set='+edit.ids.join(','));
+      const expected=tree.work.filter(p=>edit.ids.every(s=>has(p,s)));
+      assert(expected.length>0);
+      assert.deepEqual(new Set(edit.projects),new Set(expected.map(w=>w.key)));
+      checked++
+    }
+  }
+  assert(checked>0);
+  const example=compare(tree,['games.build','graphs.build']);
+  assert.deepEqual(example.swaps.map(x=>[x.add,x.projects.length]),[['interfaces.build',27],['browser.build',1]]);
+  const triple=compare(tree,['games.build','tests.build','graphs.build']);
+  assert(triple.swaps.length>0);
+  for(const edit of triple.swaps){
+    assert.equal(edit.ids.filter((id,i)=>id!==triple.skills[i].id).length,1);
+    assert.equal(compare(tree,edit.ids).coverage.all,edit.projects.length)
+  }
+  assert.deepEqual(compare(tree,['graphs.build']).swaps,[])
+});

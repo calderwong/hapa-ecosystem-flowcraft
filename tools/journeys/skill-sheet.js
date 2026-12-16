@@ -296,6 +296,9 @@ function mountSkillSheet(options){
     const names=new Map(doc.skills.map(x=>[x.id,x.name]));
     const link=(s,route)=>'['+s.replace(/([\\\[\]*_`])/g,'\\$1')+'](index.html'+route+')';
     const complete=doc.matches.filter(w=>w.all),partial=doc.matches.filter(w=>!w.all);
+    const alternatives=doc.swaps.length?['','## Other combinations in the record','',
+      'Each link changes one selected skill. The new selection is a different question.','',
+      ...doc.swaps.map(w=>'- '+link('Replace '+names.get(w.remove)+' with '+lookup.get(w.add).name,w.inspect)+' · '+how(w.projects.length,'project'))]:[];
     const explain=w=>w.hits.map(h=>names.get(h.id)+' · '+how(h.requests,'request')).join(' / ');
     return ['# '+(doc.preset?.name||'Calder Wong · Skill loadout'),'',
       'Hapa Constellations · '+doc.asOf+' · '+link('Open this loadout',doc.route),'',
@@ -306,7 +309,7 @@ function mountSkillSheet(options){
         '  '+doc.subjects.find(t=>t.id===x.subject).purpose]),
       '','## Projects with every selected skill','',
       ...complete.flatMap(w=>['### '+link(w.name,w.inspect),'',w.description,'',explain(w),'']),
-      ...(complete.length?[]:['No exact match among the listed leading patterns.']),
+      ...(complete.length?[]:['No exact match among the listed leading patterns.']),...alternatives,
       ...(doc.decisions.length?['','## Decisions involving these skills',...doc.decisions.flatMap(d=>['','### '+link(d.title,d.route),'',d.date+' · '+names.get(d.id),'',d.example])]:[]),
       ...(partial.length?['','## Partial matches','',...partial.map(w=>'- '+link(w.name,w.inspect)+' ('+w.hits.length+'/'+doc.skills.length+') · '+explain(w))]:[]),'',
       '## Coverage','',how(doc.coverage.projectsWithLeading,'project')+' list leading patterns out of '+doc.coverage.projects+' records.',
@@ -321,10 +324,37 @@ function mountSkillSheet(options){
     const text=terms.join(' ').toLocaleLowerCase('en').replace(/[’']/g,'');
     return query.toLocaleLowerCase('en').replace(/[’']/g,'').split(/\s+/).every(q=>text.includes(q))
   };
+  // Skills and projects belong to different Chakras. Resolve projects by key.
+  const listed=new Map();
+  for(const w of tree.work)for(const link of w.leading||[]){
+    if(!listed.has(link.id))listed.set(link.id,[]);
+    listed.get(link.id).push(w)
+  }
+  const resultHint=el('p','sk-fit-note');
+  resultHint.id='sk-fit-note';
+  let pairing=new Map();
+  function previewFit(){
+    resultHint.hidden=!adding;
+    dialog.classList.toggle('sk-adding',adding);
+    pairing.clear();
+    if(!adding){dialog.removeAttribute('aria-describedby');return}
+    dialog.setAttribute('aria-describedby',resultHint.id);
+    if(equipped.length){
+      const doc=compare(tree,equipped);
+      pairing=new Map(doc.companions.map(p=>[p.id,p.projects.length]));
+      const active=doc.skills.map(s=>s.name).join(' + ');
+      resultHint.replaceChildren(tag('Equipped'),el('b','',active),el('span','',
+        pairing.size?'Counts show how many projects would list the whole selection.':'No listed project joins an additional skill to this selection. You can still collect the skills together.'))
+    }else{
+      pairing=new Map([...listed].map(([id,work])=>[id,work.length]));
+      resultHint.replaceChildren(el('span','','Choose a first skill. Counts show how many projects list it among their leading skills.'))
+    }
+  }
+  search.before(resultHint);
   function find(kind,local=false,filter='',toSlot=false){
     adding=toSlot&&equipped.length<3;
     catalogMode=kind;region=local?c.term:'';facet=filter;search.value='';page=0;
-    updateCatalog();dialog.showModal();search.focus({preventScroll:true})
+    previewFit();updateCatalog();dialog.showModal();search.focus({preventScroll:true})
   }
   function updateCatalog(){
     filters.replaceChildren();
@@ -338,7 +368,8 @@ function mountSkillSheet(options){
     if(catalogMode==='skills'&&region==='Other')region='';
     places.value=region;places.onchange=()=>{region=places.value;page=0;renderCatalog()};
     const evidence=label(el('select','sk-filter'),'Filter by evidence');
-    evidence.add(new Option('All records',''));
+    evidence.add(new Option(adding?'All skills':'All records',''));
+    if(adding&&equipped.length)evidence.add(new Option('Shared work','together'));
     for(const [id,title] of [['linked','Project matches'],['decision','Decisions'],...(catalogMode==='skills'?
       [['recur','Multiple conversations'],['single','One conversation']]:[['demo','Has a demo'],['node','Mapped nodes']])])evidence.add(new Option(title,id));
     evidence.value=facet;evidence.onchange=()=>{facet=evidence.value;page=0;renderCatalog()};
@@ -348,15 +379,17 @@ function mountSkillSheet(options){
   function renderCatalog(){
     const q=search.value.trim(),works=catalogMode==='work';
     lead.textContent=works?'Find a project':adding?'Equip a skill':'Find a skill';
-    search.placeholder=works?'Search for a project or a listed skill':'Try “review”, “world” or “music”';
-    const hasMatch=new Set(tree.work.flatMap(p=>p.leading?.map(l=>l.id)||[]));
+    search.placeholder=works?'Search for a project or a listed skill':'Search skills or projects';
+    const related=x=>q&&listed.get(x.id)?.find(p=>matches(q,p.name));
+    const hasMatch=listed;
     const found=works?tree.work.filter(p=>(!region||region===p.area)&&
       matches(q,p.name,p.area,p.description,p.leading?.map(l=>lookup.get(l.id)?.name).join(' '))&&
       (!facet||(facet==='linked'&&p.leading?.length)||(facet==='decision'&&tree.decisions.some(d=>d.key===p.key))||
         (facet==='node'&&p.star)||(facet==='demo'&&nodeFor(p.star)?.action))):
-      personal.filter(x=>(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&matches(q,x.name,x.label,x.chakra,subjectOf(x).purpose)&&
-        (!facet||(facet==='linked'&&hasMatch.has(x.id))||(facet==='decision'&&tree.decisions.some(d=>d.id===x.id))||
+      personal.filter(x=>(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&(matches(q,x.name,x.label,x.chakra,subjectOf(x).purpose)||related(x))&&
+        (!facet||(facet==='together'&&pairing.has(x.id))||(facet==='linked'&&hasMatch.has(x.id))||(facet==='decision'&&tree.decisions.some(d=>d.id===x.id))||
           (facet==='recur'&&x.conversations>1)||(facet==='single'&&x.conversations===1)));
+    if(adding)found.sort((a,b)=>(pairing.get(b.id)||0)-(pairing.get(a.id)||0));
     const limit=20,pages=Math.ceil(found.length/limit);
     page=Math.max(0,Math.min(pages-1,page));
     list.replaceChildren();list.scrollTop=0;
@@ -381,9 +414,20 @@ function mountSkillSheet(options){
       });
       row.style.setProperty('--hue',area?.color||'var(--gilt)');
       const text=item.name;
+      row.dataset.item=works?item.key:item.id;
       const desc=works?(item.star?'Mapped node':'Project record')+(item.leading?.length?' · '+how(item.leading.length,'leading pattern'):''):
         how(item.exchanges,'exchange')+' · '+how(item.conversations,'conversation')+(hasMatch.has(item.id)?' · Linked work':'');
-      row.append(area?symbol(area.id):tag('◇'),div('',tag(area?.name||'Other'),el('b','',text),el('small','',desc)),el('span','',adding?'+ Equip':'↗'));
+      const info=div('',tag(area?.name||'Other'),el('b','',text),el('small','',desc));
+      const record=!works&&related(item);
+      if(record)info.append(el('span','sk-via','Listed in '+record.name));
+      const more=el('span','sk-start',adding?'+ Equip':'↗');
+      if(adding){
+        const n=pairing.get(item.id);
+        const caption=n?how(n,'project'):(equipped.length?'No listed match':'No listed project');
+        row.dataset.fit=String(n||0);
+        more.prepend(el('strong','',caption))
+      }
+      row.append(area?symbol(area.id):tag('◇'),info,more);
       list.append(row)
     }
   }
@@ -432,7 +476,10 @@ function mountSkillSheet(options){
         updateWorkBar();
         announce.textContent=x.name+' replaced by '+lookup.get(id).name
       });
-      b.style.setProperty('--hue',area.color);b.append(symbol(area.id),el('b','',x.name),tag('Swap'));menu.append(b)
+      const n=compare(tree,equipped.map(v=>v===old?id:v)).coverage.all;
+      b.style.setProperty('--hue',area.color);b.dataset.fit=String(n);
+      b.append(symbol(area.id),div('',el('b','',x.name),
+        el('small','',n?how(n,'project')+' would list all three':'No project lists that combination')),tag('Swap'));menu.append(b)
     });
     menu.append(button('Cancel','sk-text',()=>menu.close()));
     menu.addEventListener('close',()=>menu.remove(),{once:true});
@@ -983,6 +1030,7 @@ function mountSkillSheet(options){
     if(p.leading?.length>1)box.querySelector('.sk-ctas').append(traceButton(p.leading[0].id,p.key));
     panel.replaceChildren(box);projectSkills(p)
   }
+  const matchedLabel=doc=>doc.coverage.all?'View matches ↓':doc.swaps.length?'See swaps ↓':'See options ↓';
   function starter(b){
     const choose=button('','sk-plan',()=>{
       equipped=b.ids.slice();skill=lookup.get(equipped[0]);remembered.set(skill.chakra,skill.id);
@@ -1020,13 +1068,39 @@ function mountSkillSheet(options){
         button('Clear','sk-text',()=>{equipped=[];goToView('loadout',true,true);focus(panel.querySelector('.sk-plan'))}));
       group.append(body(which?.description||'Choose a skill to read its record or remove it to free a slot.'),slots,
         div('sk-outcome',el('b','',count(doc.coverage.all)),el('span','',doc.coverage.all===1?'project lists every selected skill':'projects list every selected skill'),
-          button('View matches ↓','sk-text',()=>{journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)})),tools);
+          button(matchedLabel(doc),'sk-text',()=>{journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)})),tools);
       const matched=doc.matches.filter(w=>w.all),rest=doc.matches.filter(w=>!w.all);
-      journal.append(leadIn('Across the portfolio','Projects with all selected skills'),
-        body('The index lists leading skills for '+doc.coverage.projectsWithLeading+' of '+doc.coverage.projects+' projects. A match means the skills appear in the same project, possibly in different requests. Ties favor projects with more requests for their least frequent matching skill.'));
+      const coverage=doc.coverage.projectsWithLeading+' of '+doc.coverage.projects+' projects list leading skills.';
       const cards=w=>projectCard(projectBy.get(w.key),w.hits);
-      if(matched.length)journal.append(recount(matched,cards));
-      else journal.append(body('No project lists this exact combination. Remove a skill or try a combination from the records below.','sk-absent'));
+      if(matched.length){
+        journal.append(leadIn('Across the portfolio',equipped.length===1?'Projects that list this skill':'Projects with all selected skills'),
+          body(coverage+' Each match lists the selection in a single project. The requests can differ.'),
+          recount(matched,cards));
+      }else{
+        journal.append(leadIn('No exact match',doc.swaps.length?'What changes with one swap?':'Keep this selection'),
+          body(coverage+' None list this selection. You can still save it on a character card.','sk-absent'));
+        if(doc.swaps.length){
+          journal.append(body('Choose a swap to see the projects that list the new combination.'));
+          const changes=div('sk-complements sk-swaps');
+          for(const alternative of doc.swaps){
+            const {ids,remove,add,projects}=alternative;
+            const next=lookup.get(add);
+            const replace=button('','sk-pair sk-revise',()=>{
+              equipped=ids.slice();skill=next;c=groupFor(next.chakra);
+              remembered.set(next.chakra,next.id);
+              goToView('loadout',true,true);
+              focus(panel.querySelectorAll('.sk-socket')[equipped.indexOf(add)]);
+              announce.textContent=next.name+' equipped. '+how(projects.length,'matching project')+'.'
+            });
+            replace.dataset.add=add;replace.dataset.remove=remove;
+            replace.style.setProperty('--hue',areaBy(next.chakra).color);
+            replace.append(symbol(areaBy(next.chakra).id),div('',el('small','','Replace '+lookup.get(remove).name+' with'),
+              el('span','',next.name)),el('b','',how(projects.length,'project')+' →'));
+            changes.append(replace)
+          }
+          journal.append(changes)
+        }
+      }
       if(equipped.length<3&&matched.length){
         if(doc.companions.length){
           const add=div('sk-complements');

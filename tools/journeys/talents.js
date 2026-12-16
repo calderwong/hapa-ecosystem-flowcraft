@@ -198,12 +198,33 @@ const atlasTalents=(()=>{
       inspect:selection.length===1?'#origins/tree?skill='+selection[0]+'&via='+keys[0]+'&pair='+id:
         '#origins/tree?set='+[...selection,id].join(',')})).sort((a,b)=>
       b.projects.length-a.projects.length||a.id.localeCompare(b.id,'en'));
+    // Offer a single, optional edit per occupied slot. Keep every other ID.
+    // This is a way to find examples, never a claim of equivalent abilities.
+    const swaps=[];
+    if(selection.length>1&&!matches.some(p=>p.all)){
+      for(const remove of selection){
+        const choices=new Map();
+        for(const p of matches){
+          if(p.hits.length!==selection.length-1||p.hits.some(x=>x.id===remove))continue;
+          for(const {id} of tree.work.find(w=>w.key===p.key).leading){
+            if(selection.includes(id))continue;
+            if(!choices.has(id))choices.set(id,[]);
+            choices.get(id).push(p.key)
+          }
+        }
+        const best=[...choices].sort(([a,x],[b,y])=>y.length-x.length||a.localeCompare(b,'en'))[0];
+        if(!best)continue;
+        const [add,projects]=best;
+        const ids=selection.map(id=>id===remove?add:id);
+        swaps.push({remove,add,projects,ids,inspect:'#origins/tree?set='+ids.join(',')})
+      }
+    }
     return {schema:'hapa.skill-loadout/1',asOf:tree.asOf,source:tree.source,documents:tree.documents,rules:tree.rules,
       preset:tree.builds.find(b=>b.ids.length===skills.length&&b.ids.every(id=>selection.includes(id)))||null,
       ordering:'Most selected skills matched, then highest minimum request count among the matched skills, then name and project key.',
       route:'#origins/tree?set='+selection.join(','),skills,subjects:tree.subjects.filter(t=>skills.some(x=>x.subject===t.id)),
       coverage:{projects:tree.work.length,projectsWithLeading:tree.totals.projectsWithLeading,
-        all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions,companions}
+        all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions,companions,swaps}
   }
   function card(model,key){
     const exact=model.matches.filter(w=>w.all);

@@ -704,3 +704,33 @@ html:is([data-still],[data-sleep]) :is(#he-history,#sk-stage,.sk-under,.sk-catal
 @media(prefers-reduced-motion:reduce){.sk-person *,.sk-signatures *{animation:none!important;transition:none!important}}
 html:is([data-still],[data-sleep]) :is(.sk-person,.sk-signatures) *{animation:none!important;transition:none!important}
 @media print{.sk-signatures,.sk-turn-area,.sk-turn,.sk-totals,.sk-obverse,.sk-reveal{display:none!important}}
+
+/* Preview the change to the selected set before choosing a slot. */
+@media screen{
+  .sk-catalog .sk-fit-note{display:grid;gap:4px;font:400 14px/1.4 var(--hapa-font);
+    color:var(--frost);margin:0;padding:9px 13px;border-left:2px solid var(--aqua);background:#132332}
+  .sk-catalog .sk-fit-note b{font-weight:600;color:var(--ivory)}
+  .sk-catalog .sk-fit-note[hidden]{display:none}
+  .sk-list-row .sk-via{display:block;font:500 13px/1.3 var(--hapa-font);color:var(--aqua);margin-top:4px}
+  .sk-list-row .sk-start strong{font:600 15px/1.3 var(--hapa-font);color:var(--aqua)}
+  .sk-list-row[data-fit="0"] .sk-start strong{color:var(--mist);font-size:13px}
+  .sk-adding .sk-list-row .sk-start{display:grid;justify-items:end;gap:4px;font-size:13px}
+  #contribution button.sk-revise{justify-content:start;padding:14px}
+  #contribution button.sk-revise>div{display:grid;gap:5px}
+  #contribution .sk-revise small{color:var(--mist);font:400 13px/1.34 var(--hapa-font)}
+  #contribution .sk-revise>div span{font:600 15px/1.28 var(--hapa-font);color:var(--hue)}
+  #contribution .sk-revise b{margin-left:auto;min-width:fit-content}
+}
+@media screen and (max-width:570px){
+  .sk-adding button.sk-list-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:5px 10px;padding:10px}
+  .sk-adding .sk-list-row .sk-start{width:100%;grid-column:2;display:flex;justify-content:space-between;align-items:center}
+  .sk-adding .sk-options .sk-filter:last-child{grid-column:auto}
+  .sk-adding .sk-fit-note{font-size:13px}
+  .sk-adding .sk-fit-note .sk-tag{display:none}
+  .sk-adding .sk-list{min-height:142px}
+  .sk-adding button.sk-list-row .sk-seal{align-self:start}
+  .sk-adding button.sk-list-row b{font-size:18px}
+  .sk-catalog.sk-adding[open]{overflow:auto}
+  #contribution .sk-swaps button.sk-revise{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px 13px}
+  #contribution .sk-swaps button.sk-revise b{grid-column:2;margin-left:0}
+}
