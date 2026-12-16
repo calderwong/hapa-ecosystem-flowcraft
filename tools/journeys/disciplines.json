@@ -1,0 +1,106 @@
+{
+  "Soul": {
+    "purpose": "Trace ideas back to a conversation, a decision or a source.",
+    "subjects": [
+      {"id":"memory","topic":"AI Conversation Mining","name":"Conversation mining","purpose":"Find patterns across exchanges and follow each one back to the words that support it."},
+      {"id":"lore","topic":"Worldbuilding / Lore Taxonomy","name":"World lore","purpose":"Organize places, characters and events so a writer can tell which facts belong together."},
+      {"id":"wiki","topic":"Hapa Wiki Curation","name":"Hapa Wiki","purpose":"Keep the shared account of the world consistent as new material arrives."},
+      {"id":"canon","topic":"Hapa Lore","name":"Hapa lore","purpose":"Locate the people, places and stories that give Hapa its setting."},
+      {"id":"threads","topic":"Timeline / Provenance Modeling","name":"Provenance","purpose":"Trace what changed, when it changed and which source supports each step."},
+      {"id":"integrity","topic":"Cryptographic / Provenance Integrity","name":"Record integrity","purpose":"Use identifiers and checksums to tell whether a record still matches its source."},
+      {"id":"metadata","topic":"Semantic Enrichment / Metadata Mining","name":"Metadata","purpose":"Describe the people, events and topics in a record so other tools can find it."},
+      {"id":"ingest","topic":"Transcript / Data Ingestion Pipelines","name":"Transcript ingestion","purpose":"Turn a stream of conversation exports into dated, searchable records."},
+      {"id":"import","topic":"Data Ingestion","name":"Data imports","purpose":"Bring source material into a collection and preserve its original identity."},
+      {"id":"exports","topic":"Multi-Platform Export Parsing","name":"Export formats","purpose":"Read exports from different apps and identify the same fields in each."},
+      {"id":"quality","topic":"Data Hygiene / Staleness Detection","name":"Record quality","purpose":"Find outdated, missing or duplicated information before someone relies on it."},
+      {"id":"knowledge","topic":"General Knowledge","name":"Reference knowledge","purpose":"Connect a question to relevant background material."},
+      {"id":"library","topic":"Wiki Curation","name":"Wiki editing","purpose":"Organize reference pages and link related material across a collection."}
+    ]
+  },
+  "Mind": {
+    "purpose": "Shape an identity and decide what information will help it reason.",
+    "subjects": [
+      {"id":"identity","topic":"Avatar / Agent Identity Design","name":"Avatar identity","purpose":"Define how an Avatar looks, communicates and behaves across different apps."},
+      {"id":"graphs","topic":"Knowledge Graph Modeling","name":"Knowledge graphs","purpose":"Represent people, tools and ideas as connected records that an agent can follow."},
+      {"id":"packing","topic":"Context Engineering / Memory Packing","name":"Context selection","purpose":"Fit relevant memories and instructions into the space a model can read in one turn."},
+      {"id":"retrieval","topic":"Search / Retrieval Engineering","name":"Search","purpose":"Find relevant records in a large collection using the language of a question."},
+      {"id":"relevance","topic":"Search Quality / Relevance Evaluation","name":"Search quality","purpose":"Compare results with what the person actually meant to find."},
+      {"id":"relations","topic":"Graph Query / Relationship Traversal","name":"Relationships","purpose":"Follow links between records to discover how two ideas connect."},
+      {"id":"reading","topic":"Reading / Listening Corpus Synthesis","name":"Reading synthesis","purpose":"Compare ideas across books and recordings to spot recurring themes."},
+      {"id":"distill","topic":"Transcript Analysis / Source Distillation","name":"Transcript analysis","purpose":"Identify a central idea in a long exchange and keep the context that gives it meaning."},
+      {"id":"culture","topic":"Media Studies / Cultural Pattern Analysis","name":"Cultural patterns","purpose":"Compare recurring themes and influences in music, stories and other media."},
+      {"id":"research","topic":"Research","name":"Research","purpose":"Gather and compare sources that address the same question."}
+    ]
+  },
+  "Voice": {
+    "purpose": "Give people and software a way to exchange ideas and use the same tools.",
+    "subjects": [
+      {"id":"interfaces","topic":"API Contract / Payload Design","name":"API contracts","purpose":"Define what an app can request from another tool and how to read its reply."},
+      {"id":"access","topic":"API / CLI / UI Productization","name":"Shared controls","purpose":"Make an operation available from a screen, a terminal and another application."},
+      {"id":"instructions","topic":"Prompt Architecture / Instruction Design","name":"Agent instructions","purpose":"Tell an agent which outcome to pursue, what it can use and where its authority ends."},
+      {"id":"manuals","topic":"Technical Writing / Documentation","name":"Technical writing","purpose":"Explain a tool clearly enough for someone else to start using it."},
+      {"id":"display","topic":"Data Visualization / Sensemaking UI","name":"Data visualization","purpose":"Turn a collection of measurements into a view that makes a change or comparison clear."},
+      {"id":"dashboards","topic":"Frontend Dashboard Composition","name":"Dashboards","purpose":"Bring related signals and controls together so an operator can decide what to do next."},
+      {"id":"layout","topic":"Responsive UI / Information Density","name":"Responsive layout","purpose":"Keep important information and controls within reach on different screen sizes."},
+      {"id":"cli","topic":"CLI Workflow Design","name":"Command lines","purpose":"Give people and agents repeatable commands with understandable results."},
+      {"id":"contacts","topic":"Creator CRM / Contact Mining","name":"Creator contacts","purpose":"Organize contact records to make creative partnerships easier to follow."}
+    ]
+  },
+  "Execution": {
+    "purpose": "Coordinate the tools, run the work and check what happened.",
+    "subjects": [
+      {"id":"agents","topic":"Agent Orchestration","name":"Agent coordination","purpose":"Split a task between agents, define handoffs and check what each one delivered."},
+      {"id":"architecture","topic":"Hapa Ecosystem Architecture","name":"Hapa architecture","purpose":"Decide which Hapa tool owns an operation and how other tools reach it."},
+      {"id":"runtime","topic":"Local Runtime / DevOps","name":"Local runtimes","purpose":"Set up the dependencies and launch steps a tool needs on a particular machine."},
+      {"id":"tests","topic":"Test Automation / Smoke Validation","name":"Automated checks","purpose":"Repeat a short set of checks to catch failures in the features people depend on."},
+      {"id":"debug","topic":"Code Debugging","name":"Debugging","purpose":"Reproduce a failure, trace its cause and check the repair."},
+      {"id":"tools","topic":"MCP / Tool Integration","name":"Agent tools","purpose":"Connect agents to software operations through a defined tool interface."},
+      {"id":"servers","topic":"Local Server Operations","name":"Local servers","purpose":"Start, observe and recover services running on the same machine."},
+      {"id":"migrate","topic":"ETL Backfill / Migration Engineering","name":"Data migration","purpose":"Move existing records into a new structure and check that older records survived."},
+      {"id":"storage","topic":"SQLite Performance / Index Tuning","name":"Database speed","purpose":"Find slow lookups and change how the database indexes the records."},
+      {"id":"schema","topic":"Schema / Data Modeling","name":"Data models","purpose":"Define the fields, identifiers and rules that different pieces of software can rely on."},
+      {"id":"systems","topic":"Technical Architecture","name":"System design","purpose":"Divide a system into parts with clear responsibilities and dependencies."},
+      {"id":"runs","topic":"Operations","name":"Operations","purpose":"Keep a running system observable and recoverable."},
+      {"id":"forensics","topic":"IDE Session Forensics","name":"Session history","purpose":"Reconstruct what happened during a development session from its recorded steps."}
+    ]
+  },
+  "Self": {
+    "purpose": "Decide who can act, what matters to them and which tradeoffs to make.",
+    "subjects": [
+      {"id":"direction","topic":"Product Strategy / Requirements Writing","name":"Product strategy","purpose":"Turn an intention into a concrete feature, its limits and a way to judge the result."},
+      {"id":"choices","topic":"Decision Intelligence / Tradeoff Analysis","name":"Tradeoffs","purpose":"Compare possible actions against the same goals, evidence and costs."},
+      {"id":"attribution","topic":"Attribution / Actor Modeling","name":"Actor identity","purpose":"Keep track of who made a choice and which actions belong to that person or agent."},
+      {"id":"interests","topic":"Taste Modeling / Interest Profiling","name":"Interests","purpose":"Use observed preferences to describe what a person may want to explore next."},
+      {"id":"consent","topic":"Privacy / Local-First Sovereignty","name":"Data ownership","purpose":"Specify who controls a record, where it lives and who may see it."},
+      {"id":"protocol","topic":"Protocol Design / Governance Loops","name":"Shared rules","purpose":"Define how people make decisions, review outcomes and change a rule over time."},
+      {"id":"strategy","topic":"Strategic Technology Leadership","name":"Technology strategy","purpose":"Choose what to invest in and put dependent work in a practical order."},
+      {"id":"decision","topic":"Decision","name":"Decisions","purpose":"Record a choice and the reasons for it."},
+      {"id":"product","topic":"Product","name":"Product work","purpose":"Connect a proposed change with the need it serves."}
+    ]
+  },
+  "Creation": {
+    "purpose": "Turn ideas and source material into something a person can see, hear or use.",
+    "subjects": [
+      {"id":"experience","topic":"Design System / Operator UX","name":"Interface design","purpose":"Shape the controls, feedback and visual language people use to do real work."},
+      {"id":"music","topic":"Music Generation / Stem Workflow","name":"Music production","purpose":"Work with individual instrument and vocal tracks to shape a recording."},
+      {"id":"cards","topic":"Hapa Card / Artifact System Design","name":"Hapa Cards","purpose":"Package related ideas and media in a Card that can travel between Hapa tools."},
+      {"id":"wisdom","topic":"Knowledge Compression / Wisdom Cards","name":"Wisdom Cards","purpose":"Condense a longer source into a reusable idea with a link back to its context."},
+      {"id":"video","topic":"Media Pipeline / Video Production","name":"Video production","purpose":"Arrange footage, sound and timing to show an action and its outcome."},
+      {"id":"songs","topic":"Music Metadata / Song Library Curation","name":"Song libraries","purpose":"Connect recordings, versions and credits so a listener can find the right one."},
+      {"id":"assets","topic":"Asset / Attachment Management","name":"Asset management","purpose":"Keep source files, edits and attachments associated with the work they support."},
+      {"id":"writing","topic":"Creative Writing","name":"Creative writing","purpose":"Shape a story through scenes, language and character choices."},
+      {"id":"design","topic":"Design","name":"Design","purpose":"Develop the form and layout of a creative work."},
+      {"id":"image","topic":"Image Generation","name":"Image creation","purpose":"Turn a visual direction into an image."},
+      {"id":"audio","topic":"Music Media","name":"Recorded music","purpose":"Work with recordings as material for a creative project."}
+    ]
+  },
+  "World": {
+    "purpose": "Set the rules of a playable world and test what a person experiences.",
+    "subjects": [
+      {"id":"games","topic":"Game / Simulation Systems","name":"Games & simulation","purpose":"Define how a world responds to a player’s choices and how play changes its state."},
+      {"id":"story","topic":"Narrative Systems / Game Mechanics","name":"Story mechanics","purpose":"Connect character choices to consequences in a story or game."},
+      {"id":"validation","topic":"Validation / Testing Harnesses","name":"Behavior testing","purpose":"Run controlled scenarios to compare actual behavior with the rules of a system."},
+      {"id":"browser","topic":"Browser QA / Screenshot Verification","name":"Screen verification","purpose":"Check what a person can actually see and do in a running interface."}
+    ]
+  }
+}

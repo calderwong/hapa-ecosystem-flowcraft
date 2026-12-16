@@ -36,11 +36,11 @@ const originsReader=(()=>{
     section=(title,more='')=>`<div class="or-section"><h2>${e(title)}</h2>${more}</div>`,
     clearId=s=>String(s).replace(/[^a-z0-9.-]/gi,'-'),
     begin=(target,title,desc,meta)=>`<a class="or-entry" href="${e(target)}"><span>${tag(meta)}<b>${e(title)}</b>${desc?`<span class="or-text">${e(desc)}</span>`:''}</span><i aria-hidden="true">↗</i></a>`;
-  const pages=[['','Living Résumé'],['nodes','Nodes'],['guide','Reading paths'],['builds','Design stories'],['proof','Proof Map'],['projects','Projects'],['skills','Skills'],['learning','Learning'],['work','Career'],['library','Sources'],['agents','For agents']];
+  const pages=[['','Living Résumé'],['tree','Skill tree'],['nodes','Nodes'],['guide','Reading paths'],['builds','Design stories'],['proof','Proof Map'],['projects','Projects'],['skills','Skills'],['learning','Learning'],['work','Career'],['library','Sources'],['agents','For agents']];
   /* PROFILE_READER */
   function shell(key,html){
     const sheetOnly=html.includes('class="or-presentation"');
-    const records=sheetOnly?pages.filter(([k])=>['guide','nodes','proof','builds','library','agents'].includes(k)):pages;
+    const records=sheetOnly?pages.filter(([k])=>['tree','guide','nodes','proof','builds','library','agents'].includes(k)):pages;
     return `<article class="or-doc" data-book="${e(key)}" aria-label="Calder Wong’s Living Résumé"><div class="or-top"><div class="or-width">
       ${sheetOnly?'<span class="h-related"><i aria-hidden="true">✧</i> Related views</span>':'<a class="or-back" href="#sky"><span aria-hidden="true">✧</span> Star map</a>'}
       <div role="navigation" aria-label="Living Résumé" class="or-tabs">${records.map(([id,label])=>`<a href="${id?O+'/'+id:O}"${id===key?' aria-current="page"':''}>${sheetOnly&&id==='nodes'?'Node activity':label}</a>`).join('')}</div>
@@ -80,6 +80,8 @@ const originsReader=(()=>{
     return {star:n,activity:currentActivity(sid)||null,source:root,rules:idx.rules,readings,connections:field.edges.filter(r=>r.source===sid||r.target===sid),
       records:rows(sid).map(r=>({...r,record:refAt(r)})),claims:data[Q].claims}
   };
+  let skillsModel;
+  const talentModel=()=>skillsModel??=atlasTalents.model(field,data);
   const all=()=>({schema:'hapa.origins.context/1',map:JSON.parse(document.getElementById('atlas-data').textContent),
     protocol:JSON.parse(document.getElementById('hapa-primer').textContent),work:packet});
   window.hapaOrigins=Object.freeze({
@@ -87,6 +89,8 @@ const originsReader=(()=>{
     trail:ids=>atlasPaths.pack(ids),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
+    async skillTree(){await load();return structuredClone(talentModel())},
+    async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
     async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -298,7 +302,7 @@ const originsReader=(()=>{
     return `<article class="or-linkage">${tag('How this work was indexed · '+data[T].updated)}<h3>${e(r.app)}</h3>
      <p>${number(r.requests)} ${r.requests===1?'request mentions':'requests mention'} this project. ${number(r.replyOnly)} ${r.replyOnly===1?'exchange names':'exchanges name'} it only in replies. ${number(r.titleOnly)} more match a conversation title.</p>
      ${r.minedSkills.length?`<p>Open a topic to explore the skills, media and projects that share it.</p>${relSkills(r.minedSkills.map(k=>labelOfSkill({label:k})))}`:''}
-     <div class="or-inline">${item(T,'/entries/'+i,'Aliases and source coverage ↗')}${item(T,'/method','Counting method ↗')}</div></article>`
+     <div class="or-inline">${talentModel().work.find(p=>p.key===r.projectKey)?.star?href(O+'/tree?node='+talentModel().work.find(p=>p.key===r.projectKey).star,'See skills & work →'):''}${item(T,'/entries/'+i,'Aliases and source coverage ↗')}${item(T,'/method','Counting method ↗')}</div></article>`
   }
   function film(sid,play=false){
     const node=starById.get(sid), key=filmKey(node), clip=deckData[key];
@@ -487,7 +491,7 @@ const originsReader=(()=>{
          ${fields([['Personal turns',number(x.personal)],['Conversations',number(x.personalThreads)],['First dated request',date(x.firstPersonal)],['Last dated request',date(x.lastPersonal)],['Archive turns',number(x.turns)],['Archive examples',number(x.examples)]])}
          ${data[F].practice.examples.filter(c=>c.pattern===x.label).map(c=>begin(jumpProfile('practice-'+c.date),c.title,c.book.short,'Decision · '+c.date)).join('')}
          <details class="or-note"><summary>Archive context</summary><p>${e(x.evidenceStory)}</p><p>${e(x.evidenceClass)}</p></details>
-         <div class="or-inline">${href(topicURL(label),'See all related records →')}${href(O+'/skills?topic='+encodeURIComponent(label),'Related actions →')}</div></div>
+         <div class="or-inline">${x.personal?href(O+'/tree?skill='+talentModel().skills[n].id,'Open in skill tree →','or-fill'):''}${href(topicURL(label),'See all related records →')}${href(O+'/skills?topic='+encodeURIComponent(label),'Related actions →')}</div></div>
          <aside class="or-mini">${tag('Related project topics')}<p>The application index uses the topic “${e(label)}”. A topic link can cover several actions. It cannot establish that this particular action produced a result.</p>
           ${apps.length?apps.map(([r,i])=>{
              const step=idx.chapters.find(a=>a.apps.includes(i));
@@ -701,6 +705,12 @@ await hapaOrigins.star('second-brain-node')
 await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <p>Use the command line or read the source files directly. Each project link has a document key and a JSON pointer into its record.</p>
+        <p>Choose up to three skills to find projects where those patterns appear together. Each result links to the source of the match.</p>
+        <div class="or-inline">${href(O+'/tree','Open the skill tree →')}${href(O+'/tree?set=graphs.build,interfaces.build,schema.build','Compare a knowledge base loadout →')}</div>
+        <pre>await hapaOrigins.skillTree()
+await hapaOrigins.loadout(['graphs.build','interfaces.build','schema.build'])
+node tools/skill-tree.cjs --all
+node tools/skill-tree.cjs --loadout graphs.build interfaces.build schema.build</pre>
         <pre>python3 -B tools/atlas.py origins
 python3 -B tools/atlas.py origins --trail second-brain-node dreamer
 python3 -B tools/atlas.py origins --card-examples
@@ -757,6 +767,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     let content,tab=part;
     switch(part){
       case '':content=data[recordKey]?profileView():home();break;
+      case 'tree':content=profileView();break;
       case 'resume':case 'contribution':tab='';content=profileView();break;
       case 'nodes':content=activityIndex(opts);break;
       case 'guide':content=home();break;
@@ -776,7 +787,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     app.innerHTML=shell(tab,content);
     if(app.querySelector('.or-presentation')){
       const key=part==='contribution'?'contribution/'+id:[id,ptr].filter(Boolean).join('/');
-      openPresentation(key)
+      openPresentation(part==='tree'?'he-history':key,part==='tree'?opts:null)
     }
     bind(app.querySelector('.or-doc'),part,id,ptr);
     atlasJournal.show(part,id);

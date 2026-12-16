@@ -83,8 +83,8 @@ const atlasExhibits=(()=>{
     });
     panel.addEventListener('change',event=>{if(event.isTrusted)read()});
     let at=-1,angle=0;
-    function choose(i,event){
-      if(i===at){if(event?.isTrusted)read();return}
+    function choose(i,event,force=false){
+      if(i===at&&!force&&!host.hasAttribute('data-record')){if(event?.isTrusted)read();return}
       if(!groups[i]?.rows.length)return;
       const previous=at;
       if(previous>=0)buttons[previous].setAttribute('aria-pressed','false');
@@ -121,7 +121,11 @@ const atlasExhibits=(()=>{
       });
       buttons.push(b);dial.append(b);
     });
-    choose(Math.max(0,groups.findIndex(c=>c.id===opening&&c.rows.length)))
+    choose(Math.max(0,groups.findIndex(c=>c.id===opening&&c.rows.length)));
+    return {read,reset,select(id){
+      const i=groups.findIndex(x=>x.id===id);
+      if(i>=0)choose(i,null,true)
+    }}
   }
   function guide(parent,opening=6){
     const stage=document.createElement('section');
@@ -141,7 +145,7 @@ const atlasExhibits=(()=>{
     });
     return stage
   }
-  function record(wheel,sky,send){
+  function record(wheel,sky,send,mount,compare,navigate){
     const slot=document.querySelector('#contribution');
     if(!slot||slot.querySelector('.he-shell'))return;
     const el=(tag,cls,body='')=>{
@@ -149,13 +153,11 @@ const atlasExhibits=(()=>{
     };
     const stage=el('section','');
     const note=el('div','he-label');
-    note.append(el('div','he-brow','Second Brain  /  Project mentions'),
-      el('h2','','Follow a tool through the record'),
-      el('p','','Choose a Chakra, then a tool. Each bar counts requests in which Calder named that tool. One request can mention several tools.'));
     note.id='he-history';note.tabIndex=-1;
     const link=el('a','he-locate','Explore by Chakra ↓');
     link.href='#he-history';slot.querySelector('.cr-nav')?.prepend(link);
     slot.append(note,stage);
+    const sheet=mount({el,stage,note,slot,link,sky,send,compare,navigate,trace:(...args)=>trace(...args)});
     const nf=n=>Number(n).toLocaleString('en-US');
     const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const fmt=month=>months[+month.slice(-2)-1]+' '+month.slice(0,4);
@@ -165,9 +167,8 @@ const atlasExhibits=(()=>{
         container.append(el('p','he-history','The project record has no monthly breakdown.'));return
       }
       if(known===0){
-        const note=reply?`The name appears only in replies in ${nf(reply)} ${reply===1?'exchange':'exchanges'}.`:
-          'The project record supplies the evidence for this tool.';
-        container.append(el('p','he-history',note+' No direct name match in Calder’s requests.'));return
+        const text=reply?nf(reply)+' '+(reply===1?'exchange names':'exchanges name')+' this tool only in replies.':'The project catalog documents this tool.';
+        container.append(el('p','he-history',text));return
       }
       const dated=Object.keys(m).filter(d=>/^\d{4}-\d\d$/.test(d)&&m[d]>0).sort();
       const summary=el('div','he-total');
@@ -217,11 +218,12 @@ const atlasExhibits=(()=>{
       container.append(grid,ticks)
     };
     const remembered=new Map();
-    wheel(stage,{groups:sky.examples,ring:sky.ring,opening:6,kind:'profile'},(c,b,manual)=>{
+    const control=wheel(stage,{groups:sky.examples,ring:sky.ring,opening:sheet.opening,kind:'profile'},(c,b,manual)=>{
+      if(sheet.enter(c,b,manual))return;
       const label=el('label','he-brow',c.term+'  /  Choose a tool');label.htmlFor='he-select';
       const picker=el('select','he-choice');picker.id='he-select';
       for(const n of c.rows)picker.add(new Option(n.name,n.id));
-      picker.value=remembered.get(c.id)||c.start;
+      picker.value=sheet.chosen(c)||remembered.get(c.id)||c.start;
       const info=el('div','he-result');
       b.replaceChildren(label,picker,info);
       function drawNode(gesture){
@@ -243,11 +245,13 @@ const atlasExhibits=(()=>{
         action('history','Project history ↗');
         action('star','Open star ↗');
         index.append(controls);info.replaceChildren(index);
+        sheet.work(n,index,gesture);
         if(gesture)send('picked',{id:n.id})
       }
       picker.addEventListener('change',e=>drawNode(e.isTrusted));
       drawNode(manual)
-    })
+    });
+    sheet.ready(control)
   }
   return {wheel,record,guide,examples,groups:books}
 })();

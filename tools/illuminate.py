@@ -22,15 +22,15 @@ def edition(css, js, art):
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css'])
-    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','selection.js'])
+    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
-                             ('connections.json','EDGE_NOTES')):
+                             ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())
         tag = '/* '+marker+' */null'
         if js.count(tag) != 1:
             raise ValueError('Missing or ambiguous reader data slot: '+marker)
         js = js.replace(tag, json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
-    frame = palette+'\n'+files(['character.css'])
+    frame = palette+'\n'+files(['character.css','skill-sheet.css'])
     if '</' in frame or '<script' in frame:
         raise ValueError('Invalid inline reader style')
     js = js.replace('/* CHARACTER_STYLE */null', json.dumps(frame))
