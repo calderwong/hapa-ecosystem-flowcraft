@@ -1,0 +1,15 @@
+{
+  "schema": "hapa.constellations.lab-context/1",
+  "title": "Hapa’s own R&D lab",
+  "paragraphs": [
+    "Hapa is its own R&D lab. We add nodes, capabilities and avatars while older tools and pipelines catch up with new protocols in batches, as tokens and review time allow. The private workbench moves ahead of what’s verified publicly.",
+    "The map, portfolio, inventory and summaries of private data count different things at different dates. Their differences aren’t a backlog. Public code, a live demo and a reproducible test support different claims."
+  ],
+  "scopes": {
+    "reviewedMap": "Mapped capabilities and separate inventory review records; not a count of public releases.",
+    "humanActivity": "Reviewed human input and skill edition. Portfolio projects are a separate population.",
+    "publishedAggregate": "Selected numeric summaries from private sources, with their own dates; not access to private data.",
+    "publicArtifact": "Source, demo, or record available publicly; inspect its status and exact scope.",
+    "publicReproducibility": "Rerun the specific published check against its named inputs. It verifies only that claim, not protocol adoption elsewhere."
+  }
+}

@@ -1,6 +1,7 @@
   // Only the previously reviewed HTML hash can run. Everything else in the
   // source library is inert data. The isolated frame cannot read the atlas.
   const presentation=/* PREVIEW_INDEX */null;
+  const labContext=/* LAB_CONTEXT */null;
   const skillPosters=/* SKILL_POSTERS */null;
   const recordKey='contributions.json';
   let retirePresentation=null;
@@ -207,7 +208,7 @@
         el('.cr-totals [data-measure=sentWords] strong',n(c.sentWords));
         el('.cr-totals [data-measure=replyWords] strong',n(c.replyWords));
         el('.cr-track [data-insight=cards] strong',n(metrics.cards.wiki));
-        el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' cards indexed in Second Brain (separate scope)');
+        el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' indexed in Second Brain · '+metrics.asOf+' (separate scope)');
         el('.cr-track [data-insight=skills] strong',n(metrics.skills.personal));
         el('.cr-track [data-insight=skills] small',n(metrics.skills.crossConversation)+' recur across conversations');
       }
@@ -231,8 +232,8 @@
         el('.cr-totals button:not([data-measure]) span','Activity edition unavailable');
         el('.cr-track [data-insight=skills] small','Activity edition unavailable');
       }
-      el('.cr-track [data-insight=nodes] b','Entries on this map');
-      el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
+      el('.cr-track [data-insight=nodes] b',sky.mapAsOf?'Mapped capabilities · '+sky.mapAsOf:'Mapped capabilities');
+      el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations · '+metrics.asOf+' (separate scope)');
       const note=document.createElement('p');
       note.className='cr-code';
       const stale=metrics.retained||Date.now()-Date.parse(metrics.asOf)>2*86400000;
@@ -241,7 +242,24 @@
         '. Charts, project directory, and detailed records remain the reviewed edition.';
       if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  '+(metrics.snapshot?'Pinned offline reading and Card figures from ':stale?'Last synced reading and Card figures from ':'Reading and Card counts from ')+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
       if(!activity)note.textContent='Current activity edition unavailable. Historical counts are separate. '+note.textContent;
-      document.querySelector('.cr-ledger')?.before(note);
+      const evidence=document.createElement('section');
+      evidence.className='cr-lab-context';
+      evidence.setAttribute('aria-label','How to read this evidence');
+      evidence.setAttribute('data-hapa-lab-context','');
+      for(const text of sky.labContext?.paragraphs || []){
+        const paragraph=document.createElement('p');
+        paragraph.textContent=text;
+        evidence.append(paragraph);
+      }
+      if(sky.labContextURL){
+        const link=document.createElement('a');
+        link.href=sky.labContextURL;
+        link.target='_blank';
+        link.rel='noopener';
+        link.textContent='Read the evidence and what you can verify';
+        evidence.append(link);
+      }
+      document.querySelector('.cr-ledger')?.before(evidence,note);
     }
     window.addEventListener('DOMContentLoaded',()=>{
       presentCounts();
@@ -398,14 +416,14 @@
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
       const details=talentModel().activity?Object.fromEntries(talentModel().work.map(p=>[p.key,p.months])):Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
-      const sky={metrics:figures,exact,captions,details,tree:talentModel(),selected,portrait:portrait[0],ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
+      const sky={metrics:figures,labContext,mapAsOf:field.asOf,labContextURL:new URL("agent-data.html",location.href).href,exact,captions,details,tree:talentModel(),selected,portrait:portrait[0],ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
         still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
         JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
         atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+','+atlasTalents.activityPair.toString()+','+atlasTalents.turnFilter.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
-        '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
+        '<style>.cr-lab-context{max-width:79ch;margin:3px 0 6px;font-size:.88rem;line-height:1.37;color:#e9f3ff}.cr-lab-context p{margin:0 0 3px;color:inherit;text-shadow:0 1px 3px #060c18}.cr-lab-context a{color:#a9f0ed}.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
       const palette=getComputedStyle(document.documentElement);

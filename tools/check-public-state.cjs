@@ -27,9 +27,14 @@ const number=n=>n.toLocaleString('en-US');
   const embedded = inline.match(/<script type="application\/json" id="hapa-public-state">([^<]+)<\/script>/);
   assert(embedded,'Missing single-fetch inline state');
   assert.deepEqual(JSON.parse(embedded[1]),state,'inline HTML and CLI state differ');
+  const copy=JSON.parse(execFileSync('python3',['-B','tools/atlas.py','lab-context'])).data;
+  const lab=inline.match(/<script type="application\/json" id="hapa-lab-context">([^<]+)<\/script>/);
+  assert(lab,'Missing first-read scope data');
+  assert.deepEqual(JSON.parse(lab[1]),copy);
+
   for(const n of [state.activity.humanInputs,state.activity.recurring,state.map.capabilities,
     state.daily.registrations,state.daily.youtube.transcribed])
-    assert(inline.split('<script type="application/json"')[0].includes(number(n)), 'missing visible '+n);
+    assert(inline.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').includes(number(n)), 'missing visible '+n);
 
   const fn=shells[0].match(/function presentCounts\(\)\{[\s\S]*?\n    \}(?=\n    window\.addEventListener)/)?.[0];
   assert(fn,'Missing exact embedded rendering function');
@@ -39,7 +44,7 @@ const number=n=>n.toLocaleString('en-US');
   runInNewContext(fn+';presentCounts()',{
     metrics:data['Resume-Metrics.json'],
     sky:{tree:{activity,totals:{personal:Object.keys(activity.skills).length,recurring:Object.values(activity.skills).filter(s=>s.conversations>1).length}}},
-    document:{querySelector:element,querySelectorAll:()=>[],createElement:()=>note}
+    document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='section'?{setAttribute:()=>{},append:()=>{}}:note}
   ,});
   const fmt=(k,v)=>{const s=elems.get(k);assert(s&&s.textContent.includes(typeof v==='number'?number(v):v),k)};
   fmt('.cr-totals button:not([data-measure]) strong',a.humanInputs);
@@ -61,7 +66,7 @@ const number=n=>n.toLocaleString('en-US');
     runInNewContext(fn+';presentCounts()',{
       Date:FixedDate,metrics,
       sky:{tree:{activity,totals:{personal:a.skills,recurring:a.recurring}}},
-      document:{querySelector:element,querySelectorAll:()=>[],createElement:()=>note}
+      document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='section'?{setAttribute:()=>{},append:()=>{}}:note}
     });
   };
   const daily=data['Resume-Metrics.json'];
@@ -90,6 +95,12 @@ const number=n=>n.toLocaleString('en-US');
     await p.goto(url+'#origins',{waitUntil:'domcontentloaded'});
     const f=p.frameLocator('.or-presentation iframe');
     await f.locator('.cr-track [data-insight=learning] strong').waitFor({timeout:25000});
+    const reader=f.getByRole('region',{name:'How to read this evidence'});
+    assert.deepEqual(await reader.locator('p').allTextContents(),copy.paragraphs);
+    assert(await reader.getByRole('link').isVisible());
+    assert(await reader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
+    if(process.env.HAPA_FIRST_READ_SCREENSHOT)await p.screenshot({path:process.env.HAPA_FIRST_READ_SCREENSHOT});
+
     const check = async (selector,want) => {
       await f.locator(selector).first().waitFor();
       assert((await f.locator(selector).first().innerText()).includes(typeof want==='number'?number(want):want),selector);
@@ -118,6 +129,13 @@ const number=n=>n.toLocaleString('en-US');
     }
     const res=await plain.goto(new URL('agent-data.html',url).href);
     assert(res.ok());
+    const plainReader=plain.getByRole('region',{name:'How to read this evidence'});
+    const reread=await plainReader.locator('p').allTextContents();
+    assert.deepEqual(reread.slice(0,2),copy.paragraphs);
+    assert(await plainReader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
+    await p.goto(url+'#sky',{waitUntil:'domcontentloaded'});
+    await p.getByRole('link',{name:'Hapa’s R&D lab: what these counts mean',exact:false}).first().waitFor();
+
     for(const label of ['Skill-Activity.json','ecosystem.json','daily aggregate','evidence policy']){
       assert.equal(await plain.getByRole('link',{name:label,exact:true}).count(),1,label);
     }

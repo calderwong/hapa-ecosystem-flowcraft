@@ -470,7 +470,9 @@ def presentation_source():
     import pack_resume_previews as previews
     raw=previews.PACK.read_bytes()
     require(sha(raw)==guide()['presentation']['previews'],'unreviewed display assets')
-    return (RULES.parent/'founding.js').read_text().replace('/* PREVIEW_INDEX */null',raw.decode().strip())
+    import public_state
+    return (RULES.parent/'founding.js').read_text().replace('/* PREVIEW_INDEX */null',raw.decode().strip()) \
+        .replace('/* LAB_CONTEXT */null',json.dumps(public_state.lab_context(),ensure_ascii=True))
 
 
 def check_profile(packet):

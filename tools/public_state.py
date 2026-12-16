@@ -33,6 +33,34 @@ BEGIN = b'<!-- BEGIN GENERATED PUBLIC STATE -->'
 END = b'<!-- END GENERATED PUBLIC STATE -->'
 
 
+LAB = Path(__file__).resolve().parent / 'journeys' / 'lab-first-read.json'
+LAB_BEGIN = '<!-- BEGIN GENERATED LAB CONTEXT -->'
+LAB_END = '<!-- END GENERATED LAB CONTEXT -->'
+
+def lab_context():
+    copy = json.loads(LAB.read_text(encoding='utf-8'))
+    if copy.get('schema')!='hapa.constellations.lab-context/1' or len(copy['paragraphs'])!=2 or not all(isinstance(t,str) and t for t in copy['paragraphs']):
+        raise ValueError('Invalid public lab context')
+    return copy
+
+def render_lab_context(page):
+    """Engrave prose independently of the daily aggregate publisher."""
+    text = page.decode('utf-8')
+    if text.count(LAB_BEGIN)!=1 or text.count(LAB_END)!=1:
+        raise ValueError('Expected exactly one lab context marker pair')
+    before,_,rest = text.partition(LAB_BEGIN)
+    _,stop,after = rest.partition(LAB_END)
+    if not stop:
+        raise ValueError('Invalid lab context marker order')
+    context=lab_context()
+    body = ''.join('<p>'+escape(t)+'</p>\n' for t in context['paragraphs'])
+    body += '<p><a href="../docs/EVIDENCE.md">Evidence scope and what you can verify</a>. Try matching this page’s figures against its linked JSON and the CLI. That tests this edition’s published parity, not protocol adoption.</p>\n'
+    data=json.dumps(context,ensure_ascii=True,sort_keys=True,separators=(',',':')).replace('<',chr(92)+'u003c')
+
+    return (before+LAB_BEGIN+'\n<section aria-label="How to read this evidence" data-hapa-lab-context="">\n'+body+
+            '</section>\n'+f'<script type="application/json" id="hapa-lab-context">{data}</script>\n'+LAB_END+after).encode('utf-8')
+
+
 def render_agent_page(root=BASE, overrides=None):
     """Replace the delimited projection from canonical public inputs; never publish."""
     original = (root / 'agent-data.html').read_bytes()

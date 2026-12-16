@@ -76,7 +76,7 @@ const atlasDesign=(()=>{
     if(root.dataset.atlas==='loop')return;
     const sub=app.querySelector('.observatory .headline p');
     if(root.dataset.atlas==='sky'&&sub){
-      sub.innerHTML='Stars are Hapa tools. Gold diamonds mark roles and ideas. <a class="h-quick" href="#guide/examples/6">Watch seven tools at work ↗</a>'
+      sub.innerHTML='Stars are Hapa tools. Gold diamonds mark roles and ideas. <a class="h-quick" href="#guide/examples/6">Watch seven tools at work ↗</a> <a class="h-quick" href="agent-data.html">Hapa’s R&amp;D lab: what these counts mean ↗</a>'
     }
     const rows=new Map();
     const groups=[...room.querySelectorAll('.threads>g:not([id])')];

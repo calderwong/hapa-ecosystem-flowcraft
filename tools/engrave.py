@@ -22,7 +22,7 @@ def main():
     editions = {path:(original,updated)}
     agent_path = path.parent/'agent-data.html'
     if agent_path.exists():
-        editions[agent_path] = (agent_path.read_text(), public_state.render_agent_page(path.parent).decode('utf-8'))
+        editions[agent_path] = (agent_path.read_text(), public_state.render_lab_context(public_state.render_agent_page(path.parent)).decode('utf-8'))
 
     for name in companion.ARCHIVES:
         source = path.parents[1]/('Hapa-Constellations-'+name+'.html')

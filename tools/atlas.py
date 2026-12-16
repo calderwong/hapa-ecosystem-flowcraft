@@ -660,6 +660,8 @@ def refresh(s,args):
 
 
 def execute(args):
+    if args.command == "lab-context":
+        return public_state.lab_context()
     if args.command == "public-state":
         return public_state.current()
     if args.command == "primer":
@@ -680,8 +682,8 @@ def execute(args):
         return refresh(s,args)
     if args.command == "check":
         public_page = ROOT / BASE / "agent-data.html"
-        check(public_page.read_bytes() == public_state.render_agent_page(ROOT / BASE),
-              "public agent snapshot differs; run tools/public_state.py --write")
+        check(public_page.read_bytes() == public_state.render_lab_context(public_state.render_agent_page(ROOT / BASE)),
+              "public agent snapshot differs; run tools/engrave.py --write")
         if 'origins' in d:
             info['origins']={k:d['origins'][k] for k in ('source','counts','digest')}
             if s.get('checkedActivity'):
@@ -727,6 +729,7 @@ def main():
             p.add_argument("file",type=Path)
         if cmd == "apply":
             p.add_argument("--reviewed",required=True,help="complete candidate digest from preview")
+    subs.add_parser("lab-context", help="Public lab context and interpretation scopes")
     subs.add_parser("public-state", help="Current public résumé counts, source hashes and distinct cutoffs")
     query=subs.add_parser('origins',help='Full résumé and ecosystem context with source links')
     which=query.add_mutually_exclusive_group()
