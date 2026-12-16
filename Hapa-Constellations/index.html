@@ -2712,6 +2712,58 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
   [data-atlas=flow] .mobileSteps :is(a,button){min-height:42px}
 }
 
+/* The two lists share a search string. Their categories and counts are independent. */
+.hd-switch,.origins a.hd-switch{display:inline-flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;gap:3px;min-height:48px;max-width:100%;padding:12px 17px;text-align:left;
+  background:linear-gradient(118deg,#101f35f5,#081629ee);border:1px solid #93deec65;
+  color:var(--aqua);box-shadow:inset 2px 0 var(--aqua);border-radius:0 7px 0 7px}
+.hd-switch span{font:650 15px/1.3 var(--hapa-font);letter-spacing:0}
+.hd-switch small{font:450 13px/1.36 var(--hapa-font);color:#d4e3fa;letter-spacing:0;text-transform:none}
+.hd-switch:hover,.hd-switch:focus-visible{border-color:var(--aqua)}
+.directory .h-cover{position:relative}
+.directory .h-cover .hd-switch{position:absolute;bottom:22px;right:3%;max-width:39%}
+.directory .tourGuides .or-door.or-wide{position:relative;inset:auto;max-width:100%}
+.hd-more{margin:12px 0 20px;font-size:14px}
+.hd-more summary{color:var(--gilt);cursor:pointer;width:fit-content;padding:8px 0}
+#resultList article>div{gap:4px 12px}
+#resultList article>div>:first-child{display:inline-flex;align-items:center;min-height:36px;font-weight:650;color:var(--aqua)}
+#resultList article .hd-source{font:500 12px/1.4 var(--hapa-font);color:#c2d2e9;text-align:right;min-height:26px;white-space:normal}
+#resultList article a.hd-source{display:inline;min-height:32px;padding-block:5px}
+#resultList article a.hd-source.hd-private{color:#edcd92}
+#resultList article a.hd-source:hover{color:var(--aqua)}
+@media(max-width:740px){
+  .directory .h-cover .hd-switch{position:static;max-width:100%;margin-top:14px;padding:8px 13px}
+  #resultList article .hd-source{text-align:left}
+  #resultList article>div{justify-content:flex-start}
+  #resultList article>div>:first-child,#resultList article a.hd-source{min-height:40px;display:inline-flex;align-items:center}
+}
+
+.hd-fold{margin-top:7px;font-size:14px}
+.hd-fold>summary{cursor:pointer;color:var(--gilt);padding:10px 0}
+.hd-fold[hidden]{display:none}
+@media(max-width:740px){
+  .directory .h-cover{padding:16px;background-image:linear-gradient(90deg,#071224f5,#081424b5 68%,#09162a68),var(--plate-observatory)}
+  .directory .h-cover .hd-switch{margin-top:10px}
+  .hd-fold:not([open]){margin-bottom:0}
+  .hd-fold #graphFile{border:1px solid var(--glass-line);padding:8px 12px;color:var(--aqua);margin-bottom:15px}
+  .directory .tools{margin-top:6px}
+  .directory .h-chakras{margin:10px 0}
+  .directory>.row{margin:4px 0}
+  #resultList article{grid-template-columns:minmax(0,1fr);gap:8px}
+  #resultList article>div{max-width:none}
+  #resultList article .hd-source{max-width:100%}
+  .or-doc[data-book="projects"] .or-heading{gap:10px;padding:16px;margin-bottom:6px}
+  .or-doc[data-book="projects"] .hd-more{margin:8px 0 12px}
+  .or-doc[data-book="projects"] .or-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 6px;padding:10px}
+  .or-doc[data-book="projects"] .or-controls label:first-child{grid-column:1/-1}
+  .or-doc[data-book="projects"] .or-controls label{min-width:0}
+  .or-doc[data-book="projects"] .or-controls select{font-size:14px;padding-inline:5px}
+  .or-doc[data-book="projects"] .or-controls .or-reset{padding-inline:5px;align-self:end}
+}
+@media(max-width:372px){
+  .or-doc[data-book="projects"] .or-controls{grid-template-columns:1fr 1fr}
+}
+
 /* Journal views keep the density of a reference book. Brass marks a
    source or chapter. Cyan indicates the action available at that position. */
 .or-doc{
@@ -3313,7 +3365,7 @@ $('#leave').onclick=()=>studio.close();
 studio.onclose=()=>$('#frame').replaceChildren();
 function draw(route=location.hash){
  atlasDesign.enter(route);
- renderAtlasRoute(route.startsWith('#sky/brief?')?'#sky':route);
+ renderAtlasRoute(route.startsWith('#sky/brief?')?'#sky':route.startsWith('#index')?route.split('?')[0]:route);
  atlasDesign.arrive(route);
 }
 function renderAtlasRoute(route){leaveScore();stopOrbit();if(primerReader.draw(route))return;if(originsReader.draw(route))return;if(route==="#intro")route="#sky";
@@ -3802,7 +3854,7 @@ function detail(n){
 }
 let directoryState={query:'',filter:'all',center:'all'};
 function directory(){
- return `<section class="th directory" style="overflow-wrap:anywhere">${head('Project directory &nbsp; / &nbsp; 12 December 2026','Find a <i>star</i>','Search tools by name, purpose or source. Switch to roles to see who does what, or open the inventory for aliases, attachments and unresolved entries. Select a name to see its neighborhood.')}
+ return `<section class="th directory" style="overflow-wrap:anywhere">${head('Star map &nbsp; / &nbsp; 12 December 2026','Find a <i>star</i>','Search tools by name, purpose or source. Switch to roles to see who does what, or open the inventory for aliases, attachments and unresolved entries. Select a name to see its neighborhood.')}
  ${originsReader.door("directory")}<section class="tourGuides"><p><a href="../Hapa-Constellations-Demos.html">Open demo queue ↗</a> · <a href="#index/inventory">Review inventory ↗</a></p><div role="navigation" class="skyLegend" aria-label="Directory layers"><a href="#index/nodes">✧ 138 verified unique nodes shown</a><a href="#index/roles">◇ 16 role annotations</a><a href="#index/inventory">303 inventory records</a><a href="#index/hold">22 awaiting review</a></div>
 <p>Watch a tool change something on screen. <a class="jump" href="#index/action">45 action demos ↗</a> ·
 <a class="jump" href="#index/card">58 cards without an action demo</a> ·
@@ -3848,6 +3900,9 @@ function bindSky(tab,a,b){
    if(!restore&&['nodes','roles','inventory','hold','action','card','deferred'].includes(a)){
      $('#query').value='';$('#centerSelect').value='all';$('#vis').value=a==='nodes'?'all':a;
    }
+    // Restore search shared between tools and history, independent of their facets.
+   const incomingQuery=new URLSearchParams(location.hash.split('?')[1]||'').get('q');
+   if(incomingQuery!==null)$('#query').value=incomingQuery;
    $('#query').oninput=$('#centerSelect').onchange=$('#vis').onchange=filterSky;
    $('#graphFile').onclick=()=>download('ecosystem.json',field);
    $('#resetFilter').onclick=()=>{$('#query').value='';$('#vis').value=$('#centerSelect').value='all';filterSky()};
@@ -7797,7 +7852,7 @@ const originsReader=(()=>{
     start=(label,title,intro,more='')=>`<div class="or-heading"><div>${tag(label)}<h1 tabindex="-1">${e(title)}</h1><p>${e(intro)}</p></div>${more}</div>`,
     section=(title,more='')=>`<div class="or-section"><h2>${e(title)}</h2>${more}</div>`,
     clearId=s=>String(s).replace(/[^a-z0-9.-]/gi,'-'),
-    begin=(target,title,desc,meta)=>`<a class="or-entry" href="${e(target)}"><span>${tag(meta)}<b>${e(title)}</b>${desc?`<span class="or-text">${e(desc)}</span>`:''}</span><i aria-hidden="true">↗</i></a>`;
+    begin=(target,title,desc,meta,attributes='')=>`<a class="or-entry"${attributes} href="${e(target)}"><span>${tag(meta)}<b>${e(title)}</b>${desc?`<span class="or-text">${e(desc)}</span>`:''}</span><i aria-hidden="true">↗</i></a>`;
   const pages=[['','Living Résumé'],['tree','Skill tree'],['nodes','Nodes'],['guide','Reading paths'],['builds','Design stories'],['proof','Proof Map'],['projects','Projects'],['skills','Skills'],['learning','Learning'],['work','Career'],['library','Sources'],['agents','For agents']];
     // Only the previously reviewed HTML hash can run. Everything else in the
   // source library is inert data. The isolated frame cannot read the atlas.
@@ -8503,6 +8558,10 @@ const originsReader=(()=>{
     ...(talentModel().activity?{activity:talentModel().activity,activityRules:talentModel().rules}:{})});
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
+    async directory(key='tools'){
+      if(key==='projects')await load();
+      return atlasDirectory.catalog(key,data?.[G]?.projects)
+    },
     trail:ids=>atlasPaths.pack(ids),
     learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
@@ -8828,6 +8887,7 @@ const originsReader=(()=>{
     if(!b||!listing)return;
     const {items,facets,match,render,pageSize,opts,search}=listing;
     const text=b.querySelector('input').value,words=parts(text);
+    if(listing.population==='projects')atlasDirectory.update(app,'tools',text);
     const filters={};
     for(const [k] of facets)filters[k]=b.querySelector('[data-or-filter="'+k+'"]').value;
     let indexes=[];
@@ -8861,6 +8921,7 @@ const originsReader=(()=>{
     const changed=()=>{listing.opts.delete('page');refresh(true)};
     b.addEventListener('input',event=>{
       if(event.target.id!=='or-query')return;
+      if(listing.population==='projects')atlasDirectory.update(app,'tools',event.target.value);
       clearTimeout(searchJob);searchJob=setTimeout(changed,listing.items.length>500?155:55)
     });
     b.addEventListener('change',event=>{
@@ -8881,7 +8942,7 @@ const originsReader=(()=>{
   const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
   function projects(options){
     const coverage=data[G].coverage, scope=coverage.byScope;
-    const access={public:'Public source',private:'Source pending',local:'Local work'};
+    const access={public:'Public source',private:'Private source',local:'Local project'};
     const traces=new Map(appSkills.map(x=>[x.projectKey,x]));
     const counts={...coverage.byAccess};
     const host=starById.get('ecosystem-flowcraft');
@@ -8890,17 +8951,17 @@ const originsReader=(()=>{
       const isAtlas=String(p.repoId)==='1477367327' && String(host?.githubId)===String(p.repoId);
       // Only our own published edition supersedes the résumé snapshot's access label.
       // Do not modify the imported project, its evidence, or any other owner's access.
-      if(isAtlas && host.visibility==='public' && p.access==='private'){
+      if(atlasDirectory.history(p).access==='public' && p.access==='private'){
         p={...p,access:'public'};
         counts.private--;counts.public++
       }
       return {p,sid,n,trace,route:isAtlas?project(host.id):sid?project(sid):jumpProfile('record-'+p.projectKey)}
     }).sort((x,y)=>y.trace.requests-x.trace.requests||x.p.name.localeCompare(y.p.name));
-    return start('Project directory',number(all.length)+' projects',
-      'Explore '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' other projects. The '+number(coverage.mappedNodes)+' nodes on the map are included here alongside designs, experiments and related editions.',
-      href(jumpProfile('directory'),'One-page index ↗','or-outline'))+
-      `<div class="or-inline">${href(O+'/nodes','Browse mapped nodes →')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}${href('#index','Map directory ↗')}</div>`+
-      grid(options,{label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
+    return start('Living résumé · '+number(all.length)+' projects','Project history',
+      'Trace '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' others, including experiments and earlier versions beyond the '+number(field.nodes.length)+' tools on the map.',
+      atlasDirectory.bridge('tools'))+
+      `<details class="hd-more"><summary>Other ways to explore the record</summary><div class="or-inline">${href(O+'/nodes','Activity by node →')}${href(jumpProfile('directory'),'One-page index ↗')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}</div></details>`+
+      grid(options,{population:'projects',label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
         facets:[['access','Source',Object.entries(access).map(([v,label])=>[v,label+' · '+number(counts[v])])],
           ['group','Work',[['hapa','Hapa'],['connected','On the map'],['node','Mapped node'],['build','Design story'],['film','Action demo'],['other','Other work']]],
           ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])]],
@@ -8910,7 +8971,8 @@ const originsReader=(()=>{
         search:({p,n,trace})=>[p.projectKey,p.id,p.name,p.desc,p.basis,p.area,p.type,p.classification,p.scope,n?.name,n?.id,
             ...trace.aliases,...trace.minedSkills,...p.chapters.map(k=>idx.chapters[k-1]?.title)].join(' ').replaceAll('’',"'"),
         render:({p,route,n})=>begin(route,p.name,p.desc,
-          [p.area==='Other'?'':p.area,p.classification,access[p.access],n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
+          [p.area==='Other'?'':p.area,p.classification,atlasDirectory.history(p).label,n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '),
+          ' data-history="'+e(p.projectKey)+'" data-access="'+e(p.access)+'"')})
   }
   function activityRecords(token,options,tree){
     const role=token&&['q','d','r'].includes(options.get('role'))?options.get('role'):'all';
@@ -9040,7 +9102,7 @@ const originsReader=(()=>{
     'ecosystem.json':'Star map and directory','atlas-data':'Interfaces and flowcharts','hapa-primer':'Hapa Protocol',
     [F]:'Current profile',[P]:'Character sheet, career and portfolio',[Q]:'Statements and sources',
     [T]:'Application and skill associations',[M]:'Public media catalog',[C]:'Skill Codex',[K]:'Knowledge dashboard',
-    [A]:'Architecture timeline',[L]:'Recent work',[G]:'Project directory',[J]:'Historical node records',
+    [A]:'Architecture timeline',[L]:'Recent work',[G]:'Project history',[J]:'Historical node records',
     [Y]:'Productivity measurements','index.html':'Living Résumé · site text',
     'journal-hapa-verseus.json':'Versus build journal','journal-cardapp-prototype.json':'CardApp build journal',
     'case-studies/cardapp-prototype/index.html':'CardApp · full case study','llms.txt':'Guide for language models',
@@ -9731,6 +9793,66 @@ const atlasLearning=(()=>{
  return {read,beat,legAt,paint,group}
 })();
 
+// The map indexes capabilities. The portfolio indexes projects, including earlier editions.
+// An access label describes the cited snapshot. It never checks a visitor's credentials.
+const atlasDirectory=(()=>{
+  const titles={tools:'Explore tools',projects:'Project history'};
+  const labels={public:'Public source',private:'Private source · access required',unlinked:'No repository linked',local:'Local project'};
+  const access=n=>n.repo?(n.visibility==='private'?'private':n.visibility==='public'?'public':'unknown'):'unlinked';
+  function item(n){
+    const a=access(n),movie=n.demoCoverage==='action'&&n.clips?.length?filmKey(n):null;
+    return {id:n.id,name:n.name,access:a,label:labels[a]||'Check source access',
+      action:movie?'recording':n.demo?'demo':'explanation',recording:movie,route:n.href}
+  }
+  function history(p){
+    const host=starById.get('ecosystem-flowcraft');
+    const own=String(p.repoId)==='1477367327'&&String(host?.githubId)===String(p.repoId)&&host.visibility==='public';
+    const a=own?'public':p.access;
+    return {id:p.projectKey,name:p.name,access:a,label:labels[a]||'Check source access'}
+  }
+  function catalog(key,projects){
+    if(!Object.hasOwn(titles,key))throw Error('Choose tools or projects');
+    const rows=key==='tools'?field.nodes.map(item):projects.map(history);
+    return {label:titles[key],population:key,total:rows.length,rows}
+  }
+  function target(key,q){
+    const url=key==='tools'?'#index/nodes':'#origins/projects';
+    return url+(q?'?'+new URLSearchParams({q}):'')
+  }
+  function update(host,key,q){
+    const a=host.querySelector('[data-other-list]');
+    if(!a)return;
+    a.setAttribute('href',target(key,q));
+    a.querySelector('small').textContent=q?'Keep this search':key==='tools'?'Find an app or service':'See earlier work and related projects'
+  }
+  function bridge(key){
+    return '<a class="hd-switch" data-other-list href="'+target(key,'')+'"><span>'+titles[key]+' ↗</span><small></small></a>'
+  }
+  function actions(n){
+    const {action,label,access}=item(n);
+    const film=n.clips?.length?clipButton(n):'';
+    const link=n.demo?offsite(n.demo,'Open demo','dirLink'):'';
+    const home='<a class="dirLink" href="'+esc(n.href)+'">How it works →</a>';
+    const proof=action==='recording'?film+link:link+(link?'':home)+film;
+    return proof+(n.repo?offsite(n.repoLink,label,'dirLink hd-source hd-'+access):
+      '<small class="hd-source">'+label+'</small>')
+  }
+  function sync(){
+    const q=$('#query').value;
+    update(app,'projects',q);
+    if(!location.hash.startsWith('#index'))return;
+    const base=location.hash.split('?')[0];
+    const url=base+(q?'?'+new URLSearchParams({q}):'');
+    if(location.hash!==url){
+      try{historyReplace(url)}catch{}
+    }
+  }
+  function historyReplace(url){
+    window.history.replaceState(window.history.state,'',url);entryPage=url
+  }
+  return {item,history,catalog,bridge,update,actions,sync}
+})();
+
 // Positions, names, filters and targets come from the published graph.
 const atlasDesign=(()=>{
   'use strict';
@@ -9759,7 +9881,9 @@ const atlasDesign=(()=>{
     return Object.fromEntries(centers.map(c=>[c.id,lotus(c.id,c.color)]))
   }
   let changed=true;
+  let directoryEvents;
   function enter(route){
+    directoryEvents?.abort();directoryEvents=null;
     skyPicker.clear();
     atlasSelection.off();
     const [,page,part]=String(route||'').match(/^#([\w-]+)\/?([\w.-]*)/)||[];
@@ -9944,17 +10068,21 @@ const atlasDesign=(()=>{
     })
   }
   function directory(){
+    directoryEvents=new AbortController();
     const box=app.querySelector('.directory'),head=box.querySelector('.headline'),
       guide=box.querySelector('.tourGuides'),door=box.querySelector('.or-door'),
       form=box.querySelector('.tools'),legend=guide.querySelector('.skyLegend');
     head.classList.add('h-cover');
-    head.querySelector('p').textContent='Find a tool by name, purpose or source. Open its star for examples and connections.';
-    if(door)head.append(door);
+    head.querySelector('h1').innerHTML='Explore <i>tools</i>';
+    head.querySelector('p').textContent=field.nodes.length+' apps and services on the map. Watch a recording or open a star to see how the tool works, even when its source is private.';
+    head.insertAdjacentHTML('beforeend',atlasDirectory.bridge('projects'));
+    atlasDirectory.update(head,'projects',$('#query').value);
+    document.title='Explore tools · Hapa';
     const tour=make('details','h-routes','<summary>Reading paths &amp; demo queue</summary>');
     const filterNotes=guide.querySelector('h2').previousElementSibling;
     const use=make('div','h-filters');
     use.append(legend,tour);
-    guide.before(use);tour.append(guide);
+    guide.before(use);tour.append(guide);if(door)guide.append(door);
     const nav=make('div','h-chakras');
     nav.setAttribute('role','group');nav.setAttribute('aria-label','Choose a Chakra');
     nav.innerHTML=centers.map(c=>`<button type="button" data-pick="${c.id}" style="--tone:${tone(c.id)}">
@@ -9969,6 +10097,18 @@ const atlasDesign=(()=>{
     const extra=make('p','h-film-key','The player includes nine tours and three related clips as extras. Only action demos show a tool producing a result.');
     filterNotes.replaceWith(extra);
     box.querySelector('#resultList').before(others);
+    const fold=make('details','hd-fold','<summary>Roles, inventory and demo lists</summary>');
+    const file=box.querySelector('#graphFile'),anchor=document.createComment('agent-map');
+    file.before(anchor);use.before(fold);
+    const compact=matchMedia('(max-width:740px)');
+    const organize=()=>{
+      if(!box.isConnected)return;
+      fold.hidden=!compact.matches;
+      if(compact.matches)fold.append(use,others,file);
+      else{fold.after(use);box.querySelector('#resultList').before(others);anchor.after(file)}
+    };
+    organize();
+    compact.addEventListener('change',organize,{signal:directoryEvents.signal});
     reflectFilter()
   }
   function reflectFilter(){
@@ -9980,7 +10120,7 @@ const atlasDesign=(()=>{
     })
   }
   function list(result){
-    reflectFilter();
+    reflectFilter();atlasDirectory.sync();
     const el=$('#resultList');
     const defs=centers.map(c=>`<symbol id="h-petal-${c.id}" viewBox="-41 -41 82 82">${lotus(c.id,c.color).split(/<svg[^>]+>|<\/svg>/)[1]}</symbol>`).join('');
     el.innerHTML=`<svg class="h-symbols" width="0" height="0" aria-hidden="true"><defs>${defs}</defs></svg>`+
@@ -9988,11 +10128,11 @@ const atlasDesign=(()=>{
         const k=filmKey(n),still=k&&deckData[k]&&mediaReels.poster[k]?posterURL(k):null;
         const image=still?`<img loading="lazy" decoding="async" alt="" src="${esc(still)}"><i aria-hidden="true">▶</i>`:
           `<svg viewBox="0 0 82 82" aria-hidden="true"><use width="82" height="82" href="#h-petal-${n.center}"/></svg>`;
-        return `<article data-uid="${esc(n.stable)}" style="--tone:${tone(n.center)}">
+        return `<article data-id="${esc(n.id)}" data-access="${atlasDirectory.item(n).access}" data-uid="${esc(n.stable)}" style="--tone:${tone(n.center)}">
           <a class="sname" href="${n.href}"><span class="h-mini" aria-hidden="true">${image}</span><span><b>${esc(n.name)} ↗</b>
-          <small>${C(n.center).term} · ${esc(nameTag(n))}</small></span></a>
+          <small>${C(n.center).term} · ${esc(n.layer==='capability'?(n.demoCoverage==='action'?'Recorded action':n.demo?'Linked demo':'Tool'):nameTag(n))}</small></span></a>
           <a class="about" href="${n.href}">${esc(n.summary)}<small>${esc(n.question)} →</small></a>
-          <div>${n.repo?offsite(n.repoLink,'GitHub','dirLink'):`<a class="dirLink" href="${n.href}">Explore ↗</a>`}${n.clips?.length?clipButton(n):''}${n.demo?offsite(n.demo,'Demo','dirLink'):''}</div></article>`
+          <div>${atlasDirectory.actions(n)}</div></article>`
       }).join('')||'<p>No matches. Reset filters or try a different name.</p>')
   }
   return {enter,arrive,list,ring,glyphs}

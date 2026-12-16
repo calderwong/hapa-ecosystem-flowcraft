@@ -35,7 +35,7 @@ const originsReader=(()=>{
     start=(label,title,intro,more='')=>`<div class="or-heading"><div>${tag(label)}<h1 tabindex="-1">${e(title)}</h1><p>${e(intro)}</p></div>${more}</div>`,
     section=(title,more='')=>`<div class="or-section"><h2>${e(title)}</h2>${more}</div>`,
     clearId=s=>String(s).replace(/[^a-z0-9.-]/gi,'-'),
-    begin=(target,title,desc,meta)=>`<a class="or-entry" href="${e(target)}"><span>${tag(meta)}<b>${e(title)}</b>${desc?`<span class="or-text">${e(desc)}</span>`:''}</span><i aria-hidden="true">↗</i></a>`;
+    begin=(target,title,desc,meta,attributes='')=>`<a class="or-entry"${attributes} href="${e(target)}"><span>${tag(meta)}<b>${e(title)}</b>${desc?`<span class="or-text">${e(desc)}</span>`:''}</span><i aria-hidden="true">↗</i></a>`;
   const pages=[['','Living Résumé'],['tree','Skill tree'],['nodes','Nodes'],['guide','Reading paths'],['builds','Design stories'],['proof','Proof Map'],['projects','Projects'],['skills','Skills'],['learning','Learning'],['work','Career'],['library','Sources'],['agents','For agents']];
   /* PROFILE_READER */
   function shell(key,html){
@@ -97,6 +97,10 @@ const originsReader=(()=>{
     ...(talentModel().activity?{activity:talentModel().activity,activityRules:talentModel().rules}:{})});
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
+    async directory(key='tools'){
+      if(key==='projects')await load();
+      return atlasDirectory.catalog(key,data?.[G]?.projects)
+    },
     trail:ids=>atlasPaths.pack(ids),
     learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
@@ -422,6 +426,7 @@ const originsReader=(()=>{
     if(!b||!listing)return;
     const {items,facets,match,render,pageSize,opts,search}=listing;
     const text=b.querySelector('input').value,words=parts(text);
+    if(listing.population==='projects')atlasDirectory.update(app,'tools',text);
     const filters={};
     for(const [k] of facets)filters[k]=b.querySelector('[data-or-filter="'+k+'"]').value;
     let indexes=[];
@@ -455,6 +460,7 @@ const originsReader=(()=>{
     const changed=()=>{listing.opts.delete('page');refresh(true)};
     b.addEventListener('input',event=>{
       if(event.target.id!=='or-query')return;
+      if(listing.population==='projects')atlasDirectory.update(app,'tools',event.target.value);
       clearTimeout(searchJob);searchJob=setTimeout(changed,listing.items.length>500?155:55)
     });
     b.addEventListener('change',event=>{
@@ -475,7 +481,7 @@ const originsReader=(()=>{
   const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
   function projects(options){
     const coverage=data[G].coverage, scope=coverage.byScope;
-    const access={public:'Public source',private:'Source pending',local:'Local work'};
+    const access={public:'Public source',private:'Private source',local:'Local project'};
     const traces=new Map(appSkills.map(x=>[x.projectKey,x]));
     const counts={...coverage.byAccess};
     const host=starById.get('ecosystem-flowcraft');
@@ -484,17 +490,17 @@ const originsReader=(()=>{
       const isAtlas=String(p.repoId)==='1477367327' && String(host?.githubId)===String(p.repoId);
       // Only our own published edition supersedes the résumé snapshot's access label.
       // Do not modify the imported project, its evidence, or any other owner's access.
-      if(isAtlas && host.visibility==='public' && p.access==='private'){
+      if(atlasDirectory.history(p).access==='public' && p.access==='private'){
         p={...p,access:'public'};
         counts.private--;counts.public++
       }
       return {p,sid,n,trace,route:isAtlas?project(host.id):sid?project(sid):jumpProfile('record-'+p.projectKey)}
     }).sort((x,y)=>y.trace.requests-x.trace.requests||x.p.name.localeCompare(y.p.name));
-    return start('Project directory',number(all.length)+' projects',
-      'Explore '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' other projects. The '+number(coverage.mappedNodes)+' nodes on the map are included here alongside designs, experiments and related editions.',
-      href(jumpProfile('directory'),'One-page index ↗','or-outline'))+
-      `<div class="or-inline">${href(O+'/nodes','Browse mapped nodes →')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}${href('#index','Map directory ↗')}</div>`+
-      grid(options,{label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
+    return start('Living résumé · '+number(all.length)+' projects','Project history',
+      'Trace '+number(scope.hapa)+' Hapa projects and '+number(scope.other)+' others, including experiments and earlier versions beyond the '+number(field.nodes.length)+' tools on the map.',
+      atlasDirectory.bridge('tools'))+
+      `<details class="hd-more"><summary>Other ways to explore the record</summary><div class="or-inline">${href(O+'/nodes','Activity by node →')}${href(jumpProfile('directory'),'One-page index ↗')}${href(jumpProfile('builds'),'Search history and skills →')}${doc(G,'Directory data')}${doc(J,'Historical registry')}</div></details>`+
+      grid(options,{population:'projects',label:'Find a project',hint:'Name, purpose or skill',items:all,unit:'projects',
         facets:[['access','Source',Object.entries(access).map(([v,label])=>[v,label+' · '+number(counts[v])])],
           ['group','Work',[['hapa','Hapa'],['connected','On the map'],['node','Mapped node'],['build','Design story'],['film','Action demo'],['other','Other work']]],
           ['area','Chakra',field.centers.map(c=>[String(c.id),c.name])]],
@@ -504,7 +510,8 @@ const originsReader=(()=>{
         search:({p,n,trace})=>[p.projectKey,p.id,p.name,p.desc,p.basis,p.area,p.type,p.classification,p.scope,n?.name,n?.id,
             ...trace.aliases,...trace.minedSkills,...p.chapters.map(k=>idx.chapters[k-1]?.title)].join(' ').replaceAll('’',"'"),
         render:({p,route,n})=>begin(route,p.name,p.desc,
-          [p.area==='Other'?'':p.area,p.classification,access[p.access],n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
+          [p.area==='Other'?'':p.area,p.classification,atlasDirectory.history(p).label,n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '),
+          ' data-history="'+e(p.projectKey)+'" data-access="'+e(p.access)+'"')})
   }
   function activityRecords(token,options,tree){
     const role=token&&['q','d','r'].includes(options.get('role'))?options.get('role'):'all';
@@ -634,7 +641,7 @@ const originsReader=(()=>{
     'ecosystem.json':'Star map and directory','atlas-data':'Interfaces and flowcharts','hapa-primer':'Hapa Protocol',
     [F]:'Current profile',[P]:'Character sheet, career and portfolio',[Q]:'Statements and sources',
     [T]:'Application and skill associations',[M]:'Public media catalog',[C]:'Skill Codex',[K]:'Knowledge dashboard',
-    [A]:'Architecture timeline',[L]:'Recent work',[G]:'Project directory',[J]:'Historical node records',
+    [A]:'Architecture timeline',[L]:'Recent work',[G]:'Project history',[J]:'Historical node records',
     [Y]:'Productivity measurements','index.html':'Living Résumé · site text',
     'journal-hapa-verseus.json':'Versus build journal','journal-cardapp-prototype.json':'CardApp build journal',
     'case-studies/cardapp-prototype/index.html':'CardApp · full case study','llms.txt':'Guide for language models',

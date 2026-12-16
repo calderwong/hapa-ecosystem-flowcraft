@@ -4,6 +4,20 @@ Start with [Calder and Hapa](../Hapa-Constellations/index.html#origins). The fir
 
 Open the [map](../Hapa-Constellations/index.html#sky) locally in a current browser. Choose **Calder Wong’s Living Résumé** on the opening map, in **Directory**, or on the existing Living Résumé star. The original illustrated character sheet belongs to the profile. A person, portrait, journal entry or separate edition never adds a star.
 
+## Which directory do I need?
+
+[Explore tools](../Hapa-Constellations/index.html#index) lists the 138 apps and services on the map. A recording or on-page explanation works even if a source repository requires access. The 16 roles and 303 inventory records have their own lists. [Project history](../Hapa-Constellations/index.html#origins/projects) lists 212 projects, including earlier versions and eight projects outside Hapa. Switch lists to repeat the same search. Each list has its own filters and scope.
+
+Use `await hapaOrigins.directory('tools')` or `await hapaOrigins.directory('projects')` in the browser. The command line returns the same records in `data`.
+
+```sh
+python3 -B tools/atlas.py origins --directory tools
+python3 -B tools/atlas.py origins --directory projects
+node tools/check-directory.cjs .
+```
+
+The tool ID selects a map star. The project key selects an entry in the portfolio. Use the cited project mapping to cross between them. The dated map has 44 public and 83 private repository links and 11 entries without a link. In project history, 62 entries have public source, 109 have private source and 41 are local. This includes the map’s own published repository, which became public after the portfolio snapshot. An access label describes the source at its last check. It says nothing about today’s credentials or clearance for a future release.
+
 ## Which counts apply today?
 
 When map, activity or daily metrics change, run `python3 -B tools/public_state.py --write` from the repository root and include the changed source and generated agent page in the **same commit**. Release checks (`python3 -B tools/atlas.py check`) reject a mismatched snapshot. The public page is a deterministic projection, not a new data source. Never publish a missing input or substitute baseline figures; retain the last good bundle and its dates until the source is restored.

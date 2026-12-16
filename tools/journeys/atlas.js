@@ -26,7 +26,9 @@ const atlasDesign=(()=>{
     return Object.fromEntries(centers.map(c=>[c.id,lotus(c.id,c.color)]))
   }
   let changed=true;
+  let directoryEvents;
   function enter(route){
+    directoryEvents?.abort();directoryEvents=null;
     skyPicker.clear();
     atlasSelection.off();
     const [,page,part]=String(route||'').match(/^#([\w-]+)\/?([\w.-]*)/)||[];
@@ -211,17 +213,21 @@ const atlasDesign=(()=>{
     })
   }
   function directory(){
+    directoryEvents=new AbortController();
     const box=app.querySelector('.directory'),head=box.querySelector('.headline'),
       guide=box.querySelector('.tourGuides'),door=box.querySelector('.or-door'),
       form=box.querySelector('.tools'),legend=guide.querySelector('.skyLegend');
     head.classList.add('h-cover');
-    head.querySelector('p').textContent='Find a tool by name, purpose or source. Open its star for examples and connections.';
-    if(door)head.append(door);
+    head.querySelector('h1').innerHTML='Explore <i>tools</i>';
+    head.querySelector('p').textContent=field.nodes.length+' apps and services on the map. Watch a recording or open a star to see how the tool works, even when its source is private.';
+    head.insertAdjacentHTML('beforeend',atlasDirectory.bridge('projects'));
+    atlasDirectory.update(head,'projects',$('#query').value);
+    document.title='Explore tools · Hapa';
     const tour=make('details','h-routes','<summary>Reading paths &amp; demo queue</summary>');
     const filterNotes=guide.querySelector('h2').previousElementSibling;
     const use=make('div','h-filters');
     use.append(legend,tour);
-    guide.before(use);tour.append(guide);
+    guide.before(use);tour.append(guide);if(door)guide.append(door);
     const nav=make('div','h-chakras');
     nav.setAttribute('role','group');nav.setAttribute('aria-label','Choose a Chakra');
     nav.innerHTML=centers.map(c=>`<button type="button" data-pick="${c.id}" style="--tone:${tone(c.id)}">
@@ -236,6 +242,18 @@ const atlasDesign=(()=>{
     const extra=make('p','h-film-key','The player includes nine tours and three related clips as extras. Only action demos show a tool producing a result.');
     filterNotes.replaceWith(extra);
     box.querySelector('#resultList').before(others);
+    const fold=make('details','hd-fold','<summary>Roles, inventory and demo lists</summary>');
+    const file=box.querySelector('#graphFile'),anchor=document.createComment('agent-map');
+    file.before(anchor);use.before(fold);
+    const compact=matchMedia('(max-width:740px)');
+    const organize=()=>{
+      if(!box.isConnected)return;
+      fold.hidden=!compact.matches;
+      if(compact.matches)fold.append(use,others,file);
+      else{fold.after(use);box.querySelector('#resultList').before(others);anchor.after(file)}
+    };
+    organize();
+    compact.addEventListener('change',organize,{signal:directoryEvents.signal});
     reflectFilter()
   }
   function reflectFilter(){
@@ -247,7 +265,7 @@ const atlasDesign=(()=>{
     })
   }
   function list(result){
-    reflectFilter();
+    reflectFilter();atlasDirectory.sync();
     const el=$('#resultList');
     const defs=centers.map(c=>`<symbol id="h-petal-${c.id}" viewBox="-41 -41 82 82">${lotus(c.id,c.color).split(/<svg[^>]+>|<\/svg>/)[1]}</symbol>`).join('');
     el.innerHTML=`<svg class="h-symbols" width="0" height="0" aria-hidden="true"><defs>${defs}</defs></svg>`+
@@ -255,11 +273,11 @@ const atlasDesign=(()=>{
         const k=filmKey(n),still=k&&deckData[k]&&mediaReels.poster[k]?posterURL(k):null;
         const image=still?`<img loading="lazy" decoding="async" alt="" src="${esc(still)}"><i aria-hidden="true">▶</i>`:
           `<svg viewBox="0 0 82 82" aria-hidden="true"><use width="82" height="82" href="#h-petal-${n.center}"/></svg>`;
-        return `<article data-uid="${esc(n.stable)}" style="--tone:${tone(n.center)}">
+        return `<article data-id="${esc(n.id)}" data-access="${atlasDirectory.item(n).access}" data-uid="${esc(n.stable)}" style="--tone:${tone(n.center)}">
           <a class="sname" href="${n.href}"><span class="h-mini" aria-hidden="true">${image}</span><span><b>${esc(n.name)} ↗</b>
-          <small>${C(n.center).term} · ${esc(nameTag(n))}</small></span></a>
+          <small>${C(n.center).term} · ${esc(n.layer==='capability'?(n.demoCoverage==='action'?'Recorded action':n.demo?'Linked demo':'Tool'):nameTag(n))}</small></span></a>
           <a class="about" href="${n.href}">${esc(n.summary)}<small>${esc(n.question)} →</small></a>
-          <div>${n.repo?offsite(n.repoLink,'GitHub','dirLink'):`<a class="dirLink" href="${n.href}">Explore ↗</a>`}${n.clips?.length?clipButton(n):''}${n.demo?offsite(n.demo,'Demo','dirLink'):''}</div></article>`
+          <div>${atlasDirectory.actions(n)}</div></article>`
       }).join('')||'<p>No matches. Reset filters or try a different name.</p>')
   }
   return {enter,arrive,list,ring,glyphs}

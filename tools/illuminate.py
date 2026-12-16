@@ -53,7 +53,7 @@ def edition(css, js, art):
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css'])
-    js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
+    js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
                              ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
@@ -116,6 +116,16 @@ def install(page, once, splice):
     ]:
         if prior in page:
             page = once(page,prior,current)
+    if "route.startsWith('#sky/brief?')?'#sky':route);" in page:
+        page = once(page, "route.startsWith('#sky/brief?')?'#sky':route);",
+                    "route.startsWith('#sky/brief?')?'#sky':route.startsWith('#index')?route.split('?')[0]:route);")
+    if "    // Restore search shared" not in page and "   $('#query').oninput=" in page:
+        page = once(page,"   $('#query').oninput=", """    // Restore search shared between tools and history, independent of their facets.
+   const incomingQuery=new URLSearchParams(location.hash.split('?')[1]||'').get('q');
+   if(incomingQuery!==null)$('#query').value=incomingQuery;
+   $('#query').oninput=""")
+    if "Project directory &nbsp; / &nbsp; 12 December 2026" in page:
+        page=once(page,'Project directory &nbsp; / &nbsp; 12 December 2026','Star map &nbsp; / &nbsp; 12 December 2026')
     if 'function constellation(c){' in page:
         from pathlib import Path
         folder = Path(__file__).parent/'journeys'

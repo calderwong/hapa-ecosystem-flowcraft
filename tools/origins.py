@@ -975,7 +975,41 @@ def activity_search(a):
                '#origins/skills/'+k,a['skills'][k])
 
 
+def directory(sky, key, projects=None):
+    """Read the requested population. Keep the portfolio and map snapshots independent."""
+    labels={'public':'Public source', 'private':'Private source · access required',
+            'unlinked':'No repository linked', 'local':'Local project'}
+    nodes=sky['nodes']
+    rows=[]
+    if key=='tools':
+        for n in nodes:
+            access=n.get('visibility') if n.get('repo') else 'unlinked'
+            linked=[n['primaryAction']] if n.get('primaryAction') else n.get('clips')
+            clip=linked[0] if n.get('demoCoverage')=='action' and linked else None
+            rows.append(dict(id=n['id'],name=n['name'],access=access,label=labels.get(access,'Check source access'),
+                             action='recording' if clip else 'demo' if n.get('demo') else 'explanation',
+                             recording=clip,route=n['href']))
+    else:
+        require(key=='projects' and projects is not None,'choose tools or projects')
+        # The public host supersedes its own older access label only.
+        host=next((n for layer in ('nodes','annotations','inventory') for n in sky[layer]
+                   if n['id']=='ecosystem-flowcraft'),{})
+        for p in projects:
+            own=str(p.get('repoId'))==str(host.get('githubId'))=='1477367327'
+            access='public' if own and host.get('visibility')=='public' else p['access']
+            rows.append(dict(id=p['projectKey'],name=p['name'],access=access,label=labels.get(access,'Check source access')))
+    require(len(set(row['id'] for row in rows))==len(rows),'duplicate directory identity')
+    return dict(population=key,label='Explore tools' if key=='tools' else 'Project history',
+                total=len(rows),rows=rows)
+
+
 def result(args,s,primer):
+    if getattr(args,'directory',None):
+        require(not args.pointer and args.offset==0 and args.limit is None,'Use a complete directory.')
+        projects=None
+        if args.directory=='projects':
+            projects=packet_at(s['root']/'Hapa-Constellations'/FILE)[0]['records'][PORT]['projects']
+        return directory(s['data'],args.directory,projects)
     index = s['data']['origins']
     if getattr(args,'trail',None) is not None or getattr(args,'card_examples',False):
         require(not args.pointer and args.offset==0 and args.limit is None,'Paging applies to source documents.')
