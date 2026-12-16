@@ -83,6 +83,41 @@ function activityPanel(){
     rest.addEventListener('toggle',()=>{title.textContent=rest.open?'Show the first eight':'All '+count(skills.length)+' subjects'});
     details.append(list,rest)
   }else details.append(list);
+  const follow=rec.followedBy?.[role];
+  if(follow){
+    const wrap=div('sa-follow',tag(name+' / '+(role==='all'?'All roles':filterName(role))+' / All areas'),
+      el('h3','','What happened next?'));
+    const n=sizeOf(rec),observed=follow.withNext;
+    if(!observed)wrap.append(body('There is no later input on a recorded path for this selection.'));
+    else{
+      wrap.append(body('Of '+how(n,'input')+' tagged '+name+', '+count(observed)+' have a later human input on the same conversation path.'));
+      const chooser=el('select','sa-destination');
+      label(chooser,'Choose a later activity');
+      const choice=div('sa-connection',div('sa-from',glyph(activity),el('b','',name)),el('span','','→'),chooser);
+      const specimen=div('sa-trace');specimen.setAttribute('aria-live','polite');
+      for(const k of actions)chooser.add(new Option(cap(k),k));
+      const values=follow.activities;
+      const defaultKey=({research:'build',explain:'decide',build:'review',review:'build',decide:'build',
+         debug:'build',design:'build',plan:'build',apply:'review',generate:'review',sync:'map',map:'research'})[activity];
+      chooser.value=values[defaultKey]?defaultKey:Object.keys(values).sort((a,b)=>values[b].inputs-values[a].inputs)[0]||defaultKey;
+      function trace(){
+        const dest=chooser.value,link=values[dest],value=link?.inputs||0;
+        const arc=div('sa-plot',el('i','sa-fade'),el('i','sa-overlap'));
+        arc.setAttribute('aria-hidden','true');
+        arc.style.setProperty('--portion',(100*value/observed).toFixed(2)+'%');
+        arc.style.setProperty('--common',(100*(link?.sameSubject||0)/observed).toFixed(2)+'%');
+        specimen.replaceChildren(div('sa-fraction',el('strong','',count(value)),el('span','','of '+count(observed))),arc,
+          body(link?cap(dest)+' followed within '+follow.steps+' inputs in '+how(link.conversations,'conversation')+'.':'No '+cap(dest)+' activity appeared within the next '+follow.steps+' inputs.'));
+        if(value){
+          const overlap=body('Both inputs have the same named subject in '+how(link.sameSubject,'case')+'.','sa-common');
+          specimen.append(overlap,button('Explore '+cap(dest)+' across all inputs ↗','sk-text',()=>{changeActivity(dest,'all',false,'activity');frame(true)}))
+        }
+      }
+      chooser.addEventListener('change',trace);trace();
+      wrap.append(choice,specimen,body('Each starting input counts once. The sequence shows what came later, without assuming why.','sa-note'))
+    }
+    details.append(wrap)
+  }
   const kinds=Object.entries(rec.kinds).sort((a,b)=>sizeOf(b[1])-sizeOf(a[1])||a[0].localeCompare(b[0]));
   const types=div('sa-types',tag(name+' / '+(role==='all'?'All roles':filterName(role))+' / All areas'),el('h3','','What the activity involved'));
   for(const [key,kind] of kinds){
@@ -97,7 +132,8 @@ function activityPanel(){
     el('h3','','What else was in these inputs?'),
     body('Of '+how(rec.inputs,'input')+', '+count(rec.paired)+' have a linked reply. '+count(rec.readings)+
       ' connect to earlier analyses and '+count(rec.cards)+' have a matching Turn Card.'),
-    body('Both classification passes identified '+name+' on '+how(rec.bothReads,'input')+'. One used the human text. The other included available conversation context and prior notes.'));
+    body('The human text and the conversation reading agreed on '+name+' for '+how(rec.bothReads,'input')+'. The second reading also used available replies and earlier notes.'+
+      (rec.followedBy?' A separate read checked who acted and who was asked.':'')));
   if(overlap.childElementCount)reading.append(body('Other activities on the same inputs'),overlap);
   const more=el('details','sa-counts');const m=edition.measurements;
   more.append(el('summary','','How the collection fits together'),

@@ -80,3 +80,21 @@
   #contribution button.sa-role{display:grid;min-height:58px}
   #contribution .sa-view .sk-split{flex-wrap:wrap;gap:8px}
 }
+
+.sa-follow{margin:24px 0 12px;padding:22px 0 0;border-top:1px solid var(--brass-line)}
+.sa-connection,.sa-from,.sa-fraction{display:flex;align-items:center;gap:12px}
+.sa-connection{justify-content:space-between;margin:18px 0 14px;font:600 17px/1.3 var(--hapa-serif,Georgia,serif);color:var(--accent)}
+.sa-from .sk-rune{display:block;width:30px;height:30px}
+#contribution .sa-connection select.sa-destination{border-radius:3px;border:1px solid var(--brass-line);padding:10px 8px;
+ color:var(--ivory);background:#0b1627;min-width:0;width:48%;min-height:44px;font:inherit;cursor:pointer}
+.sa-trace{padding:15px clamp(10px,1.8cqw,26px);background:linear-gradient(112deg,#22385840,#0a182349);
+ border-inline-start:2px solid var(--accent)}
+.sa-fraction{align-items:baseline;color:var(--mist);font:500 15px/1.1 var(--hapa-mono)}
+.sa-fraction strong{color:var(--ivory);font:500 32px/1 var(--hapa-serif,Georgia,serif)}
+.sa-plot{height:8px;margin:13px 0;background:#aac9eb19;position:relative}
+.sa-plot i{position:absolute;left:0;top:0;height:100%}
+.sa-plot .sa-fade{background:color-mix(in srgb,var(--accent) 48%,#192641);width:var(--portion)}
+.sa-plot .sa-overlap{background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 33%,transparent);width:var(--common)}
+.sa-follow .sa-note{color:var(--mist);font-size:13px}
+.sa-follow .sa-common{color:var(--accent)}
+@media(max-width:405px){.sa-connection,.sa-from{gap:6px}.sa-from .sk-rune{display:none}}

@@ -82,6 +82,34 @@ def split(parent,children):
         need(parent['roles'][role]==sum(r['roles'][role] for r in children))
 
 
+def progression(node,actions,records,linked):
+    # A start maps to any number of distinct next activities. Role buckets
+    # partition starts for one activity, even when the source path branches.
+    groups=obj(node['followedBy'],ROLE|{'all'})
+    names=set()
+    for role,g in groups.items():
+        obj(g,{'steps','withNext','activities'})
+        size=node['inputs'] if role=='all' else node['roles'][role]
+        need(count(g['steps'])==5 and count(g['withNext'])<=min(size,linked))
+        for dest,stats in obj(g['activities']).items():
+            names.add(dest)
+            need(dest in actions)
+            obj(stats,{'inputs','conversations','sameSubject'})
+            need(0<count(stats['inputs'])<=g['withNext'])
+            need(count(stats['sameSubject'])<=stats['inputs'])
+            need(0<count(stats['conversations'])<=min(stats['inputs'],node['conversations'],
+                                                      records[dest]['conversations']))
+    total=groups['all']
+    need(names==set(total['activities']))
+    need(total['withNext']==sum(groups[r]['withNext'] for r in ROLE))
+    for name,s in total['activities'].items():
+        subsets=[groups[r]['activities'].get(name,{}) for r in ROLE]
+        for key in ('inputs','sameSubject'):
+            need(s[key]==sum(part.get(key,0) for part in subsets))
+        counts=[part.get('conversations',0) for part in subsets]
+        need(max(counts)<=s['conversations']<=sum(counts))
+
+
 def validate(a,project_keys,art):
     vocab=json.loads((art/'activity-vocabulary.json').read_text())
     groups=json.loads((art/'disciplines.json').read_text())
@@ -98,7 +126,10 @@ def validate(a,project_keys,art):
     for k in vocab:
         need(a[k]==vocab[k])
     m=a['measurements']
-    sums(m,MEASURE)
+    tracked='roleRead' in m
+    sums(m,MEASURE|({'linkedPrevious','roleRead'} if tracked else set()))
+    if tracked:
+        need(m['roleRead']==m['textInputs'] and m['linkedPrevious']<=m['placements'])
     need(m['textInputs']+m['nontext']==m['placements'] and m['textPairs']<=m['textInputs'])
     need(m['referencePairs']<=m['nontext'] and m['textReplyWords']<=m['visibleReplyWords'])
     need(m['intervals']<=m['dated']<=m['placements'])
@@ -154,7 +185,9 @@ def validate(a,project_keys,art):
         need(0<s['inputs']<=a['subjects'][topic]['inputs'])
         need(sums(s['kinds'])==s['inputs'] and all(vocab['codes'][c][0]==action for c in s['kinds']))
     for f,x in obj(a['actions'],actions).items():
-        metric(x,tag=True,extra=SUBTYPES)
+        metric(x,tag=True,extra=SUBTYPES|({'followedBy'} if tracked else set()))
+        if tracked:
+            progression(x,actions,a['actions'],m['linkedPrevious'])
         need(x['inputs']<=a['active']['inputs'])
         kinds={k for k,v in vocab['codes'].items() if v[0]==f}
         for part in (obj(x['kinds'],kinds),obj(x['areas'],set(groups)|{'general'})):

@@ -83,8 +83,19 @@ async function check(){
     assert.equal(await read('.sa-role[data-role=all] b'),a.actions.research.inputs);
     assert.equal(await inPage('[data-activity]').count(),12);
     await checkTargets('.sa-role');
+    if(a.actions.research.followedBy){
+      stage='Compare downstream activity and scoped source counts';
+      for(const next of ['build','review','generate']){
+        await inPage('.sa-destination').selectOption(next);
+        assert.equal(await read('.sa-fraction strong'),a.actions.research.followedBy.all.activities[next]?.inputs||0);
+      }
+    }
     await click('[data-activity=review]');await click('[data-role=d]');
     await waitHash('activity=review&role=d');
+    if(a.actions.review.followedBy?.d.withNext){
+      await inPage('.sa-destination').selectOption('build');
+      assert.equal(await read('.sa-fraction strong'),a.actions.review.followedBy.d.activities.build?.inputs||0);
+    }
     const selected=a.actions.review;
     assert.equal(await read('.he-gem b'),selected.roles.d);
     assert.equal(await inPage('.sa-rank').count(),tree.skills.filter(x=>x.action==='review'&&x.evidence?.roles.d>0).length);
