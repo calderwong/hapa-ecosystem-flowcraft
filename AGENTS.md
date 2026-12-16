@@ -12,6 +12,8 @@ Start with [the origin and evidence guide](docs/ORIGINS.md). `python3 -B tools/a
 
 ## Work on the presentation
 
+Start with [the current visual language](docs/ILLUMINATED.md#keep-the-current-visual-language). Resolve the newest accepted version of this surface and compare the deployed, canonical and working editions. Preserve later approved changes through rebuilds. Use the shared Neoblade control guidelines alongside the active Chakra design.
+
 Use the [Neoblade × Constellations guide](docs/ILLUMINATED.md) and the [sound score](docs/SOUND.md). Keep the figure stable. Use the same emblem, purpose, color and controls in both the guide and the embedded record. The résumé frame draws its own presentation around pinned source material. Follow the origin procedure for a new edition.
 
 A visitor can select up to seven nodes and roles. The same selection is readable using `python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second-brain-node dreamer`. Preserve direction, reference, source wording, scope and status. Review the corresponding `tools/journeys/connections.json` entry whenever any edge changes. A brief contains the visitor's choice of public records. Keep their project, private data and instructions in the visitor's own system.

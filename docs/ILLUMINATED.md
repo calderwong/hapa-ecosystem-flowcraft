@@ -6,7 +6,15 @@ A newcomer should be able to point to a tool, explain its job, see a real result
 
 ![Seven groups of stars around one seated figure, with the entry points for people and agents](constellations.jpg)
 
-[Review of the design and recorded limits](audits/2026-12-15-constellations.md)
+[December 16 review and work order](audits/2026-12-16-constellations.md) · [December 15 review](audits/2026-12-15-constellations.md)
+
+## Keep the current visual language
+
+Check the current owner direction, canonical branch, work branch and [served experience](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) before changing a presentation or rebuilding an edition. Record which versions you compared. Look at the actual screen and the interaction that reaches it. A still image cannot show a transition, keyboard focus or return behavior.
+
+The latest accepted design for each surface governs its typography, art, composition and motion. Neoblade 1.4 describes how the seven Chakras, the figure and portrait, gilded Tarot previews, serif titles, light and sound work with shared operator controls. Keep the established controls for accessibility, selection, evidence and data integrity. Earlier palette versions below describe lineage. If versions disagree, preserve newer approved work and identify what still needs verification.
+
+Compare the same view before and after on desktop and phone. Start at the sky, enter Soul, open a Card and return. In the record, select a skill and follow it to a project. Repeat changed paths with keyboard, motion off and muted sound. Preserve the selection, legible result, source and return route. If a new design is accepted, update the relevant guide and dated review so the next change starts there.
 
 ## Start with the question on the screen
 
