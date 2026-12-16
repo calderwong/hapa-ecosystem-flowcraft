@@ -84,7 +84,7 @@ const atlasTalents=(()=>{
       need(/^[a-z]+$/.test(x.action),'invalid action');
       for(const k of ['personal','personalThreads','turns'])need(Number.isSafeInteger(x[k])&&x[k]>=0,'missing '+k);
       need(x.personal>=x.personalThreads&&x.turns>=x.personal,'inconsistent coverage');
-      return {id:t.id+'.'+x.action,inspect:'#origins/tree?skill='+t.id+'.'+x.action,subject:t.id,chakra:t.chakra,action:x.action,label:x.label,
+      return {id:t.id+'.'+x.action,inspect:x.personal?'#origins/tree?skill='+t.id+'.'+x.action:'#origins/skills/'+(i+1),subject:t.id,chakra:t.chakra,action:x.action,label:x.label,
         name:x.action[0].toUpperCase()+x.action.slice(1)+' · '+t.name,
         exchanges:x.personal,conversations:x.personalThreads,archive:x.turns,
         coverage:x.personalThreads>1?'across conversations':x.personal>1?'repeated in one conversation':
@@ -194,7 +194,9 @@ const atlasTalents=(()=>{
         }
       }
     }
-    const companions=[...others].map(([id,keys])=>({id,projects:keys})).sort((a,b)=>
+    const companions=[...others].map(([id,keys])=>({id,projects:keys,
+      inspect:selection.length===1?'#origins/tree?skill='+selection[0]+'&via='+keys[0]+'&pair='+id:
+        '#origins/tree?set='+[...selection,id].join(',')})).sort((a,b)=>
       b.projects.length-a.projects.length||a.id.localeCompare(b.id,'en'));
     return {schema:'hapa.skill-loadout/1',asOf:tree.asOf,source:tree.source,documents:tree.documents,rules:tree.rules,
       preset:tree.builds.find(b=>b.ids.length===skills.length&&b.ids.every(id=>selection.includes(id)))||null,
@@ -203,6 +205,14 @@ const atlasTalents=(()=>{
       coverage:{projects:tree.work.length,projectsWithLeading:tree.totals.projectsWithLeading,
         all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions,companions}
   }
-  return {model,compare}
+  function card(model,key){
+    const exact=model.matches.filter(w=>w.all);
+    const project=key===undefined?exact[0]:exact.find(w=>w.key===key);
+    if(!project&&(exact.length||(key!==undefined&&key!=='none')))throw Error('The featured project must list the full selection.');
+    return {schema:'hapa.skill-card/1',record:'Calder Wong',asOf:model.asOf,source:model.source,
+      route:model.route+'&card='+(project?.key||'none'),skills:model.skills,subjects:model.subjects,
+      project:project||null,documents:model.documents,coverage:model.coverage,rules:model.rules}
+  }
+  return {model,compare,card}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

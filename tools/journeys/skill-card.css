@@ -1,0 +1,63 @@
+/* The exported face and its text equivalent share one review selection. */
+@media screen{
+  .sc-stage.sk-catalog{
+    --face-height:min(80dvh,708px);
+    width:min(94vw,960px);max-width:none;overflow:auto;padding:clamp(14px,2vw,26px);overscroll-behavior:contain;
+    background:linear-gradient(111deg,#091523dc,#070e1bf5 50%),var(--plate-study) 64% center/cover
+  }
+  .sc-stage.sk-catalog[open]{display:block}
+  .sc-header,.sc-buttons,.sc-set{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sc-buttons{justify-content:flex-start;gap:24px;flex-wrap:wrap}
+  .sc-header{margin-block:0 15px}
+  .sc-stage .sc-header button.sk-text{min-height:42px;border:1px solid var(--glass-line);padding:7px 13px}
+  .sc-body{display:grid;align-items:center;grid-template-columns:min(51%,calc(var(--face-height) / 1.5)) minmax(0,1fr);gap:clamp(15px,2.3vw,34px)}
+  .sc-paper{
+    aspect-ratio:2/3;position:relative;background:#061126;isolation:isolate;
+    border-radius:2.7%/1.8%;overflow:hidden;box-shadow:0 0 48px color-mix(in srgb,var(--accent) 16%,#0000)
+  }
+  .sc-canvas:not([hidden]){width:100%;height:auto;display:block;position:relative;animation:h-bloom .44s var(--hapa-ease-out) both}
+  .sc-paper:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(121deg,transparent 32%,#ffd98509 37%,#fff6cf24 42%,transparent 49%) 124% 0/270% 100%;
+    transition:background-position 1s var(--hapa-ease-out)}
+  .sc-paper:hover:after{background-position:-15% 0}
+  .sc-right,.sc-entries,.sc-choice{display:grid;min-width:0;gap:18px}
+  .sc-entries,.sc-choice{gap:7px}
+  .sc-choice[hidden]{display:none}
+  .sc-caption h4{color:var(--ivory);font:400 clamp(28px,3vw,39px)/1.07 var(--engrave);margin:5px 0 0;letter-spacing:-.04em;text-wrap:balance}
+  .sc-entries button.sc-entry{display:flex;flex-direction:column;align-items:flex-start;width:100%;gap:3px;padding:11px 15px;
+    border-left:2px solid var(--hue);background:linear-gradient(105deg,color-mix(in srgb,var(--hue) 11%,#09162a),#0b1929)}
+  .sc-entry b{color:var(--hue);font:600 15px/1.3 var(--hapa-font)}
+  .sc-entry span{font:500 12px/1.45 var(--hapa-mono);color:var(--mist)}
+  .sc-entry:hover b{text-decoration:underline}
+  .sc-choice .sk-filter{max-width:100%;width:100%;min-width:0;min-height:43px}
+  .sc-info .sk-body{font-size:15px;margin:0;line-height:1.44}
+  .sc-status{font:var(--measure);color:var(--mist)}
+  #contribution button.sc-open{position:relative;padding-left:36px;min-height:44px;min-width:125px;color:var(--ivory)}
+  #contribution button.sc-open:before,#contribution button.sc-open:after{
+    content:"";position:absolute;width:14px;height:22px;left:6px;top:10px;border-radius:3px;
+    border:1px solid var(--accent);background:#0d1931;transform:rotate(-18deg)
+  }
+  #contribution button.sc-open:after{left:14px;transform:rotate(11deg);content:"✦";display:grid;place-content:center;
+    color:var(--gilt);border-color:var(--gilt);font-size:12px;box-shadow:0 0 10px var(--brass-line)}
+  #contribution button.sc-open:hover{color:var(--gilt)}
+  .sc-set{background:#06162ade;border:1px solid var(--brass-line);margin:15px auto 10px;padding:12px 17px;flex-wrap:wrap}
+  .sc-set[hidden]{display:none}
+  .sc-set>div{flex:1 1 190px;min-width:0;display:grid;gap:5px}
+  .sc-set b{font:500 14px/1.5 var(--hapa-font);color:var(--frost)}
+  #character-sheet-top .sc-set button{border:1px solid var(--gilt);border-radius:2px;font:600 14px/1.25 var(--hapa-font);height:auto;
+    color:var(--gilt);background:#1b1c21;padding:10px 16px;min-height:42px;cursor:pointer}
+  #character-sheet-top .sc-set button:is(:hover,:focus-visible){background:var(--gilt);color:var(--night)}
+  .sk-lights:has(.sc-live) .sk-seal:not(.sc-live){opacity:.34}
+  .sk-lights .sc-live{opacity:1;filter:drop-shadow(0 0 7px var(--hue));transform:scale(1.21)}
+}
+@media screen and (max-width:740px){
+  .sc-header{position:sticky;top:-16px;z-index:4;background:#091526;padding:6px 0}
+  .sc-body{display:flex;flex-direction:column}
+  .sc-paper{width:min(100%,398px)}
+  .sc-right{width:min(100%,420px)}
+  .sc-caption h4{font-size:27px}
+  .sc-stage .sc-header h3{font-size:25px}
+  .sc-info .sk-body{font-size:14px}
+  .sc-buttons{justify-content:space-between}
+}
+@media print{.sc-stage,.sc-set{display:none!important}}

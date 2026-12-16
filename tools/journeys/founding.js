@@ -10,7 +10,7 @@
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare){
+  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card){
     'use strict';
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
@@ -25,7 +25,7 @@
     document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-sleep',document.hidden));
     function illuminate(){
       const $=selector=>document.querySelector(selector);
-      record(wheel,sky,send,mount,compare,navigate);
+      record(wheel,sky,send,mount,compare,navigate,card);
       const pose=$('.cr-portrait');
       pose?.insertAdjacentHTML('afterbegin',sky.ring);
       const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
@@ -228,6 +228,12 @@
           if(['through','undated'].includes(m.period))params.push('period='+m.period)
         }
         if(m.set.length)params.push('set='+m.set.join(','));
+        if(m.card&&m.view==='loadout'&&m.set.length){
+          const canFeature=w=>m.set.every(id=>w.leading?.some(x=>x.id===id));
+          const matches=talentModel().work.filter(canFeature);
+          if(matches.length?!matches.some(w=>w.key===m.card):m.card!=='none')return;
+          params.push('card='+encodeURIComponent(m.card))
+        }
         const link=O+'/tree?'+params.join('&');
         try{history.replaceState(history.state,'',link)}catch{}
         app.querySelectorAll('.or-tabs a').forEach(a=>{
@@ -291,7 +297,7 @@
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
       });
-      const selected={via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
+      const selected={card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
       const details=Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
@@ -300,7 +306,7 @@
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
         JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
-        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+')';
+        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';

@@ -2,7 +2,7 @@
 // character scores or access to the parent document. Only trusted glyphs are SVG.
 function mountSkillSheet(options){
   'use strict';
-  const {el,stage,note,slot,link,sky,send,compare,navigate,trace}=options;
+  const {el,stage,note,slot,link,sky,send,compare,navigate,card,trace}=options;
   const {tree,selected:initial}=sky, {totals}=tree;
   const count=n=>n==null?'—':n.toLocaleString('en-US');
   const how=(n,name,plural=name+'s')=>count(n)+' '+(n===1?name:plural);
@@ -128,6 +128,7 @@ function mountSkillSheet(options){
 
   // The original Avatar Builder card and knowledge loop remain here. Bind the
   // character's seven attributes to the very same IDs as the explorer.
+  let dress=()=>{};
   function showCharacter(){
     const profile=document.getElementById('character-sheet-top');
     const left=profile?.querySelector('.sheet-avatar'),old=left?.querySelector('.operator-card-shell');
@@ -168,7 +169,16 @@ function mountSkillSheet(options){
       select.add(new Option(title,key));
     const caption=el('p','sk-note'),rows=div('sk-facets');
     const holder=div('sk-signatures',div('sk-split',tag('Skills by Chakra'),select),caption,rows);
-    heroLinks.before(holder);
+    const setBox=div('sc-set');setBox.hidden=true;
+    heroLinks.before(setBox,holder);
+    dress=()=>{
+      const kit=equipped.map(id=>lookup.get(id));
+      [...signals.children].forEach((g,i)=>g.classList.toggle('sc-live',kit.some(s=>s.chakra===tree.areas[i].name)));
+      setBox.hidden=!kit.length;
+      setBox.replaceChildren();
+      if(kit.length)setBox.append(div('',tag('Equipped   /   '+kit.length+' of 3'),
+        el('b','',kit.map(s=>subjectOf(s).name).join('  ·  '))),button('View card ↗','sc-profile',()=>openCard()))
+    };
     const chooseColor=a=>{
       book.style.setProperty('--signature',a.color);
       [...signals.children].forEach((g,i)=>g.classList.toggle('sk-accented',tree.areas[i].id===a.id))
@@ -233,7 +243,7 @@ function mountSkillSheet(options){
     linkDecision();
     new MutationObserver(linkDecision).observe(practice,{subtree:true,childList:true})
   }
-  const sync=path=>send('skillView',{view:path?'skills':mode,set:equipped,skill:path?.skill||skill.id,
+  const sync=path=>send('skillView',{view:path?.card?'loadout':path?'skills':mode,set:equipped,skill:path?.skill||skill.id,card:path?.card,
     via:path?.via,pair:path?.pair,node,project:record?.key,month:months[dateIndex]?.month,area:c.term,scope:allAreas?'all':'chakra',period});
   const sound=()=>send('picked',{id:c.start});
   const compact=()=>matchMedia('(max-width:780px)').matches;
@@ -443,6 +453,7 @@ function mountSkillSheet(options){
     return row
   }
   function displaySlots(){
+    dress();
     tabs.loadout.lastElementChild.textContent=equipped.length+'/3';
     rack.replaceChildren();rack.hidden=mode==='loadout'||mode==='growth';
     if(rack.hidden)return;
@@ -455,6 +466,14 @@ function mountSkillSheet(options){
     rack.append(slots,go)
   }
 
+  const cardReader=/* SKILL_CARD */null;
+  const openCard=cardReader({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how,
+    fmt,readSet:()=>equipped,openWork,openSkill,sync,send,groupFor,brief});
+  if(initial.card&&!invalid){
+    requestAnimationFrame(()=>{
+      if(!openCard(initial.card))note.append(body('This project does not list every equipped skill. Choose a match from the loadout.','sk-invalid'))
+    })
+  }
   const connect=/* SKILL_PATHS */null;
   const paths=connect({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,compare,ring:sky.ring,navigate,fmt,
     div,el,button,tag,label,symbol,how,pressed,send,openSkill,openWork,sync,hasSet:()=>equipped.length>0,
@@ -465,7 +484,7 @@ function mountSkillSheet(options){
   function traceButton(id,key){
     return button('Skill paths  ↗','sk-text sk-trace',()=>paths.open(id,key))
   }
-  if(initial.via||initial.pair){
+  if(!initial.card&&(initial.via||initial.pair)){
     if(!paths.valid(initial.skill,initial.via,initial.pair)){
       if(!invalid)note.append(body('This skill path has no matching project. Choose a different skill or project.','sk-invalid'))
     }else requestAnimationFrame(()=>paths.resume(initial))
@@ -997,6 +1016,7 @@ function mountSkillSheet(options){
       for(let i=0;i<3;i++)slots.append(socket(equipped[i],i,true));
       const tools=div('sk-ctas',button('Download brief','sk-primary',()=>brief(markdown(doc),'Loadout')),
         button('Agent JSON ↓','sk-text',()=>brief(doc,'Loadout')),
+        button('Character card','sk-text sc-open',()=>openCard()),
         button('Clear','sk-text',()=>{equipped=[];goToView('loadout',true,true);focus(panel.querySelector('.sk-plan'))}));
       group.append(body(which?.description||'Choose a skill to read its record or remove it to free a slot.'),slots,
         div('sk-outcome',el('b','',count(doc.coverage.all)),el('span','',doc.coverage.all===1?'project lists every selected skill':'projects list every selected skill'),

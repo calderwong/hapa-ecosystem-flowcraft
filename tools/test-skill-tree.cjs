@@ -152,3 +152,33 @@ test('Character sheet preserves the exact leaders, dates and ties for all seven 
   }
   if(tree.source.revision==='b711f665ad212d7a717c8488324484846e5b8bca')assert(ties>0)
 });
+
+test('A Card binds only a matching project. Related routes always name a shared project.',()=>{
+  const {card}=require('./skill-tree.cjs');
+  for(const s of tree.skills){
+    if(!s.exchanges){assert.equal(s.inspect,s.route);continue}
+    const single=compare(tree,[s.id]),pick=card(single);
+    assert.equal(pick.project?.key,single.matches[0]?.key);
+    assert.equal(pick.project?.hits[0]?.id,single.matches.length?s.id:undefined);
+    for(const pair of single.companions){
+      const route=new URLSearchParams(pair.inspect.split('?')[1]);
+      assert.equal(route.get('skill'),s.id);
+      assert.equal(route.get('pair'),pair.id);
+      assert.equal(route.get('via'),pair.projects[0]);
+      assert(tree.work.some(w=>w.key===route.get('via')&&[s.id,pair.id].every(id=>w.leading.some(h=>h.id===id))))
+    }
+  }
+  for(const b of tree.builds){
+    const doc=compare(tree,b.ids);
+    const selected=card(doc);
+    assert.deepEqual(selected.project,doc.matches[0]);
+    for(const p of doc.matches){
+      if(p.all)assert.deepEqual(card(doc,p.key).project,p);
+      else assert.throws(()=>card(doc,p.key),/full selection/)
+    }
+    assert.throws(()=>card(doc,'none'),/full selection/)
+  }
+  const empty=compare(tree,['games.build','graphs.build']);
+  assert.equal(card(empty,'none').project,null);
+  assert.throws(()=>card(empty,'1305251097'),/full selection/)
+});

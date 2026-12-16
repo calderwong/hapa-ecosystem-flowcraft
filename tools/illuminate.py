@@ -60,12 +60,13 @@ def edition(css, js, art):
         tag = '/* '+marker+' */null'
         if js.count(tag) != 1:
             raise ValueError('Missing or ambiguous reader data slot: '+marker)
-        js = js.replace(tag, json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
-    slot = '/* SKILL_PATHS */null'
-    if js.count(slot) != 1:
-        raise ValueError('Missing or ambiguous skill path reader')
-    js = js.replace(slot, (art/'skill-paths.js').read_text().strip())
-    frame = palette+'\n'+files(['character.css','skill-sheet.css','skill-paths.css'])
+        js = js.replace(tag, json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    for feature in ('skill-paths','skill-card'):
+        slot = '/* '+feature.upper().replace('-','_')+' */null'
+        if js.count(slot) != 1:
+            raise ValueError('Missing or ambiguous reader for '+feature)
+        js = js.replace(slot, (art/(feature+'.js')).read_text().strip())
+    frame = palette+'\n'+files(['character.css','skill-sheet.css','skill-paths.css','skill-card.css'])
     if '</' in frame or '<script' in frame:
         raise ValueError('Invalid inline reader style')
     # Inline just the thumbnails and compress the reader's style text. The

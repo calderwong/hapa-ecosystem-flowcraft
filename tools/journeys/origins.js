@@ -91,6 +91,7 @@ const originsReader=(()=>{
     examples:()=>atlasExhibits.examples(),
     async skillTree(){await load();return structuredClone(talentModel())},
     async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},
+    async characterCard(ids,key){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(talentModel(),ids),key))},
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
     async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -709,6 +710,8 @@ await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <div class="or-inline">${href(O+'/tree','Open the skill tree →')}${href(O+'/tree?set=graphs.build,interfaces.build,schema.build','Compare a knowledge base loadout →')}</div>
         <pre>await hapaOrigins.skillTree()
 await hapaOrigins.loadout(['graphs.build','interfaces.build','schema.build'])
+await hapaOrigins.characterCard(['experience.build','layout.build'],'1305251097')
+node tools/skill-tree.cjs --card 1305251097 experience.build layout.build
 node tools/skill-tree.cjs --all
 node tools/skill-tree.cjs --loadout graphs.build interfaces.build schema.build</pre>
         <pre>python3 -B tools/atlas.py origins
