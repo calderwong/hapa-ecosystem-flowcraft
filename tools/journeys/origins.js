@@ -518,9 +518,16 @@ const originsReader=(()=>{
     if(options.get('skill')&&!skills.includes(options.get('skill'))){
       options.set('q',options.get('skill'));options.delete('skill')
     }
+    const live=metricValue||frozenMetrics(), y=live.youtube;
     return start('Learning library · '+date(recordDate(s)),'Reading and media',
       'Search the August catalog, which includes saved titles. The activity history measures reading, listening and viewing separately.',href(jumpProfile('reading-paths'),'Books and decisions →','or-outline'))+
       `<div class="or-inline">${href(jumpProfile('contribution/learning'),'Activity by source and date')}${doc(K,'Learning data')}</div>
+       <section class="or-note" aria-label="YouTube coverage">
+        <h2>YouTube watch history</h2>
+        <p><strong>${number(y.watched)}</strong> unique videos watched. <strong>${number(y.transcribed)}</strong> have transcript text in Second Brain.</p>
+        <p>${number(y.watchEvents)} watch events including re-watches · ${number(y.transcriptWords)} transcript words, not words consumed.</p>
+        <p>${live.snapshot?'Pinned edition':Date.now()-Date.parse(live.asOf)>2*86400000?'Last successful sync (stale)':'Aggregate synced'}: ${date(live.asOf)} UTC · Watch history imported through ${date(y.historyImportedThrough)}.</p>
+       </section>
        <details class="or-note"><summary>How the library was measured · ${number(k.totals.uniqueItems)} distinct titles in the activity history</summary>
         <p>${e(k.wordCountMethod)}</p>
         ${fields(k.catalogEdition.media.map(m=>[m.label,number(m.items)+' August catalog entries · '+number(m.words)+' modeled words<br>'+e(m.note||'')]))}
@@ -826,9 +833,10 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
       app.innerHTML=shell('library',`<h1>We couldn’t open that record</h1><p>${e(err.message)}. Use the source list, open the original website or read the paired JSON file.</p>
         <div class="or-inline">${href(O+'/library?tab=documents','Source documents')}${ext(root.site,'Original website')}${href(idx.file,'Living-Resume.json ↗')}</div>`)
     };
-    if(packet){try{display(route)}catch(error){fail(error)}}else{
+    const show=()=>route.startsWith(O+'/learning')?resumeMetrics().then(()=>{if(sequence===token)display(route)}):display(route);
+    if(packet){try{Promise.resolve(show()).catch(fail)}catch(error){fail(error)}}else{
       app.innerHTML=shell('',`<p role="status">Opening Calder’s published records…</p>`);
-      load().then(()=>{if(sequence===token)display(route)}).catch(fail)
+      load().then(()=>{if(sequence===token)return show()}).catch(fail)
     }
     return true
   }

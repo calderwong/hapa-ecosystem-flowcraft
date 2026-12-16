@@ -112,6 +112,14 @@ Follow [the skill tree refresh steps](SKILL_TREE.md#maintaining-the-sheet) for s
 
 The updated source of a career statement is the Living Résumé. The updated source of a star or recording is the atlas. Make edits in the owning repository and use its existing branch, board and verification path. The atlas never writes back into the résumé.
 
+### Automatic headline counts
+
+The Constellations Living Résumé and its Learning tab read [Resume-Metrics.json](../Hapa-Constellations/Resume-Metrics.json) on this site. The file has only allowlisted integers and source dates. It is produced by tools/resume_metrics.py using the registered Second Brain reader in one read-only SQLite transaction, and tools/publish_resume_metrics.py updates exactly that GitHub file with a blob-SHA precondition and read-back. The wiki file total uses the registered wiki Card directory; indexed Cards are a separate Second Brain count.
+
+YouTube uses unique video IDs from actual watch events, not saved lists. Transcribed is the intersection with nonblank transcript text held in Second Brain, one version per video (greatest word count). Transcript words describe the stored text, not words consumed. Sync date and watch-history import date are separate. A failed sync leaves the last verified file; the browser labels old figures and uses the pinned edition offline.
+
+Published evidence and charts remain revision-bound. Project totals come from the reviewed project directory, and atlas entries from the map edition; neither is relabeled as a Second Brain live registry total. Skill headline figures count distinct skill IDs linked to accepted personal turns, rather than cached cluster totals.
+
 ### When the counts or contributors change
 
 1. Start from the registered Second Brain and use its [ingestion, mining and counting procedure](https://github.com/calderwong/hapa-second-brain-node/blob/31262e1675ea4e93cfa9e764bfc27f98c24f225d/docs/CONTRIBUTION_REFRESH.md). Keep the reviewed contributor boundary and each source’s last available date. Preserve previously indexed history when an export is missing. Do not infer a new contributor from a new tool or Git author.
