@@ -29,5 +29,11 @@
       "What you can verify",
       "Public links, hashes, and the CLI let you check that this published edition agrees across views. Aggregates selected from private sources do not expose those sources or let outsiders reconstruct the counts. A public artifact is not automatically a reproducible result."
     ]
-  ]
+  ],
+  "editionRole": {
+    "label": "Primary maintained Hapa résumé",
+    "description": "Use Constellations for current published measurements. The standalone résumé preserves the December 13, 2026 evidence edition for provenance and reads current figures from this same public source. This describes publication status, not production adoption.",
+    "archiveLabel": "Open the standalone provenance edition",
+    "archiveUrl": "https://calderwong.github.io/hapa-living-resume/"
+  }
 }

@@ -254,6 +254,17 @@
         paragraph.textContent=text;
         evidence.append(paragraph);
       }
+      const role=sky.labContext?.editionRole;
+      if(role){
+        const paragraph=document.createElement('p'),label=document.createElement('strong'),archive=document.createElement('a');
+        label.textContent=role.label;
+        archive.textContent=role.archiveLabel;
+        archive.href=role.archiveUrl;
+        archive.target='_blank';
+        archive.rel='noopener';
+        paragraph.append(label,'. '+role.description+' ',archive,'.');
+        evidence.append(paragraph);
+      }
       if(sky.labContext?.countingNotes?.length){
         const heading=document.createElement('h3');
         heading.textContent='What these figures count';
