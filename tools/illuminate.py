@@ -1,6 +1,37 @@
 """Build the offline presentation at the existing edition seams, without re-collecting."""
 import base64
+import gzip
+import hashlib
+import io
 import json
+import re
+
+
+def project_posters(art):
+    """Compile reviewed, digest-addressed miniatures for the data-only reader."""
+    pack = json.loads((art/'skill-posters.json').read_bytes())
+    edition = art.parents[1]/'Hapa-Constellations'
+    clips = json.loads((edition/'ecosystem.json').read_bytes())['clips']
+    expected = {c['posterDigest'] for c in clips.values()
+                if c.get('classification') == 'verified' and c.get('delivery') == 'relative'}
+    if pack['schema'] != 'hapa.skill-posters/1' or set(pack['members']) != expected:
+        raise ValueError('Refresh skill posters with node tools/pack-skill-posters.cjs --write')
+    result, total = {}, 0
+    for digest, record in sorted(pack['members'].items()):
+        if not re.fullmatch('[0-9a-f]{64}',digest):
+            raise ValueError('Invalid poster key')
+        src = edition/'Clips'/(digest+'.jpg')
+        body = base64.b64decode(record['payload'],validate=True)
+        if (src.is_symlink() or src.stat().st_size > 262144 or
+                hashlib.sha256(src.read_bytes()).hexdigest() != digest or
+                hashlib.sha256(body).hexdigest() != record['digest'] or
+                len(body)>1380 or body[:4]!=b'RIFF' or body[8:12]!=b'WEBP'):
+            raise ValueError('Check the selected poster and its miniature: '+digest)
+        result[digest] = record['payload']
+        total += len(body)
+    if total > 54*1024:
+        raise ValueError('Review aggregate skill poster bytes')
+    return result
 
 
 def edition(css, js, art):
@@ -30,10 +61,24 @@ def edition(css, js, art):
         if js.count(tag) != 1:
             raise ValueError('Missing or ambiguous reader data slot: '+marker)
         js = js.replace(tag, json.dumps(payload,ensure_ascii=False).replace('<',r'\u003c'))
-    frame = palette+'\n'+files(['character.css','skill-sheet.css'])
+    slot = '/* SKILL_PATHS */null'
+    if js.count(slot) != 1:
+        raise ValueError('Missing or ambiguous skill path reader')
+    js = js.replace(slot, (art/'skill-paths.js').read_text().strip())
+    frame = palette+'\n'+files(['character.css','skill-sheet.css','skill-paths.css'])
     if '</' in frame or '<script' in frame:
         raise ValueError('Invalid inline reader style')
-    js = js.replace('/* CHARACTER_STYLE */null', json.dumps(frame))
+    # Inline just the thumbnails and compress the reader's style text. The
+    # reader already uses gzip for the edition. Neither payload is executable.
+    encoded = io.BytesIO()
+    with gzip.GzipFile(fileobj=encoded, mode='wb', mtime=0) as out:
+        out.write(frame.encode())
+    for slot, value in (('CHARACTER_STYLE', base64.b64encode(encoded.getvalue()).decode()),
+                        ('SKILL_POSTERS', project_posters(art))):
+        name = '/* '+slot+' */null'
+        if js.count(name) != 1:
+            raise ValueError('Missing or ambiguous reader slot: '+slot)
+        js = js.replace(name, json.dumps(value,separators=(',',':')))
     return css, js
 
 

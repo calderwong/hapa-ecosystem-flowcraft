@@ -508,6 +508,32 @@ def check_profile(packet):
     previews.check(parse(raw),packet['files'])
 
 
+def check_disciplines(centers, skills, guide):
+    """Review changed subjects at the source seam, before replacing an edition."""
+    names = {a['name'] for a in centers}
+    require(set(guide) == names, 'review the skill tree Chakra names in disciplines.json')
+    ids, topics = set(), {}
+    for name, group in guide.items():
+        for item in group['subjects']:
+            key, topic = item['id'], item['topic']
+            require(re.fullmatch('[a-z][a-z0-9-]+', key) and key not in ids and
+                    topic not in topics and item['purpose'].strip() and item['name'].strip(),
+                    'review repeated or incomplete subject in disciplines.json: '+key)
+            topics[topic] = name
+            ids.add(key)
+    incoming = {x['topic'] for x in skills}
+    require(topics.keys() == incoming, 'review skill subjects in disciplines.json. Added '+
+            str(sorted(incoming-topics.keys()))+' / retired '+str(sorted(topics.keys()-incoming)))
+    seen, present = set(), set()
+    for row in skills:
+        key = row['topic'], row['action']
+        require(key not in seen and re.fullmatch('[a-z]+', key[1]), 'review skill ID for '+row['label'])
+        seen.add(key)
+        if row['personal']:
+            present.add(topics[row['topic']])
+    require(present == names, 'review Chakras without personal skills: '+str(sorted(names-present)))
+
+
 def binding(sky,packet,body=None):
     data = validate(packet)
     check_profile(packet)
@@ -596,6 +622,7 @@ def binding(sky,packet,body=None):
         require(all(k in book['steps'] for k in example_path['steps']),'unknown principle example')
     edition=measurements(sky,packet,by)
     if edition:
+        check_disciplines(sky['centers'], data[CODEX]['skills'], parse(RULES.with_name('disciplines.json').read_text()))
         star_repo={str(r['repository']):sid for sid,r in edition['byStar'].items() if r['role']=='public'}
         for key,prop in ((APPS,'entries'),('contributions.json','decisionTrail')):
             for i,x in enumerate(data[key][prop]):

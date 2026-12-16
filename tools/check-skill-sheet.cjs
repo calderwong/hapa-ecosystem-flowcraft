@@ -48,6 +48,89 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='paths'){
+    stage='Open a skill path from the skill and inspect real branches';
+    await route('#origins/tree?skill=experience.build');
+    const graph=inPage('.sp-paths[open]');
+    const trigger=inPage('.sk-caption .sk-trace');
+    await trigger.click();await graph.waitFor();
+    const pick=inPage('#sp-work'),start=inPage('#sp-root');
+    const initial='skill=experience.build&via=1305251097&pair=layout.build';
+    await waitHash(initial);
+    assert.equal(await pick.inputValue(),'1305251097');
+    const rootIds=await start.locator('option').evaluateAll(rows=>rows.map(o=>o.value));
+    assert.deepEqual(new Set(rootIds),new Set(tree.work.filter(w=>w.leading?.length>1).flatMap(w=>w.leading.map(l=>l.id))));
+    const w=tree.work.find(w=>w.key==='1305251097');
+    assert.deepEqual(await pick.locator('option').evaluateAll(rows=>rows.map(o=>o.value)),compare(tree,['experience.build']).matches.map(m=>m.key));
+    assert.deepEqual(await graph.locator('[data-link]').evaluateAll(rows=>rows.map(r=>[r.dataset.link,r.querySelector('small').textContent])),
+      w.leading.filter(h=>h.id!=='experience.build').map(h=>[h.id,h.requests+' requests']));
+    assert.equal(await graph.locator('.sp-wires path.sp-flow').count(),2);
+    assert.equal(await graph.locator('.sp-pair span').textContent(),'23 projects list both skills');
+    assert.equal(await graph.locator('.sp-tarot img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true);
+    assert((await graph.locator('.sp-decision').textContent()).includes('Keep a character recognizable'));
+    done();
+    stage='Card film playback and return to the exact skill path';
+    await click('.sp-tarot');
+    await p.waitForFunction(()=>{
+      const v=document.querySelector('.cinema[open] #bigClip');
+      return v?.currentTime>0&&v.loop&&v.muted&&v.videoWidth>0&&!v.paused
+    });
+    assert.equal(await p.locator('.cinema select').inputValue(),'stage');
+    await p.keyboard.press('Escape');await p.waitForSelector('.cinema[open]',{state:'hidden'});
+    await graph.waitFor();await waitHash(initial);
+    assert.equal(await pick.inputValue(),'1305251097');
+    done();
+    stage='Follow a second skill across projects and retrace a step';
+    await click('.sp-next');assert.notEqual(await pick.inputValue(),w.key);
+    await click('.sp-back');await waitHash(initial);
+    await click('[data-link="runtime.build"]');
+    await waitHash('via=1305251097&pair=runtime.build');
+    await click('.sp-follow');
+    assert.equal(await start.inputValue(),'runtime.build');
+    assert.notEqual(await pick.inputValue(),'1305251097');
+    await click('.sp-back');
+    await waitHash('skill=experience.build&via=1305251097&pair=runtime.build');
+    await p.reload({waitUntil:'domcontentloaded',timeout:12000});await graph.waitFor();
+    assert.equal(await graph.locator('.sp-current').getAttribute('data-link'),'runtime.build');
+    assert.equal(await graph.locator('.sp-decision').count(),0);
+    await click('.sp-summary .sk-primary');await view('loadout');
+    await waitHash('set=experience.build,runtime.build');
+    assert(!new URL(p.url()).hash.includes('via='));
+    assert.equal(await inPage('.sk-outcome b').textContent(),String(compare(tree,['runtime.build','experience.build']).coverage.all));
+    done();
+    stage='Project entry and decision follow-through';
+    await route('#origins/tree?node=avatar-builder');
+    await click('.he-links .sk-trace');await graph.waitFor();
+    assert.equal(await start.inputValue(),'layout.build');
+    await click('[data-link="experience.build"]');
+    await click('.sp-decision');
+    await inPage('#practice .sk-reveal[data-pattern="layout.build"]').waitFor();
+    await click('#practice .sk-reveal');
+    await waitHash('skill=layout.build');
+    done();
+    stage='Unrelated link stays closed';
+    await route('#origins/tree?skill=experience.build&via=1305251097&pair=lore.build');
+    await inPage('.sk-invalid').waitFor();
+    assert.equal(await graph.count(),0);
+    done();
+    stage='Project without a map star and mobile links';
+    await route('#origins/tree?project=papas-island');
+    await click('.sk-ctas .sk-trace');
+    await graph.waitFor();
+    assert.equal(await graph.locator('.sp-tarot img').count(),0);
+    assert.equal(await pick.inputValue(),'papas-island');
+    for(const width of [1024,768,390,320]){
+      await p.setViewportSize({width,height:width>390?818:722});
+      const read=await graph.evaluate(d=>[d.scrollWidth-d.clientWidth,d.getBoundingClientRect().width-innerWidth,
+        [...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+2).map(x=>x.className)]);
+      assert(read[0]<2&&read[1]<1&&!read[2].length,JSON.stringify([width,read]));
+      await graph.locator('[data-link]').nth(width%3).click()
+    }
+    await click('.sp-tarot');await graph.waitFor({state:'hidden'});
+    assert.equal(await inPage('.sk-record-title').textContent(),'Papa’s Island');
+    done();
+    report.ok=true;return
+  }
   if(process.argv[3]!=='compact'){
   await click('.cr-nav .sk-locate');
   await view('skills');await waitHash('origins/tree?skill=');
@@ -207,7 +290,58 @@ async function check(){
   await p.locator('.or-build [href^="#origins/tree?skill="]').click();
   await view('skills');assert.equal(await inPage('.sk-action[aria-pressed=true]').getAttribute('data-ability'),entry);
   done();
+  stage='Character portrait, tied leaders and recorded dates';
+  await route('#origins/resume/character-sheet-top');
+  const facets=inPage('#character-sheet-top .sk-facet'),flip=inPage('.sk-turn');
+  await flip.waitFor();
+  const orientation=async()=>inPage('.sk-face').evaluate(e=>['.sk-obverse','.sk-reverse'].map(q=>{
+    const side=e.querySelector(q);
+    return [new DOMMatrix(getComputedStyle(side).transform).m11>.99,side.querySelector('img').naturalWidth>0]
+  }));
+  await flip.click();
+  assert.equal(await flip.getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await orientation(),[[false,true],[true,true]]);
+  await click('.sk-turn-area');
+  assert.deepEqual(await orientation(),[[true,true],[false,true]]);
+  for(const measure of ['conversations','projects','first']){
+    await inPage('#character-sheet-top .sk-filter').selectOption(measure);
+    const actual=await facets.evaluateAll(rows=>rows.map(r=>[...r.querySelectorAll('.sk-jump-skill')].map(b=>[b.firstChild.textContent,b.querySelector('b').textContent])));
+    const expected=tree.areas.map(a=>{
+      const leader=a.featured[measure];
+      return (leader?.tied||[]).map(id=>{
+        const v=leader.value;
+        const expected=measure==='first'?new Date(v+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):
+          v.toLocaleString('en-US')+' '+(v===1?measure.slice(0,-1):measure);
+        return [tree.skills.find(x=>x.id===id).name,expected]
+      })
+    });
+    assert.deepEqual(actual,expected)
+  }
+  await facets.last().locator('.sk-jump-skill').first().click();
+  await waitHash('skill='+tree.areas.at(-1).featured.first.id);
+  const active=inPage('.sk-action[aria-pressed=true]');
+  assert(await active.evaluate(e=>e.getBoundingClientRect().top>0&&e.getBoundingClientRect().bottom<innerHeight&&e.matches(':focus')));
+  done();
+  stage='Original project history from the broader portfolio';
+  await route('#origins/tree?project=papas-island');
+  await click('.sk-evidence>.sk-text');
+  const original=inPage('#record-papas-island[open]');
+  await original.waitFor();
+  await original.locator('summary').first().evaluate(e=>new Promise((resolve,reject)=>{
+    const start=performance.now();
+    const step=()=>{
+      const r=e.getBoundingClientRect();
+      if(r.top>=0&&r.top<innerHeight)return resolve(true);
+      if(performance.now()-start>1500)return reject(Error('Original project did not enter view'));
+      requestAnimationFrame(step)
+    };
+    step()
+  }));
+  done();
   stage='Invalid and partial combinations';
+  await route('#origins/tree?month=2030-98&area=Invalid');
+  await view('growth');
+  assert.equal(await inPage('.sk-invalid').count(),1);
   await route('#origins/tree?set=games.build,games.build');
   assert.equal(await inPage('.sk-invalid').count(),1);
   assert.equal(await inPage('.sk-remove').count(),0);
@@ -252,6 +386,6 @@ async function check(){
   }
   report.ok=true
 }
-const cap=setTimeout(()=>{process.exitCode=1;browser?.close().catch(()=>{})},85000);
+const cap=setTimeout(()=>{process.exitCode=1;browser?.close().catch(()=>{})},115000);
 check().catch(e=>{process.exitCode=1;console.error(stage,e.message.slice(0,470),e.stack?.split('\n').find(v=>v.includes('check-skill-sheet.cjs'))||'')})
   .finally(async()=>{clearTimeout(cap);await browser?.close();console.log(JSON.stringify(report))});

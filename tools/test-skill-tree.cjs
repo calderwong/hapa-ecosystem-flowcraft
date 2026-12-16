@@ -133,3 +133,22 @@ test('Skill combinations give repeatable rankings and preserve each contributing
     assert.equal(doc.companions.length,0)
   }
 });
+
+test('Character sheet preserves the exact leaders, dates and ties for all seven Chakras',()=>{
+  let ties=0;
+  for(const area of tree.areas){
+    const members=tree.skills.filter(x=>x.chakra===area.name&&x.exchanges);
+    for(const key of ['conversations','projects','first']){
+      const scores=members.map(x=>{
+        const row=source.find(s=>s.label===x.label);
+        return [x.id,key==='projects'?entries.filter(w=>w.leading.some(l=>l.label===row.label)).length:
+          key==='first'?row.firstPersonal:row.personalThreads]
+      }).filter(([,v])=>v);
+      const max=scores.reduce((m,[,v])=>m===null||v>m?v:m,null);
+      const ids=scores.filter(([,n])=>n===max).map(([id])=>id).sort((a,b)=>a.localeCompare(b,'en'));
+      assert.deepEqual(area.featured[key],ids.length?{id:ids[0],value:max,tied:ids}:null);
+      if(ids.length>1)ties++;
+    }
+  }
+  if(tree.source.revision==='b711f665ad212d7a717c8488324484846e5b8bca')assert(ties>0)
+});

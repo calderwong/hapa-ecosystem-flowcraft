@@ -75,6 +75,22 @@ class TestBrief(unittest.TestCase):
             self.assertIsNone(brief['connectionNotes'][0]['meaning'])
             self.assertEqual(brief['connections'],d['edges'])
 
+    def test_refresh_subject_review(self):
+        guide=origins.parse(origins.RULES.with_name('disciplines.json').read_text())
+        packet,_=origins.packet_at(origins.ROOT/'Hapa-Constellations'/origins.FILE)
+        rows=packet['records'][origins.CODEX]['skills']
+        validate=lambda skills: origins.check_disciplines(sky['centers'], skills, guide)
+        validate(rows)
+        with self.assertRaisesRegex(ValueError,'New subject'):
+            validate(rows+[dict(rows[0], topic='New subject')])
+        with self.assertRaisesRegex(ValueError,'review skill ID'):
+            validate(rows+[rows[0]])
+        with self.assertRaisesRegex(ValueError,'retired'):
+            validate([r for r in rows if r['topic']!=rows[0]['topic']])
+        guide['Mind']['subjects'].append(guide['Soul']['subjects'][0])
+        with self.assertRaisesRegex(ValueError,'repeated or incomplete'):
+            validate(rows)
+
     def test_paths_include_references_without_new_stars(self):
         for name,*steps in sky['readingPaths']:
             chosen=[k for k,_ in steps if k in ids]

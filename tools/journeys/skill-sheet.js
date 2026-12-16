@@ -35,18 +35,21 @@ function mountSkillSheet(options){
   const skillsAt=id=>personal.filter(x=>x.subject===id).sort((x,y)=>y.exchanges-x.exchanges||x.id.localeCompare(y.id));
   const best=t=>skillsAt(t.id)[0];
   const actions=['build','design','debug','review','research','plan','map','explain','generate','apply','decide','sync'];
+  for(const x of personal)if(!actions.includes(x.action))actions.push(x.action);
+  let equipped=[],invalid=false;
   let record=projectBy.get(initial.project);
   const {months,undated}=tree.growth;
   const firstToLast=months.flatMap(m=>m.added);
   let dateIndex=months.findIndex(m=>m.month===initial.month);
   const showTime=months.length&&(initial.month||initial.view==='growth');
-  if(initial.month&&dateIndex<0)invalid=true;
+  if((initial.month&&dateIndex<0)||(initial.area&&!areaBy(initial.area))||
+     (initial.period&&!['through','added','undated'].includes(initial.period))||
+     (initial.scope&&!['all','chakra'].includes(initial.scope)))invalid=true;
   if(dateIndex<0)dateIndex=months.length-1;
   let period=['through','undated'].includes(initial.period)?initial.period:'added',allAreas=initial.scope!=='chakra';
   const fromId=initial.skill&&lookup.get(initial.skill);
   const fromNode=groups.find(g=>g.rows.some(x=>x.id===(record?.star||initial.node)));
   if(record?.star)record=null;
-  let equipped=[],invalid=false;
   if(initial.set){
     try{compare(tree,initial.set);equipped=initial.set.slice()}catch{invalid=true}
   }
@@ -230,7 +233,8 @@ function mountSkillSheet(options){
     linkDecision();
     new MutationObserver(linkDecision).observe(practice,{subtree:true,childList:true})
   }
-  const sync=()=>send('skillView',{view:mode,set:equipped,skill:skill.id,node,project:record?.key,month:months[dateIndex]?.month,area:c.term,scope:allAreas?'all':'chakra',period});
+  const sync=path=>send('skillView',{view:path?'skills':mode,set:equipped,skill:path?.skill||skill.id,
+    via:path?.via,pair:path?.pair,node,project:record?.key,month:months[dateIndex]?.month,area:c.term,scope:allAreas?'all':'chakra',period});
   const sound=()=>send('picked',{id:c.start});
   const compact=()=>matchMedia('(max-width:780px)').matches;
   function frame(move=true){
@@ -451,6 +455,22 @@ function mountSkillSheet(options){
     rack.append(slots,go)
   }
 
+  const connect=/* SKILL_PATHS */null;
+  const paths=connect({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,compare,ring:sky.ring,navigate,fmt,
+    div,el,button,tag,label,symbol,how,pressed,send,openSkill,openWork,sync,hasSet:()=>equipped.length>0,
+    load:ids=>{
+      equipped=ids;skill=lookup.get(ids[0]);remembered.set(skill.chakra,skill.id);
+      c=groupFor(skill.chakra);goToView('loadout',true,true);focus(panel.querySelector('.sk-socket'))
+    }});
+  function traceButton(id,key){
+    return button('Skill paths  ↗','sk-text sk-trace',()=>paths.open(id,key))
+  }
+  if(initial.via||initial.pair){
+    if(!paths.valid(initial.skill,initial.via,initial.pair)){
+      if(!invalid)note.append(body('This skill path has no matching project. Choose a different skill or project.','sk-invalid'))
+    }else requestAnimationFrame(()=>paths.resume(initial))
+  }
+
   // The inner ring is an index. One stroke per action in the active Chakra,
   // arranged in subject order with a break at each branch. No score or XP scale.
   function paintDial(){
@@ -534,7 +554,10 @@ function mountSkillSheet(options){
       const ringTip=el('span','',count(area.recurring)+' of '+how(area.personal,'skill')+' recur across conversations');
       const key=el('i','');key.setAttribute('aria-hidden','true');
       caption.append(div('sk-ratio',key,ringTip));
-      if(mode==='skills')caption.append(button('Compare all '+c.term+' skills  ↗','sk-text sk-compare',()=>openGrid(c.term)))
+      if(mode==='skills'){
+        caption.append(button('Compare '+c.term+' skills  ↗','sk-text sk-compare',()=>openGrid(c.term)));
+        if(paths.available(skill.id))caption.append(traceButton(skill.id))
+      }
     }
   }
   // Purpose-drawn monoline ability icons. The verb and counts are always text.
@@ -712,6 +735,9 @@ function mountSkillSheet(options){
       });
       const foot=div('sk-ctas',equipButton(x.id),linked,record);
       if(subject.reading)foot.append(button(how(subject.reading,'title')+' ↗','sk-text',()=>send('skillGo',{target:'reading',skill:x.id})));
+      if(paths.available(x.id)){
+        const b=traceButton(x.id);b.classList.add('sp-short');foot.append(b)
+      }
       info.append(foot);
       detail.replaceChildren(info);
       showSkillEvidence(x);
@@ -844,7 +870,7 @@ function mountSkillSheet(options){
   let image=null;
   window.addEventListener('message',e=>{
     const m=e.data;
-    if(e.source!==parent||m?.type!=='atlas-poster'||m.id!==node||mode!=='work'||!image||typeof m.img!=='string'||!m.img.startsWith('data:image/jpeg;base64,'))return;
+    if(e.source!==parent||m?.type!=='atlas-poster'||m.id!==node||mode!=='work'||!image||typeof m.img!=='string'||!/^data:image\/(jpeg|webp);base64,/.test(m.img))return;
     image.src=m.img;image.hidden=false
   });
   function work(n,index,manual){
@@ -874,6 +900,7 @@ function mountSkillSheet(options){
       index.append(panelFilm);
       send('workPoster',{id:n.id})
     }
+    if(p?.leading?.length>1)index.querySelector('.he-links').append(traceButton(p.leading[0].id,p.key));
     if(p)projectSkills(p);
     else journal.append(body('See project history for the source of this map entry.'));
     if(manual)sync()
@@ -934,6 +961,7 @@ function mountSkillSheet(options){
       button(p.leading?.length?'View skills ↓':'View evidence ↓','sk-primary',()=>{journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)}),
       button('Project record ↗','sk-text',()=>navigate('record-'+p.key)),
       button('Back to tools','sk-text',()=>{record=null;switchTo('work',true)})));
+    if(p.leading?.length>1)box.querySelector('.sk-ctas').append(traceButton(p.leading[0].id,p.key));
     panel.replaceChildren(box);projectSkills(p)
   }
   function starter(b){

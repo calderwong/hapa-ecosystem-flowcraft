@@ -1,6 +1,7 @@
   // Only the previously reviewed HTML hash can run. Everything else in the
   // source library is inert data. The isolated frame cannot read the atlas.
   const presentation=/* PREVIEW_INDEX */null;
+  const skillPosters=/* SKILL_POSTERS */null;
   const recordKey='contributions.json';
   let retirePresentation=null;
   function profileView(){
@@ -208,7 +209,14 @@
         const valid=id=>talentModel().skills.some(s=>s.id===id&&s.exchanges>0);
         if(!Array.isArray(m.set)||m.set.length>3||new Set(m.set).size!==m.set.length||!m.set.every(valid))return;
         const params=[];
-        if(m.view==='skills'&&valid(m.skill))params.push('skill='+m.skill);
+        if(m.view==='skills'&&valid(m.skill)){
+          params.push('skill='+m.skill);
+          if(m.via||m.pair){
+            const project=talentModel().work.find(w=>w.key===m.via);
+            if(m.skill===m.pair||!valid(m.pair)||![m.skill,m.pair].every(id=>project?.leading?.some(l=>l.id===id)))return;
+            params.push('via='+encodeURIComponent(m.via),'pair='+m.pair)
+          }
+        }
         else if(m.view==='work'&&talentModel().work.some(w=>!w.star&&w.key===m.project))params.push('project='+encodeURIComponent(m.project));
         else if(m.view==='work'&&talentModel().work.some(w=>w.star&&w.star===m.node))params.push('node='+encodeURIComponent(m.node));
         else if(m.view==='growth'&&talentModel().growth.months.some(t=>t.month===m.month)&&talentModel().areas.some(a=>a.name===m.area))
@@ -239,8 +247,9 @@
         if(!node||node.staged||node.layer!=='capability'||node.demoCoverage!=='action')return;
         const k=filmKey(node);
         if(deckData[k]?.classification!=='verified'||!mediaReels.poster[k])return;
-        const img=posterURL(k);
-        if(img.startsWith('data:image/jpeg;base64,'))frame.contentWindow.postMessage({type:'atlas-poster',id:node.id,img},'*')
+        const thumb=skillPosters[deckData[k].posterDigest];
+        const img=thumb?'data:image/webp;base64,'+thumb:posterURL(k);
+        if(/^data:image\/(jpeg|webp);base64,/.test(img))frame.contentWindow.postMessage({type:'atlas-poster',id:node.id,img},'*')
       }else if(m.type==='explore'){
         atlasCompass.open()
       }else if(m.type==='chapter'&&['proof','guide','agents','library','nodes'].includes(m.dest)){
@@ -282,7 +291,7 @@
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
       });
-      const selected={scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
+      const selected={via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
       const details=Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
@@ -301,7 +310,10 @@
         const value=palette.getPropertyValue('--plate-'+key).match(/data:image\/webp;base64,[a-zA-Z0-9+/=]+/);
         return value?'--plate-'+key+':url("'+value[0]+'")':''
       }).join(';')+'}';
-      const sheet=/* CHARACTER_STYLE */null;
+      const styles=/* CHARACTER_STYLE */null;
+      const sheet=await new Response(new Blob([Uint8Array.from(atob(styles),c=>c.charCodeAt(0))])
+        .stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      if(!live||!frame.isConnected)return;
       const skin='<style>'+picture+sheet+'<'+'/style>';
       const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
         .replace('sections.forEach(s=>io.observe(s));','')

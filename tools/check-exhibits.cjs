@@ -96,7 +96,7 @@ const check=async()=>{
       result.recordings.push(e.id)
     }
     stage='all monthly records';
-    const summary=await record.evaluate(()=>{
+    const summary=await record.evaluate(async()=>{
       const rows=[];
       for(const b of document.querySelectorAll('.he-profile .he-mark')){
         b.click();
@@ -104,13 +104,19 @@ const check=async()=>{
         for(const opt of n.options){
           n.value=opt.value;
           n.dispatchEvent(new Event('change',{bubbles:true}));
+          const poster=document.querySelector('.sk-film img');
+          if(poster)await new Promise((resolve,reject)=>{
+            const id=opt.value,timer=setTimeout(()=>reject(Error('Poster load '+id)),2500);
+            poster.onload=()=>{clearTimeout(timer);resolve()};
+            poster.onerror=()=>{clearTimeout(timer);reject(Error('Poster decode '+id))}
+          });
           const num=s=>document.querySelector(s)?.textContent;
           const data=Object.fromEntries(Array.from(document.querySelectorAll('.he-bar')).filter(x=>x.title&&!x.title.endsWith(' · 0')).map(x=>{
             const [mon,qty]=x.title.split(' · ');
             return [mon.slice(-4)+'-'+String(1+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').indexOf(mon.slice(0,3))).padStart(2,'0'),Number(qty.replaceAll(',',''))]
           }));
           const count=(s)=>Number((num(s)||'0').replace(/[^0-9]/g,''));
-          rows.push({id:opt.value,chakra:b.dataset.chakra,names:count('.he-total b'),undated:count('.he-total small'),
+          rows.push({id:opt.value,chakra:b.dataset.chakra,preview:poster?poster.naturalWidth:0,names:count('.he-total b'),undated:count('.he-total small'),
             dated:data,watch:[...document.querySelectorAll('.he-open')].some(b=>b.textContent.includes('demo'))})
         }
       }
@@ -122,10 +128,12 @@ const check=async()=>{
       try{
         assert.equal(row.chakra,String(n.center));assert.equal(row.names,measured.requests);
         assert.equal(row.undated,undated||0);assert.deepEqual(row.dated,dated);
-        assert.equal(row.watch,n.demoCoverage==='action')
+        assert.equal(row.watch,n.demoCoverage==='action');
+        assert.equal(row.preview>=96,row.watch)
       }catch(e){result.mismatches.push(n.id)}
     }
     assert.equal(summary.length,sky.nodes.length);
+    result.posters=summary.filter(q=>q.preview).length;
     result.profiles=summary.length;assert.deepEqual(result.mismatches,[]);
   }
   stage='select mind';
