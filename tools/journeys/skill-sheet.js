@@ -788,8 +788,9 @@ function mountSkillSheet(options){
           period='added';allAreas=false;goToView('growth',true,true);
           focus(panel.querySelector('.sk-range'))
         });
-        label(jump,'See growth when '+x.name+' first appears');
-        dates.replaceChildren(jump,el('span','',trail))
+        label(jump,'First seen in the record. See growth for '+x.name+'. '+trail);
+        jump.append(el('span','',trail));
+        dates.replaceChildren(jump)
       }
       stats.append(dates);
       const desc=div('sk-move',glyph(x.action),el('b','',cap(x.action)),tag(x.coverage));

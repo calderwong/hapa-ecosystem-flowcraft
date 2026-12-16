@@ -22,6 +22,12 @@ async function check(){
   const frame=p.frameLocator('.or-presentation iframe');
   const inPage=q=>frame.locator(q);
   const click=q=>inPage(q).first().click();
+  const checkTargets=async selector=>{
+    const sizes=await inPage(selector).evaluateAll(rows=>rows.filter(n=>n.getClientRects().length)
+      .map(n=>[n.className,n.offsetWidth,n.offsetHeight]));
+    assert(sizes.length,'Expected controls for '+selector);
+    assert.deepEqual(sizes.filter(([,w,h])=>w<38||h<38),[],'Small targets in '+selector);
+  };
   const tab=name=>click('.sk-tab[data-view="'+name+'"]');
   const view=name=>inPage('#sk-stage[data-mode="'+name+'"]').waitFor();
   const waitHash=async part=>{
@@ -221,6 +227,7 @@ async function check(){
     assert.equal(await graph.locator('.sp-pair span').textContent(),'23 projects list both skills');
     assert.equal(await graph.locator('.sp-tarot img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true);
     assert((await graph.locator('.sp-decision').textContent()).includes('Keep a character recognizable'));
+    await checkTargets('.sp-paths[open] :is(select,button)');
     done();
     stage='Card film playback and return to the exact skill path';
     await click('.sp-tarot');
@@ -277,6 +284,7 @@ async function check(){
       const read=await graph.evaluate(d=>[d.scrollWidth-d.clientWidth,d.getBoundingClientRect().width-innerWidth,
         [...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+2).map(x=>x.className)]);
       assert(read[0]<2&&read[1]<1&&!read[2].length,JSON.stringify([width,read]));
+      await checkTargets('.sp-paths[open] :is(select,button)');
       await graph.locator('[data-link]').nth(width%3).click()
     }
     await click('.sp-tarot');await graph.waitFor({state:'hidden'});
@@ -428,7 +436,7 @@ async function check(){
   await inPage('#practice .sk-reveal').waitFor();
   await click('#practice .sk-reveal');
   await waitHash('skill=architecture.build');
-  await click('.sk-when');
+  await click('.sk-when span');
   await waitHash('scope=chakra');await view('growth');
   assert((await inPage('.sk-section .sk-tag').first().textContent()).includes('Execution'));
   done();
@@ -447,6 +455,7 @@ async function check(){
   await route('#origins/resume/character-sheet-top');
   const facets=inPage('#character-sheet-top .sk-facet'),flip=inPage('.sk-turn');
   await flip.waitFor();
+  await checkTargets('#character-sheet-top :is(.sk-turn,.sk-filter,.sk-jump-skill)');
   const orientation=async()=>inPage('.sk-face').evaluate(e=>['.sk-obverse','.sk-reverse'].map(q=>{
     const side=e.querySelector(q);
     return [new DOMMatrix(getComputedStyle(side).transform).m11>.99,side.querySelector('img').naturalWidth>0]
@@ -517,6 +526,7 @@ async function check(){
     });
     assert(sizes.min>=42&&sizes.extra<=1,JSON.stringify(sizes));
     assert.deepEqual(sizes.wide,[]);
+    await checkTargets('#sk-stage :is(button.sk-text,button.sk-tab,button.sk-action)');
     if(width<=390)assert(sizes.fold);
     await click('.sk-intro .sk-text');
     await query.fill('test automation');
@@ -527,10 +537,12 @@ async function check(){
     await click(width>780?'.sk-compare':'.sk-compare-small');
     await inPage('.sk-matrix').waitFor();
     assert(await inPage('.sk-matrix').evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.querySelector('table').scrollWidth<=d.clientWidth+1),'matrix overflow');
+    await checkTargets('.sk-matrix[open] button.sk-point');
     await inPage('[data-point="games.build"]').click();
     await waitHash('skill=games.build');
     await tab('growth');
     await scrub.press('Home');
+    await checkTargets('#sk-stage .sk-years button');
     await click('.sk-stat-row');
     assert(await inPage('.sk-history-list').evaluate(e=>document.documentElement.scrollWidth<=innerWidth+1));
     await tab('loadout');
