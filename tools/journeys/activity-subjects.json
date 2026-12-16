@@ -1,0 +1,172 @@
+{
+  "Soul": [
+    {
+      "id": "philosophy",
+      "topic": "Philosophy and ethics",
+      "name": "Philosophy & ethics",
+      "purpose": "Question assumptions, weigh competing principles and work through their consequences."
+    },
+    {
+      "id": "history",
+      "topic": "History and society",
+      "name": "History & society",
+      "purpose": "Trace how events, institutions and cultures relate across time."
+    }
+  ],
+  "Mind": [
+    {
+      "id": "math",
+      "topic": "Mathematics and logic",
+      "name": "Mathematics & logic",
+      "purpose": "Follow an equation, test a proof or work out why a calculation holds."
+    },
+    {
+      "id": "statistics",
+      "topic": "Statistics and probability",
+      "name": "Statistics & probability",
+      "purpose": "Interpret a distribution, compare estimates and ask how much a result depends on chance."
+    },
+    {
+      "id": "neuro",
+      "topic": "Neuroscience and perception",
+      "name": "Brain & perception",
+      "purpose": "Look at how the nervous system processes sensation, attention and memory."
+    },
+    {
+      "id": "models",
+      "topic": "Machine learning and AI models",
+      "name": "AI models",
+      "purpose": "Compare what models learn, how they run and where their answers fail."
+    },
+    {
+      "id": "measurement",
+      "topic": "Measurement and analysis",
+      "name": "Measurement & analysis",
+      "purpose": "Define what to measure, compare observations and interpret changes."
+    }
+  ],
+  "Voice": [
+    {
+      "id": "language",
+      "topic": "Language and translation",
+      "name": "Language & translation",
+      "purpose": "Compare meanings or carry a thought from one language to another."
+    },
+    {
+      "id": "teaching",
+      "topic": "Learning and education",
+      "name": "Learning & teaching",
+      "purpose": "Choose how to teach a concept, practice it and check understanding."
+    },
+    {
+      "id": "team",
+      "topic": "Communication and collaboration",
+      "name": "Collaboration",
+      "purpose": "Coordinate decisions, share context and hand work between people and agents."
+    }
+  ],
+  "Execution": [
+    {
+      "id": "business",
+      "topic": "Organizations and business",
+      "name": "Organizations & business",
+      "purpose": "Study how a team or organization delivers a product or manages its work."
+    },
+    {
+      "id": "code",
+      "topic": "Programming and algorithms",
+      "name": "Programming",
+      "purpose": "Trace an algorithm or turn a rule into instructions a computer can run."
+    },
+    {
+      "id": "security",
+      "topic": "Information security",
+      "name": "Information security",
+      "purpose": "Evaluate how data is protected, who has access and which checks are needed."
+    }
+  ],
+  "Self": [
+    {
+      "id": "psychology",
+      "topic": "Psychology and behavior",
+      "name": "Psychology & behavior",
+      "purpose": "Examine how people form habits, make choices and respond to situations."
+    },
+    {
+      "id": "human",
+      "topic": "Personal learning and reflection",
+      "name": "Personal reflection",
+      "purpose": "Examine a lived experience and how it changes a goal, belief or habit."
+    }
+  ],
+  "Creation": [
+    {
+      "id": "spatial",
+      "topic": "3D modeling and spatial design",
+      "name": "3D modeling",
+      "purpose": "Construct or inspect geometry, materials and spatial relationships in a scene."
+    },
+    {
+      "id": "animation",
+      "topic": "Animation and motion",
+      "name": "Animation & motion",
+      "purpose": "Use timing, movement and transitions to show how a scene changes."
+    },
+    {
+      "id": "media",
+      "topic": "Media, literature and games",
+      "name": "Books, film & games",
+      "purpose": "Discuss a work, its structure and how the audience experiences it."
+    }
+  ],
+  "World": [
+    {
+      "id": "physics",
+      "topic": "Physics and mechanics",
+      "name": "Physics & mechanics",
+      "purpose": "Explore how forces, waves, energy and motion produce an observable effect."
+    },
+    {
+      "id": "space",
+      "topic": "Astronomy and cosmology",
+      "name": "Astronomy & cosmology",
+      "purpose": "Investigate the motion of celestial bodies, the scale of space and how the universe changes."
+    },
+    {
+      "id": "biology",
+      "topic": "Life science and medicine",
+      "name": "Life science & medicine",
+      "purpose": "Understand how living systems work, from cells and anatomy to human health."
+    },
+    {
+      "id": "chemistry",
+      "topic": "Chemistry and materials",
+      "name": "Chemistry & materials",
+      "purpose": "Connect the composition of a substance to its properties and how it reacts."
+    },
+    {
+      "id": "nature",
+      "topic": "Earth, climate and ecology",
+      "name": "Earth & climate",
+      "purpose": "Study patterns in landscapes, weather, ecosystems and the environment."
+    },
+    {
+      "id": "economics",
+      "topic": "Economics and finance",
+      "name": "Economics & finance",
+      "purpose": "Examine incentives, prices, trade and how resources move."
+    },
+    {
+      "id": "electronics",
+      "topic": "Hardware and electronics",
+      "name": "Hardware & electronics",
+      "purpose": "Connect the behavior of a physical device to its components and signals."
+    },
+    {
+      "id": "everyday",
+      "topic": "Everyday tasks and practical skills",
+      "name": "Practical skills",
+      "purpose": "Work through an everyday task, from preparing food to maintaining something at home."
+    }
+  ]
+}

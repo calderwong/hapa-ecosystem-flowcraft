@@ -1,0 +1,244 @@
+{
+  "codes": {
+    "R1": [
+      "research",
+      "Find and check sources or investigate evidence"
+    ],
+    "R2": [
+      "research",
+      "Learn a fact, concept, mechanism or method"
+    ],
+    "R3": [
+      "research",
+      "Compare approaches, alternatives or tradeoffs"
+    ],
+    "R4": [
+      "research",
+      "Explore a hypothesis, cause or experiment"
+    ],
+    "R5": [
+      "research",
+      "Connect prior knowledge to a new problem"
+    ],
+    "E1": [
+      "explain",
+      "Explain how or why something works"
+    ],
+    "E2": [
+      "explain",
+      "Summarize, translate or clarify material"
+    ],
+    "E3": [
+      "explain",
+      "Work through a derivation or teach by example"
+    ],
+    "E4": [
+      "explain",
+      "Communicate a rationale or lesson"
+    ],
+    "V1": [
+      "review",
+      "Inspect an existing result or check its accuracy"
+    ],
+    "V2": [
+      "review",
+      "Critique quality or usability"
+    ],
+    "V3": [
+      "review",
+      "Point out an omission or correct a mismatch"
+    ],
+    "V4": [
+      "review",
+      "Verify by testing or reproducing an outcome"
+    ],
+    "V5": [
+      "review",
+      "Compare a revision against requirements"
+    ],
+    "D1": [
+      "decide",
+      "Select an option or direction"
+    ],
+    "D2": [
+      "decide",
+      "Accept, decline or limit permission"
+    ],
+    "D3": [
+      "decide",
+      "Set a priority, boundary or requirement"
+    ],
+    "D4": [
+      "decide",
+      "Reconsider or reverse a decision"
+    ],
+    "D5": [
+      "decide",
+      "Recommend a course of action"
+    ],
+    "B1": [
+      "build",
+      "Implement working software or infrastructure"
+    ],
+    "B2": [
+      "build",
+      "Change or extend an existing implementation"
+    ],
+    "B3": [
+      "build",
+      "Integrate parts into a working system"
+    ],
+    "B4": [
+      "build",
+      "Package, ship or deploy a result"
+    ],
+    "G1": [
+      "generate",
+      "Write or revise original material"
+    ],
+    "G2": [
+      "generate",
+      "Produce or edit images and visual assets"
+    ],
+    "G3": [
+      "generate",
+      "Compose or produce sound, music or lyrics"
+    ],
+    "G4": [
+      "generate",
+      "Produce motion, animation, video or 3D assets"
+    ],
+    "G5": [
+      "generate",
+      "Develop new ideas or variants"
+    ],
+    "G6": [
+      "generate",
+      "Create a structured artifact, document or dataset"
+    ],
+    "T1": [
+      "design",
+      "Design an architecture or interface contract"
+    ],
+    "T2": [
+      "design",
+      "Design a visual experience or interaction"
+    ],
+    "T3": [
+      "design",
+      "Define a system of rules or behaviors"
+    ],
+    "T4": [
+      "design",
+      "Describe a reproducible workflow or standard"
+    ],
+    "F1": [
+      "debug",
+      "Isolate a fault or investigate root cause"
+    ],
+    "F2": [
+      "debug",
+      "Repair a defect or recover from failure"
+    ],
+    "F3": [
+      "debug",
+      "Report a reproducible problem"
+    ],
+    "P1": [
+      "plan",
+      "Order tasks, milestones or dependencies"
+    ],
+    "P2": [
+      "plan",
+      "Estimate resources, constraints or risks"
+    ],
+    "P3": [
+      "plan",
+      "Delegate, orchestrate or schedule work"
+    ],
+    "S1": [
+      "sync",
+      "Collect, import or refresh source material"
+    ],
+    "S2": [
+      "sync",
+      "Reconcile versions, provenance or duplicates"
+    ],
+    "S3": [
+      "sync",
+      "Persist, back up or share specific records"
+    ],
+    "M1": [
+      "map",
+      "Classify, extract or organize information"
+    ],
+    "M2": [
+      "map",
+      "Trace relationships, connections or history"
+    ],
+    "M3": [
+      "map",
+      "Visualize a model or represent a system"
+    ],
+    "A1": [
+      "apply",
+      "Operate a tool or execute a procedure"
+    ],
+    "A2": [
+      "apply",
+      "Calculate or solve a concrete problem"
+    ],
+    "A3": [
+      "apply",
+      "Use an idea or method in a new situation"
+    ],
+    "A4": [
+      "apply",
+      "Measure, analyze or interpret data"
+    ],
+    "C1": [
+      "coordinate",
+      "Supply context, a reference or a file"
+    ],
+    "C2": [
+      "coordinate",
+      "Ask for status, timing or progress"
+    ],
+    "C3": [
+      "coordinate",
+      "Continue, pause or steer a session"
+    ],
+    "C4": [
+      "coordinate",
+      "Acknowledge, greet or react"
+    ],
+    "C5": [
+      "coordinate",
+      "Share a personal observation, interest or situation"
+    ],
+    "X0": [
+      "unresolved",
+      "Insufficient evidence to assign an action"
+    ]
+  },
+  "labels": {
+    "research": "Investigate and learn",
+    "explain": "Explain and teach",
+    "review": "Review and verify",
+    "decide": "Make decisions",
+    "build": "Build and integrate",
+    "generate": "Create material",
+    "design": "Design systems",
+    "debug": "Diagnose and fix",
+    "plan": "Plan and coordinate",
+    "sync": "Collect and reconcile",
+    "map": "Organize and connect",
+    "apply": "Apply a method"
+  },
+  "roles": {
+    "q": "asked",
+    "d": "demonstrated",
+    "r": "reported",
+    "c": "context"
+  }
+}
