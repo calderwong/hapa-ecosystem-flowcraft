@@ -72,6 +72,29 @@ The [December 13, 2026 edition](https://github.com/calderwong/hapa-living-resume
 - A decision is a separate example in the published record. A related title comes from a catalog topic. A title match alone tells us nothing about whether someone finished the book or used it in a decision.
 - For a full account of personal turns, words, the media catalog, Hapa Cards and project identity, see [the evidence guide](ORIGINS.md#the-december-13-2026-baseline).
 
+## Go from a count to an original exchange
+
+A refreshed sheet carries an aggregate file named `Skill-Activity.json`. Public readers can explore every count without accessing private messages. An owner can use the same selection to retrieve the original inputs in Second Brain.
+
+1. Open a skill or select **Activity** for the whole collection. Choose a role or a Chakra to narrow the question.
+2. Open **Find original inputs**. For a comparison choose **Find shared inputs**. For a sequence choose **Find starting inputs**. Select and copy the filter.
+3. Paste it into the search field in the owner's offline **Turn finder**. The reader checks the full edition and match count before showing IDs. Select one to retrieve its original text and ordered replies locally. A filter carries no access rights, transcript or turn ID.
+
+An agent can prepare the identical filter with the read-only API.
+
+```js
+await hapaOrigins.turnFilter('research', {subject: 'identity'})
+await hapaOrigins.turnFilter('review', {role: 'd', area: 'World'})
+await hapaOrigins.turnFilter('research', {also: 'build'})
+await hapaOrigins.turnFilter('research', {then: 'build', sameSubject: true})
+```
+
+```sh
+node tools/skill-tree.cjs --turn-filter research '{"then":"build","sameSubject":true}'
+```
+
+`inputs` gives the number of matching **starting inputs**, `token` is the transferable filter and `ownerCommand` gives the arguments for Second Brain’s local `skill-turns` interface. The reader independently recomputes the count and rejects a stale edition. An activity can be assigned without a named subject. Use `{area: 'general'}` for those inputs. A same-subject follow-up requires an identified subject on both inputs.
+
 ## Read the same selection with an agent
 
 The chooser and both agent interfaces run the [same local model](../tools/journeys/talents.js). For a human question, first identify the intended action and subject, then select exact IDs from `skills`. Read the named project and decision before explaining the match. Keep the visitor’s own context in their own system.

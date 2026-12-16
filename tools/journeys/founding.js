@@ -39,7 +39,7 @@
       transcriptWords:y.transcriptWords,historyImportedThrough:y.importThrough},snapshot:true}
   };
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card,integrate,activityPair){
+  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card,integrate,activityPair,turnFilter){
     'use strict';
     const {metrics}=sky;
     window.inputSummary=sky.tree.activity;
@@ -57,7 +57,7 @@
     document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-sleep',document.hidden));
     function illuminate(){
       const $=selector=>document.querySelector(selector);
-      record(wheel,sky,send,mount,compare,navigate,card,activityPair);
+      record(wheel,sky,send,mount,compare,navigate,card,activityPair,turnFilter);
       const pose=$('.cr-portrait');
       pose?.insertAdjacentHTML('afterbegin',sky.ring);
       const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
@@ -395,7 +395,7 @@
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
         JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
-        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+','+atlasTalents.activityPair.toString()+')';
+        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+','+atlasTalents.activityPair.toString()+','+atlasTalents.turnFilter.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';

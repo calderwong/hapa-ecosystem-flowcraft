@@ -101,6 +101,7 @@ const originsReader=(()=>{
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
     async skillTree(){await load();return structuredClone(talentModel())},
+    async turnFilter(key,options){await load();return atlasTalents.turnFilter(talentModel(),key,options)},
     async compareActivities(left,right){await load();return structuredClone(atlasTalents.activityPair(talentModel(),left,right))},
     async activity(key){await load();return structuredClone(atlasTalents.activity(talentModel(),key))},
     async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},

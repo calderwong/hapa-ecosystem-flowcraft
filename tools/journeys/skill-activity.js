@@ -65,6 +65,7 @@ function activityPanel(){
   const mapped=skills.reduce((sum,x)=>sum+sizeOf(x.evidence),0),remaining=sizeOf(entry)-mapped;
   const details=div('sa-subjects',heading,
     body(how(mapped,'input')+' with a known subject.'+(remaining?' '+count(remaining)+' more count toward '+name+' without a clear subject.':'')));
+  if(sizeOf(entry))details.append(sourceSelection(activity,{role,area:scopeArea?c.term:'all'}));
   const list=div('sa-ranking');
   const meter=(n,max)=>{
     const mark=el('i','sa-gauge');mark.setAttribute('aria-hidden','true');
@@ -114,7 +115,8 @@ function activityPanel(){
           body(link?cap(dest)+' followed within '+follow.steps+' inputs in '+how(link.conversations,'conversation')+'.':'No '+cap(dest)+' activity appeared within the next '+follow.steps+' inputs.'));
         if(value){
           const overlap=body('Both inputs have the same named subject in '+how(link.sameSubject,'case')+'.','sa-common');
-          specimen.append(overlap,button('Explore '+cap(dest)+' across all inputs ↗','sk-text',()=>{changeActivity(dest,'all',false,'activity');frame(true)}))
+          specimen.append(overlap,sourceSelection(activity,{role,then:dest},'Find starting inputs'),
+            button('Explore '+cap(dest)+' across all inputs ↗','sk-text',()=>{changeActivity(dest,'all',false,'activity');frame(true)}))
         }
       }
       chooser.addEventListener('change',trace);trace();
@@ -157,11 +159,11 @@ function activityPanel(){
     const series=label(el('select','sa-scale'),'Vertical scale');
     series.add(new Option('Share of monthly inputs','share'));
     series.add(new Option('Number of inputs','inputs'));
-    const caption=body('','sa-clarify');
+    const caption=body('','sa-clarify'),intersection=div('sa-joint');
     const sources=el('details','sa-counts sa-sources');
     const groups=div('sa-splits');
     sources.append(el('summary','','Compare by app and project mentions'),groups);
-    section.append(title,facts,caption,div('sk-split',legend,series),plot);
+    section.append(title,facts,caption,intersection,div('sk-split',legend,series),plot);
     if(rec.bySource)section.append(sources);
     function table(title,series,other){
       const labels={inputs:'In human text',responses:'Only in a reply',other:'No name matched',
@@ -200,6 +202,8 @@ function activityPanel(){
         describe(data.right,'sa-b'));
       caption.textContent=how(data.either,'input')+' involved '+name+' or '+other+'. '+count(data.sameInput)+' included both activities.';
       if(!data.sameInput)caption.textContent=how(data.either,'input')+' involved one activity. No input involved both.';
+      intersection.replaceChildren();
+      if(data.sameInput)intersection.append(sourceSelection(activity,{also:select.value},'Find shared inputs'));
       legend.replaceChildren(el('span','sa-a',name),el('span','sa-b',other));
       plot.replaceChildren();
       const missing=data.undated;

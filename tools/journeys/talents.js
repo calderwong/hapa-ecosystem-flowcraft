@@ -372,6 +372,39 @@ const atlasTalents=(()=>{
       basis:'All roles and subjects. Count each activity once per human text input. A missing month has no observed denominator. Only the full period has an intersection count.',
       findSameInput:['find','--family',left,'--also',right]}
   }
-  return {model,compare,card,activity,activityPair}
+  // A filter contains public facets and a count only. The private reader
+  // verifies both its local edition and the matches before revealing any IDs.
+  function turnFilter(tree,action,options={}){
+    const a=tree.activity;
+    if(!a||!(/^[0-9a-f]{64}$/.test(a.edition)))throw Error('A current edition is required');
+    const key=x=>typeof x==='string'&&/^[a-z][a-z0-9_-]*$/.test(x)&&Object.hasOwn(a.actions,x);
+    if(!key(action)||!options||typeof options!=='object'||Array.isArray(options)||
+       Object.keys(options).some(k=>!['role','area','subject','then','sameSubject','also'].includes(k)))
+      throw Error('Unknown activity or option');
+    const {role='all',area='all',subject='all',then='',sameSubject=false,also=''}=options;
+    if(!['all','q','d','r'].includes(role)||typeof sameSubject!=='boolean'||
+       [then,also].some(k=>k!==''&&!key(k))||(sameSubject&&!then)||(then&&also)||
+       (also&&(role!=='all'||action===also))||(then||also)&&(area!=='all'||subject!=='all')||
+       (area!=='all'&&subject!=='all')||typeof area!=='string'||typeof subject!=='string'||
+       (area!=='all'&&!Object.hasOwn(a.actions[action].areas,area))||
+       (subject!=='all'&&!Object.hasOwn(a.subjects,subject)))throw Error('Unsupported filter combination');
+    const record=a.actions[action];
+    let n,relation='all';
+    if(then){
+      const next=record.followedBy?.[role];
+      if(!next)throw Error('This edition has no follow-up data');
+      relation=(sameSubject?'same-':'then-')+then;
+      n=next.activities[then]?.[sameSubject?'sameSubject':'inputs']??0
+    }else if(also){
+      relation='also-'+also;n=record.also[also]??0
+    }else{
+      const part=subject!=='all'?a.skills[subject+'.'+action]:area!=='all'?record.areas[area]:record;
+      n=part?(role==='all'?part.inputs:part.roles[role]):0
+    }
+    if(!Number.isSafeInteger(n)||n<0||n>record.inputs)throw Error('Missing or inconsistent activity count');
+    const token=['hpt1',action,role,area,subject,relation,n,a.edition].join(':');
+    return {token,inputs:n,edition:a.edition,ownerCommand:['find','--selection',token]}
+  }
+  return {model,compare,card,activity,activityPair,turnFilter}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

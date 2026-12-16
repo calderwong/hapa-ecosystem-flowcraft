@@ -2,7 +2,7 @@
 // character scores or access to the parent document. Only trusted glyphs are SVG.
 function mountSkillSheet(options){
   'use strict';
-  const {el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,trace}=options;
+  const {el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,turnFilter,trace}=options;
   const {tree,selected:initial}=sky, {totals,activity:edition}=tree;
   const input=edition?'input':'exchange';
   const count=n=>n==null?'—':n.toLocaleString('en-US');
@@ -850,6 +850,19 @@ function mountSkillSheet(options){
     const selected=panel.querySelector(target==='role'?'[data-role][aria-pressed=true]':'[data-activity][aria-pressed=true]');
     focus(selected);announce.textContent=cap(activity)+' · '+how(sizeOf(edition.actions[activity]),'input')
   }
+  // The public view emits a filter, never a path, ID or transcript. Selection
+  // stays local to this frame until the reader copies it.
+  function sourceSelection(action,filters,heading='Find original inputs'){
+    const pick=turnFilter(tree,action,filters),panel=el('details','sa-recover');
+    const box=label(el('input','sa-token'),'Turn finder filter for '+action);
+    box.readOnly=true;box.spellcheck=false;box.value=pick.token;
+    const select=()=>box.select();
+    box.addEventListener('focus',select);box.addEventListener('click',select);
+    panel.append(el('summary','',heading+' · '+how(pick.inputs,'input')),
+      body('If you have access to Calder’s Second Brain, copy this filter and paste it in Turn finder search. It checks the collection and count before showing matching IDs.'),
+      box,body('Click to select, then copy. The filter contains no messages and grants no access.','sa-note'));
+    return panel
+  }
   const showActivity=/* SKILL_ACTIVITY */null;
   function showSkills(){
     const subject=subjectOf(skill),items=topics(c.term);
@@ -894,6 +907,8 @@ function mountSkillSheet(options){
         const jump=button('All '+cap(x.action)+'  ·  '+count(total)+' ↗','sk-text sa-expand',()=>changeActivity(x.action,'all',false));
         label(jump,'See all '+how(total,'input')+' for '+x.action+' across every subject');
         desc.replaceChildren(glyph(x.action),el('b','',cap(x.action)),jump);
+        stats.firstElementChild.lastElementChild.textContent=x.inputs===1?'Input here':'Inputs here';
+        stats.firstElementChild.title=subject.name+' · '+cap(x.action);
         info.append(div('sa-percent',...Object.entries(x.evidence.roles).map(([k,n])=>div('',
           el('b','',count(n)),el('span','',cap(edition.roles[k]))))))
       }
@@ -995,6 +1010,7 @@ function mountSkillSheet(options){
   }
   function showSkillEvidence(x){
     journal.replaceChildren();
+    if(edition&&x.inputs)journal.append(sourceSelection(x.action,{subject:x.subject},'Find original inputs for '+x.name));
     const data=withEvidence(x.id).map(p=>[p,p.leading.find(l=>l.id===x.id)]).sort((a,b)=>b[1].requests-a[1].requests||a[0].name.localeCompare(b[0].name,'en'));
     const chosen=actionsFor(tree.decisions,x);
     if(data.length){

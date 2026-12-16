@@ -85,6 +85,16 @@ async function check(){
     const x=tree.skills.find(x=>x.id==='identity.research'&&x.inputs)||tree.skills.find(x=>x.action==='research'&&x.inputs);
     assert(x);
     await route(x.inspect);await view('skills');
+    const selection=async(parent,action,opts)=>{
+      const expected=require('./journeys/talents.js').turnFilter(tree,action,opts);
+      assert.deepEqual(await p.evaluate(([k,v])=>hapaOrigins.turnFilter(k,v),[action,opts]),expected);
+      const box=inPage(parent+' .sa-token').first();
+      assert.equal(await box.inputValue(),expected.token);
+      assert.equal(expected.token.split(':').length,8)
+    };
+    await selection('.sk-evidence','research',{subject:x.subject});
+    await click('.sk-evidence .sa-recover summary');await click('.sk-evidence .sa-token');
+    assert(await inPage('.sk-evidence .sa-token').first().evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length));
     const link=inPage('.sa-expand');
     assert((await link.textContent()).includes(a.actions.research.inputs.toLocaleString('en-US')));
     await link.click();await view('activity');await waitHash('activity=research');
@@ -95,6 +105,8 @@ async function check(){
     const cross=require('./journeys/talents.js').activityPair(tree,'research','build');
     assert.deepEqual(await p.evaluate(()=>hapaOrigins.compareActivities('research','build')),cross);
     assert.equal(await read('.sa-meet strong'),cross.sameInput);
+    await selection('.sa-subjects','research',{});
+    if(cross.sameInput)await selection('.sa-joint','research',{also:'build'});
     await inPage('.sa-other').selectOption('explain');
     assert.equal(await read('.sa-meet strong'),a.actions.research.also.explain||0);
     if(cross.mentions){
@@ -113,6 +125,7 @@ async function check(){
       for(const next of ['build','review','generate']){
         await inPage('.sa-destination').selectOption(next);
         assert.equal(await read('.sa-fraction strong'),a.actions.research.followedBy.all.activities[next]?.inputs||0);
+        if(a.actions.research.followedBy.all.activities[next]?.inputs)await selection('.sa-trace','research',{then:next});
       }
     }
     await click('[data-activity=review]');await click('[data-role=d]');
@@ -129,6 +142,7 @@ async function check(){
     await click('[data-chakra="'+area.id+'"]');
     await waitHash('area='+area.name);
     assert.equal(await read('.he-gem b'),selected.areas[area.name].roles.d);
+    await selection('.sa-subjects','review',{role:'d',area:area.name});
     const target=await inPage('.sa-rank').first().getAttribute('data-topic');
     await click('.sa-rank');await view('skills');await waitHash('skill='+target+'.review');
     done();

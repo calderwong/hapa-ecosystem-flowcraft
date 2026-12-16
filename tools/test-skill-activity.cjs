@@ -14,6 +14,30 @@ if(!fs.existsSync(source)){
   const a=JSON.parse(fs.readFileSync(source,'utf8'));
   const build=x=>lib.model(sky,records,groups,x,extra);
   const tree=build(a),m=a.measurements;
+  test('Map filters preserve the exact edition, denominator and scope',()=>{
+    const token=(k,r,g,t,p,n)=>['hpt1',k,r,g,t,p,n,a.edition].join(':');
+    for(const [k,x] of Object.entries(a.actions)){
+      for(const role of ['all','q','d','r']){
+        const measure=row=>role==='all'?row.inputs:row.roles[role];
+        const pick=lib.turnFilter(tree,k,{role});
+        assert.equal(pick.token,token(k,role,'all','all','all',measure(x)));
+        for(const [name,rec] of Object.entries(x.areas))
+          assert.equal(lib.turnFilter(tree,k,{role,area:name}).token,token(k,role,name,'all','all',measure(rec)));
+        if(x.followedBy)for(const [dest,link] of Object.entries(x.followedBy[role].activities)){
+          assert.equal(lib.turnFilter(tree,k,{role,then:dest}).token,token(k,role,'all','all','then-'+dest,link.inputs));
+          assert.equal(lib.turnFilter(tree,k,{role,then:dest,sameSubject:true}).inputs,link.sameSubject)
+        }
+      }
+      for(const [other,n] of Object.entries(x.also))assert.equal(lib.turnFilter(tree,k,{also:other}).inputs,n)
+    }
+    for(const [id,x] of Object.entries(a.skills)){
+      const [subject,k]=id.split('.');
+      assert.equal(lib.turnFilter(tree,k,{subject}).token,token(k,'all','all',subject,'all',x.inputs))
+    }
+    for(const bad of [{subject:'unknown'}, {area:'Unknown'}, {role:'x'}, {then:'unknown'},
+       {role:'d',also:'build'}, {sameSubject:true}, {subject:'math',area:'Mind'}, {message:'x'}])
+      assert.throws(()=>lib.turnFilter(tree,'research',bad))
+  });
   const before=JSON.stringify(records['contributions.json']);
   const view=profile(records,tree);
   const sum=(list,name)=>list.reduce((n,v)=>n+v[name],0);
