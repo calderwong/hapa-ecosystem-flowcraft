@@ -1,0 +1,37 @@
+/* Constellations · shared by the atlas and the isolated, verified character sheet.
+   Neoblade tokens at 6f6ca90. Teal belongs to controls. A Chakra keeps its own hue. */
+:root{
+  --hapa-bg-deep:#02040a;--hapa-bg:#050914;--hapa-bg-raised:#09111f;--hapa-ink:#f8f3e7;--hapa-muted:#aeb9ca;
+  --hapa-panel:rgba(10,18,33,.72);--hapa-line:rgba(139,166,214,.18);
+  --hapa-neon-cyan:#00f3ff;--hapa-neon-magenta:#ff00ff;--hapa-neon-green:#39ff14;--hapa-neon-gold:#f6c96d;
+  --hapa-neon-violet:#9d74ff;--hapa-neon-blue:#4facfe;--hapa-neon-red:#ff4d6d;--hapa-neon-rose:#ff6d9a;
+  --hapa-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --hapa-mono:SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;
+  --hapa-t-hover:180ms;--hapa-t-select:240ms;--hapa-t-scene:550ms;--hapa-ease-out:cubic-bezier(.22,1,.36,1);
+  --night:#060c19;--mist:#b8c8db;--frost:#e4f2ff;--ivory:#fff5dc;--gilt:#f6cf8d;
+  --aqua:#85ebef;--aurora:#b399ff;--brass-line:#efc77e4d;--glass-line:#b2cbef35;
+  --engrave:Georgia,"Times New Roman",serif;--sky-shell:linear-gradient(130deg,#101f33ef,#08111fe8 58%,#10162ae6);
+  --measure:600 11px/1.45 var(--hapa-mono);--slant:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+@media screen{
+  *{scrollbar-width:thin;scrollbar-color:#536780 #070f1d}
+  ::selection{background:#72dee8;color:#050d1e;text-shadow:none}
+  :where(button,input,summary,select,textarea,a){touch-action:manipulation}
+  :where(a,button,input,select,summary,textarea,[tabindex]):focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+}
+@keyframes h-orbit{to{transform:rotate(360deg)}}
+@keyframes h-appear{from{opacity:.3;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes h-shine{0%,100%{opacity:.35}48%{opacity:.95}}
+@keyframes h-bloom{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+@media screen and (prefers-reduced-motion:reduce){
+  :root *,:root *:before,:root *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+:root[data-still] *,:root[data-still] *:before,:root[data-still] *:after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+}
+:root[data-sleep] *,:root[data-sleep] *:before,:root[data-sleep] *:after{animation-play-state:paused!important}
+
+.h-ring{display:block;pointer-events:none;overflow:visible;color:var(--gilt)}
+.h-ring .h-spinner,.h-ring .h-lotus{transform-origin:center;animation:h-orbit 128s linear infinite}
+.h-ring .h-lotus{animation-duration:220s;animation-direction:reverse}
+.h-reveal{animation:h-appear var(--hapa-t-scene) var(--hapa-ease-out) backwards}

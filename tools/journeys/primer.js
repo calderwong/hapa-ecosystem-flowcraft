@@ -42,7 +42,8 @@ const primerReader=(()=>{
   // The first visit describes existing tools. Story studies are optional.
   const welcome=()=>`<div class="meta"><i></i> Start here · What is Hapa?</div><h2>Tools for <i>shared work</i></h2>
     <p>Hapa connects apps for writing, music, games and software development. Each star represents a node, a tool with a specific job. People and AI agents use these tools to create, remember and share their work.</p>
-    <a class="primary" href="#index">Browse apps and demos <span>→</span></a>`;
+    <a class="primary" href="#index">Browse apps and demos <span>→</span></a>
+    <div class="h-welcome"><a href="#intro">▷ &nbsp; Seven-Chakra tour</a><a href="${atlasPaths.few()}" data-brief-link>${atlasPaths.label()}</a></div>`;
   const guideIntro=()=>`<p>${esc(book.subtitle)} ${esc(book.introduction)}</p><p>${esc(book.purpose)}</p>${doors()}`;
   function routes(){
     const stops=[
@@ -207,6 +208,7 @@ const primerReader=(()=>{
     return station(c,`<div class="pr-spread pr-card-head">
       <div class="pr-copy pr-card-context">
         ${body(c)}
+        <button class="h-read-hand" type="button" aria-controls="h-examples">Explore four illustrated Cards ↓</button>
         <a class="pr-next" href="#star/role-cards">Hapa Cards on the star map <span>↗</span></a>
       </div>${recordCard(c)}
       </div>
@@ -214,6 +216,7 @@ const primerReader=(()=>{
       <div class="pr-travel">${f.points.map(([k,text],i)=>`<div>${icon(['book','star','sound'][i])}
         <h3>${esc(k)}</h3>${paragraph(text)}</div>`).join('')}</div>
       <p class="pr-credit">${esc(f.caption)}</p>
+      ${atlasPlates.deck()}
       <div class="pr-features"><div>
         <h3>${esc(visual.title)}</h3>${paragraph(visual.text)}
         <div class="pr-types">${visual.points.map(([kind,meaning])=>`<span data-card-type="${esc(kind.toLowerCase())}"><b>${esc(kind)}</b>${esc(meaning)}</span>`).join('')}</div>

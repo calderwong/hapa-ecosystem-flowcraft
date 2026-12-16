@@ -1,0 +1,40 @@
+{
+  "schema": "hapa.constellations.card-examples/1",
+  "edition": "Codex Build Week",
+  "source": "https://github.com/calderwong/hapa-avatar-builder/blob/c7e16f4ddba3d2278f257fc76fab98d726a78e82/config/codex-build-week-set.json",
+  "status": "Illustrated proposals from Hapa Avatar Builder",
+  "cards": [
+    {
+      "art": "turn-language-garden", "number": "T-03", "family": "Turn", "star": "language",
+      "title": "The Language Garden",
+      "alt": "A small robot in a straw hat tends a garden of glowing symbols.",
+      "purpose": "What happened?",
+      "detail": "The Language Garden records an idea for searching a multilingual collection. Keep each short explanation connected to the original text.",
+      "lesson": "A Turn Card records one exchange. The link lets a reader check a translation against the passage it came from."
+    },
+    {
+      "art": "skill-four-count-reading", "number": "S-03", "family": "Skill", "star": "avatar-builder",
+      "title": "Four-Count Scene Reading",
+      "alt": "Two travelers face a compass surrounded by musical notes.",
+      "purpose": "Which steps can someone repeat?",
+      "detail": "To plan a music video, listen to four beats. Find the action in the lyrics, notice how the energy changes and choose a single shot.",
+      "lesson": "A Skill Card keeps the method. A different artist can apply it to a different song."
+    },
+    {
+      "art": "capability-novel-wisdom", "number": "C-01", "family": "Capability", "star": "wisdom-studio",
+      "title": "Novel-Scale Wisdom",
+      "alt": "Illustrated scenes emerge from an open book, framed by circles of blue light.",
+      "purpose": "What can the tool do?",
+      "detail": "Organize a novel by character, scene and timeline. A writer checking a character’s motives can return to the scenes that explain them.",
+      "lesson": "A Capability Card describes a useful result and the tool that can deliver it. Here the result is a story a writer can look up piece by piece."
+    },
+    {
+      "art": "protocol-raw-turn-lineage", "number": "P-04", "family": "Protocol", "star": "second-brain-node",
+      "title": "Raw Turn, Derived Card",
+      "alt": "A green sprout and two scrolls share glowing roots in a library.",
+      "purpose": "Which rule must travel with the work?",
+      "detail": "Keep the human’s message and the model’s reply separate. When either leads to a Card, link the Card to the original exchange.",
+      "lesson": "A Protocol Card carries a rule across tools. This one preserves who said what when someone summarizes an exchange."
+    }
+  ]
+}

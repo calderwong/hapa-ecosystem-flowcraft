@@ -124,6 +124,8 @@ def render(html, sources=None):
         css += '\n'+(ART/'founding.css').read_text()
         css += '\n'+(ART/'pages.css').read_text()
         js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source())
+        from illuminate import edition
+        css,js = edition(css,js,ART)
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
     if JS_TAG not in html:
@@ -147,6 +149,9 @@ def render(html, sources=None):
     if sources is None:
         return html
     page = origins.inject(html, sources, once, splice)
+    if '<nav aria-label="Atlas">' in page:
+        from illuminate import install
+        page = install(page, once, splice)
     return portable.page(page, (ART/'loading.html').read_text().strip())
 
 

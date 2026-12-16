@@ -9,10 +9,59 @@
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects){
+  function client(anchor,knownDocuments,knownProjects,sky){
     'use strict';
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
+    const setMotion=val=>{
+      document.documentElement.toggleAttribute('data-still',val);
+      if(val)document.querySelectorAll('video:not([controls])').forEach(video=>video.pause());
+    };
+    setMotion(sky.still);
+    window.addEventListener('message',e=>{
+      if(e.source===parent&&e.data?.type==='atlas-motion'&&typeof e.data.still==='boolean')setMotion(e.data.still)
+    });
+    document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-sleep',document.hidden));
+    function illuminate(){
+      const $=selector=>document.querySelector(selector);
+      const pose=$('.cr-portrait');
+      pose?.insertAdjacentHTML('afterbegin',sky.ring);
+      const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
+      const rail=$('#rail-nav');if(rail)rail.setAttribute('aria-label','Sections in the character sheet');
+      const tracks={learning:6,cards:7,skills:4,nodes:2};
+      for(const b of document.querySelectorAll('.cr-track button')){
+        const art=sky.glyphs[tracks[b.dataset.insight]];
+        if(art)b.insertAdjacentHTML('afterbegin',art)
+      }
+      function annotate(row){
+        const item=sky.links[row.id.slice(7)];
+        if(!item||row.querySelector('.h-identity'))return;
+        const name=row.querySelector('summary>div');
+        if(!name)return;
+        const tag=document.createElement('span');
+        tag.className='h-identity';
+        tag.style.setProperty('--tone',item.tone);
+        tag.innerHTML=sky.glyphs[item.center];
+        tag.append(document.createTextNode(item.term+' · '+item.kind));
+        name.append(tag)
+      }
+      const anchors=[...document.querySelectorAll('details[id^="record-"]')];
+      anchors.forEach(annotate);
+      const records=anchors[0]?.parentElement||$('#cr-results');
+      if(records)new MutationObserver(edits=>{
+        for(const edit of edits)for(const part of edit.addedNodes){
+          if(part.nodeType!==1)continue;
+          if(part.matches('details[id^="record-"]'))annotate(part);
+          else part.querySelectorAll('details[id^="record-"]').forEach(annotate)
+        }
+      }).observe(records,{childList:true,subtree:true});
+      document.addEventListener('keydown',e=>{
+        if(e.defaultPrevented||e.repeat||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+        if(e.isTrusted&&(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))){
+          e.preventDefault();send('explore')
+        }
+      },true)
+    }
     const send=(type,extra={})=>parent.postMessage({source:'living-resume',type,...extra},'*');
     let pending=null;
     window.profileHostSource=key=>{
@@ -48,6 +97,7 @@
       destination.focus({preventScroll:true})
     }
     window.addEventListener('DOMContentLoaded',()=>{
+      illuminate();
       // Ignore base-URL inheritance from the parent file when jumping to a section.
       document.addEventListener('click',ev=>{
         const a=ev.target.closest('a[href]');
@@ -83,6 +133,8 @@
         stage.classList.add('or-presented');stage.querySelector('[role=status]')?.remove();
       }else if(m.type==='document'&&typeof m.doc==='string'&&Object.hasOwn(data,m.doc)){
         location.hash=path(m.doc);
+      }else if(m.type==='explore'){
+        atlasCompass.open()
       }else if(m.type==='nodes'){
         location.hash=O+'/nodes'
       }else if(m.type==='repo'&&typeof m.projectKey==='string'){
@@ -109,15 +161,27 @@
         if(packet.files[key]?.blob!==member.source)throw Error('New source media');
         media[key]='data:'+(key.endsWith('.mp4')?'video/mp4':'image/jpeg')+';base64,'+member.payload
       }
+      const links=Object.create(null);
+      data[G].projects.forEach((p,i)=>{
+        const node=starById.get(mappedProject(i));
+        if(node)links[p.projectKey]={center:node.center,term:centers.find(x=>x.id===node.center).term,tone:tone(node.center),kind:node.layer==='role'?'Role':'Map node'}
+      });
+      const sky={ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,
+        still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
-        JSON.stringify(data[G].projects.filter((p,i)=>mappedProject(i)).map(p=>p.projectKey))+')';
+        JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
+      const landscape=getComputedStyle(document.documentElement).getPropertyValue('--plate-observatory').match(/data:image\/webp;base64,[a-zA-Z0-9+/=]+/);
+      const picture=landscape?':root{--plate-observatory:url("'+landscape[0]+'")}':'';
+      const sheet=/* CHARACTER_STYLE */null;
+      const skin='<style>'+picture+sheet+'<'+'/style>';
       const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
-        .replace('<head>',()=>'<head>'+head);
+        .replace('<head>',()=>'<head>'+head)
+        .replace('</head>',()=>skin+'</head>');
       if(!doc.includes(program))throw Error('Missing presentation entry point');
       window.addEventListener('message',receive);
       frame.srcdoc=doc

@@ -39,9 +39,11 @@ const originsReader=(()=>{
   const pages=[['','Living Résumé'],['nodes','Nodes'],['guide','Reading paths'],['builds','Design stories'],['proof','Proof Map'],['projects','Projects'],['skills','Skills'],['learning','Learning'],['work','Career'],['library','Sources'],['agents','For agents']];
   /* PROFILE_READER */
   function shell(key,html){
-    return `<article class="or-doc" aria-label="Calder Wong’s Living Résumé"><div class="or-top"><div class="or-width">
-      <a class="or-back" href="#sky"><span aria-hidden="true">✧</span> Star map</a>
-      <div role="navigation" aria-label="Living Résumé" class="or-tabs">${pages.map(([id,label])=>`<a href="${id?O+'/'+id:O}"${id===key?' aria-current="page"':''}>${label}</a>`).join('')}</div>
+    const sheetOnly=html.includes('class="or-presentation"');
+    const records=sheetOnly?pages.filter(([k])=>['guide','nodes','proof','builds','library','agents'].includes(k)):pages;
+    return `<article class="or-doc" data-book="${e(key)}" aria-label="Calder Wong’s Living Résumé"><div class="or-top"><div class="or-width">
+      ${sheetOnly?'<span class="h-related"><i aria-hidden="true">✧</i> Related views</span>':'<a class="or-back" href="#sky"><span aria-hidden="true">✧</span> Star map</a>'}
+      <div role="navigation" aria-label="Living Résumé" class="or-tabs">${records.map(([id,label])=>`<a href="${id?O+'/'+id:O}"${id===key?' aria-current="page"':''}>${sheetOnly&&id==='nodes'?'Node activity':label}</a>`).join('')}</div>
       </div></div><div class="or-width or-page">${html}</div>
       <footer class="or-width"><div>${tag('Source editions')}<p>Map · ${e(field.asOf)} &nbsp; / &nbsp; Résumé · ${date(root.committed)} &nbsp; / &nbsp; ${ext(root.repository+'/commit/'+root.revision,hash)}</p>
         <p>Each record keeps its own date. Historical entries describe earlier work.</p></div>
@@ -82,6 +84,8 @@ const originsReader=(()=>{
     protocol:JSON.parse(document.getElementById('hapa-primer').textContent),work:packet});
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
+    trail:ids=>atlasPaths.pack(ids),
+    cardExamples:()=>atlasPlates.records(),
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
     async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -365,7 +369,7 @@ const originsReader=(()=>{
        ${field.redirects[sid]?linkProject(field.redirects[sid]):''}
        <div class="or-mini">${tag('Source trail')}<p>Map · ${date(field.asOf)}<br>Résumé · ${date(root.committed)}</p>
         ${records.map(r=>`<p>${item(r.document,r.pointer,pretty(r.document))}<small>${e(r.basis)}</small></p>`).join('')}
-        <button data-or-save="star" data-sid="${e(sid)}" class="or-outline">Save this project as JSON ↓</button></div>
+        ${atlasPaths.item(starById.get(sid))}<button data-or-save="star" data-sid="${e(sid)}" class="or-outline">Save this project as JSON ↓</button></div>
       </aside></div>`
   }
 
@@ -408,6 +412,7 @@ const originsReader=(()=>{
     }
     b.querySelector('.or-status').textContent=total?number(lo+1)+'–'+number(hi)+' of '+number(total)+' '+listing.unit:'No matching records. Try a different term or clear the filters.';
     b.querySelector('.or-results').innerHTML=indexes.slice(lo,hi).map(i=>render(items[i],i)).join('');
+    atlasJournal.mark(b);
     b.querySelector('.or-pages').innerHTML=count<=1?'':`<button type="button" data-or-page="${page-1}" ${page<=1?'disabled':''}>← Previous</button>
       <label>Page <input type="number" aria-label="Page number" min="1" max="${count}" value="${page}"> of ${number(count)}</label>
       <button type="button" data-or-page="${page+1}" ${page===count?'disabled':''}>Next →</button>`;
@@ -659,15 +664,15 @@ const originsReader=(()=>{
     return pre+parallel+contextNote+body+`<div class="or-inline">${href(O+'/library?doc='+encodeURIComponent(key),'Search this document →')}${ext(file.url,'Source file')}${href(O+'/agents','Agent access →')}</div></div>`
   }
 
-  function agents(){
-    const intro=start('Human and agent access','Read the whole ecosystem','The map, seven principles and Living Résumé share one entry point. Take the entire edition, a single project or one record. The files work offline and each reference points back to its source.');
+  function agents(opts){
+    const intro=start('Human and agent access','Bring Hapa to your agent','Choose a few tools to explore together, or save the map, the seven principles and Calder’s full contribution record in one file. Both options work offline.',
+      '<button data-or-save="full" class="or-fill">Save complete context ↓</button>');
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
-    return intro+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
+    return intro+atlasPaths.open(opts)+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
       <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Project records')}</div></section>
       <section>${tag('One JSON file')}<h2>Complete context</h2>
       <p>Download the map of ${number(field.nodes.length)} nodes with its roles, project records, connections, flowcharts and I/O contracts. The file also includes the principles and the complete résumé reading edition. Media stays linked.</p>
-      <button data-or-save="full" class="or-fill">Save complete context ↓</button>
       <p class="or-bound">This export covers the published map. Some projects still require access to open their source.</p></section>
       <section>${tag('Smaller context window')}<h2>Start with one question</h2>
        <p>Each project page offers a smaller file with the current star, connections, linked sources and claim rules. Use stable IDs to pick up where a previous agent left off.</p>
@@ -749,7 +754,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
       case 'resume':case 'contribution':tab='';content=profileView();break;
       case 'nodes':content=activityIndex(opts);break;
       case 'guide':content=home();break;
-      case 'proof':tab='skills';content=subject(opts);break;
+      case 'proof':tab='proof';content=subject(opts);break;
       case 'work':content=career(id,opts);break;
       case 'builds':content=builds(id);break;
       case 'project':tab='projects';content=projectPage(id);break;
@@ -758,7 +763,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
       case 'learning':content=learning(opts);break;
       case 'library':content=library(opts);break;
       case 'record':tab='library';content=article(id,ptr,opts);break;
-      case 'agents':content=agents();break;
+      case 'agents':content=agents(opts);break;
       case 'site':tab='';content=site();break;
       default:throw Error('Unknown reading route')
     }
@@ -768,6 +773,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
       openPresentation(key)
     }
     bind(app.querySelector('.or-doc'),part,id,ptr);
+    atlasJournal.show(part,id);
     const activeTab=app.querySelector('.or-tabs [aria-current]');
     const bar=activeTab?.parentElement;
     if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollLeft=Math.max(0,activeTab.offsetLeft-bar.offsetLeft-24);
@@ -792,7 +798,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     }
     active=13;mounted=true;
     const headers=document.querySelectorAll('header nav a');
-    headers.forEach(a=>{const on=a.hash==='#index';a.classList.toggle('on',on);a.removeAttribute('aria-current');if(on)a.setAttribute('aria-current','location')});
+    headers.forEach(a=>{const on=a.hash==='#origins';a.classList.toggle('on',on);a.removeAttribute('aria-current');if(on)a.setAttribute('aria-current','location')});
     window.scrollTo(0,0);
     const fail=err=>{
       if(sequence!==token)return;

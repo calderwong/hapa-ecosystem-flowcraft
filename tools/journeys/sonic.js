@@ -192,7 +192,7 @@ const mapSounds = (() => {
   // earlier voices rather than letting their delayed notes play over the next.
   function voice(kind,pan=0){
     if(!enabled||failed||!interacted||!ctx||document.hidden||ctx.state==='closed')return;
-    if(kind!=='setting'&&(!mapRoute()||studio.open||cinema.open))return;
+    if(kind!=='setting'&&((kind!=='read'&&!mapRoute())||studio.open||cinema.open))return;
     if(ctx.state!=='running')ctx.resume().catch(broken);
     if(pendingSources+11>sourceLimit)return;
     if(voices.size>=5)fade(voices.values().next().value);
@@ -415,5 +415,25 @@ const mapSounds = (() => {
     if(n)turn(n);
   },true);
   update();
-  return {scene,stop,turn,route};
+  // Reading is quiet by default. A deliberate page selection or physical Card
+  // change gets a short resolving interval. No hover or scroll sonification.
+  let lastRead=-Infinity;
+  function read(key,direction=0){
+    if(!enabled||failed||activeScene||document.hidden||studio.open||cinema.open||
+      /^#(?:loop|sound|intro)(?:\/|$)/.test(location.hash)||performance.now()-lastRead<210)return;
+    if(!interacted||ctx?.state!=='running'){if(!wake())return}
+    lastRead=performance.now();
+    const v=voice('read',direction*.16);
+    if(direction)paper(v,direction,.56);
+    tone(v,key,0,.057,.40,'felt');
+    tone(v,key+3,calm?.018:.086,.026,.55);
+  }
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+    const link=e.target.closest?.('a[href^="#"]');
+    if(link&&link.hash!==location.hash&&/^(?:#protocol|#cards|#origins|#guide|#flow|#map|#io|#trace)(?:\/|$)/.test(link.hash)){
+      read(link.hash.startsWith('#origins')?4:6)
+    }
+  },true);
+  return {scene,stop,turn,route,read};
 })();
