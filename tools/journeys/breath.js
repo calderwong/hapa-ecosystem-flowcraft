@@ -82,6 +82,19 @@ function breatheSky(map) {
   });
   ctx.setTransform(canvas.width/1180,0,0,canvas.height/800,0,0);
   ctx.globalCompositeOperation='lighter';
+  let ornament=null;
+  function engrave(amount){
+    if(!ornament){
+      const ring=map.querySelector('.h-sphere .h-ring');
+      if(!ring)return;
+      ornament={spinner:ring.querySelector('.h-spinner'),lotus:ring.querySelector('.h-lotus'),ring}
+    }
+    // A single cycle for the key frame, the two brass rings and the glow.
+    const {spinner,lotus,ring}=ornament;
+    if(spinner)spinner.style.transform='rotate('+(amount*7).toFixed(3)+'deg)';
+    if(lotus)lotus.style.transform='rotate('+(-amount*4.5).toFixed(3)+'deg)';
+    ring.style.opacity=(.71+amount*.22).toFixed(3)
+  }
   function paint(seconds){
     const t=cycle(seconds/duration);
     // Slightly shorter inhale, longer release. One analytic periodic phase,
@@ -90,6 +103,7 @@ function breatheSky(map) {
     // the last points of light travel beyond the featured stars.
     const phase=Math.max(0,Math.min(1,(t-.026)/.948));
     const breath=swell(phase+.052*(1-Math.cos(TAU*phase)));
+    engrave(breath);
     const bloom=swell(.5*Math.min(1,breath*5));
     expand(breath);
     ctx.clearRect(0,0,1180,800);
@@ -194,7 +208,7 @@ function breatheSky(map) {
     if(calm){
       ctx.clearRect(0,0,1180,800);
       for(const h of hearts)h.petals.removeAttribute('transform');
-      expand(0);
+      expand(0);engrave(0);
     }else paint(seconds);
     sync();
   }

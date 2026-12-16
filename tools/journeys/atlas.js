@@ -32,12 +32,12 @@ const atlasDesign=(()=>{
     root.dataset.atlas=page||'sky';root.dataset.leaf=part||'';
     atlasCompass.reflect()
   }
-  function arrive(){
+  function arrive(route){
     const view=root.dataset.atlas;
     mapSounds.arrived();
     if(view==='index')directory();
     if(view==='sound'&&mutedVisual!==calm)app.querySelector('#motion')?.click();
-    if(view==='guide')guide();
+    if(view==='guide')guide(route);
     if(['flow','map','trace','io','sound'].includes(view))diagram(view);
     if(view==='sky'||view==='loop'||view==='intro')light();
     if(view==='star'){
@@ -46,7 +46,11 @@ const atlasDesign=(()=>{
       app.querySelector('.starData .repoLinks')?.insertAdjacentHTML('afterend',atlasPaths.item(node))
       if(last){last.href='#index';last.innerHTML='Directory <span aria-hidden="true">↗</span>'}
     }
-    if(changed&&!['loop','sound','intro','origins','cluster','sky','star'].includes(view))app.firstElementChild?.classList.add('h-reveal');
+    if(changed&&!['loop','sound','intro','origins','cluster','sky','star'].includes(view)){
+      const content=app.firstElementChild;
+      const cover=content?.matches('.pr-doc')?content.querySelector('.pr-hero'):content;
+      cover?.classList.add('h-reveal')
+    }
     const menu=atlasCompass.nav,current=menu.querySelector('[aria-current]');
     if(current&&menu.scrollWidth>menu.clientWidth){
       const a=current.getBoundingClientRect(),b=menu.getBoundingClientRect();
@@ -58,6 +62,10 @@ const atlasDesign=(()=>{
     if(!room||room.querySelector('.h-sphere'))return;
     room.insertBefore(make('div','h-sphere',ring(true)),room.querySelector('.seer'));
     if(root.dataset.atlas==='loop')return;
+    const sub=app.querySelector('.observatory .headline p');
+    if(root.dataset.atlas==='sky'&&sub){
+      sub.innerHTML='Stars are Hapa tools. Gold diamonds mark roles and ideas. <a class="h-quick" href="#guide/examples/6">Watch seven tools at work ↗</a>'
+    }
     const rows=new Map();
     const groups=[...room.querySelectorAll('.threads>g:not([id])')];
     room.querySelectorAll('.nameplate,.skyHeart,.speck').forEach(el=>{
@@ -84,7 +92,7 @@ const atlasDesign=(()=>{
     room.addEventListener('focusin',e=>hover(e.target));
     room.addEventListener('focusout',e=>hover(e.relatedTarget))
   }
-  function guide(){
+  function guide(route){
     const head=app.querySelector('.guide .headline');
     if(!head)return;
     head.classList.add('h-cover');
@@ -117,7 +125,18 @@ const atlasDesign=(()=>{
       };
       buttons.firstChild.after(jump);
       buttons.after(caption,intro);
-      atlasExhibits.guide(intro)
+      const focus=String(route).match(/^#guide\/examples\/([1-7])$/);
+      const stage=atlasExhibits.guide(intro,focus?Number(focus[1]):6);
+      if(focus){
+        const land=()=>{
+          if(!stage.isConnected)return;
+          const near=matchMedia('(max-width:780px)').matches;
+          const where=near?stage:caption;
+          where.tabIndex=-1;where.focus({preventScroll:true});
+          where.scrollIntoView({block:'start',behavior:'instant'})
+        };
+        requestAnimationFrame(land)
+      }
     }
   }
   function diagram(view){

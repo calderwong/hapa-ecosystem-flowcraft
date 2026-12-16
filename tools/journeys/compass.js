@@ -66,7 +66,7 @@ const atlasCompass=(()=>{
     ['#origins/proof','Proof Map','Learning, practice and projects'],['#origins/library','Sources','Search the records']
   ];
   const fold=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f’']/g,'').toLowerCase();
-  const links=[...pages,...centers.map(c=>['#cluster/'+c.id,c.term,c.chakra+' · '+house(c.id)[0],c.id]),
+  const links=[...pages,['#guide/examples/6','Seven tools in action','One demo from each Chakra'],...centers.map(c=>['#cluster/'+c.id,c.term,c.chakra+' · '+house(c.id)[0],c.id]),
     ...[...field.nodes,...field.annotations].map(n=>[n.href,n.name,C(n.center).term+' · '+(n.layer==='role'?'Role · ':'')+n.summary,n.center])];
   const index=links.map(([href,name,line,c])=>({href,name,line,c,label:fold(name),text:fold(name+' '+line+' '+href)}));
   list.innerHTML=pages.slice(0,12).map(([href,name,info],i)=>`<a href="${href}"><span>${pill(i+1)}</span><b>${name}</b><small>${info}</small></a>`).join('');
@@ -88,6 +88,20 @@ const atlasCompass=(()=>{
     hidePeek(); input.value='';search();dlg.showModal();dlg.scrollTop=0;input.focus()
   }
   launcher.addEventListener('click',open);
+  const all=document.createElement('button');
+  all.type='button';all.id='h-all-pages';all.setAttribute('aria-haspopup','dialog');
+  all.innerHTML='All pages <span aria-hidden="true">⌄</span>';
+  nav.append(all);
+  all.addEventListener('click',()=>{
+    // Browse without invoking the screen keyboard on a phone.
+    const autofocus=input.autofocus;
+    input.autofocus=false;
+    if(!document.querySelector('dialog[open]')){
+      hidePeek();input.value='';search();dlg.showModal();
+      (list.querySelector('a')||input).focus({preventScroll:true});dlg.scrollTop=0
+    }
+    input.autofocus=autofocus
+  });
   window.addEventListener('hashchange',()=>{if(dlg.open)dlg.close()});
   dlg.addEventListener('click',e=>{
     if(e.target!==dlg)return;

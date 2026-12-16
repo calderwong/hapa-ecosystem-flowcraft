@@ -29,6 +29,63 @@
       pose?.insertAdjacentHTML('afterbegin',sky.ring);
       const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
       const rail=$('#rail-nav');if(rail)rail.setAttribute('aria-label','Sections in the character sheet');
+      // The same source decisions link back to map records only on a unique repo match.
+      function passage(text,go){
+        const el=document.createElement('button');
+        el.className='h-passage';el.type='button';el.textContent=text+' ↗';
+        el.addEventListener('click',go);return el
+      }
+      function relate(){
+        const project=$('#practice .cr-left [data-project]'),key=project?.dataset.project;
+        const row=key&&sky.exact[key];
+        if(!row||project.parentElement.querySelector('.h-passage'))return;
+        const b=passage('Explore in the atlas',()=>send('repo',{projectKey:row}));
+        project.parentElement.append(b);
+        b.style.setProperty('--tone',sky.links[row].tone);
+        b.insertAdjacentHTML('afterbegin',sky.glyphs[sky.links[row].center])
+      }
+      const decision=$('#practice');
+      if(decision){
+        relate();
+        new MutationObserver(relate).observe(decision,{childList:true,subtree:true})
+      }
+      for(const [id,label,dest] of [
+        ['skills','Connect skills to projects','proof'],
+        ['knowledge','Explore the reading paths','guide'],
+        ['agent-interface','Build a project brief','agents'],
+        ['proof','Follow the sources','library'],
+        ['archive','Explore node activity','nodes']
+      ]){
+        const title=$('#'+id+' .section-title');
+        if(title)title.append(passage(label,()=>send('chapter',{dest})))
+      }
+      // The original percentage intersection margins drift on short or wide frames.
+      // Use the heading at the reading line and keep a selected rail link in view.
+      if(rail){
+        const entries=[...rail.querySelectorAll('a[href^="#"]')].map(a=>[a,document.getElementById(a.hash.slice(1))]).filter(([,el])=>el);
+        let last,job=0;
+        function mark(){
+          job=0;
+          const line=Math.min(185,Math.max(100,innerHeight*.2));
+          const shown=entries.filter(([,el])=>el.getClientRects().length);
+          const next=shown.filter(([,el])=>el.getBoundingClientRect().top<=line).at(-1)||shown[0];
+          if(!next||last===next)return;
+          for(const [anchor] of entries){
+            const on=anchor===next[0];
+            anchor.classList.toggle('active',on);
+            if(on)anchor.setAttribute('aria-current','location');else anchor.removeAttribute('aria-current')
+          }
+          const a=next[0].getBoundingClientRect(),b=rail.getBoundingClientRect();
+          if(a.right>b.right-8||a.left<b.left+8)rail.scrollLeft+=a.left-b.left-10;
+          last=next
+        }
+        const more=()=>{if(!job)job=requestAnimationFrame(mark)};
+        window.addEventListener('scroll',more,{passive:true});
+        window.addEventListener('resize',more,{passive:true});
+        document.addEventListener('toggle',more,true);
+        if(window.ResizeObserver)new ResizeObserver(more).observe($('#main-content'));
+        more()
+      }
       const tracks={learning:6,cards:7,skills:4,nodes:2};
       for(const b of document.querySelectorAll('.cr-track button')){
         const art=sky.glyphs[tracks[b.dataset.insight]];
@@ -148,6 +205,8 @@
         }
       }else if(m.type==='explore'){
         atlasCompass.open()
+      }else if(m.type==='chapter'&&['proof','guide','agents','library','nodes'].includes(m.dest)){
+        location.hash=O+'/'+m.dest
       }else if(m.type==='nodes'){
         location.hash=O+'/nodes'
       }else if(m.type==='repo'&&typeof m.projectKey==='string'){
@@ -179,7 +238,13 @@
         const node=starById.get(mappedProject(i));
         if(node)links[p.projectKey]={center:node.center,term:centers.find(x=>x.id===node.center).term,tone:tone(node.center),kind:node.layer==='role'?'Role':'Map node'}
       });
-      const sky={ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
+      const exact=Object.create(null);
+      data[G].projects.forEach(({repoId,projectKey},i)=>{
+        if(!/^[1-9][0-9]*$/.test(String(repoId)))return;
+        const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
+        exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
+      });
+      const sky={exact,ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
         still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
@@ -189,11 +254,24 @@
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
-      const landscape=getComputedStyle(document.documentElement).getPropertyValue('--plate-observatory').match(/data:image\/webp;base64,[a-zA-Z0-9+/=]+/);
-      const picture=landscape?':root{--plate-observatory:url("'+landscape[0]+'")}':'';
+      const palette=getComputedStyle(document.documentElement);
+      const picture=':root{'+['observatory','archive','study','valley'].map(key=>{
+        const value=palette.getPropertyValue('--plate-'+key).match(/data:image\/webp;base64,[a-zA-Z0-9+/=]+/);
+        return value?'--plate-'+key+':url("'+value[0]+'")':''
+      }).join(';')+'}';
       const sheet=/* CHARACTER_STYLE */null;
       const skin='<style>'+picture+sheet+'<'+'/style>';
       const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
+        .replace('sections.forEach(s=>io.observe(s));','')
+        // Stop the pinned background canvas when the reader chooses stillness.
+        .replace('resize();if(!reduced)draw();',()=>`resize();
+          const canvasSync=()=>{
+            const stop=reduced||document.hidden||document.documentElement.hasAttribute('data-still');
+            if(stop&&raf){cancelAnimationFrame(raf);raf=0}
+            else if(!stop&&!raf)draw()
+          };
+          new MutationObserver(canvasSync).observe(document.documentElement,{attributes:true,attributeFilter:['data-still']});
+          document.addEventListener('visibilitychange',canvasSync);canvasSync();`)
         .replace('<head>',()=>'<head>'+head)
         .replace('</head>',()=>skin+'</head>');
       if(!doc.includes(program))throw Error('Missing presentation entry point');

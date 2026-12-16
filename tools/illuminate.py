@@ -7,7 +7,7 @@ def edition(css, js, art):
     # Inline a single copy of each bounded, reviewed plate. The reader frame
     # receives the same illustration via its existing data-only asset path.
     values = []
-    landscapes = ('observatory','archive','valley')
+    landscapes = ('observatory','archive','valley','study')
     for name in (*landscapes,'turn-language-garden','skill-four-count-reading',
                  'capability-novel-wisdom','protocol-raw-turn-lineage'):
         sky = name in landscapes

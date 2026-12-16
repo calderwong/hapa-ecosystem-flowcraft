@@ -87,10 +87,10 @@ const atlasExhibits=(()=>{
     });
     choose(Math.max(0,groups.findIndex(c=>c.id===opening&&c.rows.length)))
   }
-  function guide(parent){
+  function guide(parent,opening=6){
     const stage=document.createElement('section');
     parent.after(stage);
-    const data={groups:books,kind:'guide',ring:atlasDesign.ring(true),opening:6};
+    const data={groups:books,kind:'guide',ring:atlasDesign.ring(true),opening};
     wheel(stage,data,(c,box,manual,dir)=>{
       const example=examples().find(n=>n.id===c.start);
       const key=example?.recording,n=starById.get(c.start);
@@ -102,7 +102,8 @@ const atlasExhibits=(()=>{
         <p>${esc(key?example.description:n.summary)}</p>
         <div class="he-links"><a href="${n.href}">Open ${esc(n.name)} ↗</a><a href="${example.evidence}">Project history ↗</a></div></div>`;
       filmWake();if(manual)mapSounds.read(c.id+2,dir)
-    })
+    });
+    return stage
   }
   function record(wheel,sky,send){
     const slot=document.querySelector('#contribution');

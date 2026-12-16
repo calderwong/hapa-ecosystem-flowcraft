@@ -1,0 +1,88 @@
+/* Companion pages are part of the same offline edition. No remote fonts or scripts. */
+:root{--void:#060d1a;--paper:#fff4db;--brass:#f6cf8d;--signal:#85ebef;--faint:#b2cbef38;
+  --gloss:linear-gradient(130deg,#10223a,#0b172c 55%,#10192d);
+  --engrave:Georgia,"Times New Roman",serif;--measure:600 11px/1.49 ui-monospace,Menlo,monospace;
+  --t:#90eae6;--cut:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+body{max-width:1450px;margin:0 auto;padding:0 clamp(15px,4.2vw,72px) 70px;
+  background:radial-gradient(ellipse 100% 520px at 67% 0,#122740aa,transparent),var(--void);
+  color:#dbe7fa;font:16px/1.58 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a,summary,button{cursor:pointer;text-underline-offset:.25em}
+a{color:var(--signal)}
+a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.h-mast{margin:0;display:flex;gap:5px 24px;align-items:center;flex-wrap:wrap;font-size:14px;border-bottom:1px solid var(--faint);padding-block:14px}
+.h-mast a{font-weight:550;color:#c4d4e9;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.h-mast a:hover{color:var(--brass)}
+.h-mast a:first-child{font:500 21px var(--engrave);letter-spacing:.15em;color:var(--brass);margin-right:auto;gap:10px}
+.h-mast svg{width:36px;height:36px}
+.h-glossary{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:1vw;
+  margin-top:26px;border:1px solid #e5bd784a;border-radius:4px;padding:clamp(22px,3.3vw,55px);
+  background:radial-gradient(ellipse 50% 130% at 80% 48%,#23597660,transparent 85%),var(--gloss)}
+.h-glossary:after{content:'';position:absolute;inset:5px;border:1px solid #e6c69323;z-index:-1;pointer-events:none}
+.h-glossary h1,h2,h3{font:400 clamp(31px,3.3vw,49px)/1.07 var(--engrave);letter-spacing:-.04em;color:var(--paper)}
+.h-glossary h1{font-size:clamp(43px,5.7vw,91px);margin:12px 0 14px}
+.h-glossary h1 i{color:var(--brass)}
+.h-copy{width:min(64%,65ch)}
+.h-copy .intro{margin:0;font-size:clamp(15px,1.24vw,18px);color:#e2ebf7;text-wrap:pretty}
+.h-copy .h-edition,.h-fold,.strip small,article>b{font:var(--measure);text-transform:uppercase;color:var(--brass);letter-spacing:.12em}
+.h-copy a{font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;margin:10px 18px 0 0}
+.h-copy a:first-of-type{color:var(--brass)}
+.h-copy a:hover{text-decoration:underline}
+.h-glossary>svg{position:absolute;width:47%;right:-2%;top:50%;transform:translateY(-50%);color:var(--brass);z-index:-1}
+.h-edition time{white-space:nowrap}
+.h-disk{transform-origin:0 0;animation:revolve 2.6s cubic-bezier(.23,1,.32,1) both}
+@keyframes revolve{from{transform:rotate(-16deg);opacity:.3}to{transform:rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.h-disk{animation:none}}
+.score{display:flex;flex-wrap:wrap;gap:9px 24px;margin:18px 0 29px;border-block:1px solid var(--faint);padding:15px 0;color:#bfccdd}
+.score>span{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;font-size:14px;border:0;background:none;padding:0}
+.score>span strong{font:550 20px/1.4 system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--brass)}
+aside,.rules{border:1px solid var(--faint);border-left:2px solid var(--brass);background:#0e1d30;padding:18px clamp(17px,2vw,29px);border-radius:2px}
+aside{margin:24px 0}
+aside strong{font:500 26px/1.15 var(--engrave);color:var(--paper);letter-spacing:-.028em}
+aside p,.rules p{max-width:93ch;margin:10px 0 0;color:#cedbf1}
+details summary{display:list-item;padding:8px 0;min-height:40px;color:var(--brass)}
+article,.slide{border-radius:4px;background:var(--gloss);box-shadow:0 9px 22px #0002}
+article{border:1px solid var(--faint);border-top:2px solid var(--t);color:#d1dff1;scroll-margin-top:16px}
+article:hover,article:focus-within{border-color:var(--t)}
+article[hidden]{display:none}
+article h3,.slide h3{font:400 clamp(24px,2.25vw,32px)/1.15 var(--engrave);color:var(--paper);letter-spacing:-.03em}
+article p{font-size:15px;line-height:1.54;overflow-wrap:anywhere}
+article>b,.strip small{color:var(--t)}
+article[data-lane=Soul]{--t:#d3a5ff}
+article[data-lane=Mind]{--t:#b4b8ff}
+article[data-lane=Voice]{--t:#79dafa}
+article[data-lane=Execution]{--t:#78e1b6}
+article[data-lane=Self]{--t:#ffda88}
+article[data-lane=Creation]{--t:#ffb37e}
+article[data-lane=World]{--t:#ff8596}
+.slide{position:relative;transition:transform 240ms,border-color 240ms}
+.slide:hover,.slide:focus-visible{border-color:var(--signal);transform:translateY(-3px)}
+.slide h3{font-size:clamp(20px,1.85vw,27px)}
+#featured{margin-top:17px}
+input,select,button,#verified{min-height:44px;background:#0c1a2e;border:1px solid #536780;color:#f6f9fd;border-radius:3px;padding:10px 13px;max-width:100%;min-width:0;font-size:15px}
+#watch{margin-top:28px}
+#verified{font-weight:650;color:var(--void);background:linear-gradient(115deg,#edbc77,#ffe5ac);border:none;clip-path:var(--cut)}
+button:hover,#verified:hover{background:var(--signal);color:var(--void)}
+#count{color:var(--signal);line-height:1.6;font-size:15px}
+footer,.fine{overflow-wrap:anywhere;color:#a8b9d2}
+@media(max-width:820px){
+  .h-glossary>svg{width:56%;opacity:.74;right:-9%}
+  .h-copy{width:68%}
+  .h-copy .intro{text-shadow:0 1px 9px #020914}
+}
+@media(max-width:610px){
+  .h-mast{gap:5px 14px;padding:7px 0}
+  .h-mast a:first-child{font-size:16px;gap:6px}
+  .h-mast a{font-size:12px}
+  .h-mast svg{width:28px;height:28px}
+  .h-glossary{margin:14px 0 0;padding:20px 17px}
+  .h-glossary>svg{width:96%;right:-23%;opacity:.15}
+  .h-copy{width:100%}
+  .h-copy a{margin:5px 13px 0 0;font-size:13px}
+  .h-glossary h1{font-size:42px}
+  .score{gap:10px 23px;margin:14px 0 20px}
+  .score>span{font-size:13px}
+  .score>span strong{font-size:19px}
+  .bar>*{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.slide:hover,.slide:focus-visible{transform:none}}
+@media print{.h-mast,.h-glossary>svg,.bar,#watch button,nav{display:none}}

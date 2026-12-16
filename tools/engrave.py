@@ -1,7 +1,7 @@
 """Refresh the existing app's journey sources without changing the data edition."""
 import argparse
 from pathlib import Path
-import journeys, origins, portable
+import companion, journeys, origins, portable
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -18,15 +18,21 @@ def main():
     size = len(updated.encode())
     if size > 25 * 1024**2:
         raise ValueError('Page exceeds offline cap')
-    if updated == original:
-        print('Presentation current',size)
-    elif args.write:
-        tmp = path.with_suffix('.html.rendering')
-        with tmp.open('x',encoding='utf-8') as dst:
-            dst.write(updated)
-        tmp.replace(path)
-        print('Updated entry only', size, 'bytes')
-    else:
-        parser.error('Presentation differs. Review source, then run with --write.')
+    editions = {path:(original,updated)}
+    for name in companion.ARCHIVES:
+        source = path.parents[1]/('Hapa-Constellations-'+name+'.html')
+        old = source.read_text()
+        editions[source] = (old,companion.render(old,name))
+    for target,(prior,edition) in editions.items():
+        if prior == edition:
+            print('Presentation current',target.name,len(edition.encode()))
+        elif args.write:
+            tmp = target.with_suffix('.html.rendering')
+            with tmp.open('x',encoding='utf-8') as dst:
+                dst.write(edition)
+            tmp.replace(target)
+            print('Updated',target.name,len(edition.encode()),'bytes')
+        else:
+            parser.error(target.name+' differs. Review source, then run with --write.')
 if __name__ == '__main__':
     main()

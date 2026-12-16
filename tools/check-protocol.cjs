@@ -74,10 +74,17 @@ async function run(){
     await resize(width,Math.min(900,width+445));
     const m=await p.evaluate(()=>{
       const box=sel=>document.querySelector(sel).getBoundingClientRect();
-      const row=[...document.querySelectorAll('header nav a')],last=row.at(-1);
+      const all=[...document.querySelectorAll('header nav a,header nav #h-all-pages')];
+      const row=all.filter(el=>el.getClientRects().length),last=row.at(-1);
+      const pages=[...document.querySelectorAll('.h-find .h-index a')].map(el=>el.hash.split('/')[0]);
+      const unreachable=all.some(link=>link.hash&&!row.includes(link)&&
+        !(row.some(el=>el.id==='h-all-pages')&&pages.includes(link.hash.split('/')[0])));
       const a=box('header .brand'),b=box('header nav'),c=box('.j-head-tools'),d=box('header');
       const collide=(x,y)=>x.right>y.left+1&&x.bottom>y.top+1&&y.right>x.left+1&&y.bottom>x.top+1;
-      const bad=row.some(r=>r.scrollWidth>r.clientWidth+1||r.getBoundingClientRect().right>innerWidth+1);
+      const bad=!last||unreachable||row.some(r=>{
+        const v=r.getBoundingClientRect();
+        return r.scrollWidth>r.clientWidth+1||v.right>Math.min(b.right,innerWidth)+1||v.left<b.left-1||v.bottom>d.bottom+1
+      });
       return [innerWidth,Math.round(d.height),document.documentElement.scrollWidth-innerWidth,
         collide(a,c)||collide(a,b)||collide(c,b),bad,Math.round(last.getBoundingClientRect().bottom-d.bottom)];
     });
@@ -85,7 +92,8 @@ async function run(){
   };
   await p.goto(url+'#sky',{waitUntil:'load'});
   await p.waitForSelector('.welcome .pr-doors');
-  assert.equal(await p.locator('header nav a').count(),8);
+  const navigation=await p.locator('header nav a').evaluateAll(links=>links.map(a=>a.hash.split('/')[0]));
+  assert.deepEqual(navigation,['#sky','#protocol','#cards','#loop','#index','#origins','#map','#flow','#guide']);
   const entries=await p.locator('.welcome .ribbon a').evaluateAll(a=>a.map(e=>[e.hash,getStar(e.hash.slice(6))?.name,e.querySelector('strong').textContent]));
   assert.equal(entries.length,5);assert.equal(new Set(entries.map(e=>e[0])).size,5);
   for(const [href,tool,text] of entries)assert(tool&&tool===text,href);
@@ -132,6 +140,12 @@ async function run(){
   for(const width of [1536,1421,1350,1261,1181,1180,1070,1041,940,871,870,768,682,681,510,480,430,390,375,360,320]){
     await header(width)
   }
+  // Closed responsive menus must still expose every destination on demand.
+  await p.locator('#h-all-pages').click();
+  const exposed=await p.locator('.h-find[open] .h-index a').evaluateAll(links=>
+    links.filter(el=>el.getClientRects().length).map(el=>el.hash.split('/')[0]));
+  assert(navigation.every(route=>exposed.includes(route)),'Missing route in compact menu');
+  await p.keyboard.press('Escape');
   await resize(390,844);await route('#protocol');await snap('intro-phone');
   for(const c of source.chapters)await section(c.route,['cards','campfires','nodes','passes'].includes(c.id)?c.id+'-phone':null);
   await p.evaluate(()=>document.querySelector('.pr-card-head .pr-plate').scrollIntoView({block:'center'}));

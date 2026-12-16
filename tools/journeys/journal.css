@@ -27,7 +27,7 @@
   min-height:186px;padding:clamp(25px,2.7vw,45px);background:#0a172a;
   border-radius:5px;border:1px solid #ae956754;box-shadow:0 12px 30px #0003
 }
-.or-doc[data-book="agents"] .h-banner,.or-doc[data-book="library"] .h-banner,.or-doc[data-book="learning"] .h-banner{--back-cover:var(--plate-archive);--art-pos:75% 42%}
+.or-doc[data-book="agents"] .h-banner{--back-cover:var(--plate-archive);--art-pos:75% 42%}
 .or-doc[data-book="projects"] .h-banner,.or-doc[data-book="builds"] .h-banner,.or-doc[data-book="work"] .h-banner{--back-cover:var(--plate-observatory);--art-pos:78% 41%}
 .or-doc .h-banner:before{
   z-index:-1;content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
@@ -233,4 +233,14 @@
   .h-gather li b{font-size:19px}
   .h-gather li span span{font-size:13px}
   .or-doc .h-office p{font-size:14px}
+}
+
+.or-doc:is([data-book="proof"],[data-book="library"],[data-book="learning"]) .h-banner{
+  --back-cover:var(--plate-study);--art-pos:83% 75%
+}
+@media(min-width:800px){
+  .or-doc:is([data-book="proof"],[data-book="library"],[data-book="learning"]) .h-banner:before{
+    background:linear-gradient(94deg,#09162a 5%,#091427e6 51%,#07152641 74%,#0a152710),
+      var(--back-cover) right 56% / auto max(106%,31vw) no-repeat
+  }
 }
