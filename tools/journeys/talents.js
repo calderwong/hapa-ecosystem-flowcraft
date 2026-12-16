@@ -333,6 +333,40 @@ const atlasTalents=(()=>{
         ...s.evidence,path:s.path,open:s.inspect,record:s.route})),
       edition:a.edition,through:a.through,snapshot:a.snapshot,rules:tree.rules}
   }
-  return {model,compare,card,activity}
+  // Serialize this same pure function into the isolated résumé.
+  function activityPair(tree,left,right){
+    const a=tree.activity;
+    if(!a)throw Error('No current activity edition installed');
+    if(left===right||![left,right].every(k=>typeof k==='string'&&Object.hasOwn(a.actions,k)))
+      throw Error('Choose two different activities');
+    const p=a.actions[left],q=a.actions[right],both=p.also[right]??0,union=p.inputs+q.inputs-both;
+    const totals=new Map();
+    for(const row of a.calendar)totals.set(row.month,(totals.get(row.month)||0)+row.inputs);
+    if(both!==(q.also[left]??0)||both>Math.min(p.inputs,q.inputs)||union>a.measurements.textInputs)
+      throw Error('Inconsistent activity counts');
+    const part=key=>{
+      const inputs=totals.get(key)||0;
+      const x=key==='undated'?p.undated:p.months[key]||0;
+      const y=key==='undated'?q.undated:q.months[key]||0;
+      if(x>inputs||y>inputs)throw Error('Check the source month');
+      return {month:key,inputs:inputs||null,left:inputs?x:null,right:inputs?y:null}
+    };
+    const dates=[...totals.keys()].filter(k=>k!=='undated').sort(),months=[];
+    const number=k=>Number(k.slice(0,4))*12+Number(k.slice(5))-1;
+    if(dates.length){
+      const start=number(dates[0]),end=number(dates.at(-1));
+      if(!Number.isInteger(end-start)||end-start<0||end-start>=1200)throw Error('Check the calendar range');
+      for(let i=start;i<=end;i++)months.push(part(Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0')))
+    }
+    const summary=(key,item)=>({key,inputs:item.inputs,conversations:item.conversations,
+      roles:item.roles,undated:item.undated,open:'#origins/tree?activity='+key});
+    return {schema:'hapa.activity-comparison/1',edition:a.edition,through:a.through,
+      allTextInputs:a.measurements.textInputs,left:summary(left,p),right:summary(right,q),
+      sameInput:both,either:union,leftOnly:p.inputs-both,rightOnly:q.inputs-both,
+      months,undated:part('undated'),
+      basis:'All roles and subjects. Count each activity once per human text input. A missing month has no observed denominator. Only the full period has an intersection count.',
+      findSameInput:['find','--family',left,'--also',right]}
+  }
+  return {model,compare,card,activity,activityPair}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

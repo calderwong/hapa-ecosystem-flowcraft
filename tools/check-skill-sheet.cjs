@@ -83,6 +83,18 @@ async function check(){
     assert.equal(await read('.sa-role[data-role=all] b'),a.actions.research.inputs);
     assert.equal(await inPage('[data-activity]').count(),12);
     await checkTargets('.sa-role');
+    stage='Distinguish same-input overlap, monthly share and later actions';
+    const cross=require('./journeys/talents.js').activityPair(tree,'research','build');
+    assert.deepEqual(await p.evaluate(()=>hapaOrigins.compareActivities('research','build')),cross);
+    assert.equal(await read('.sa-meet strong'),cross.sameInput);
+    await inPage('.sa-other').selectOption('explain');
+    assert.equal(await read('.sa-meet strong'),a.actions.research.also.explain||0);
+    await inPage('.sa-scale').selectOption('inputs');
+    await inPage('.sa-range').press('Home');
+    assert.match(await inPage('.sa-range').getAttribute('aria-valuetext'),/Research.*Explain/);
+    assert.equal(await inPage('.sa-range').inputValue(),'0');
+    await inPage('.sa-range').press('End');
+    assert.equal(await inPage('.sa-range').inputValue(),String(cross.months.length-1));
     if(a.actions.research.followedBy){
       stage='Compare downstream activity and scoped source counts';
       for(const next of ['build','review','generate']){

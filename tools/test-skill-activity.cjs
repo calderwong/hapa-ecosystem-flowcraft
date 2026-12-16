@@ -37,6 +37,27 @@ if(!fs.existsSync(source)){
     }
     assert.equal(JSON.stringify(records['contributions.json']),before)
   });
+  test('Compare all activities on one input, separately from following a path',()=>{
+    for(const [left,b] of Object.entries(a.actions)){
+      for(const [right,c] of Object.entries(a.actions)){
+        if(left===right)continue;
+        const x=lib.activityPair(tree,left,right);
+        assert.equal(x.sameInput,b.also[right]||0);
+        assert.equal(x.either,x.leftOnly+x.rightOnly+x.sameInput);
+        assert.equal(x.left.inputs,x.leftOnly+x.sameInput);
+        assert.ok(x.either<=m.textInputs);
+        for(const [field,total] of [['left',b.inputs],['right',c.inputs],['inputs',m.textInputs]]){
+          assert.equal(x.months.reduce((n,z)=>n+(z[field]??0),0)+(x.undated[field]??0),total)
+        }
+      }
+    }
+    for(const key of ['build','constructor','foo'])assert.throws(()=>lib.activityPair(tree,'build',key));
+    const gap={months:{'2026-01':1},inputs:1,undated:0,also:{}};
+    const {months}=lib.activityPair({activity:{actions:{a:gap,b:gap},measurements:{textInputs:3},
+      calendar:[{month:'2026-01',inputs:2},{month:'2026-03',inputs:1}]}},'a','b');
+    assert.deepEqual(months[1],{month:'2026-02',inputs:null,left:null,right:null});
+    assert.deepEqual(months[2],{month:'2026-03',inputs:1,left:0,right:0})
+  });
   test('Each skill retains a direct route and sub-counts on all three roles',()=>{
     assert.equal(tree.totals.personal,Object.keys(a.skills).length);
     assert.equal(tree.subjects.length,Object.keys(a.subjects).length);

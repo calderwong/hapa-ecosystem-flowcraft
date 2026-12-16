@@ -98,3 +98,61 @@
 .sa-follow .sa-note{color:var(--mist);font-size:13px}
 .sa-follow .sa-common{color:var(--accent)}
 @media(max-width:405px){.sa-connection,.sa-from{gap:6px}.sa-from .sk-rune{display:none}}
+
+.sa-jumps,.sa-pair .sk-split{flex-wrap:wrap;gap:8px}
+.sa-pair{
+ --pulse:#75f3ee;--echo:#ffd282;
+ grid-column:1/-1;scroll-margin-top:88px;border-top:1px solid var(--brass-line);
+ background:radial-gradient(ellipse at 105% 25%,#27526024,transparent 60%),linear-gradient(115deg,#0e1b3099,#0a122366);
+ padding:clamp(14px,2.5cqw,34px);min-width:0
+}
+.sa-pair .sa-connection{justify-content:flex-start;gap:18px;margin:10px 0 20px;flex-wrap:wrap;color:var(--mist)}
+.sa-pair .sa-connection .sa-from{color:var(--pulse)}
+.content #contribution .sa-pair h3,#contribution .sa-pair .sa-other{font:500 clamp(24px,2.6cqw,35px)/1.15 var(--hapa-serif,Georgia,serif);color:inherit;letter-spacing:-.033em;text-transform:none;margin:0}
+#contribution .sa-pair select{min-height:44px;cursor:pointer;min-width:0;width:auto;max-width:100%;
+ border:1px solid var(--brass-line);background:#0b1627;border-radius:3px;padding:6px 10px}
+#contribution .sa-pair select.sa-other{color:var(--echo)}
+#contribution .sa-pair select.sa-scale{color:var(--ivory);font:500 14px/1.3 var(--hapa-sans,system-ui)}
+.sa-pair select option{font-size:16px}
+.sa-pair .sa-a{--tone:var(--pulse)}
+.sa-pair .sa-b{--tone:var(--echo)}
+.sa-facts,.sa-reading{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+.sa-stat,.sa-sample,.sa-current{display:grid;align-content:start;gap:4px;min-width:0}
+.sa-stat{padding:12px clamp(6px,2cqw,25px);background:color-mix(in srgb,var(--tone,var(--ivory)) 4%,#0b1424);border-top:1px solid var(--tone,var(--brass-line))}
+.sa-volume{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.sa-stat strong{color:var(--ivory);font:500 clamp(26px,3.6cqw,44px)/1.2 var(--hapa-serif,Georgia,serif)}
+.sa-stat span:last-child,.sa-current span:last-child{color:var(--mist);font-size:14px;line-height:1.4}
+#contribution .sa-stat .sk-tag,#contribution .sa-sample .sk-tag,.sa-legend span{color:var(--tone,var(--ivory))}
+.sa-pair .sk-split{margin-block:23px 14px}
+.sa-legend{display:flex;align-items:center;gap:22px;font-size:15px}
+.sa-legend span::before{content:'';width:26px;height:4px;display:inline-block;border-top:2px solid currentColor;margin-right:8px}
+.sa-legend .sa-b::before{border-top-style:dashed}
+.sa-chart{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-right:10px}
+.sa-axis,.sa-labels{display:flex;color:var(--mist);justify-content:space-between;font:500 12px/1.25 var(--hapa-mono)}
+.sa-axis{flex-direction:column;text-align:right}
+.sa-labels{margin:8px 10px 0 56px}
+.sa-field{position:relative;min-width:0}
+.sa-field svg{width:100%;height:clamp(114px,16cqw,196px);display:block;overflow:visible}
+.sa-gridline{stroke:#bedbff2b;stroke-width:1;vector-effect:non-scaling-stroke}
+.sa-field path{fill:none;stroke:var(--tone);stroke-width:2.1px;stroke-linejoin:round;stroke-linecap:round}
+.sa-field path.sa-b{stroke-dasharray:6 5}
+.sa-cursor{position:absolute;inset-block:0;border-left:1px solid #e0eafa66;pointer-events:none}
+.sa-cursor i{position:absolute;left:-.5px;transform:translate(-50%,-50%);background:var(--tone);width:10px;height:10px;border:2px solid #0b1627;border-radius:50%;box-shadow:0 0 8px var(--tone)}
+.sa-cursor i.sa-b{border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);width:7px;height:7px;border-width:1px}
+#contribution .sa-pair .sa-range{display:block;box-sizing:border-box;min-height:44px;width:calc(100% - 50px);background:none;
+ margin:0 2px 0 48px;padding:0;border:0;accent-color:var(--ivory);cursor:ew-resize}
+.sa-reading{padding:14px 0;border-bottom:1px solid var(--brass-line)}
+.sa-reading b,.sa-current strong{color:var(--ivory);font:600 16px/1.4 var(--hapa-sans,system-ui);font-variant-numeric:tabular-nums}
+.sa-pair .sa-note,.sa-pair .sa-clarify{color:var(--mist);font-size:14px}
+@container(max-width:570px){
+ .sa-pair .sa-connection{gap:8px;font-size:14px}
+ .sa-pair .sa-connection .sk-rune{display:none}
+ .sa-pair .sa-reading{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sa-pair .sa-current{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between}
+ .sa-pair .sa-volume{gap:3px}
+ .sa-pair .sa-stat span:last-child{font-size:12px;overflow-wrap:anywhere}
+ #contribution .sa-pair .sa-other,.content #contribution .sa-pair h3{font-size:22px}
+ .sa-pair .sa-stat .sk-tag{font-size:10px;letter-spacing:.015em}
+ .sa-pair .sa-reading b{font-size:14px}
+ .sa-pair .sa-legend{gap:12px;font-size:14px}
+}

@@ -189,6 +189,11 @@ def validate(a,project_keys,art):
         metric(s,tag=True,extra={'kinds'})
         need(0<s['inputs']<=a['subjects'][topic]['inputs'])
         need(sums(s['kinds'])==s['inputs'] and all(vocab['codes'][c][0]==action for c in s['kinds']))
+    available={}
+    for b in a['calendar']:
+        k=b['month']
+        available[k]=available.get(k,0)+b['inputs']
+    need(available.get('undated',0)==a['allText']['undated'])
     for f,x in obj(a['actions'],actions).items():
         metric(x,tag=True,extra=SUBTYPES|({'followedBy'} if tracked else set()))
         if tracked:
@@ -206,7 +211,9 @@ def validate(a,project_keys,art):
         need(sums(x['months'])==x['inputs']-x['undated'])
         for key in x['months']:
             month(key)
-            need(key!='undated')
+            need(key!='undated' and key in available and x['months'][key]<=available[key])
+        for other in actions-{f}:
+            need(x['inputs']+a['actions'][other]['inputs']-x['also'].get(other,0)<=n)
         for other,value in obj(x['also']).items():
             need(other in actions-{f} and count(value)<=x['inputs'] and a['actions'][other]['also'][f]==value)
     need(collect(a['actions'].values(),'inputs')==sum(i*v for i,v in enumerate(hist)))

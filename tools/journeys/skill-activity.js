@@ -41,11 +41,15 @@ function activityPanel(){
     b.append(el('b','',count(n)),el('span','',filterName(k)));
     b.title=meaning[k];label(b,filterName(k)+' · '+how(n,'input'));menu.append(b)
   }
+  const compareJump=button('Compare over time ↓','sk-text',()=>{
+    const dest=journal.querySelector('.sa-pair');
+    dest.scrollIntoView({block:'start',behavior:'instant'});focus(dest.querySelector('.sa-other'))
+  });
   const narrow=button('View subjects ↓','sk-text',()=>{
     const dest=journal.querySelector('.sa-subjects');
     dest.tabIndex=-1;dest.scrollIntoView({block:'start',behavior:'instant'});focus(dest)
   });
-  summary.append(menu,body(meaning[role],'sa-meaning'),div('sk-split',narrow,
+  summary.append(menu,body(meaning[role],'sa-meaning'),div('sk-split sa-jumps',narrow,compareJump,
     button('How this is counted ↓','sk-text',()=>{help.open=true;help.scrollIntoView({block:'center'});focus(help.querySelector('summary'))})));
   card.append(intro,summary);
   panel.replaceChildren(card);
@@ -143,5 +147,102 @@ function activityPanel(){
     body('An activity can have a known subject, a role and one more precise label. The subject links open all roles for that skill. Selecting an activity above starts a new comparison.'),
     body('Latest dated input · '+fmt(edition.through)+'   /   Collection · '+fmt(edition.snapshot)));
   reading.append(more);
-  journal.replaceChildren(div('sa-breakdown',details,div('sa-column',types,reading)))
+  function comparison(){
+    const section=div('sa-pair',tag('All roles  /  All subjects  /  Human inputs'));
+    const select=label(el('select','sa-other'),'Compare '+name+' with another activity');
+    for(const key of actions)if(key!==activity)select.add(new Option(cap(key),key));
+    select.value=activity==='build'?'research':'build';
+    const title=div('sa-connection',div('sa-from',glyph(activity),el('h3','',name)),el('span','','and'),select);
+    const facts=div('sa-facts'),plot=div('sa-timeline'),legend=div('sa-legend');
+    const series=label(el('select','sa-scale'),'Vertical scale');
+    series.add(new Option('Share of monthly inputs','share'));
+    series.add(new Option('Number of inputs','inputs'));
+    const caption=body('','sa-clarify');
+    section.append(title,facts,caption,div('sk-split',legend,series),plot);
+    let current=null;
+    function draw(){
+      const data=activityPair(tree,activity,select.value),other=cap(data.right.key),months=data.months;
+      const share=series.value==='share';
+      const describe=(obj,side)=>{
+        const box=div('sa-stat '+side,tag(cap(obj.key)),div('sa-volume',el('strong','',count(obj.inputs)),el('span','',obj.inputs===1?'input':'inputs')),
+          el('span','',how(obj.conversations,'conversation')));
+        return box
+      };
+      facts.replaceChildren(describe(data.left,'sa-a'),
+        div('sa-stat sa-meet',tag('Both'),el('strong','',count(data.sameInput)),el('span','','shared inputs')),
+        describe(data.right,'sa-b'));
+      caption.textContent=how(data.either,'input')+' involved '+name+' or '+other+'. '+count(data.sameInput)+' included both activities.';
+      if(!data.sameInput)caption.textContent=how(data.either,'input')+' involved one activity. No input involved both.';
+      legend.replaceChildren(el('span','sa-a',name),el('span','sa-b',other));
+      plot.replaceChildren();
+      const missing=data.undated;
+      const tail=missing.inputs?how(missing.inputs,'undated input')+' stay outside the timeline, including '+count(missing.left)+' for '+name+' and '+count(missing.right)+' for '+other+'.':'';
+      series.disabled=!months.length;
+      if(!months.length){plot.append(body('No date is recorded for this collection. '+tail));return}
+      const n=months.length;
+      const value=(m,k)=>share?100*m[k]/m.inputs:m[k];
+      const actual=months.filter(m=>m.inputs);
+      const top=Math.max(0,...actual.flatMap(m=>[value(m,'left'),value(m,'right')]));
+      const step=share?5:Math.pow(10,Math.floor(Math.log10(Math.max(top,1))));
+      const scale=Math.max(step,Math.ceil(top/step)*step);
+      const x=i=>n===1?50:i*100/(n-1),y=(m,k)=>98-94*value(m,k)/scale;
+      const frame=div('sa-field'),cursor=div('sa-cursor');
+      const svg=(parent,kind,attrs)=>{
+        const s=document.createElementNS('http://www.w3.org/2000/svg',kind);
+        for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v);
+        parent.append(s);return s
+      };
+      const grid=svg(frame,'svg',{viewBox:'0 0 1000 100',preserveAspectRatio:'none','aria-hidden':'true'});
+      for(const h of [4,51,98])svg(grid,'line',{x1:0,y1:h,x2:1000,y2:h,class:'sa-gridline'});
+      const stops=[];
+      for(const [k,klass] of [['left','sa-a'],['right','sa-b']]){
+        let path='',connect=false;
+        months.forEach((m,i)=>{
+          if(!m.inputs){connect=false;return}
+          if(!connect&&!months[i+1]?.inputs)path+='M'+(10*x(i)-1.5)+' '+y(m,k)+'h3 ';
+          path+=(connect?'L':'M')+(10*x(i))+' '+y(m,k)+' ';
+          connect=true
+        });
+        svg(grid,'path',{d:path,class:klass,'vector-effect':'non-scaling-stroke'});
+        const mark=el('i',klass);cursor.append(mark);stops.push(mark)
+      }
+      const axis=div('sa-axis',el('span','',count(scale)+(share?'%':'')),el('span','','0'));
+      frame.append(cursor);
+      const rail=label(el('input','sa-range'),'Explore by month');
+      rail.type='range';rail.min='0';rail.max=String(n-1);rail.step='1';
+      rail.value=String(current??n-1);rail.disabled=n===1;
+      const stamp=el('strong',''),num=el('span',''),tick=div('sa-current',stamp,num);
+      const readout=div('sa-reading',tick);
+      for(const k of ['sa-a','sa-b'])readout.append(div('sa-sample '+k));
+      function detail(){
+        current=Number(rail.value);
+        const m=months[current],date=fmt(m.month+'-01').replace(' 1,','');
+        const voice=[date];
+        stamp.textContent=date;
+        num.textContent=m.inputs?how(m.inputs,'total input'):'No recorded inputs';
+        voice.push(num.textContent);
+        cursor.style.left=x(current)+'%';
+        for(const [i,key] of ['left','right'].entries()){
+          const word=i?other:name;
+          const text=m.inputs?how(m[key],'input')+' · '+(100*m[key]/m.inputs).toFixed(1)+'%':'—';
+          stops[i].hidden=!m.inputs;
+          if(m.inputs)stops[i].style.top=y(m,key)+'%';
+          readout.children[i+1].replaceChildren(tag(word),el('b','',text));
+          if(m.inputs)voice.push(word+', '+text)
+        }
+        rail.setAttribute('aria-valuetext',voice.join(', '))
+      }
+      function monthText(k){return fmt(k+'-01').replace(' 1,','')}
+      const labels=div('sa-labels',el('span','',monthText(months[0].month)));
+      if(n>1)labels.append(el('span','',monthText(months.at(-1).month)));
+      rail.addEventListener('input',detail);detail();
+      const note=share?'Each line shows the share of that month’s human inputs tagged with the activity.':
+        'The lines count human inputs for each activity by month.';
+      plot.append(div('sa-chart',axis,frame),labels,rail,readout,
+        body(note+' Move the slider to inspect a month. '+(actual.length<n?'Gaps mark months without recorded inputs. ':'')+tail,'sa-note'))
+    }
+    select.addEventListener('change',draw);series.addEventListener('change',draw);draw();
+    return section
+  }
+  journal.replaceChildren(div('sa-breakdown',details,div('sa-column',types,reading),comparison()))
 }

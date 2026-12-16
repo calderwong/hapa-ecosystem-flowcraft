@@ -2,7 +2,7 @@
 // character scores or access to the parent document. Only trusted glyphs are SVG.
 function mountSkillSheet(options){
   'use strict';
-  const {el,stage,note,slot,link,sky,send,compare,navigate,card,trace}=options;
+  const {el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,trace}=options;
   const {tree,selected:initial}=sky, {totals,activity:edition}=tree;
   const input=edition?'input':'exchange';
   const count=n=>n==null?'—':n.toLocaleString('en-US');
@@ -194,7 +194,7 @@ function mountSkillSheet(options){
     function drawSignatures(){
       const metric=select.value,dated=metric==='first';
       rows.replaceChildren();
-      caption.textContent=dated?'Each date marks the first recorded exchange for that skill.':
+      caption.textContent=dated?'Each date marks the first recorded '+input+' for that skill.':
         metric==='projects'?'These skills appear in the most project records for their Chakra.':'These skills appear in the most conversations for their Chakra.';
       const maximum=dated?1:Math.max(1,...tree.areas.map(a=>a.featured[metric]?.value||0));
       for(const a of tree.areas){
@@ -1076,13 +1076,13 @@ function mountSkillSheet(options){
   }
   function projectSkills(p){
     journal.replaceChildren();
-    const top=leadIn('Work  /  '+p.name,p.leading?.length?how(p.leading.length,'leading skill'):'Project evidence',
+    const top=leadIn('Work  /  '+p.name,p.leading?.length?how(p.leading.length,edition?'linked skill':'leading skill'):'Project evidence',
       button('All '+count(totals.projects)+' projects ↗','sk-text',()=>find('work')));
     journal.append(top);
     if(p.leading?.length){
-      journal.append(body('Open a skill to see where else it appears. The counts refer to requests naming this project. A single request can involve several skills.'));
+      journal.append(body(edition?'Each count is a human input that names this project and shows the activity. Select a skill to see where else it appears.':'Open a skill to see where else it appears. The counts refer to requests naming this project. A single request can involve several skills.'));
       const list=div('sk-projects');
-      for(const link of p.leading)list.append(div('sk-learn',skillRow(link.id,how(link.requests,'request')),equipButton(link.id)));
+      for(const link of p.leading)list.append(div('sk-learn',skillRow(link.id,how(link.requests,edition?'input':'request')),equipButton(link.id)));
       const bar=div('sk-work-bar');bar.dataset.project=p.key;
       journal.append(list,bar);updateWorkBar()
     }else{
