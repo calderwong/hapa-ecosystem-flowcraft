@@ -151,3 +151,38 @@ if(!fs.existsSync(source)){
     assert.equal(JSON.stringify(records['contributions.json']),before)
   })
 }
+
+test('Role filters use exact project links, preserve empty pairs and leave the edition intact',()=>{
+  const {readTree,filterTree,compare,evidence}=require('./skill-tree.cjs');
+  const tree=readTree();
+  if(!tree.activity)return;
+  const all=evidence(tree,{role:'all'}),seen=tree.skills.filter(s=>s.inputs);
+  assert.equal(all.matchedPairs,seen.length);
+  for(const role of ['q','d','r']){
+    const t=filterTree(tree,role);
+    assert.equal(t.evidenceScope.skillPairs,seen.filter(x=>x.evidence.roles[role]>0).length);
+    for(const w of t.work){
+      const src=tree.work.find(p=>p.key===w.key);
+      for(const link of w.leading){
+        const h=src.leading.find(i=>i.id===link.id);
+        assert.equal(link.requests,h.roles[role]);
+        assert(link.requests>0&&link.requests<=h.requests);
+      }
+      assert.equal(w.leading.length,src.leading.filter(h=>h.roles?.[role]>0).length);
+    }
+  }
+  for(const query of [{role:'x'},{subject:'a'},{activity:'constructor'},{area:'World'},{project:'missing'}])
+    assert.throws(()=>evidence(tree,query));
+  const none=structuredClone(tree);none.projectRoles=false;
+  for(const p of none.work)for(const link of p.leading)delete link.roles;
+  assert.equal(evidence(none,{role:'d',skill:'identity.research'}).projects,null);
+  assert.equal(compare(filterTree(none,'d'),['experience.decide']).coverage.all,null);
+  if(tree.activity.edition.startsWith('f2327c45b7d1')){
+    assert.equal(evidence(tree,{role:'d'}).matchedPairs,217);
+    assert.equal(evidence(tree,{role:'d',activity:'research'}).selectedInputs,72);
+    assert.equal(evidence(tree,{role:'q',skill:'identity.research'}).selectedInputs,96);
+    const x=evidence(tree,{role:'d',skill:'experience.decide'});
+    assert.deepEqual([x.selectedInputs,x.allInputs,x.projects.length],[62,88,3]);
+    assert.equal(evidence(tree,{activity:'research'}).allInputs,5097);
+  }
+});

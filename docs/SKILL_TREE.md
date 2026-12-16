@@ -19,6 +19,12 @@ Open [Activity → Research](https://calderwong.github.io/hapa-ecosystem-flowcra
 
 The [activity data](../Hapa-Constellations/Skill-Activity.json) is a dated aggregate. Its edition connects the map, agent interface and owner's Turn finder. [Copy a filter](#go-from-a-count-to-an-original-exchange) to recover a selection without including personal text in the map. The [Second Brain reader](https://github.com/calderwong/hapa-second-brain-node/blob/ff467986496470485b56c9db5ed2ad98222e8851/docs/HUMAN_TURN_SKILLS.md) explains the identifiers, source checks and corrections.
 
+### Carry a role into a project
+
+The four controls above the wheel share a selection with the subject, project links, loadout and saved brief. For the December 16 edition, Research has 5,097 human inputs, including 72 demonstrated actions. [Interface design × Decide](../Hapa-Constellations/index.html#origins/tree?skill=experience.decide&role=d) shows 62 demonstrated inputs out of 88. Only three projects are named in those 62 inputs. Avatar Builder has two matching inputs. Dev Proto and Versus each have one. A message can name several projects, so avoid adding those figures. [Avatar identity × Research](../Hapa-Constellations/index.html#origins/tree?skill=identity.research&role=q) shows 96 requests, all still available even though the demonstrated count is zero.
+
+The Skills tab counts distinct activity and subject pairs. A pair can include more than one role. In this edition 217 of 668 pairs have at least one demonstration. The role applies to that specific activity on the input. Each project link requires a mention on that same human input. Timelines, first appearances and conversation totals cover all roles. Curated decisions are additional context. These measures describe participation and give no skill rank.
+
 ## Start with a project you know
 
 Search for **Hapa Avatar Builder** at the top of the résumé. This is the studio for keeping a recurring character’s appearance, voice and personality together. Its portfolio entry describes the project. **Skills in the tree** opens the activities Calder used when talking about it. Page through the results or narrow them by Chakra. Escape returns to the search.
@@ -96,6 +102,9 @@ The chooser and both agent interfaces run the [same local model](../tools/journe
 node tools/skill-tree.cjs
 node tools/skill-tree.cjs --all
 node tools/skill-tree.cjs --loadout code.build code.research identity.review
+node tools/skill-tree.cjs --evidence '{"activity":"research","role":"d"}'
+node tools/skill-tree.cjs --evidence '{"skill":"experience.decide","role":"d"}'
+node tools/skill-tree.cjs --loadout --role d experience.decide
 node tools/skill-tree.cjs --card 1305251097 code.build code.research identity.review
 ```
 
@@ -117,7 +126,11 @@ const face = await hapaOrigins.characterCard(ids, '1305251097')
 
 A selection URL reopens the same IDs in the installed edition. For a dated handoff keep the card JSON with its revision and the atlas commit. A future refresh may change the counts.
 
+Use `await hapaOrigins.evidence({skill:'experience.decide',role:'d'})` in the open reader. Omit the skill to list all matching pairs or pass one `activity` and optional Chakra `area`, or one portfolio `project` key. Role values are `all`, `q` (asked), `d` (demonstrated) and `r` (reported). `await hapaOrigins.loadout(['experience.decide'],'d')` matches the downloaded JSON. A missing project breakdown returns null. The unfiltered record stays available.
+
 ## Maintaining the sheet
+
+When replacing Skill-Activity.json, derive the per-project role counts from that same approved owner index. Run `python3 -B tools/project_roles.py "$OWNER" "$PRIVATE/new-counts.json"` outside any public output path. Only the contributor with the exact edition can run this optional step. The compiler verifies the owner pointer, compressed digest, project set, tag totals and every link. Review the closed vocabulary of existing project keys, activity pairs and three numeric counts. Only that reviewed aggregate belongs in `tools/journeys/project-roles.json`. A different edition cannot supply these links. Keep the index, turn IDs, paths and text outside the checkout. Regenerate with `python3 -B tools/engrave.py --write` and run `node tools/check-skill-sheet.cjs . roles`.
 
 Use the [owner refresh procedure](ORIGINS.md#refresh-the-human-activity-counts) for the human input layer. Regenerate the three illustrations and the counts in this guide if the example changes.
 

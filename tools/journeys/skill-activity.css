@@ -41,7 +41,7 @@
 .sa-view .sa-meaning{min-height:3.1em;font-size:14px;color:var(--mist)}
 #sk-stage[data-mode=activity] .he-gem .sk-rune{height:9cqw;width:9cqw;color:var(--accent);display:block}
 #sk-stage[data-mode=activity] .he-gem b{font-size:clamp(22px,7.3cqw,39px);letter-spacing:-.03em}
-#sk-stage[data-mode=activity] .he-gem small{letter-spacing:.06em}
+#sk-stage[data-mode=activity] .he-gem small{letter-spacing:.015em;text-align:center;text-wrap:balance;max-width:95%;line-height:1.24;font-size:clamp(10px,2.85cqw,14px)}
 #sk-stage[data-mode=activity] .sk-caption p{margin:.35em 0;font-size:14px}
 #sk-stage[data-mode=activity] .sk-caption .sk-tag{display:block;letter-spacing:.08em}
 .sa-breakdown{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(18px,3cqw,52px)}
@@ -178,4 +178,29 @@
 #contribution .sa-table :is(th,td):nth-child(4){color:var(--echo);padding-right:0}
 @media(max-width:485px){
  #contribution .sa-table :is(th,td){font-size:13px;padding:10px 3px;overflow-wrap:anywhere}
+}
+
+/* The role and the unit stay above the dial, including on small screens. */
+.sa-evidence{display:grid;grid-template-columns:minmax(185px,.8fr) minmax(420px,1.2fr);align-items:center;gap:14px 28px;
+ margin:14px 0 16px;padding:12px 16px 14px;background:linear-gradient(106deg,#0e2134dd,#0a1628c9);border-block:1px solid #8cbbcd45;
+ border-inline-start:2px solid var(--accent);border-radius:2px 10px 2px 2px}
+.sa-evidence[hidden]{display:none}
+.sa-context{font-weight:620;color:var(--ivory);font-size:15px}
+#contribution .sa-words .sa-meaning{margin:4px 0 0;font-size:13px;line-height:1.36;color:#b7cce0;display:block}
+#contribution .sa-evidence .sa-roles{margin:0;grid-template-columns:1fr 1.45fr 1fr 1fr}
+#contribution .sa-evidence .sa-role{padding:7px 4px;min-height:54px;display:grid;justify-content:center;gap:3px}
+#contribution .sa-evidence .sa-role span{font-size:13px;letter-spacing:0}
+#contribution .sa-proof{color:#aee7f0;padding-block:7px 10px;text-align:left;line-height:1.4}
+#contribution .sa-empty{margin:4px 0 12px;color:#f1d7ae}
+.sa-socket-count{font:500 12px/1.3 system-ui;color:#d3e8f8}
+@container (max-width:790px){
+ .sa-evidence{grid-template-columns:minmax(0,1fr);padding:10px;gap:8px;margin:10px 0 12px}
+ #contribution .sa-evidence .sa-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #contribution .sa-evidence .sa-role{display:flex;min-height:42px;justify-content:center;align-items:center;gap:6px}
+ #contribution .sa-evidence .sa-role b{font-size:16px}
+ #contribution .sa-evidence .sa-role span{font-size:12px}
+ .sa-context{font-size:14px}
+}
+@container (max-width:350px){
+ #contribution .sa-evidence .sa-role{display:grid;gap:1px}
 }

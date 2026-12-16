@@ -54,6 +54,63 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='roles'){
+    const read=async q=>Number((await inPage(q).first().textContent()).replaceAll(',',''));
+    const {evidence,filterTree}=require('./skill-tree.cjs');
+    const model=require('./journeys/talents.js');
+    const expected=async options=>{
+      const answer=evidence(tree,options);
+      assert.deepEqual(await p.evaluate(q=>hapaOrigins.evidence(q),options),answer);
+      return answer
+    };
+    stage='Human role is visible with the wheel and survives navigating into a subject';
+    await p.setViewportSize({width:390,height:844});
+    await route('#origins/tree?activity=research');await view('activity');
+    const a=await expected({activity:'research',role:'d'});
+    assert(await inPage('.sa-roles').evaluate(e=>e.getBoundingClientRect().bottom<innerHeight-50));
+    assert.equal(await read('.he-gem b'),a.allInputs);
+    await click('[data-role=d]');await waitHash('role=d');
+    assert.equal(await read('.he-gem b'),a.selectedInputs);
+    const s=a.subjects[0];await click('.sa-rank[data-topic="'+s.id.split('.')[0]+'"]');
+    await waitHash(s.route);await view('skills');
+    assert.equal(await read('.sk-stat b'),s.selectedInputs);
+    assert.equal(await inPage('.sk-evidence .sa-token').first().inputValue(),evidence(tree,{skill:s.id,role:'d'}).turnFilter.token);
+    done();
+    stage='A zero keeps the same pair, with its requested inputs one click away';
+    await route('#origins/tree?skill=identity.research&role=d');
+    const identity=await expected({skill:'identity.research',role:'d'});
+    assert.equal(await read('.sk-stat b'),identity.selectedInputs);
+    await click('[data-role=q]');await waitHash('identity.research&role=q');
+    assert.equal(await read('.sk-stat b'),identity.roles.q);
+    done();
+    stage='Same-input project, shareable skill, reload, saved JSON and Markdown agree';
+    await p.setViewportSize({width:1440,height:900});
+    const id='experience.decide';
+    const decisions=await expected({role:'d',skill:id});
+    await route(decisions.route);await view('skills');
+    assert.equal(await read('.sk-stat b'),decisions.selectedInputs);
+    assert.equal(await read('.sa-role[data-role=all] b'),decisions.allInputs);
+    const item=decisions.projects[0];assert(item);
+    await click('.sa-proof');await waitHash(item.route);await view('work');
+    const project=await expected({role:'d',project:item.key});
+    assert.equal(await inPage('.sk-learn').count(),project.links.length);
+    await click('[data-role=all]');
+    assert.equal(await inPage('.sk-learn').count(),evidence(tree,{project:item.key}).links.length);
+    await route(decisions.route);await click('.sk-equip');await tab('loadout');await view('loadout');
+    const doc=compare(filterTree(tree,'d'),[id]);
+    await waitHash('role=d');await waitHash('set='+id);
+    assert.equal(await read('.sk-outcome b'),doc.coverage.all);
+    assert.deepEqual(await p.evaluate(id=>hapaOrigins.loadout([id],'d'),id),doc);
+    assert.deepEqual(JSON.parse(await download('.sk-combo .sk-ctas button:nth-child(2)')),doc);
+    const md=await download('.sk-combo .sk-ctas button:first-child');
+    assert(md.includes('Demonstrated')&&md.includes(doc.route)&&md.includes(item.name));
+    await p.reload({waitUntil:'domcontentloaded',timeout:15000});await view('loadout');
+    assert.equal(await read('.sk-outcome b'),doc.coverage.all);
+    await click('.sc-open');await inPage('.sc-stage[open]').waitFor();
+    assert.deepEqual(JSON.parse(await download('.sc-buttons .sk-text')),model.card(doc));
+    done();
+    assert.deepEqual(report.errors,[]);assert.equal(report.requests,0);report.ok=true;return;
+  }
   if(process.argv[3]==='activity'){
     const a=tree.activity;assert(a,'Install the current count edition');
     const read=async q=>Number((await inPage(q).first().textContent()).replaceAll(',',''));

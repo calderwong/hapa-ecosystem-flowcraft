@@ -19,28 +19,16 @@ function activityPanel(){
     plan:'Breaking a goal into steps, ordering dependencies or coordinating the work.'
   };
   for(const key of actions){
-    const n=edition.actions[key].inputs;
-    const b=pressed(button('','sk-action',()=>changeActivity(key,'all',false,'activity')),key===activity);
+    const n=sizeOf(edition.actions[key]);
+    const b=pressed(button('','sk-action',()=>changeActivity(key,role,scopeArea,'activity')),key===activity);
     b.dataset.activity=key;
     b.append(glyph(key),el('b','',cap(key)),el('small','',count(n)));
-    b.title=definitions[key];label(b,cap(key)+' · '+how(n,'input')+' across all subjects');tabs.append(b)
+    b.title=definitions[key];label(b,cap(key)+' · '+how(n,unit())+' across all subjects');tabs.append(b)
   }
-  const intro=div('sa-intro',tag('All subjects  /  '+how(totals.inputs,'human input')),tabs);
-  const summary=div('sa-focus',div('sa-heading',glyph(activity),el('h3','',name),tag(how(rec.conversations,'conversation'))),
+  const intro=div('sa-intro',tag(scopeName()+'  /  Across all subjects'),tabs);
+  const summary=div('sa-focus',div('sa-heading',glyph(activity),el('h3','',name),tag(how(rec.conversations,'conversation')+' · All roles')),
     body(definitions[activity]));
-  const menu=label(div('sa-roles'),'Filter by the human role in '+activity);menu.setAttribute('role','group');
-  const filterName=k=>k==='all'?'All':cap(edition.roles[k]);
-  const meaning={all:'Each input counts once here. Choose a role to narrow the breakdown.',
-    q:'Calder asked the AI to help with this activity.',
-    d:'The human message itself shows the action, such as making a comparison or pointing out an error.',
-    r:'Calder described an action already taken. This is a first-person account.'};
-  for(const k of ['all','q','d','r']){
-    const n=k==='all'?rec.inputs:rec.roles[k];
-    const b=pressed(button('','sa-role',()=>changeActivity(activity,k,false,'role')),role===k);
-    b.dataset.role=k;
-    b.append(el('b','',count(n)),el('span','',filterName(k)));
-    b.title=meaning[k];label(b,filterName(k)+' · '+how(n,'input'));menu.append(b)
-  }
+  const filterName=k=>roleNames[k];
   const compareJump=button('Compare over time ↓','sk-text',()=>{
     const dest=journal.querySelector('.sa-pair');
     dest.scrollIntoView({block:'start',behavior:'instant'});focus(dest.querySelector('.sa-other'))
@@ -49,7 +37,7 @@ function activityPanel(){
     const dest=journal.querySelector('.sa-subjects');
     dest.tabIndex=-1;dest.scrollIntoView({block:'start',behavior:'instant'});focus(dest)
   });
-  summary.append(menu,body(meaning[role],'sa-meaning'),div('sk-split sa-jumps',narrow,compareJump,
+  summary.append(div('sk-split sa-jumps',narrow,compareJump,
     button('How this is counted ↓','sk-text',()=>{help.open=true;help.scrollIntoView({block:'center'});focus(help.querySelector('summary'))})));
   card.append(intro,summary);
   panel.replaceChildren(card);
@@ -78,7 +66,7 @@ function activityPanel(){
     b.style.setProperty('--signal',g.tone);
     b.append(symbol(g.id),div('',el('span','',subjectOf(s).name),meter(n,sizeOf(skills[0].evidence))),
       el('b','',count(n)),el('span','','↗'));
-    label(b,subjectOf(s).name+' · '+how(n,'input')+' · Open '+s.name+' for all roles');list.append(b)
+    label(b,subjectOf(s).name+' · '+how(n,'input')+' · Open '+s.name+' · '+scopeName());list.append(b)
   }
   if(!skills.length)list.append(body('No subject matches these filters. Select another role or show all areas.'));
   if(skills.length>8){
@@ -146,7 +134,7 @@ function activityPanel(){
     body(how(m.textInputs,'human text input')+' across '+how(m.textConversations,'conversation')+
       '. '+count(edition.active.inputs)+' have an activity. '+count(edition.context.inputs)+' add context or have no clear action.'),
     body(count(m.nontext)+' other records have no human text and stay outside these counts. A reply is optional. Multiple replies or summaries cannot raise the number of inputs.'),
-    body('An activity can have a known subject, a role and one more precise label. The subject links open all roles for that skill. Selecting an activity above starts a new comparison.'),
+    body('An activity can have a known subject, a role and one more precise label. Subject links keep your role filter. Conversation totals and dates include all roles.'),
     body('Latest dated input · '+fmt(edition.through)+'   /   Collection · '+fmt(edition.snapshot)));
   reading.append(more);
   function comparison(){

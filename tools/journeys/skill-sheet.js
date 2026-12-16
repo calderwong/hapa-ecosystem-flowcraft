@@ -2,8 +2,10 @@
 // character scores or access to the parent document. Only trusted glyphs are SVG.
 function mountSkillSheet(options){
   'use strict';
-  const {el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,turnFilter,trace}=options;
-  const {tree,selected:initial}=sky, {totals,activity:edition}=tree;
+  const {el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,turnFilter,filterTree,trace}=options;
+  const {tree:source,selected:initial}=sky,{totals,activity:edition}=source;
+  let role=edition&&['q','r','d'].includes(initial.role)?initial.role:'all';
+  const tree={...filterTree(source,role)};
   const input=edition?'input':'exchange';
   const count=n=>n==null?'—':n.toLocaleString('en-US');
   const how=(n,name,plural=name+'s')=>count(n)+' '+(n===1?name:plural);
@@ -59,9 +61,8 @@ function mountSkillSheet(options){
   const remembered=new Map([[skill.chakra,skill.id]]);
   const activityStart=edition&&initial.activity&&Object.hasOwn(edition.actions,initial.activity);
   let activity=activityStart?initial.activity:skill.action;
-  let role=activityStart&&['q','r','d'].includes(initial.role)?initial.role:'all';
   let scopeArea=!!(activityStart&&areaBy(initial.area));
-  if((initial.activity&&!activityStart)||(initial.role&&role==='all'))invalid=true;
+  if((initial.activity&&!activityStart)||(initial.role&&initial.role!=='all'&&role==='all'))invalid=true;
   let mode=activityStart?'activity':showTime?'growth':fromNode||record||initial.original?'work':fromId?'skills':initial.set||initial.view==='loadout'?'loadout':'skills';
   const opening=((showTime||scopeArea)&&groupFor(initial.area)?.id)||fromNode?.id||groupFor(record?.area)?.id||groupFor(skill.chakra).id;
   let c=groups.find(g=>g.id===opening),panel,control;
@@ -93,6 +94,69 @@ function mountSkillSheet(options){
   for(const [key,name,val] of [['skills','Skills',totals.personal],...(edition?[['activity','Activity','']]:[]),['work','Work',totals.projects],...(months.length?[['growth','Growth','']]:[]),['loadout','Loadout','0/3']]){
     const b=button(name,'sk-tab',()=>switchTo(key,true));if(val)b.append(el('span','',String(val)));
     b.dataset.view=key;b.setAttribute('aria-controls','sk-stage');tabs[key]=b;nav.append(b)
+  }
+  // The same choice follows the visitor through the wheel, a project, a
+  // skill set and the saved brief. Work and Growth keep their own timelines.
+  const rolePanel=div('sa-evidence');
+  const roleTitle=el('span','sa-context'),roleInfo=el('span','sa-meaning');
+  const roleMenu=label(div('sa-roles'),'Which human inputs should count?');
+  const roleNames={all:'All',d:'Demonstrated',q:'Asked',r:'Reported'};
+  const meaning={all:'One input can describe up to three activities.',
+    d:'Calder’s own words show the action, such as comparing two designs.',
+    q:'Calder asked for help with the action.',r:'Calder described something he had already done.'};
+  const amount=x=>role==='all'||!x.evidence?x.exchanges:x.evidence.roles[role];
+  const unit=()=>role==='all'?input:edition.roles[role]+' input';
+  const sizeIn=(x,k)=>k==='all'?x.inputs:x.roles[k];
+  const scopeName=()=>role==='all'?'All roles':roleNames[role];
+  const numberOf=t=>role==='all'?areaBy(t).personal:personal.filter(s=>s.chakra===t&&amount(s)>0).length;
+  if(edition){
+    roleMenu.setAttribute('role','group');
+    for(const k of ['all','d','q','r']){
+      const b=button('','sa-role',()=>selectRole(k));b.dataset.role=k;b.title=meaning[k];
+      b.append(el('b',''),el('span','',roleNames[k]));roleMenu.append(b)
+    }
+    rolePanel.append(div('sa-words',roleTitle,roleInfo),roleMenu);
+    hint.after(rolePanel)
+  }
+  function roleBar(){
+    if(!edition)return;
+    rolePanel.hidden=mode==='growth';
+    const hasAction=mode==='activity',hasSkill=mode==='skills';
+    const act=edition.actions[activity],row=hasAction?(scopeArea?act.areas[c.term]:act):hasSkill?skill.evidence:null;
+    const subject=hasAction?cap(activity)+' · '+(scopeArea?c.term:'All subjects'):hasSkill?cap(skill.action)+' · '+subjectOf(skill).name:'Across all subjects';
+    roleTitle.textContent=subject+' · '+(row?'Human inputs':'Activity and subject pairs');
+    roleInfo.textContent=role!=='all'&&!tree.projectRoles?'Activity counts available. Project links by role require the same edition.':(row?meaning[role]:'A pair may appear in several roles. '+(role==='all'?'Choose a role to filter skill links.':meaning[role]));
+    for(const b of roleMenu.children){
+      const k=b.dataset.role;
+      const n=row?sizeIn(row,k):personal.filter(s=>sizeIn(s.evidence,k)>0).length;
+      b.firstElementChild.textContent=count(n);
+      pressed(b,k===role);label(b,roleNames[k]+' · '+how(n,row?'input':'pair')+' · '+subject)
+    }
+    const skills=personal.filter(s=>amount(s)>0).length;
+    tabs.skills.lastElementChild.textContent=count(skills);
+    tabs.skills.title=how(skills,'activity and subject pair')+' · '+scopeName();
+  }
+  function selectRole(k){
+    if(k===role)return;
+    role=k;
+    const next=filterTree(source,k);
+    // Preserve the identity of the tree referenced by the path and card views.
+    delete tree.evidenceScope;
+    Object.assign(tree,next);
+    listed.clear();projectCounts.clear();
+    for(const w of tree.work){
+      projectBy.set(w.key,w);
+      for(const hit of w.leading||[]){
+        if(!listed.has(hit.id))listed.set(hit.id,[]);
+        listed.get(hit.id).push(w);projectCounts.set(hit.id,listed.get(hit.id).length)
+      }
+    }
+    if(record)record=projectBy.get(record.key);
+    paths.refresh();
+    if(mode==='work')control.select(c.id);
+    else enter(c,panel,false);
+    sync();sound();focus(roleMenu.querySelector('[aria-pressed=true]'));
+    announce.textContent=roleTitle.textContent+' · '+scopeName()+' · '+roleMenu.querySelector('[aria-pressed=true] b').textContent;
   }
   stage.id='sk-stage';
   const rack=div('sk-rack'),journal=div('sk-evidence');
@@ -273,7 +337,7 @@ function mountSkillSheet(options){
   }
   function switchTo(name,move){
     if(name==='activity'&&mode!=='activity'){
-      activity=skill.action;role='all';scopeArea=false
+      activity=skill.action;scopeArea=false
     }
     if(name==='growth'){allAreas=true;period='added'}
     if(name==='skills')skill=lookup.get(remembered.get(c.term))||best(topics(c.term)[0]);
@@ -310,13 +374,14 @@ function mountSkillSheet(options){
     const alternatives=doc.swaps.length?['','## Other combinations in the record','',
       'Each link changes one selected skill. The new selection is a different question.','',
       ...doc.swaps.map(w=>'- '+link('Replace '+names.get(w.remove)+' with '+lookup.get(w.add).name,w.inspect)+' · '+how(w.projects.length,'project'))]:[];
-    const explain=w=>w.hits.map(h=>names.get(h.id)+' · '+how(h.requests,'request')).join(' / ');
+    const explain=w=>w.hits.map(h=>names.get(h.id)+' · '+how(h.requests,unit())).join(' / ');
     return ['# '+(doc.preset?.name||'Calder Wong · Skill loadout'),'',
       'Hapa Constellations · '+doc.asOf+' · '+link('Open this loadout',doc.route),'',
       ...(doc.preset?[doc.preset.description,'']:[]),
+      ...(doc.evidenceScope?['Human role · '+scopeName()+'. '+doc.evidenceScope.description,'Activity edition `'+edition.edition+'`','']:[]),
       how(complete.length,'project')+(complete.length===1?' lists':' list')+' every selected skill.'+(partial.length?' '+how(partial.length,'other project')+(partial.length===1?' lists':' list')+' some of them.':''),
       '','## Selected skills','',...doc.skills.flatMap(x=>[
-        '- '+link(x.name,x.inspect)+' · '+x.chakra+' · '+how(x.exchanges,input)+' in '+how(x.conversations,'conversation'),
+        '- '+link(x.name,x.inspect)+' · '+x.chakra+' · '+how(amount(x),unit())+' · '+how(x.conversations,'conversation')+(role==='all'?'':' across all roles'),
         '  '+doc.subjects.find(t=>t.id===x.subject).purpose]),
       '','## Projects with every selected skill','',
       ...complete.flatMap(w=>['### '+link(w.name,w.inspect),'',w.description,'',explain(w),'']),
@@ -431,7 +496,7 @@ function mountSkillSheet(options){
       workHit(q,p)&&
       (!facet||(facet==='linked'&&p.leading?.length)||(facet==='decision'&&tree.decisions.some(d=>d.key===p.key))||
         (facet==='node'&&p.star)||(facet==='demo'&&nodeFor(p.star)?.action))):
-      personal.filter(x=>(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&skillHit(q,x)&&
+      personal.filter(x=>amount(x)>0&&(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&skillHit(q,x)&&
         (!facet||(facet==='together'&&pairing.has(x.id))||(facet==='linked'&&hasMatch.has(x.id))||(facet==='decision'&&tree.decisions.some(d=>d.id===x.id))||
           (facet==='recur'&&x.conversations>1)||(facet==='single'&&x.conversations===1)));
     if(adding)found.sort((a,b)=>(pairing.get(b.id)||0)-(pairing.get(a.id)||0));
@@ -466,12 +531,12 @@ function mountSkillSheet(options){
       row.dataset.item=works?item.key:item.id;
       const projects=!works&&q?listed.get(item.id)?.filter(p=>matches(q,p.name)):[];
       const desc=works?(item.star?'Mapped node':'Project record')+(item.leading?.length?' · '+how(item.leading.length,'linked skill'):''):
-        (projects?.length?'Overall · ':'')+how(item.exchanges,input)+' · '+how(item.conversations,'conversation')+
+        (projects?.length?'Overall · ':'')+how(amount(item),unit())+' · '+how(item.conversations,'conversation')+(role==='all'?'':' (all roles)')+
         (!projects?.length&&hasMatch.has(item.id)?' · Linked work':'');
       const info=div('',tag(area?.name||'Other'),el('b','',text),el('small','',desc));
       if(projects?.length===1){
         const project=projects[0],hit=project.leading.find(h=>h.id===item.id);
-        info.append(el('span','sk-via',project.name+' · '+count(hit.requests)+' of '+how(project.requests,'request')))
+        info.append(el('span','sk-via',project.name+' · '+count(hit.requests)+' of '+how(project.requests,edition?'input across all roles':'request',edition?'inputs across all roles':'requests')))
       }else if(projects?.length)info.append(el('span','sk-via','Listed in '+how(projects.length,'matching project')));
       const more=el('span','sk-start',adding?'+ Equip':'↗');
       if(adding){
@@ -545,7 +610,8 @@ function mountSkillSheet(options){
     const hit=button('','sk-socket',()=>x?openSkill(id):find('skills',false,'',true));
     if(x){
       hit.append(symbol(area.id),div('',tag(x.chakra+'  /  '+cap(x.action)),el('b','',subjectOf(x).name)));
-      hit.title='View '+x.name;
+      hit.title='View '+x.name+' · '+how(amount(x),unit());
+      if(role!=='all')hit.querySelector('div').append(el('small','sa-socket-count',how(amount(x),unit())));
       row.append(hit,label(button('×','sk-remove',()=>{equip(id);if(!edit)focus(rack.querySelectorAll('.sk-socket')[i])}),'Remove '+x.name))
     }else{
       hit.append(el('i','','＋'),el('span','','Add a skill'));label(hit,'Add a skill to slot '+(i+1));row.append(hit)
@@ -611,7 +677,7 @@ function mountSkillSheet(options){
     for(const t of inArea){
       for(const x of skillsAt(t.id)){
         const theta=(i++ + .7)*step;
-        const type=mode==='growth'?(!x.first||x.first.slice(0,7)>months[dateIndex].month?'quiet':months[dateIndex].added.includes(x.id)?'focus':'bright'):equipped.includes(x.id)?'gear':mode==='skills'&&skill.id===x.id?'focus':x.conversations>1?'bright':'quiet';
+        const type=mode==='growth'?(!x.first||x.first.slice(0,7)>months[dateIndex].month?'quiet':months[dateIndex].added.includes(x.id)?'focus':'bright'):equipped.includes(x.id)?'gear':mode==='skills'&&skill.id===x.id?'focus':role!=='all'?(amount(x)?'bright':'quiet'):x.conversations>1?'bright':'quiet';
         const end=type==='gear'||type==='focus'?132:type==='bright'?122:117;
         marks[type]+='M'+pie(theta,111)+'L'+pie(theta,end)
       }
@@ -658,7 +724,7 @@ function mountSkillSheet(options){
           label(b,g.term+' · '+how(n,'input')+' for '+activity);
           pressed(b,scopeArea&&c.term===g.term)
         }else if(mode==='work')state.dataset.count=g.total;
-        else state.dataset.count=a.personal
+        else state.dataset.count=numberOf(g.term)
       }
       if(equippedHere.length&&mode!=='growth'&&mode!=='activity'){
         b.dataset.slots=equippedHere.length;
@@ -671,7 +737,7 @@ function mountSkillSheet(options){
     }
     if(points.length>1)skyRing.append(svg('path',{d:'M'+points.join('L')+(points.length===3?'Z':''),'class':'sk-cord'}));
     dial.insertBefore(skyRing,gem);
-    const center=el('b','',c.term),stat=el('small','',mode==='work'?how(c.total,'node'):how(area.personal,'skill'));
+    const center=el('b','',c.term),stat=el('small','',mode==='work'?how(c.total,'node'):how(numberOf(c.term),edition?'pair':'skill'));
     if(mode==='growth'){
       center.textContent=count(months[dateIndex].through);stat.textContent='dated skills'
     }
@@ -679,7 +745,7 @@ function mountSkillSheet(options){
     if(mode==='activity'){
       const rec=edition.actions[activity];
       center.textContent=count(sizeOf(scopeArea?rec.areas[c.term]:rec));
-      stat.textContent=cap(activity);
+      stat.textContent=cap(activity)+(role==='all'?' inputs':' · '+scopeName());
       gem.prepend(glyph(activity))
     }else if(mode!=='work'){
       const avatar=el('img','sk-avatar');avatar.src=sky.portrait;avatar.alt='';
@@ -695,11 +761,13 @@ function mountSkillSheet(options){
       if(scopeArea)caption.append(button('All areas ↗','sk-text',()=>changeActivity(activity,role,false,'area')));
       else caption.append(body('Choose a Chakra to narrow the subjects.'))
     }else if(mode==='growth'){
+      if(role!=='all')caption.append(tag('First appearance · All roles'));
       caption.append(tag(monthName(months[dateIndex].month)+'  ·  '+c.term+'  '+months[dateIndex].byArea[c.term]))
     }else if(mode==='work'){
+      if(edition)caption.append(tag('Project timeline · All roles'));
       caption.append(button('Browse all '+count(totals.projects)+' projects ↗','sk-text',()=>find('work')))
     }else{
-      const ringTip=el('span','',count(area.recurring)+' of '+how(area.personal,'skill')+' recur across conversations');
+      const ringTip=el('span','',role!=='all'?how(numberOf(c.term),'pair')+' with '+edition.roles[role]+' inputs in '+c.term:count(area.recurring)+' of '+how(numberOf(c.term),edition?'pair':'skill')+' recur across conversations');
       const key=el('i','');key.setAttribute('aria-hidden','true');
       caption.append(div('sk-ratio',key,ringTip));
       if(mode==='skills'){
@@ -752,6 +820,7 @@ function mountSkillSheet(options){
   let territory=c.term;
   function openGrid(term){
     territory=term;actionFilter.value='';
+    if(role!=='all')by.value='exchanges';
     drawGrid();grid.showModal();focus(navigation.querySelector('[aria-pressed=true]'))
   }
   function drawGrid(){
@@ -760,6 +829,8 @@ function mountSkillSheet(options){
     grid.style.setProperty('--accent',a.color);
     navigation.replaceChildren();
     const links=by.value==='projects';
+    by.options[0].textContent=role==='all'?'Conversations':'Conversations (all roles)';
+    if(edition)by.options[1].textContent=cap(unit())+'s';
     guide.textContent=links?'Counts show projects linked to each skill. An open circle means no listed match.':
       'Choose a number to open the skill. Gold marks link to project evidence. One '+(by.value==='exchanges'?input:'conversation')+' can cover several skills.';
     for(const group of tree.areas){
@@ -791,7 +862,7 @@ function mountSkillSheet(options){
           empty.title='No personal records for this combination';
           td.append(empty);items.push(null);continue
         }
-        const n=projectCounts.get(match.id),qty=links?n:match[by.value];
+        const n=projectCounts.get(match.id),qty=links?n:by.value==='exchanges'?amount(match):match[by.value];
         const text=qty==null?'○':count(qty);
         const b=button('','sk-point',()=>{grid.close();openSkill(match.id)});
         b.dataset.point=match.id;
@@ -801,7 +872,7 @@ function mountSkillSheet(options){
         b.tabIndex=-1;
         b.append(el('small','',cap(act)),el('b','',text));
         const proof=n?how(n,'linked project'):'No listed project match';
-        const detail=how(match.conversations,'conversation')+' · '+how(match.exchanges,input)+' · '+proof;
+        const detail=how(match.conversations,'conversation')+' · '+how(amount(match),unit())+' · '+proof;
         label(b,match.name+'. '+detail);b.title=match.name+' · '+detail;
         const summary=()=>{
           reading.replaceChildren(glyph(match.action),div('',el('strong','',match.name),el('small','',detail)))
@@ -841,12 +912,13 @@ function mountSkillSheet(options){
   by.onchange=actionFilter.onchange=drawGrid;
   function sizeOf(row){return role==='all'?row.inputs:row.roles[role]}
   function changeActivity(next,filter,scoped,target){
-    activity=next;role=filter;scopeArea=scoped;
+    activity=next;scopeArea=scoped;
+    if(filter!==role){selectRole(filter);if(mode==='activity')return}
     if(mode!=='activity'){
       control.reset();goToView('activity',true);
       focus(tabs.activity);return
     }
-    paintDial();showActivity();sync();
+    roleBar();paintDial();showActivity();sync();
     const selected=panel.querySelector(target==='role'?'[data-role][aria-pressed=true]':'[data-activity][aria-pressed=true]');
     focus(selected);announce.textContent=cap(activity)+' · '+how(sizeOf(edition.actions[activity]),'input')
   }
@@ -881,10 +953,10 @@ function mountSkillSheet(options){
     const detail=div('sk-inspect');
     const keys=[];
     function chooseAction(x,manual){
-      skill=x;remembered.set(c.term,x.id);
+      skill=x;remembered.set(c.term,x.id);roleBar();
       keys.forEach((b,i)=>{const on=x.id===itemsHere[i].id;pressed(b,on);b.tabIndex=on?0:-1});
       const stats=div('sk-stats');
-      for(const [number,txt] of [[x.exchanges,cap(input)],[x.conversations,'Conversation']]){
+      for(const [number,txt] of [[amount(x),cap(unit())],[x.conversations,'Conversation']]){
         stats.append(div('sk-stat',el('b','',count(number)),el('span','',txt+(number===1?'':'s'))))
       }
       const trail=x.first&&x.last&&x.first!==x.last?fmt(x.first)+' – '+fmt(x.last):fmt(x.first||x.last);
@@ -903,16 +975,25 @@ function mountSkillSheet(options){
       const desc=div('sk-move',glyph(x.action),el('b','',cap(x.action)),tag(x.coverage));
       const info=label(div('sk-inside',desc,stats),'Record for '+x.name);
       if(edition){
-        const total=edition.actions[x.action].inputs;
-        const jump=button('All '+cap(x.action)+'  ·  '+count(total)+' ↗','sk-text sa-expand',()=>changeActivity(x.action,'all',false));
-        label(jump,'See all '+how(total,'input')+' for '+x.action+' across every subject');
+        const total=sizeOf(edition.actions[x.action]);
+        const jump=button('All '+cap(x.action)+'  ·  '+count(total)+' ↗','sk-text sa-expand',()=>changeActivity(x.action,role,false));
+        label(jump,'See all '+how(total,unit())+' for '+x.action+' across every subject');
         desc.replaceChildren(glyph(x.action),el('b','',cap(x.action)),jump);
-        stats.firstElementChild.lastElementChild.textContent=x.inputs===1?'Input here':'Inputs here';
+        if(role==='all')stats.firstElementChild.lastElementChild.textContent=x.inputs===1?'Input here':'Inputs here';
+        else{
+          stats.children[1].lastElementChild.textContent='Conversations · All roles';
+          dates.title='Earliest and latest dates across all roles';
+          const jump=dates.querySelector('button');
+          if(jump)jump.firstChild.textContent='All roles ↗'
+        }
         stats.firstElementChild.title=subject.name+' · '+cap(x.action);
-        info.append(div('sa-percent',...Object.entries(x.evidence.roles).map(([k,n])=>div('',
-          el('b','',count(n)),el('span','',cap(edition.roles[k]))))))
+        const first=withEvidence(x.id).sort((a,b)=>b.leading.find(l=>l.id===x.id).requests-a.leading.find(l=>l.id===x.id).requests)[0];
+        if(first){
+          const n=first.leading.find(h=>h.id===x.id).requests;
+          info.append(button(first.name+' · '+how(n,unit())+' here ↗','sk-text sa-proof',()=>openWork(first.key)))
+        }else if(!amount(x))info.append(body('No '+edition.roles[role]+' input in this pair. Select All to read its '+how(x.inputs,'input')+'.','sa-empty'))
       }
-      const record=button('Skill record ↗','sk-text',()=>send('skillGo',{target:'record',skill:x.id}));
+      const record=button('Skill record ↗','sk-text',()=>send('skillGo',{target:'record',skill:x.id,role}));
       const links=withEvidence(x.id).length;
       const linked=button(links?how(links,'project')+' ↓':'Related work ↓','sk-text',()=>{
         journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)
@@ -926,15 +1007,15 @@ function mountSkillSheet(options){
       detail.replaceChildren(info);
       showSkillEvidence(x);
       if(manual){
-        paintDial();sync();sound();announce.textContent=x.name+', '+how(x.exchanges,input)+' across '+how(x.conversations,'conversation')
+        paintDial();sync();sound();announce.textContent=x.name+', '+how(amount(x),unit())+' · '+how(x.conversations,'conversation')+(role==='all'?'':' across all roles')
       }
     }
     for(const [i,x] of itemsHere.entries()){
       const b=button('','sk-action',()=>chooseAction(x,true));
-      b.append(glyph(x.action),el('b','',cap(x.action)),el('small','',count(x.exchanges)));
+      b.append(glyph(x.action),el('b','',cap(x.action)),el('small','',count(amount(x))));
       b.dataset.ability=x.id;
-      label(b,cap(x.action)+', '+how(x.exchanges,input)+', '+how(x.conversations,'conversation'));
-      b.title=cap(x.action)+' · '+how(x.exchanges,input)+' · '+x.coverage;
+      label(b,cap(x.action)+', '+how(amount(x),unit())+', '+how(x.conversations,'conversation'));
+      b.title=cap(x.action)+' · '+how(amount(x),unit())+' · '+x.coverage;
       b.classList.toggle('sk-once',x.conversations<2);
       b.classList.toggle('sk-equipped',equipped.includes(x.id));
       b.onkeydown=e=>{
@@ -949,7 +1030,7 @@ function mountSkillSheet(options){
     }
     const compactCompare=button('Compare ↗','sk-text sk-compare-small',()=>openGrid(c.term));
     const intro=div('sk-intro',div('sk-split',brow,div('sk-tools-local',inspect,compactCompare)),choose,body(subject.purpose));
-    const branch=div('sk-branch',div('sk-split',tag('Choose an action'),tag(edition?'Inputs in this subject':'Exchanges')),buttons);
+    const branch=div('sk-branch',div('sk-split',tag('Choose an action'),tag(edition?cap(unit())+'s in this subject':'Exchanges')),buttons);
     panel.replaceChildren(div('sk-leaf he-entrance',intro,branch,detail));
     chooseAction(skill,false)
   }
@@ -982,7 +1063,7 @@ function mountSkillSheet(options){
     main.style.setProperty('--hue',area?.color||'var(--gilt)');
     const icon=area?symbol(area.id):el('span','sk-other','◇');
     const type=p.star?'Work':'Project record';
-    const score=mode==='loadout'?hits.length+'/'+equipped.length:how(hits[0].requests,'request');
+    const score=mode==='loadout'?hits.length+'/'+equipped.length:how(hits[0].requests,unit());
     const title=div('sk-project-top',icon,div('',tag(p.area+' / '+type),el('b','',p.name)),el('span','sk-score',score));
     main.append(title);
     if(mode==='loadout'){
@@ -990,7 +1071,7 @@ function mountSkillSheet(options){
       const list=div('sk-match-list');
       for(const h of hits){
         const x=lookup.get(h.id);
-        const row=div('sk-match',el('span','',x.name),el('b','',how(h.requests,'request')));
+        const row=div('sk-match',el('span','',x.name),el('b','',how(h.requests,unit())));
         row.style.setProperty('--ink',areaBy(x.chakra).color);list.append(row)
       }
       main.append(list)
@@ -1010,13 +1091,13 @@ function mountSkillSheet(options){
   }
   function showSkillEvidence(x){
     journal.replaceChildren();
-    if(edition&&x.inputs)journal.append(sourceSelection(x.action,{subject:x.subject},'Find original inputs for '+x.name));
+    if(edition&&amount(x))journal.append(sourceSelection(x.action,{subject:x.subject,role},'Find original inputs for '+x.name));
     const data=withEvidence(x.id).map(p=>[p,p.leading.find(l=>l.id===x.id)]).sort((a,b)=>b[1].requests-a[1].requests||a[0].name.localeCompare(b[0].name,'en'));
     const chosen=actionsFor(tree.decisions,x);
     if(data.length){
       journal.append(leadIn('Work  /  '+x.name,how(data.length,'linked project'),
         button('All projects ↗','sk-text',()=>find('work'))),
-        body('These inputs name the project and involve the selected skill. One input can mention several projects.'),
+        body(scopeName()+' · Each input names the project and includes the selected activity and subject. One input can mention several projects.'),
         recount(data,([p,h])=>projectCard(p,[h])))
     }else{
       const related=skillsAt(x.subject).filter(y=>withEvidence(y.id).length);
@@ -1026,7 +1107,7 @@ function mountSkillSheet(options){
       related.forEach(y=>other.append(button('See '+how(withEvidence(y.id).length,'project')+' for '+cap(y.action)+' →','sk-text',()=>openSkill(y.id))));
       if(!related.length)other.append(button('Find skills linked to projects →','sk-text',()=>find('skills',false,'linked')));
       journal.append(leadIn('Evidence  /  '+x.name,'Explore the subject'),
-        body(edition?'This skill appears in human inputs. None of those inputs also names a project in the directory.':'The project index lists only the leading patterns for each project. This action has a conversation record and no match in those short lists.'),other)
+        body(edition&&role!=='all'?(tree.projectRoles?'No project link matches this role. Select All to see every association.':'Project counts by role are unavailable for this edition. Select All to see unfiltered links.'):edition?'This skill appears in human inputs. None of those inputs also names a project in the directory.':'The project index lists only the leading patterns for each project. This action has a conversation record and no match in those short lists.'),other)
     }
     decisions(chosen);
     if(data.length){
@@ -1095,13 +1176,15 @@ function mountSkillSheet(options){
     const top=leadIn('Work  /  '+p.name,p.leading?.length?how(p.leading.length,edition?'linked skill':'leading skill'):'Project evidence',
       button('All '+count(totals.projects)+' projects ↗','sk-text',()=>find('work')));
     journal.append(top);
+    if(edition&&role!=='all')journal.append(body(!tree.projectRoles?'Project role counts unavailable. Select All for unfiltered links.':p.leading?.length?scopeName()+' · Skill counts below use this role. The timeline includes every mention.':'No linked skills for this role. Select All to see every project link.'));
     if(p.leading?.length){
       journal.append(body(edition?'Each count is a human input that names this project and shows the activity. Select a skill to see where else it appears.':'Open a skill to see where else it appears. The counts refer to requests naming this project. A single request can involve several skills.'));
       const list=div('sk-projects');
-      for(const link of p.leading)list.append(div('sk-learn',skillRow(link.id,how(link.requests,edition?'input':'request')),equipButton(link.id)));
+      for(const link of p.leading)list.append(div('sk-learn',skillRow(link.id,how(link.requests,edition?unit():'request')),equipButton(link.id)));
       const bar=div('sk-work-bar');bar.dataset.project=p.key;
       journal.append(list,bar);updateWorkBar()
     }else{
+      if(role!=='all')return;
       const other=tree.families.find(f=>f.links.some(([id])=>id===p.key))?.links.map(([id])=>projectBy.get(id)).find(w=>w.leading?.length);
       if(other)journal.append(body('The original project has its own design and testing record. You can follow those decisions separately from this edition.'),
         button('See '+how(other.leading.length,'skill')+' for '+other.name+' →','sk-text',()=>openWork(other.key)));
@@ -1173,10 +1256,15 @@ function mountSkillSheet(options){
     const browse=button('Browse '+c.term+'  ↗','sk-text',()=>find('skills',true,'',equipped.length<3));
     const hi=div('sk-split',tag('Loadout  /  '+equipped.length+' of 3'),browse);
     group.append(hi,head);
+    if(role!=='all'&&!tree.projectRoles){
+      group.append(body('Project links by role are unavailable for this edition. Select All to see unfiltered links.'),
+        button('Show all roles','sk-primary',()=>selectRole('all')));
+      panel.append(group);return
+    }
     if(!equipped.length){
       group.append(body('Start with a combination found in the work. You can swap any skill or build your own.'),
         div('sk-plans',...tree.builds.map(starter)),button('Choose your own skills  →','sk-primary',()=>find('skills',false,'',true)));
-      journal.append(leadIn('Matching method','What counts as a match?'),body('A match means all selected skills link to the same project. They can come from different inputs. The index links skills to '+totals.projectsWithLeading+' of '+totals.projects+' projects.'))
+      journal.append(leadIn('Matching method','What counts as a match?'),body('A match means all selected skills link to the same project. They can come from different inputs. The index links skills to '+tree.totals.projectsWithLeading+' of '+totals.projects+' projects.'))
     }else{
       const doc=compare(tree,equipped);
       const slots=div('sk-edit');
@@ -1193,7 +1281,7 @@ function mountSkillSheet(options){
       const cards=w=>projectCard(projectBy.get(w.key),w.hits);
       if(matched.length){
         journal.append(leadIn('Across the portfolio',equipped.length===1?'Projects that list this skill':'Projects with all selected skills'),
-          body(coverage+' Each match lists the selection in a single project. The requests can differ.'),
+          body(coverage+' Each match lists the selection in a single project. Each link can come from a different input.'),
           recount(matched,cards));
       }else{
         journal.append(leadIn('No exact match',doc.swaps.length?'What changes with one swap?':'Keep this selection'),
@@ -1362,12 +1450,12 @@ function mountSkillSheet(options){
     stage.setAttribute('aria-label','Chakra '+(mode==='skills'?'skills':mode==='work'?'work':mode));
     note.style.setProperty('--accent',c.tone);under.style.setProperty('--accent',c.tone);
     for(const [key,b] of Object.entries(tabs))pressed(b,key===mode);
-    hint.textContent=mode==='activity'?'Count each human input once per activity, across all subjects. An input can describe up to three activities.':mode==='growth'?'Move through the months to see when each skill first appears in Calder’s conversations. Select a Chakra to explore its history.':mode==='skills'?'A skill pairs an action with a subject. Pick a Chakra and equip up to three skills to see where they appear together.':
-      mode==='work'?'Explore '+totals.nodes+' mapped tools by Chakra or browse all '+totals.projects+' project records. Each bar counts human inputs that named the project.':
+    hint.textContent=mode==='activity'?'Count a message once for each activity it contains. Choose a role to see who did the work.':mode==='growth'?'First appearances cover all roles. Select a Chakra to explore its history.':mode==='skills'?'Each skill pairs an activity with a subject. Equip up to three to find projects that share them.':
+      mode==='work'?'Explore '+totals.nodes+' mapped tools by Chakra or browse all '+totals.projects+' project records. The timeline includes all mentions. Skill links follow your role filter.':
       'Compare skills across projects. Select a Chakra to return to its skills with your loadout intact.';
     title.textContent=mode==='activity'?'Activity across subjects':mode==='growth'?'Skill growth':mode==='work'?'Work by Chakra':mode==='loadout'?'Skill loadout':'Calder’s skill tree';
     prompt.textContent=mode==='work'?'Search projects ↗':'Search all skills ↗';
-    paintDial();displaySlots();
+    roleBar();paintDial();displaySlots();
     if(mode==='work'&&record){showRecord(record);return true}
     if(mode==='work')return false;
     if(mode==='activity')showActivity();else if(mode==='skills')showSkills();else if(mode==='growth')showGrowth();else showLoadout();

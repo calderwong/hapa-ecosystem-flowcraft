@@ -6,6 +6,7 @@ const atlasTalents=(()=>{
   const disciplines=/* SKILL_DISCIPLINES */null;
   const extraSubjects=/* SKILL_SUBJECTS */null;
   const activityEdition=/* SKILL_EVIDENCE */null;
+  const projectData=/* PROJECT_ROLES */null;
   const sourceNames={
     skills:'hapa-skill-codex.json',projects:'github-portfolio.json',matches:'hapa-app-turn-skill-layer.json',
     choices:'profile.json',shelf:'public-media-catalog.json'
@@ -46,7 +47,9 @@ const atlasTalents=(()=>{
     return {basis:'First dated personal record for each action and subject, through the selected month. A first appearance is not the date someone learned a skill.',
       undated,months}
   }
-  function model(field,records,groups=disciplines,evidence=activityEdition,extra=extraSubjects){
+  function model(field,records,groups=disciplines,evidence=activityEdition,extra=extraSubjects,projectProof=projectData){
+    const projectRoles=evidence&&projectProof?.edition===evidence.edition?projectProof.projects:null;
+    if(projectRoles&&projectProof.schema!=='hapa.project-skill-roles/1')throw Error('Wrong project evidence');
     const raw=records[sourceNames.skills], layers=records[sourceNames.matches].entries;
     const projects=records[sourceNames.projects].projects;
     const choices=records[sourceNames.choices].practice.examples;
@@ -168,7 +171,10 @@ const atlasTalents=(()=>{
         w.months=d.months;w.first=d.first;w.last=d.last;w.undated=d.undated;
         w.leading=Object.entries(d.links).map(([id,n])=>{
           need(n>0&&n<=Math.min(d.inputs,evidence.skills[id]?.inputs),'invalid project activity');
-          return {id,requests:n}
+          const roles=projectRoles?.[w.key]?.[id];
+          if(projectRoles)need(roles&&Object.keys(roles).length===3&&['q','d','r'].every(k=>Number.isSafeInteger(roles[k])&&roles[k]>=0&&roles[k]<=evidence.skills[id].roles[k])&&
+            roles.d+roles.q+roles.r===n,'unmatched project roles');
+          return roles?{id,requests:n,roles}:{id,requests:n}
         }).sort((a,b)=>b.requests-a.requests||a.id.localeCompare(b.id,'en'));
         w.patterns=w.leading.length;w.archiveAssociation=w.association;w.association='/projects/'+w.key
       }
@@ -230,7 +236,7 @@ const atlasTalents=(()=>{
       }
     }
     return {schema:evidence?'hapa.skill-tree/2':'hapa.skill-tree/1',source:field.origins.source,asOf,totals,
-      ...(evidence?{activity:evidence,documents:{...sourceNames,activity:'Skill-Activity.json'}}:{documents:sourceNames}),
+      ...(evidence?{activity:evidence,projectRoles:!!projectRoles,documents:{...sourceNames,activity:'Skill-Activity.json'}}:{documents:sourceNames}),
       rules:evidence?[
         'Count one human text input once in each applicable activity. A turn has up to three tags. Totals for different activities can overlap.',
         'The activity spans every subject. A skill is one activity within one subject. An unidentified subject contributes only to the broader activity.',
@@ -250,7 +256,65 @@ const atlasTalents=(()=>{
       families:families.filter(f=>f.links.every(([k])=>byProject.has(k)))}
   }
   // Portable, deterministic. This exact function also runs inside the isolated frame.
+  // Run unchanged in the browser, the sandboxed character sheet and the CLI.
+  // Keep dates and conversation totals in their published all-role scope.
+  function filterTree(source,role='all'){
+    if(role==='all')return source;
+    if(!source.activity||!['q','d','r'].includes(role))throw Error('Unknown role or missing edition');
+    const skills=source.skills.map(x=>x.evidence?{...x,selectedInputs:x.evidence.roles[role],
+      inspect:x.inspect+'&role='+role}:x);
+    const covered=skills.filter(s=>s.selectedInputs>0);
+    const work=source.work.map(w=>({...w,leading:w.leading.filter(h=>h.roles?.[role]>0)
+      .map(h=>({id:h.id,requests:h.roles[role],of:h.requests})).sort((a,b)=>b.requests-a.requests||a.id.localeCompare(b.id,'en'))}));
+    const description={q:'Calder asked for help.',d:'The action is visible in Calder’s words.',r:'Calder described an earlier action.'}[role];
+    const evidenceScope={role,name:source.activity.roles[role],description,edition:source.activity.edition,
+      skillPairs:covered.length,allPairs:source.totals.personal,projectCounts:source.projectRoles?'same input':'unavailable'};
+    const totals={...source.totals,projectsWithLeading:source.projectRoles?work.filter(w=>w.leading.length).length:null};
+    return {...source,evidenceScope,skills,work,totals,rules:[
+      'Role: '+evidenceScope.name+'. '+description+' Selected inputs and project links follow this role. Conversation counts, dates and project totals cover all roles.',
+      ...source.rules]}
+  }
+  function evidence(source,options={}){
+    const a=source.activity;
+    if(!a||!options||typeof options!=='object'||Array.isArray(options)||
+        Object.keys(options).some(k=>!['role','activity','area','skill','project'].includes(k)))throw Error('Unsupported evidence query');
+    const {role='all',activity:action,area,skill,project}=options;
+    const keys=['activity','skill','project'].filter(k=>Object.hasOwn(options,k));
+    if(keys.some(k=>typeof options[k]!=='string'||!options[k])||keys.length>1||
+       (Object.hasOwn(options,'area')&&(!action||!source.areas.some(g=>g.name===area))))throw Error('Choose one activity, skill or project');
+    const t=filterTree(source,role);
+    const end=role==='all'?'':'&role='+role;
+    const n=x=>role==='all'?x.inputs:x.roles[role];
+    const base={schema:'hapa.skill-evidence/1',edition:a.edition,through:a.through,role,name:a.roles[role]||'All activity',
+      projectCounts:t.projectRoles||role==='all'?'same input':'unavailable',rules:t.rules};
+    const row=x=>({id:x.id,name:x.name,area:x.chakra,selectedInputs:n(x.evidence),allInputs:x.inputs,
+      roles:x.evidence.roles,route:x.inspect});
+    const ids=t.skills.filter(x=>x.evidence);
+    if(action){
+      const pick=turnFilter(source,action,{role,area:area||'all'}),r=a.actions[action],part=area?r.areas[area]:r;
+      return {...base,activity:action,area:area||'all',selectedInputs:pick.inputs,allInputs:part.inputs,roles:part.roles,
+        turnFilter:pick,route:'#origins/tree?activity='+action+end+(area?'&area='+area:''),
+        subjects:ids.filter(s=>s.action===action&&(!area||area===s.chakra)&&n(s.evidence)>0).map(row)
+          .sort((x,y)=>y.selectedInputs-x.selectedInputs||x.name.localeCompare(y.name,'en'))}
+    }
+    if(skill){
+      const x=ids.find(s=>s.id===skill);if(!x)throw Error('Unknown skill');
+      const doc=compare(t,[skill]);
+      return {...base,...row(x),turnFilter:turnFilter(t,x.action,{role,subject:x.subject}),
+        projects:base.projectCounts==='unavailable'?null:doc.matches.map(w=>({key:w.key,name:w.name,inputs:w.hits[0].requests,route:w.inspect})),
+        decisions:doc.decisions}
+    }
+    if(project){
+      const w=t.work.find(p=>p.key===project);if(!w)throw Error('Unknown project');
+      return {...base,project,nameOfProject:w.name,allInputs:w.requests,
+        links:base.projectCounts==='unavailable'?null:w.leading.map(h=>({id:h.id,inputs:h.requests,route:'#origins/tree?skill='+h.id+end})),
+        route:'#origins/tree?project='+encodeURIComponent(project)+end}
+    }
+    return {...base,allPairs:ids.length,matchedPairs:ids.filter(s=>n(s.evidence)>0).length,
+      skills:ids.filter(s=>n(s.evidence)>0).map(row)}
+  }
   function compare(tree,selection){
+    const scope=tree.evidenceScope,tail=scope?'&role='+scope.role:'';
     if(!Array.isArray(selection)||!selection.length||selection.length>3||new Set(selection).size!==selection.length)
       throw Error('Choose one to three different personal skills.');
     const skills=selection.map(id=>{
@@ -262,7 +326,7 @@ const atlasTalents=(()=>{
     for(const w of tree.work){
       const hits=w.leading?.filter(s=>selection.includes(s.id))||[];
       if(hits.length)matches.push({key:w.key,repoId:w.repoId,name:w.name,description:w.description,area:w.area,star:w.star,route:w.route,
-        inspect:'#origins/tree?'+(w.star?'node='+w.star:'project='+w.key),requests:w.requests,minimumRequests:Math.min(...hits.map(l=>l.requests)),
+        inspect:'#origins/tree?'+(w.star?'node='+w.star:'project='+w.key)+tail,requests:w.requests,minimumRequests:Math.min(...hits.map(l=>l.requests)),
         record:w.record,association:w.association,hits,all:hits.length===selection.length})
     }
     matches.sort((a,b)=>b.hits.length-a.hits.length||b.minimumRequests-a.minimumRequests||
@@ -300,22 +364,24 @@ const atlasTalents=(()=>{
         if(!best)continue;
         const [add,projects]=best;
         const ids=selection.map(id=>id===remove?add:id);
-        swaps.push({remove,add,projects,ids,inspect:'#origins/tree?set='+ids.join(',')})
+        swaps.push({remove,add,projects,ids,inspect:'#origins/tree?set='+ids.join(',')+tail})
       }
     }
-    return {schema:'hapa.skill-loadout/1',asOf:tree.asOf,source:tree.source,documents:tree.documents,rules:tree.rules,
+    if(scope)for(const c of companions)c.inspect+=tail;
+    return {schema:'hapa.skill-loadout/1',...(scope?{evidenceScope:scope}:{}),asOf:tree.asOf,source:tree.source,documents:tree.documents,rules:tree.rules,
       preset:tree.builds.find(b=>b.ids.length===skills.length&&b.ids.every(id=>selection.includes(id)))||null,
-      ordering:'Most selected skills matched, then highest minimum request count among the matched skills, then name and project key.',
-      route:'#origins/tree?set='+selection.join(','),skills,subjects:tree.subjects.filter(t=>skills.some(x=>x.subject===t.id)),
+      ordering:'Most selected skills matched, then highest minimum input count among the matched skills, then name and project key.',
+      route:'#origins/tree?set='+selection.join(',')+tail,skills,subjects:tree.subjects.filter(t=>skills.some(x=>x.subject===t.id)),
       coverage:{projects:tree.work.length,projectsWithLeading:tree.totals.projectsWithLeading,
-        all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions,companions,swaps}
+        all:scope?.projectCounts==='unavailable'?null:matches.filter(x=>x.all).length,
+        some:scope?.projectCounts==='unavailable'?null:matches.filter(x=>!x.all).length},matches,decisions,companions,swaps}
   }
   function card(model,key){
     const exact=model.matches.filter(w=>w.all);
     const project=key===undefined?exact[0]:exact.find(w=>w.key===key);
     if(!project&&(exact.length||(key!==undefined&&key!=='none')))throw Error('The featured project must list the full selection.');
     const route=model.route+'&card='+(project?.key||'none');
-    return {schema:'hapa.skill-card/1',record:'Calder Wong',asOf:model.asOf,source:model.source,
+    return {schema:'hapa.skill-card/1',...(model.evidenceScope?{evidenceScope:model.evidenceScope}:{}),record:'Calder Wong',asOf:model.asOf,source:model.source,
       route,reverse:route+'&face=work',skills:model.skills,subjects:model.subjects,
       decisions:project?model.decisions.filter(d=>d.key===project.key):[],
       project:project||null,documents:model.documents,coverage:model.coverage,rules:model.rules}
@@ -405,6 +471,6 @@ const atlasTalents=(()=>{
     const token=['hpt1',action,role,area,subject,relation,n,a.edition].join(':');
     return {token,inputs:n,edition:a.edition,ownerCommand:['find','--selection',token]}
   }
-  return {model,compare,card,activity,activityPair,turnFilter}
+  return {model,compare,card,activity,activityPair,turnFilter,filterTree,evidence}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

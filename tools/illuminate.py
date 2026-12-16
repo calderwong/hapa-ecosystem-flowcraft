@@ -74,6 +74,11 @@ def edition(css, js, art):
         keys=[item['projectKey'] for item in records['github-portfolio.json']['projects']]
         activity=skill_activity.load(source,keys,art)
     js=js.replace(slot,json.dumps(activity,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    import project_roles
+    role_slot='/* PROJECT_ROLES */null'
+    if js.count(role_slot)!=1:
+        raise ValueError('Missing project evidence reader')
+    js=js.replace(role_slot,json.dumps(project_roles.load(art,activity),separators=(',',':')))
     for feature in ('skill-paths','skill-card','skill-activity'):
         slot = '/* '+feature.upper().replace('-','_')+' */null'
         if js.count(slot) != 1:

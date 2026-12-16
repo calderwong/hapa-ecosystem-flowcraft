@@ -104,8 +104,9 @@ const originsReader=(()=>{
     async turnFilter(key,options){await load();return atlasTalents.turnFilter(talentModel(),key,options)},
     async compareActivities(left,right){await load();return structuredClone(atlasTalents.activityPair(talentModel(),left,right))},
     async activity(key){await load();return structuredClone(atlasTalents.activity(talentModel(),key))},
-    async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},
-    async characterCard(ids,key){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(talentModel(),ids),key))},
+    async evidence(options){await load();return structuredClone(atlasTalents.evidence(talentModel(),options))},
+    async loadout(ids,role){await load();return structuredClone(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids))},
+    async characterCard(ids,key,role){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids),key))},
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files),...(talentModel().activity?{activity:{document:'Skill-Activity.json',edition:talentModel().activity.edition,through:talentModel().activity.through}}:{})}},
     async read(key,ptr=''){
       await load();
@@ -505,6 +506,9 @@ const originsReader=(()=>{
           [p.area==='Other'?'':p.area,p.classification,access[p.access],n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
   }
   function activityRecords(token,options,tree){
+    const role=token&&['q','d','r'].includes(options.get('role'))?options.get('role'):'all';
+    const tail=role==='all'?'':'&role='+role;
+    if(tail)tree=atlasTalents.filterTree(tree,role);
     const a=tree.activity, parts=tree.subjects;
     const subject=x=>parts.find(s=>s.id===x.subject);
     const actions=Object.keys(a.actions);
@@ -515,7 +519,7 @@ const originsReader=(()=>{
     if(specific){
       const x=specific,t=subject(x),d=x.evidence,b=a.actions[x.action];
       const old=x.pointer?item(C,x.pointer,'Original archive record ↗'):'';
-      const all=href(O+'/tree?activity='+x.action,'All '+title(x.action)+' · '+number(b.inputs)+' ↗','or-outline');
+      const all=href(O+'/tree?activity='+x.action+tail,'All '+title(x.action)+' · '+number(tail?b.roles[role]:b.inputs)+' ↗','or-outline');
       const trail=`<div class="or-crumb">${href(O+'/skills','← Skill index')}${old}</div>`;
       if(!d)return trail+start('Archive  /  '+x.chakra,x.name,
         'This pairing appears in the earlier archive. The current reading has no human input tagged with both this action and subject. Explore the action across subjects or open the earlier record.',all);
@@ -526,7 +530,7 @@ const originsReader=(()=>{
       const when=value=>value?date(value):'Undated';
       return trail+start(x.chakra+'  /  '+a.through,x.name,t.purpose,all)+
         `<div class="or-build"><div>
-        <p>${human(d)} on this subject, out of ${number(b.inputs)} for ${e(title(x.action))} across all subjects. ${number(d.conversations)} ${d.conversations===1?'conversation':'conversations'}.</p>
+        ${tail?`<p><b>${number(d.roles[role])} ${a.roles[role]} inputs</b> · Project links use this role. Dates and totals below cover all roles.</p>`:''}<p>${human(d)} on this subject, out of ${number(b.inputs)} for ${e(title(x.action))} across all subjects. ${number(d.conversations)} ${d.conversations===1?'conversation':'conversations'}.</p>
         ${fields([['Asked for help',number(d.roles.q)],['Demonstrated in the input',number(d.roles.d)],['Reported by Calder',number(d.roles.r)],
           ['First dated input',when(d.first)],['Latest dated input',when(d.last)],['Undated inputs',number(d.undated)]])}
         <div class="or-inline">${href(x.inspect,'Open in skill tree →','or-fill')}
@@ -542,10 +546,10 @@ const originsReader=(()=>{
           <p>Activity key <code>${e(x.id)}</code> · aggregate record <code>Skill-Activity.json#${e(x.path)}</code>.</p>
           <p>With access to the owner’s Turn finder, combine activity <code>${e(x.action)}</code> and subject <code>${e(x.subject)}</code>. Use the resulting IDs to retrieve the original exchange. This page contains counts only.</p>
         </details></div>
-        <aside class="or-mini">${tag('Project mentions  /  '+number(evidence.length))}
+        <aside class="or-mini">${tag('Project mentions  /  '+(tail?a.roles[role]+' · ':'')+number(evidence.length))}
         <p>Each count is a human input that names the project and contains this activity on this subject.</p>
-        ${evidence.length?evidence.map(({w,n})=>begin(O+'/tree?'+(w.star?'node='+w.star:'project='+w.key),w.name,'',number(n)+(n===1?' input':' inputs'))).join(''):
-          '<p>No project was named on the same input. Explore the other subjects linked to this activity.</p>'}
+        ${evidence.length?evidence.map(({w,n})=>begin(O+'/tree?'+(w.star?'node='+w.star:'project='+w.key)+tail,w.name,'',number(n)+(n===1?' input':' inputs'))).join(''):
+          tail?'<p>No matches for this role in the available project links.</p>':'<p>No project was named on the same input. Explore the other subjects linked to this activity.</p>'}
         </aside></div>`
     }
     const topic=options.get('topic');

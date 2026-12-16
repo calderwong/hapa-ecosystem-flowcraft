@@ -135,9 +135,9 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
         'Each of these skills appears in Calder’s conversations. No project links them all.');
       lines(description,464,785,30,4,34,fog);
       rule(606);
-      text(match?how(t,'request')+(t===1?' names':' name')+' this project':'When each skill first appears',m,650,29,ivory,small,'center',600);
+      text(match?how(t,'input')+(t===1?' names':' name')+' this project · All roles':'First appearance across all roles',m,650,29,ivory,small,'center',600);
       text('SKILL',75,708,22,gilt,mono,'left',600);
-      text(match?'MATCHING REQUESTS':'FIRST SEEN',884,708,22,gilt,mono,'right',600);
+      text(match?(doc.evidenceScope?.name.toUpperCase()||'MATCHING')+' INPUTS':'FIRST SEEN · ALL ROLES',884,708,22,gilt,mono,'right',600);
       const gap=326/n;
       doc.skills.forEach((s,i)=>{
         const y=732+gap*(i+.5),tone=hue(s),value=match?.hits.find(h=>h.id===s.id)?.requests;
@@ -200,7 +200,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       const n=doc.skills.length,load=doc.preset?.name||how(n,'skill')+' equipped';
       text(load,m,709,34,primary,small,'center',550);
       rule(759);
-      for(const [word,h] of [['ALL WORK  /  SKILL',75],[tree.activity?'INPUTS':'EXCHANGES',642],['CONVERSATIONS',884]])text(word,h,803,22,gilt,mono,h===75?'left':'right',600);
+      for(const [word,h] of [[doc.evidenceScope?doc.evidenceScope.name.toUpperCase()+'  /  SKILL':'ALL WORK  /  SKILL',75],[tree.activity?'INPUTS':'EXCHANGES',642],[doc.evidenceScope?'ALL CHATS':'CONVERSATIONS',884]])text(word,h,803,22,gilt,mono,h===75?'left':'right',600);
       const gap=326/n;
       doc.skills.forEach((s,i)=>{
         const y=828+gap*(i+.5),color=hue(s),a=tree.areas.findIndex(g=>g.name===s.chakra);
@@ -210,9 +210,9 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
         x.drawImage(flowers[a],76,y-41,82,82);
         text((s.chakra+' / '+s.action).toUpperCase(),168,y-22,21,color,mono,'left',600);
         text(subjectOf(s).name,168,y+15,36,ivory,font,'left',500,339);
-        text(size(s.exchanges),637,y,42,ivory,font,'right');
+        text(size(s.selectedInputs??s.exchanges),637,y,42,ivory,font,'right');
         text(size(s.conversations),878,y,42,ivory,font,'right');
-        if(n<3)text(s.first?'First seen '+fmt(s.first):'First date unrecorded',169,y+55,22,fog,small,'left')
+        if(n<3)text(s.first?'First seen · all roles '+fmt(s.first):'First date unrecorded',169,y+55,22,fog,small,'left')
       });
       const total=doc.coverage.all;
       text(match?'FEATURED PROJECT':'PROJECT RECORDS',m,1198,23,gilt,mono,'center',600);
@@ -234,18 +234,18 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
     const token=++version,packet=cardData();
     canvas.hidden=true;save.disabled=flip.disabled=true;status.textContent='Preparing the portrait…';
     const children=doc.skills.map(s=>{
-      const text=el('span','','Overall · '+how(s.exchanges,tree.activity?'input':'exchange')+' · '+how(s.conversations,'conversation'));
+      const text=el('span','',(doc.evidenceScope?.name||'Overall')+' · '+how(s.selectedInputs??s.exchanges,tree.activity?'input':'exchange')+' · '+how(s.conversations,'conversation')+(doc.evidenceScope?' across all roles':''));
       const hit=button('','sc-entry',()=>leave(()=>openSkill(s.id)));
       hit.style.setProperty('--hue',areaBy(s.chakra).color);
       hit.append(el('b','',s.name+' ↗'),text);
-      if(match)hit.append(el('small','',how(match.hits.find(h=>h.id===s.id).requests,'request')+' here'));
-      else hit.append(el('small','',s.first?'First seen '+fmt(s.first):'First date unrecorded'));
+      if(match)hit.append(el('small','',how(match.hits.find(h=>h.id===s.id).requests,doc.evidenceScope?doc.evidenceScope.name+' input':'input')+' here'));
+      else hit.append(el('small','',s.first?'First seen · all roles '+fmt(s.first):'First date unrecorded'));
       return hit
     });
     entries.replaceChildren(...children);
     info.replaceChildren();
     if(match){
-      distribution.textContent=how(match.requests,'request')+(match.requests===1?' names':' name')+' this project. Each can involve several skills.';
+      distribution.textContent=how(match.requests,'input')+(match.requests===1?' names':' name')+' this project across all roles. Each can involve several skills.';
       const b=button('Inspect project →','sk-text',()=>leave(()=>openWork(match.key)));
       info.append(el('p','sk-body',match.description),b);
       const decision=packet.decisions[0];

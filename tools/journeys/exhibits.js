@@ -145,7 +145,7 @@ const atlasExhibits=(()=>{
     });
     return stage
   }
-  function record(wheel,sky,send,mount,compare,navigate,card,activityPair,turnFilter){
+  function record(wheel,sky,send,mount,compare,navigate,card,activityPair,turnFilter,filterTree){
     const slot=document.querySelector('#contribution');
     if(!slot||slot.querySelector('.he-shell'))return;
     const el=(tag,cls,body='')=>{
@@ -157,7 +157,7 @@ const atlasExhibits=(()=>{
     const link=el('a','he-locate','Explore by Chakra ↓');
     link.href='#he-history';slot.querySelector('.cr-nav')?.prepend(link);
     slot.append(note,stage);
-    const sheet=mount({el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,turnFilter,trace:(...args)=>trace(...args)});
+    const sheet=mount({el,stage,note,slot,link,sky,send,compare,navigate,card,activityPair,turnFilter,filterTree,trace:(...args)=>trace(...args)});
     const nf=n=>Number(n).toLocaleString('en-US');
     const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const fmt=month=>months[+month.slice(-2)-1]+' '+month.slice(0,4);

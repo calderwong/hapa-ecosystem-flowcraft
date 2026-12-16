@@ -2,7 +2,7 @@
 // comes through the reader's display-only bridge and is never saved here.
 function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,compare,ring,navigate,fmt,
     div,el,button,tag,label,symbol,how,pressed,send,openSkill,openWork,sync,load,hasSet}){
-  const paired=tree.work.filter(p=>p.leading?.length>1);
+  let paired=tree.work.filter(p=>p.leading?.length>1);
   const linked=new Set(paired.flatMap(p=>p.leading.map(l=>l.id)));
   const paths=el('dialog','sk-catalog sp-paths');
   paths.setAttribute('aria-labelledby','sp-title');
@@ -244,6 +244,11 @@ function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,com
   observe.observe(web);
   return {
     valid,available:id=>linked.has(id),open:trigger,
+    refresh(){
+      paired=tree.work.filter(p=>p.leading?.length>1);linked.clear();
+      for(const p of paired)for(const h of p.leading)linked.add(h.id);
+      top.firstElementChild.firstElementChild.textContent=how(linked.size,'skill')+'  /  '+how(paired.length,'linked project')
+    },
     resume({skill,via,pair}){
       if(!valid(skill,via,pair))return;
       origin=document.querySelector('.sk-trace');
