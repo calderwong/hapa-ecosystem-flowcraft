@@ -10,6 +10,14 @@ Use the downloaded **design branch**. Open `Hapa-Constellations/index.html` with
 
 On the **Character sheet**, each row represents a type of work. Change **Most conversations** to **Most linked projects** or **Newest first appearance**. A skill can appear often in a small set of projects. A different skill may connect more projects. Tied results stay visible. Select any result to see the record.
 
+## Start with a project you know
+
+Type **Hapa Avatar Builder** in the résumé search at the top. The project links open the original portfolio. **5 skills in the tree** opens the skills that appear in the requests for that project. Each result shows how often the skill appears across the whole record and how many requests for Avatar Builder involve it. Multiple skills can appear in the same request.
+
+Select a skill to open its Chakra. Switch **Skills** to **Projects** to inspect the work itself. Escape returns to your search. Choosing a result clears the search and keeps any skills you have equipped.
+
+![Five Avatar Builder skills and their project request counts](illuminated/skill-search.jpg)
+
 ## Follow a skill into a real project
 
 A skill pairs an **action** with a **subject**. Building an interface and debugging it leave different patterns in the record. A Chakra groups subjects by the purpose of the work. Equipping a skill puts it in one of three comparison slots.
@@ -102,6 +110,7 @@ A selection URL reopens the same IDs in the installed edition. For a dated hando
 
 ```sh
 node tools/check-skill-sheet.cjs .
+node tools/check-skill-sheet.cjs . finder
 node tools/check-skill-sheet.cjs . equip
 node tools/check-skill-sheet.cjs . paths
 node tools/check-skill-sheet.cjs . cards

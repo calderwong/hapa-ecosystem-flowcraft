@@ -49,6 +49,7 @@ node tools/check-origins.cjs .
 node tools/test-skill-tree.cjs
 node tools/pack-skill-posters.cjs --check
 node tools/check-skill-sheet.cjs .
+node tools/check-skill-sheet.cjs . finder
 node tools/check-skill-sheet.cjs . equip
 node tools/check-skill-sheet.cjs . paths
 node tools/check-skill-sheet.cjs . cards

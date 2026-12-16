@@ -151,6 +151,7 @@ node tools/check-exhibits.cjs .
 node tools/check-reading.cjs .
 node tools/test-skill-tree.cjs
 node tools/check-skill-sheet.cjs .
+node tools/check-skill-sheet.cjs . finder
 node tools/check-skill-sheet.cjs . equip
 node tools/check-skill-sheet.cjs . paths
 node tools/check-skill-sheet.cjs . cards
