@@ -301,3 +301,27 @@
   #main-content #practice .cr-right{border-left:0;border-top:1px solid var(--brass-line)}
 }
 @media print{.h-passage{display:none!important}}
+
+/* Put the edition and population next to the figures, with explanations in context. */
+@media screen{
+ .record .cr-ledger .cr-cutoff{display:block;font:550 12px/1.5 var(--hapa-mono,monospace);color:#95e5e2;margin:6px 0 0}
+ .record .cr-lab-context{max-width:none;margin:6px 0 12px;line-height:1.54;color:#cbd8ea}
+ .record .cr-lab-context summary{padding:11px 0;color:#ffda93;cursor:pointer;font-size:15px;font-weight:550}
+ .record .cr-lab-context summary:focus-visible{outline:2px solid #92e7f3}
+ .record .cr-lab-context details[open]{max-width:77ch;padding:0 15px 16px;border-inline-start:2px solid #d4ac68;background:#091527}
+ .record .cr-lab-context details p,.record .cr-lab-context dd{font-size:15px;line-height:1.55;margin:0 0 .85em}
+ .record .cr-lab-context dl{margin:14px 0}.record .cr-lab-context dt{font-weight:650;color:#fae5bb;margin:16px 0 4px}
+ .record .cr-lab-context p.cr-edition{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 20px;color:#b6c5d6;font-size:12px}
+ .record .cr-lab-context p.cr-edition strong{font-weight:550}
+ .record .cr-lab-context .cr-code{margin-top:16px;font-size:13px;color:#b4cbe3;line-height:1.55}
+}
+@media(max-width:570px){
+ .content .record .cr-totals button{line-height:1.32;font-size:12px}
+ .content .record .cr-totals strong{font-size:clamp(15px,5.23cqw,28px)}
+ .record .cr-lab-context summary{font-size:14px}
+}
+@media print{.cr-lab-context details::details-content{display:block;content-visibility:visible}}
+@media screen and (max-width:570px){
+ .content .record .cr-totals button span{display:block;color:#b8d0e6;font-size:11px;line-height:1.28;margin-top:5px}
+ .content .record .cr-totals{align-items:start}
+}

@@ -44,7 +44,7 @@ const number=n=>n.toLocaleString('en-US');
   runInNewContext(fn+';presentCounts()',{
     metrics:data['Resume-Metrics.json'],
     sky:{tree:{activity,totals:{personal:Object.keys(activity.skills).length,recurring:Object.values(activity.skills).filter(s=>s.conversations>1).length}}},
-    document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='section'?{setAttribute:()=>{},append:()=>{}}:note}
+    document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='p'?note:{setAttribute:()=>{},append:()=>{}}}
   ,});
   const fmt=(k,v)=>{const s=elems.get(k);assert(s&&s.textContent.includes(typeof v==='number'?number(v):v),k)};
   fmt('.cr-totals button:not([data-measure]) strong',a.humanInputs);
@@ -66,7 +66,7 @@ const number=n=>n.toLocaleString('en-US');
     runInNewContext(fn+';presentCounts()',{
       Date:FixedDate,metrics,
       sky:{tree:{activity,totals:{personal:a.skills,recurring:a.recurring}}},
-      document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='section'?{setAttribute:()=>{},append:()=>{}}:note}
+      document:{querySelector:element,querySelectorAll:()=>[],createElement:t=>t==='p'?note:{setAttribute:()=>{},append:()=>{}}}
     });
   };
   const daily=data['Resume-Metrics.json'];
@@ -89,13 +89,23 @@ const number=n=>n.toLocaleString('en-US');
     return;
   }
   const {chromium}=require('playwright-core');
-  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,timeout:12000,args:['--constellations-proof','--no-first-run','--mute-audio','--disable-gpu',
+      '--disable-background-networking','--disable-sync','--disable-component-update','--renderer-process-limit=3',
+      '--disk-cache-size=1048576','--media-cache-size=1048576']});
   try{
     const p=await browser.newPage();
+    p.setDefaultTimeout(12000);
+    const isolate=page=>page.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
+    await isolate(p);
     await p.goto(url+'#origins',{waitUntil:'domcontentloaded'});
     const f=p.frameLocator('.or-presentation iframe');
     await f.locator('.cr-track [data-insight=learning] strong').waitFor({timeout:25000});
     const reader=f.getByRole('region',{name:'How to read this evidence'});
+    const totals=f.locator('.cr-totals');
+    assert(await totals.evaluate(e=>e.getBoundingClientRect().bottom<innerHeight));
+    assert((await f.locator('.cr-cutoff').innerText()).includes(state.activity.through));
+    assert.equal(await reader.locator('details').evaluate(d=>d.open),false);
+    await reader.locator('summary').click();
     assert.deepEqual((await reader.locator('p').allTextContents()).slice(0,2),copy.paragraphs);
     assert(await reader.getByRole('link',{name:'Read the evidence and what you can verify'}).isVisible());
     assert(await reader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
@@ -119,10 +129,11 @@ const number=n=>n.toLocaleString('en-US');
     await check('.cr-track [data-insight=learning] small',d.youtube.transcribed);
     await check('.cr-track [data-insight=cards] strong',d.cards.wiki);
     await check('.cr-track [data-insight=cards] small',d.cards.indexed);
-    await check('.cr-code',a.through);
+    await check('.cr-lab-context .cr-code',a.through);
     await p.goto(url+'#origins/agents',{waitUntil:'domcontentloaded'});
     await p.getByRole('link',{name:'Public data without JavaScript'}).waitFor();
     const plain=await browser.newPage({javaScriptEnabled:false});
+    await isolate(plain);
     for(const hash of ['', '#origins','#protocol','#origins/agents']){
       await plain.goto(url+hash,{waitUntil:'domcontentloaded'});
       assert.equal(await plain.getByRole('link',{name:'Read current Constellations evidence and counts without JavaScript'}).count(),1);

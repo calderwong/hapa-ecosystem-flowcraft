@@ -222,6 +222,7 @@
         el('.cr-totals [data-measure=replyWords] strong',n(t.textReplyWords));
         el('.cr-totals [data-measure=replyWords] span',n(t.textPairs)+' inputs with a reply');
         el('.cr-track [data-insight=skills] strong',n(sky.tree.totals.personal));
+        el('.cr-track [data-insight=skills] b','Activity and subject pairs');
         el('.cr-track [data-insight=skills] small',n(sky.tree.totals.recurring)+' recur across conversations');
         document.querySelectorAll('[data-current=exchanges]').forEach(x=>x.textContent=n(t.textInputs));
         document.querySelectorAll('[data-current=crossConversation]').forEach(x=>x.textContent=n(sky.tree.totals.recurring));
@@ -237,6 +238,7 @@
       el('.cr-track [data-insight=cards] b','Wiki Markdown cards');
       el('.cr-track [data-insight=nodes] b',sky.mapAsOf?'Mapped capabilities · '+sky.mapAsOf:'Mapped capabilities');
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' registered node IDs in Second Brain · '+metrics.asOf+' (separate scope)');
+      el('.cr-ledger [data-insight=method]','Counting method ↘');
       const note=document.createElement('p');
       note.className='cr-code';
       const stale=metrics.retained||Date.now()-Date.parse(metrics.asOf)>2*86400000;
@@ -249,10 +251,20 @@
       evidence.className='cr-lab-context';
       evidence.setAttribute('aria-label','How to read this evidence');
       evidence.setAttribute('data-hapa-lab-context','');
+      const details=document.createElement('details'),show=document.createElement('summary');
+      show.textContent='What counts as an input, a tool or a Card?';
+      details.append(show);
+      evidence.append(details);
+      if(activity){
+        const marker=document.createElement('span');
+        marker.className='cr-cutoff';
+        marker.textContent='Human inputs through '+activity.through+' UTC';
+        document.querySelector('.cr-ledger .cr-totals')?.before(marker);
+      }
       for(const text of sky.labContext?.paragraphs || []){
         const paragraph=document.createElement('p');
         paragraph.textContent=text;
-        evidence.append(paragraph);
+        details.append(paragraph);
       }
       const role=sky.labContext?.editionRole;
       if(role){
@@ -262,8 +274,12 @@
         archive.href=role.archiveUrl;
         archive.target='_blank';
         archive.rel='noopener';
-        paragraph.append(label,'. '+role.description+' ',archive,'.');
+        paragraph.className='cr-edition';
+        paragraph.append(label,archive);
         evidence.append(paragraph);
+        const scope=document.createElement('p');
+        scope.textContent=role.description;
+        details.append(scope);
       }
       if(sky.labContext?.countingNotes?.length){
         const heading=document.createElement('h3');
@@ -275,7 +291,7 @@
           definition.textContent=text;
           list.append(term,definition);
         }
-        evidence.append(heading,list);
+        details.append(heading,list);
       }
       if(sky.labContextURL){
         const link=document.createElement('a');
@@ -283,9 +299,10 @@
         link.target='_blank';
         link.rel='noopener';
         link.textContent='Read the evidence and what you can verify';
-        evidence.append(link);
+        details.append(link);
       }
-      document.querySelector('.cr-ledger')?.before(evidence,note);
+      details.append(note);
+      document.querySelector('.cr-track')?.before(evidence);
     }
     window.addEventListener('DOMContentLoaded',()=>{
       presentCounts();
