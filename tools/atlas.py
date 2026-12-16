@@ -528,8 +528,18 @@ def plan(s, spec, parent):
              BASE+"/Directory.md":render_directory(d).encode(),
              BASE+"/ecosystem.json":json.dumps(d,ensure_ascii=False,indent=1).encode(), Demos:q.encode()}
     files.update({BASE+"/"+name:blob for name,blob in pending.items()})
+    include_public_agent_page(s["root"],files)
     return receipt, files
 
+
+
+def include_public_agent_page(root, files):
+    app = root / BASE
+    if not (app / 'agent-data.html').exists():
+        return  # Pre-parity historical exercise editions do not publish this route.
+    changed = {name:files[BASE+'/'+name] for name in ('ecosystem.json','Skill-Activity.json','Resume-Metrics.json')
+               if BASE+'/'+name in files}
+    files[BASE+'/agent-data.html'] = public_state.render_agent_page(app, changed)
 
 
 def preview(root, files, key):
@@ -633,6 +643,7 @@ def refresh(s,args):
            BASE+'/README.md':journeys.guide(s['guide']).encode(),
            BASE+'/Directory.md':render_directory(d).encode(),
            BASE+'/ecosystem.json':json.dumps(d,ensure_ascii=False,indent=1).encode()}
+    include_public_agent_page(s['root'],files)
     key=candidate_digest(files)
     result=dict(base=s['pin'],previous=old['source']['revision'],source=new['source']['revision'],
                 changed=changed,addedLinks=sorted(after-before),removedLinks=sorted(before-after),
@@ -668,6 +679,9 @@ def execute(args):
     if args.command == "refresh-origin":
         return refresh(s,args)
     if args.command == "check":
+        public_page = ROOT / BASE / "agent-data.html"
+        check(public_page.read_bytes() == public_state.render_agent_page(ROOT / BASE),
+              "public agent snapshot differs; run tools/public_state.py --write")
         if 'origins' in d:
             info['origins']={k:d['origins'][k] for k in ('source','counts','digest')}
             if s.get('checkedActivity'):

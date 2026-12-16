@@ -22,7 +22,15 @@ const number=n=>n.toLocaleString('en-US');
   assert.match(shells[0],/<noscript><p><a href="agent-data.html">/);
   const entry=await fetch(new URL('agent-data.html',url));
   assert(entry.ok);
-  assert.match(await entry.text(),/Skill-Activity.json/);
+  const inline = await entry.text();
+  assert.match(inline,/Skill-Activity.json/);
+  const embedded = inline.match(/<script type="application\/json" id="hapa-public-state">([^<]+)<\/script>/);
+  assert(embedded,'Missing single-fetch inline state');
+  assert.deepEqual(JSON.parse(embedded[1]),state,'inline HTML and CLI state differ');
+  for(const n of [state.activity.humanInputs,state.activity.recurring,state.map.capabilities,
+    state.daily.registrations,state.daily.youtube.transcribed])
+    assert(inline.split('<script type="application/json"')[0].includes(number(n)), 'missing visible '+n);
+
   const fn=shells[0].match(/function presentCounts\(\)\{[\s\S]*?\n    \}(?=\n    window\.addEventListener)/)?.[0];
   assert(fn,'Missing exact embedded rendering function');
   const activity=data['Skill-Activity.json'], elems=new Map(), note={};

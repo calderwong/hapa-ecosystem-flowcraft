@@ -6,6 +6,8 @@ Open the [map](../Hapa-Constellations/index.html#sky) locally in a current brows
 
 ## Which counts apply today?
 
+When map, activity or daily metrics change, run `python3 -B tools/public_state.py --write` from the repository root and include the changed source and generated agent page in the **same commit**. Release checks (`python3 -B tools/atlas.py check`) reject a mismatched snapshot. The public page is a deterministic projection, not a new data source. Never publish a missing input or substitute baseline figures; retain the last good bundle and its dates until the source is restored.
+
 Start with [Public evidence and data](../Hapa-Constellations/agent-data.html) from a text-only client. Run `python3 -B tools/atlas.py public-state` in a matching checkout for the same definitions, cutoffs and source hashes. The separate original site and the preserved profile are not the current Constellations activity edition.
 
 The [human activity layer](../Hapa-Constellations/Skill-Activity.json) supplies the current conversation counts for this branch. Look up `snapshot` for the source cutoff and `through` for the last dated input. The [skill guide](SKILL_TREE.md) explains how to trace the same selection from the map into the owner's reader. An agent can use `python3 -B tools/atlas.py origins`. The current figures are in `data.contribution`. The preserved profile has a separate `data.archivedContribution`.

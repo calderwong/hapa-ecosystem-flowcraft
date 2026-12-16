@@ -9,9 +9,11 @@
       '<div class="or-presentation"><p role="status">Opening the character sheet…</p>'+
       '<iframe title="Calder Wong · Hapa founding record and complete Living Résumé" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer" allow="autoplay"></iframe></div>';
   }
-  let metricFetch, metricValue;
+  let metricFetch, metricValue, metricChecked;
   function resumeMetrics(){
-    return metricFetch??=(async()=>{
+    if(metricFetch && (metricChecked===undefined || Date.now()-metricChecked<60000))return metricFetch;
+    metricChecked=undefined;
+    return metricFetch=(async()=>{
       if(!/^https?:$/.test(location.protocol))return null;
       try{
         const r=await fetch(new URL('Resume-Metrics.json',location.href),{cache:'no-cache',signal:AbortSignal.timeout(4000)});
@@ -31,7 +33,7 @@
           skills:pick(x.skills,['personal','crossConversation']),cards:pick(x.cards,['wiki','indexed']),
           registrations:pick(x,['registrations']).registrations};
       }catch{return null}
-    })().then(value=>{metricValue=value;return value})
+    })().then(value=>{metricChecked=Date.now();if(value)metricValue=value;return value||(metricValue?{...metricValue,retained:true}:null)})
   }
   const frozenMetrics=()=>{
     const d=data[recordKey], y=d.learning.channels.youtube;
@@ -233,7 +235,7 @@
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
       const note=document.createElement('p');
       note.className='cr-code';
-      const stale=Date.now()-Date.parse(metrics.asOf)>2*86400000;
+      const stale=metrics.retained||Date.now()-Date.parse(metrics.asOf)>2*86400000;
       note.textContent=(metrics.snapshot?'Pinned offline figures':stale?'Last synced figures (not current)':'Second Brain and wiki counts synced')+
         ' · '+metrics.asOf+' UTC. YouTube history imported through '+y.historyImportedThrough+
         '. Charts, project directory, and detailed records remain the reviewed edition.';
