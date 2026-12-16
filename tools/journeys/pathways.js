@@ -54,9 +54,14 @@ const atlasPaths=(()=>{
       document:r.document,pointer:r.pointer,title:r.title,basis:r.basis,route:linkFor(r)
     }));
     const here=presetFor(ids);
+    const connections=field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target));
+    const counts=Object.create(null);
+    for(const {status} of connections)counts[status]=(counts[status]||0)+1;
+    const goal=(here&&guide.goals[ids.join(',')])||guide.custom;
+    const handoff={...goal,counts,meaning:Object.fromEntries(Object.keys(counts).map(k=>[k,Object.hasOwn(guide.status,k)?guide.status[k]:'Check this status in the source edition.']))};
     const members=selected.map((n,i)=>{
       const c=field.centers.find(c=>c.id===n.center);
-      const m=index.contributions.byStar[n.id];
+      const m=atlasTalents.snapshot(field,n.id);
       const refs=references(n),place=refs.findIndex(r=>r.document==='github-portfolio.json');
       if(place>0)refs.unshift(...refs.splice(place,1));
       const type=n.layer==='capability'?'nodes':'annotations';
@@ -76,7 +81,8 @@ const atlasPaths=(()=>{
           githubId:n.githubId||null,repository:n.visibility==='public'?n.repoLink||null:null},
         activity:m?{requestsNamingProject:m.requests??null,replyOnly:m.replyOnly??null,
           firstNamedInRequest:m.firstRequest||null,lastNamedInRequest:m.lastRequest||null,
-          sourceRevision:m.revision||null,route:'#origins/project/'+n.id}:null,
+          sourceRevision:m.revision||null,route:'#origins/project/'+n.id,
+          ...(m.edition?{edition:m.edition,through:m.through,document:m.document,pointer:m.pointer}:{})}:null,
         evidence:limited(refs,3),
         otherConnections:limited(field.edges.filter(e=>(e.source===n.id&&!keys.has(e.target))||(e.target===n.id&&!keys.has(e.source)))
           .map(e=>({source:e.source,target:e.target,status:e.status,label:e.label,reference:e.reference})),2)}
@@ -85,7 +91,7 @@ const atlasPaths=(()=>{
       schema:guide.schema,route:few(ids),readingPath:here?.[0]||null,purpose:guide.purpose,
       edition:{mapDate:field.asOf,contributionDate:index.contributions.date,
         resumeRevision:index.source.revision,resumeSHA256:index.digest},
-      members,readingReferences:extras.get(here?.[0])||[],connections:field.edges.filter(e=>keys.has(e.source)&&keys.has(e.target)),
+      members,readingReferences:extras.get(here?.[0])||[],handoff,connections,
       connectionNotes:field.edges.flatMap((e,i)=>keys.has(e.source)&&keys.has(e.target)?
         [{pointer:'/edges/'+i,meaning:explain(e)}]:[]),
       principles:book.chapters.map(c=>({id:c.id,route:c.route,principle:c.title,meaning:c.lead})),
@@ -94,6 +100,7 @@ const atlasPaths=(()=>{
     })
   }
   const bytes=value=>new TextEncoder().encode(JSON.stringify(value,null,2)+'\n').length;
+  const human=ids=>readingPage(pack(ids));
   function locate(ids){
     try{
       const digest=pack(ids);
@@ -122,34 +129,146 @@ const atlasPaths=(()=>{
       `<a href="${esc(row.route)}">${esc(row.title)} <span>Reference ↗</span></a>
       <p>${esc(row.summary)}</p>`).join('')}</div>`
   }
-  function selection(){
-    const current=picks.length?pack(picks):null,used=current?bytes(current):null;
-    const exact=current?.connections.length;
-    const links=current?.connections.map(c=>`<li><b>${esc(byId.get(c.source).name)} → ${esc(byId.get(c.target).name)}</b>
-      <span>${esc(dataLabel[c.status]||c.status)}</span><p>${esc(explain(c)||c.what)}</p><small>${esc(c.reference)}</small>${original(c)}</li>`).join('');
-    return `<div class="h-brief-head"><div>
-        <span class="or-eyebrow">For your agent &nbsp; / &nbsp; ${picks.length} of ${limit} selected</span>
-        <h2>${esc(current?.readingPath||'Make a reading brief')}</h2></div>
-        ${current?'<button type="button" data-empty>Clear selection</button>':''}</div>
-      <p>Choose a reading path or add a few stars. Give the downloaded file to your agent and describe your project there. Your selection stays in this tab and its link.</p>
-      <div class="h-racks" role="group" aria-label="Replace selection with a reading path">${sets.map(([title],i)=>
-        `<button type="button" data-path="${i}" aria-pressed="${current?.readingPath===title}">${esc(title)}</button>`).join('')}</div>
-      <div class="h-choose"><label for="h-choose">Add a star</label><select id="h-choose" ${picks.length>=limit?'disabled':''}>
-        <option value="">${picks.length>=limit?'Remove a selection to add another':'Choose a node or role…'}</option>
-        ${choices.filter(n=>!picks.includes(n.id)).map(n=>`<option value="${n.id}">${esc(n.name)} · ${titleOf(n)}</option>`).join('')}</select>
-        <a href="#index">Browse the directory ↗</a></div>
-      ${current?`<div class="hc-cta"><a href="${few(picks).replace(base,'#sky/brief')}">Map this selection <span>↗</span></a>
-        <span>${exact?`${exact} direct ${exact===1?'connection':'connections'} to explore`:'See where your choices belong'}</span></div>
-        <ol class="h-gather">${members(picks)}</ol>${sources(current)}
-        ${exact?`<details class="h-evidence"><summary>${exact} mapped ${exact===1?'connection':'connections'} within this selection</summary>
-          <ul>${links}</ul></details>`:'<p class="h-small">No direct connections are mapped within this selection.</p>'}
-        <p class="h-small">Reading order does not establish a working integration. The file includes explanations, examples, the seven principles and pointers into the published evidence.</p>
-        <div class="h-send"><button class="or-fill" type="button" data-pack>Save brief ↓</button>
-          <span>JSON · ${used.toLocaleString('en-US')} bytes</span>
+  const labelOf=status=>status==='proposed'?'Proposed':Object.hasOwn(dataLabel,status)?dataLabel[status]:status;
+  const name=id=>byId.get(id)?.name||id;
+  const titleOfPack=p=>p.readingPath||(p.members.length===1?p.members[0].name:'Selected tools and roles');
+  const countOf=p=>p.members.length+' selected · '+p.connections.length+' direct '+(p.connections.length===1?'connection':'connections');
+  function statusBar(p){
+    return Object.entries(p.handoff.counts).map(([key,n])=>
+      `<b data-proof="${esc(key)}">${n} ${esc(labelOf(key).toLowerCase())}</b>`).join('')
+  }
+  function shortNotes(p){
+    return Object.entries(p.handoff.meaning).map(([key,text])=>
+      `<div><strong>${esc(labelOf(key))}</strong> ${esc(text)}</div>`).join('')
+  }
+  function titleFor(p){
+    const owner=p.members.find(x=>x.id===p.handoff.owner);
+    return owner?`<a href="${owner.route}">Record owner · ${esc(owner.name)} ↗</a>`:''
+  }
+  // The printable document has no script, storage or remote dependencies.
+  // Escape the nested document's body and closing tags in source so atlas maintenance
+  // can still locate the single outer body when adding a practice badge.
+  function readingPage(p){
+    const h=p.handoff,lead=byId.get(h.lead||p.members[0].id);
+    const summary=p.members.map(m=>{
+      const c=byId.get(m.id).center;
+      return `<li style="--ink:${tone(c)}">
+        <small>${esc(m.chakra)} · ${m.layer==='role'?'Role':'Tool'}</small>
+        <h3>${esc(m.name)}</h3>
+        ${m.readingNote?`<strong>${esc(m.readingNote)}</strong>`:''}
+        <p>${esc(m.summary)}</p><code>${esc(m.source.file+m.source.pointer)} · ${esc(m.route)}</code>
+        ${m.evidence.items.length?`<code>${esc(m.evidence.items[0].document+' '+m.evidence.items[0].pointer)}</code>`:''}
+        </li>`
+    }).join('');
+    const links=p.connections.map((edge,i)=>`<li>
+      <small>${esc(labelOf(edge.status))}</small>
+      <h3>${esc(name(edge.source))} → ${esc(name(edge.target))}</h3>
+      <p>${esc(p.connectionNotes[i].meaning||edge.what)}</p>
+      <code>${esc(edge.reference)} · ecosystem.json${esc(p.connectionNotes[i].pointer)}</code>
+    </li>`).join('');
+    const citations=p.readingReferences.map(x=>`<p><strong>${esc(x.title)}</strong> · ${esc(x.summary)}</p><code>ecosystem.json${esc(x.pointer)}</code>`).join('');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${esc(titleOfPack(p))} · Hapa reading brief</title>
+<style>
+*{box-sizing:border-box}
+body{--muted:#b9cce2;--gold:#ffda98;--line:#a9cdff42;--ink:${tone(lead.center)};margin:0 auto;max-width:920px;background:#071122;color:#f9f4e8;font:16px/1.55 system-ui,sans-serif;padding:clamp(18px,5vw,55px);overflow-wrap:anywhere}
+header{background:radial-gradient(circle at 88% 18%,#3d3f684f,transparent 46%),linear-gradient(130deg,#111f35,#091429);border:1px solid var(--line);padding:clamp(18px,4vw,38px);border-left:3px solid var(--ink)}
+header svg{float:right;width:clamp(60px,14vw,110px);margin:0 0 16px 16px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,64px);margin:.34em 0}
+h2{font-size:30px;margin-top:1.4em}
+h3{font-size:23px;margin:.32em 0}
+p{margin:.52em 0}
+small,code{color:var(--muted);font:13px/1.6 ui-monospace,monospace}
+small{letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+code{display:block;margin-top:6px}
+strong,b,a{color:var(--gold)}
+b{display:inline-block;border:1px solid var(--line);margin:5px 8px 0 0;padding:4px 9px;font-size:14px}
+ol,ul{list-style:none;padding:0}
+li{border-top:1px solid var(--line);padding:16px 0;break-inside:avoid}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+ol li{border-left:2px solid var(--ink);background:#0e1b31;padding:16px}
+ol small{color:var(--ink)}
+aside{margin:20px 0;padding:0 18px;border-left:2px solid var(--gold)}
+footer{border-top:1px solid var(--line);padding-top:20px;margin-top:30px}
+@media print{body,header,ol li{color:#142437;background:white;--line:#9aaab8;--muted:#314051;--gold:#744514}ol li{--ink:#244a63!important}body{padding:0;font-size:11pt}h1{font-size:28pt}h2,h3{break-after:avoid}h2{font-size:19pt}header svg{color:#51428f!important}}
+<\/style><\/head>\x3cbody>
+<header>${lotus(lead.center,tone(lead.center))}<small>Hapa · Reading brief</small>
+<h1>${esc(titleOfPack(p))}</h1><p>${esc(h.takeaway)}</p>
+${h.owner?`<strong>Record owner · ${esc(name(h.owner))}</strong>`:''}
+<p>${countOf(p)}</p>${statusBar(p)}</header>
+<main><aside><small>For your project</small><p>${esc(h.question)}</p><p>${esc(h.check)}</p></aside>
+<h2>What each one does</h2><ol>${summary}</ol>
+${citations?'<h2>Related reference</h2>'+citations:''}
+<h2>What connects them</h2>
+${links?shortNotes(p)+'<ul>'+links+'</ul>':'<p>No direct exchange is recorded between these selections. Read them as separate capabilities.</p>'}
+<h2>What to ask your agent for</h2><p>${esc(p.followUp.forAgent)}</p>
+</main><footer><small>Source edition · ${esc(p.edition.mapDate)}</small>
+<p>Use the paths above in the same edition of Hapa Constellations. The map lives in ecosystem.json. Other document pointers refer to records in Living-Resume.json. Open index.html with this fragment to inspect the selection.</p>
+<code>${esc(p.route)}</code>
+<code>Résumé revision · ${esc(p.edition.resumeRevision)}</code>
+<code>Résumé SHA-256 · ${esc(p.edition.resumeSHA256)}</code>
+</footer><\/body><\/html>\n`
+  }
+  function savePage(){
+    const file=new Blob([human(picks)],{type:'text/html;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(file);
+    a.download='Hapa-reading-brief.html';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3500)
+  }
+  function preview(p){
+    const bytesText=n=>n.toLocaleString('en-US')+' bytes';
+    const humanSize=bytesText(new Blob([readingPage(p)]).size);
+    const who=titleFor(p);
+    const links=p.connections.map((c,i)=>`<li><b>${esc(name(c.source))} → ${esc(name(c.target))}</b>
+      <span>${esc(labelOf(c.status))}</span><p>${esc(p.connectionNotes[i].meaning||c.what)}</p>
+      <small>${esc(c.reference)} · ecosystem.json${esc(p.connectionNotes[i].pointer)}</small>${original(c)}</li>`).join('');
+    return `<div class="hb-packet" tabindex="-1">
+      <div class="hb-copy">
+        <div class="h-brief-head"><small class="or-eyebrow">${countOf(p)}</small><button type="button" data-empty>Clear selection</button></div>
+        <h2>${esc(titleOfPack(p))}</h2>
+        <p>${esc(p.handoff.takeaway)}</p>
+        <div class="hb-flags">${who}${statusBar(p)}</div>
+        <div class="hb-next"><strong>For your project</strong><p>${esc(p.handoff.question)}</p>
+          <p>${esc(p.handoff.check)}</p></div>
+      </div>
+      <div class="hb-save">
+        <div class="h-send">
+          <button type="button" data-human>Save reading brief ↓<small>HTML · ${humanSize}</small></button>
+          <button type="button" data-pack>Save agent brief ↓<span>JSON · ${bytesText(bytes(p))}</span></button>
           <button type="button" data-read-pack aria-expanded="false" aria-controls="h-packed">View JSON</button>
-          <a href="${few(picks)}">Link to this selection ↗</a></div>
-        <div id="h-packed" class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(current,null,2))}</pre></div>`:
-        '<p class="h-small">A brief contains one to seven selections. For every project and source, use the complete context below.</p>'}`
+          <a href="${few(picks)}">Link to this selection ↗</a>
+        </div>
+        <div class="hc-cta"><a href="${few(picks).replace(base,'#sky/brief')}">Map this selection <span>↗</span></a></div>
+      </div></div>
+      <div id="h-packed" class="h-payload" hidden><pre tabindex="0">${esc(JSON.stringify(p,null,2))}</pre></div>
+      ${links?`<details class="h-evidence"><summary>Inspect ${p.connections.length} ${p.connections.length===1?'exchange':'exchanges'} and sources</summary>
+          <div class="hb-legend">${shortNotes(p)}</div><ul>${links}</ul></details>`:
+        '<p class="h-small">No direct exchange is recorded between these selections. Read them as separate capabilities.</p>'}
+      <ol class="h-gather">${members(picks)}</ol>${sources(p)}`
+  }
+  function selection(){
+    const current=picks.length?pack(picks):null;
+    const options=sets.map(([title,...members],i)=>{
+      const ids=members.map(([id])=>id);
+      const lead=guide.goals[ids.join(',')]?.lead||ids[0];
+      const c=byId.get(lead).center;
+      return `<button type="button" data-path="${i}" aria-pressed="${current?.readingPath===title}" style="--path-tone:${tone(c)}">
+        ${lotus(c,tone(c))}<span>${esc(title)}</span></button>`
+    }).join('');
+    return `<div class="h-racks" role="group" aria-label="Replace selection with a reading path">${options}</div>
+      ${current?preview(current):''}
+      <div class="h-choose">
+        <label for="h-choose">${current?'Add a star':'Or choose your own tools'}</label>
+        <select id="h-choose" ${picks.length>=limit?'disabled':''}>
+          <option value="">${picks.length>=limit?'Remove a selection to add another':'Choose a node or role…'}</option>
+          ${choices.filter(n=>!picks.includes(n.id)).map(n=>`<option value="${n.id}">${esc(n.name)} · ${titleOf(n)}</option>`).join('')}</select>
+        <small>${picks.length} of ${limit} selected</small><a href="#index">Explore tools ↗</a>
+      </div>
+      <p class="h-small">${current?'Open the HTML to read or print. Give the JSON to your agent along with your goal.':'Each goal groups a few tools and shows what evidence connects them.'} The link carries only your chosen IDs. Your own project details stay with you.</p>`
   }
   function open(params){
     let invalid=false;
@@ -198,12 +317,17 @@ const atlasPaths=(()=>{
       const i=Number(b.dataset.path);if(!sets[i])return;
       picks=sets[i].slice(1).map(r=>r[0]);
       update(sets[i][0]+' selected.','[data-path="'+i+'"]');
+      const panel=app.querySelector('.hb-packet');
+      if(panel&&panel.getBoundingClientRect().bottom>innerHeight){
+        panel.scrollIntoView({block:'start',behavior:'instant'});panel.focus({preventScroll:true})
+      }
       if(ev.isTrusted)mapSounds.read(i+3,1)
     }
     if(b.hasAttribute('data-unpin')){
       picks=picks.filter(x=>x!==b.dataset.unpin);update('Removed. '+picks.length+' selected.')
     }
     if(b.hasAttribute('data-empty')){picks=[];update('Selection cleared.')}
+    if(b.hasAttribute('data-human')&&picks.length)savePage();
     if(b.hasAttribute('data-pack')&&picks.length)download('Hapa-reading-brief.json',pack(picks));
     if(b.hasAttribute('data-read-pack')){
       const el=app.querySelector('.h-payload');el.hidden=!el.hidden;
@@ -211,5 +335,5 @@ const atlasPaths=(()=>{
       b.setAttribute('aria-expanded',String(!el.hidden))
     }
   });
-  return {pack,open,item,locate,sources,explain,original,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
+  return {pack,human,open,item,locate,sources,explain,original,few:()=>few(picks),label:()=>picks.length?'Your brief ('+picks.length+') ↗':'For your agent ↗'}
 })();

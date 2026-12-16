@@ -34,14 +34,19 @@ A human input can exist without a recorded answer. A response can contain severa
 
 The [design guide](ILLUMINATED.md) explains how to follow the seven Chakra emblems from a tool to its activity. In **Living résumé**, choose **Skill tree** → **Work**, then choose a group and a tool. Each bar counts the requests mentioning the tool in a given month. Undated requests and matches found only in replies have different meanings. A single request can name several tools, so adding the bars across all projects overcounts turns. **Project history** opens the sources for one tool.
 
-The [agent view](../Hapa-Constellations/index.html#origins/agents) lets a visitor choose a reading path or assemble a brief of one to seven mapped IDs. **Map this selection** shows each documented or proposed exchange with its source wording. A reference outside the map remains a reading link. Save JSON to carry the chosen records into a separate conversation.
+In [For your agent](../Hapa-Constellations/index.html#origins/agents), choose a goal or select one to seven tools and roles. Choose **Give a character a memory** to see who keeps the original event. Second Brain owns the record. The five selections have two documented exchanges and seven proposed ones in this edition. **Inspect 9 exchanges and sources** gives the supporting references. **Map this selection** shows direction and source wording. A reference outside the map remains a reading link.
+
+**Save reading brief** creates a printable HTML document that opens offline with scripts disabled. **Save agent brief** gives an agent the same selection in JSON, including the original exchange records. Both controls report the size of the saved file. Copy the link to reopen this selection in the map. Share your own context directly with your agent. For this example, decide which event matters, who witnessed it and who may approve a memory.
 
 ```sh
-python3 -B tools/atlas.py origins --trail second-brain-node dreamer
+python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second-brain-node dreamer
 python3 -B tools/atlas.py origins --card-examples
+node tools/check-brief.cjs .
 ```
 
-Use the CLI result's `data` or call `hapaOrigins.trail(['second-brain-node','dreamer'])` in the app. The `hapa.constellations.trail/1` brief includes the edition, ordered members, relevant reading references, all exchanges inside the selection, their source pointers and a short introduction to the protocols. Each note belongs to the corresponding exchange by position. `meaning` can be null after a change. Follow the original wording, status and locator in `connections`. A status belongs to that specific exchange. It cannot certify another connection or a running installation.
+Use the CLI result's `data` or pass the same ordered IDs to `hapaOrigins.trail(ids)` for JSON and `hapaOrigins.readingPage(ids)` for HTML. Read `handoff` for the record owner when known, a question for the visitor, the next check and the evidence counts. A custom choice can have no identified owner. A zero here counts only direct exchanges recorded inside the selection. Current activity on each member cites its own edition and project pointer in `Skill-Activity.json`. The résumé pin dates the preserved evidence.
+
+The `hapa.constellations.trail/1` brief includes the edition, ordered members, relevant reading references, all exchanges inside the selection, their source pointers and a short introduction to the protocols. Each note belongs to the corresponding exchange by position. `meaning` can be null after a change. Follow the original wording, status and locator in `connections`. A status belongs to that specific exchange. It cannot certify another connection or a running installation.
 
 The [complete record](../Hapa-Constellations/Living-Resume.json) is available for deeper research. The app does not ask for a visitor's projects or message history. The visitor can ask their own agent to compare the brief with that context.
 

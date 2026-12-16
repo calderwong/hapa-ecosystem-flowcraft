@@ -555,6 +555,7 @@
   const currentActivity=sid=>{
     const original=idx.contributions?.byStar[sid];
     if(!original)return original;
+    if(!data)return atlasTalents.snapshot(field,sid);
     const tree=talentModel();
     if(!tree.activity)return original;
     if(!byActiveStar){
@@ -625,10 +626,11 @@
     const when=m=>m?.firstRequest||m?.firstReplyOnly||m?.repoCreated||m?.registered?.first||m?.lastChange||'9999';
     all.sort((x,y)=>when(x.m).localeCompare(when(y.m))||x.n.name.localeCompare(y.n.name));
     const dated=all.filter(({m})=>m).length;
+    const subtotal=key=>all.filter(({m})=>activation(m)===key).length;
     return start('Calder Wong · Development record',title,
       'Start with an app or service. See what it does, when it appears in Calder’s conversations and which source or demo shows the result.',href(O,'View the full résumé ↗','or-outline'))+
       `<div class="or-tally or-activity-tally">${[
-        ['input',a.nodeNames.asked,'Named by Calder'],['reply',a.nodeNames.replyOnly,'In replies only'],['source',a.nodeNames.noText,'Project evidence only']
+        ['input',subtotal('input'),'Named by Calder'],['reply',subtotal('reply'),'In replies only'],['source',subtotal('source'),'Project evidence only']
       ].map(([value,total,text])=>`<a href="${O}/nodes?trace=${value}"><strong>${number(total)}</strong>${text}</a>`).join('')}
       <a href="${jumpProfile('builds')}"><strong>${number(a.knownProjects)}</strong>All projects</a>
       <a href="${O}/builds"><strong>${number(a.chapters)}</strong>Design stories</a></div>

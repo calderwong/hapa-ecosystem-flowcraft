@@ -16,7 +16,7 @@ Start with [the current visual language](docs/ILLUMINATED.md#keep-the-current-vi
 
 Use the [Neoblade × Constellations guide](docs/ILLUMINATED.md) and the [sound score](docs/SOUND.md). Keep the figure stable. Use the same emblem, purpose, color and controls in both the guide and the embedded record. The résumé frame draws its own presentation around pinned source material. Follow the origin procedure for a new edition.
 
-A visitor can select up to seven nodes and roles. The same selection is readable using `python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second-brain-node dreamer`. Preserve direction, reference, source wording, scope and status. Review the corresponding `tools/journeys/connections.json` entry whenever any edge changes. A brief contains the visitor's choice of public records. Keep their project, private data and instructions in the visitor's own system.
+Keep goal text in `tools/journeys/brief.json` keyed by the ordered selection. A visitor can select up to seven nodes and roles. The same selection is readable using `python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second-brain-node dreamer`. Preserve direction, reference, source wording, scope and status. Review the corresponding `tools/journeys/connections.json` entry whenever any edge changes. A brief contains the visitor's choice of public records. Keep their project, private data and instructions in the visitor's own system.
 
 For the [character sheet](docs/SKILL_TREE.md), edit the shared model in `tools/journeys/talents.js`, the reviewed topic map in `disciplines.json` and the adjacent `skill-*` presentation files. Keep subject and action IDs stable. Compare the slot picker, shared projects, card, agent interface and CLI after a join changes. For new posters follow [the thumbnail refresh](docs/SKILL_TREE.md#maintaining-the-sheet). Keep the Versus preview digest, regular movie and poster distinct.
 
@@ -60,6 +60,13 @@ node tools/check-versus-preview.cjs .
 python3 -B tools/atlas.py check
 node tools/check-maintenance.cjs .
 node tools/check-delivery.cjs .
+node tools/check-star-picker.cjs .
+node tools/check-skill-sheet.cjs . activity
+node tools/check-skill-sheet.cjs . roles
+node tools/check-learning.cjs .
+node tools/check-revisit.cjs .
+node tools/check-directory.cjs .
+node tools/check-brief.cjs .
 node tools/check-illuminated.cjs .
 node tools/check-exhibits.cjs .
 node tools/check-reading.cjs .

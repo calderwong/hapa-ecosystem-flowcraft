@@ -106,7 +106,7 @@ async function test(){
     const subset=data.nodes.filter(n=>n.center===c.id).slice(0,7).map(n=>n.id);
     await page.evaluate(a=>{location.hash='sky/brief?stars='+a.join(',')},subset);
     await page.waitForFunction(id=>document.querySelector('.hc-target[data-order="1"]')?.dataset.star===id,subset[0]);
-    await dimensions(320);await dimensions(1280)
+    await dimensions(320);await dimensions(390);await dimensions(1280)
   }
   stage='reference and changed edition';
   await page.evaluate(()=>{location.hash='sky/brief?stars=overcard'});

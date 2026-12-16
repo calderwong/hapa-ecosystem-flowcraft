@@ -26,6 +26,11 @@
 .hc-view .orrery .hc-target.hc-highlight{outline:2px solid white}
 .hc-course,.hc-routes,.hc-routes>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .hc-course{z-index:5}
+.hc-leaders,.hc-leaders svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hc-leaders line{opacity:.55;stroke-width:1}
+.hc-view .hc-target::before,.hc-view .hc-target::after,.hc-view .speck svg{pointer-events:none}
+.hc-label[hidden]{display:none}
+.hc-label:has(b[hidden]) i{width:25px;height:25px}
 .hc-routes{animation:hc-light .44s ease-out both;filter:drop-shadow(0 0 5px #9df7ff70)}
 .hc-routes>svg{animation:hc-light .36s ease both}
 .hc-flare{stroke-dasharray:9 111;stroke-dashoffset:10;animation:hc-carry 1.2s .14s cubic-bezier(.3,.15,.44,1) both}

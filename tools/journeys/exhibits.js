@@ -18,7 +18,7 @@ const atlasExhibits=(()=>{
     return {id:c.id,term:c.name,tone:c.color,glyph:lotus(c.id,c.color),total:rows.length,
       start:pick?.id,caption:pick?.id===preferred?.[1]?preferred[2]:pick?.name,
       rows:rows.map(n=>{
-        const m=field.origins.contributions.byStar[n.id], k=filmKey(n);
+        const m=atlasTalents.snapshot(field,n.id), k=filmKey(n);
         return {id:n.id,name:n.name,summary:n.summary,action:n.demoCoverage==='action'&&
           deckData[k]?.classification==='verified'?k:null,
           months:m?.months||null,requests:m?.requests??null,replies:m?.replyOnly??null}

@@ -110,8 +110,8 @@ const atlasSelection=(()=>{
     compact.addEventListener('change',position);
     const summary=panel.querySelector('.hc-summary');
     let current=0;
-    const links=make('div','hc-routes','');
-    trace.prepend(links);
+    const links=make('div','hc-routes',''),rulers=make('div','hc-leaders','');
+    trace.prepend(rulers,links);
     function draw(manual=false,dir=1){
       if(empty){
         summary.innerHTML='<strong>Reading order only</strong> <span> · '+esc(status)+'</span>';
@@ -189,30 +189,49 @@ const atlasSelection=(()=>{
         occupied.push([(box.left-bounds.left)*w/bounds.width,(box.top-bounds.top)*h/bounds.height,
           (box.right-bounds.left)*w/bounds.width,(box.bottom-bounds.top)*h/bounds.height])
       }
+      // A compact group may have all seven choices against the same edge.
+      // Try the nearest unoccupied rectangle, including along the edges of
+      // earlier labels. Never drop a badge back on top of a selected star.
+      const leaders=[];
+      function place(x,y,width,height){
+        const gap=3, right=w-width-gap, bottom=h-height-gap;
+        if(right<gap||bottom<gap)return;
+        const xs=new Set([gap,right,Math.min(right,Math.max(gap,x-width/2))]);
+        const ys=new Set([gap,bottom,Math.min(bottom,Math.max(gap,y-height/2))]);
+        for(const [a,b,c,d] of occupied){
+          if(a-width-gap>=gap)xs.add(a-width-gap);
+          if(c+gap<=right)xs.add(c+gap);
+          if(b-height-gap>=gap)ys.add(b-height-gap);
+          if(d+gap<=bottom)ys.add(d+gap)
+        }
+        let distance=Infinity,spot;
+        for(const l of xs)for(const t of ys){
+          const cost=(l+width/2-x)**2+(t+height/2-y)**2;
+          if(cost>=distance||occupied.some(([a,b,c,d])=>
+            a<l+width+gap-.01&&c>l-gap+.01&&b<t+height+gap-.01&&d>t-gap+.01))continue;
+          distance=cost;spot={l,t,width,height}
+        }
+        return spot
+      }
       for(const r of rows){
+        r.label.hidden=false;
         const name=r.label.querySelector('b');
-        name.hidden=!names;
         const x=w*r.x,y=h*r.y;
-        let found=false;
+        let spot;
         for(const detailed of names?[true,false]:[false]){
           name.hidden=!detailed;
-          const width=r.label.offsetWidth,height=r.label.offsetHeight;
-          const spots=[[0,-1],[1,0],[-1,0],[0,1],[1,-1],[-1,1],[-1,-1],[1,1]];
-          for(const [dx,dy,space] of [4,14,27].flatMap(extra=>spots.map(pt=>[...pt,extra]))){
-            const margin=pad+space;
-            const l=Math.min(w-width-1,Math.max(1,x-width/2+dx*(width/2+margin)));
-            const t=Math.min(h-height-1,Math.max(1,y-height/2+dy*(height/2+margin)));
-            if(occupied.some(([a,b,c,d])=>a<l+width+1&&c>l-1&&b<t+height+1&&d>t-1))continue;
-            r.label.style.setProperty('--left',(l-x)+'px');r.label.style.setProperty('--up',(t-y)+'px');
-            occupied.push([l,t,l+width,t+height]);
-            found=true;break
-          }
-          if(found)break
+          spot=place(x,y,r.label.offsetWidth,r.label.offsetHeight);
+          if(spot)break
         }
-        if(!found){
-          r.label.style.setProperty('--left','-10px');r.label.style.setProperty('--up','-10px')
-        }
+        r.label.hidden=!spot;
+        if(!spot)continue; // The numbered list remains usable even below the supported viewport.
+        const {l,t,width,height}=spot;
+        const dx=l+width/2-x,dy=t+height/2-y;
+        r.label.style.setProperty('--left',(l-x)+'px');r.label.style.setProperty('--up',(t-y)+'px');
+        occupied.push([l,t,l+width,t+height]);
+        leaders.push(`<line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}" stroke="${r.color}"/>`)
       }
+      rulers.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${leaders.join('')}</svg>`
     }
     layout();
     const size=new ResizeObserver(layout);

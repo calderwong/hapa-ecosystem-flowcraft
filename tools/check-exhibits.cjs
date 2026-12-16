@@ -7,6 +7,8 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright-core');
 const base=path.resolve(process.argv[2]||'.','Hapa-Constellations');
 const sky=JSON.parse(fs.readFileSync(path.join(base,'ecosystem.json')));
+const tree=require('./skill-tree.cjs').readTree(base);
+const measuredByStar=new Map(tree.work.filter(w=>w.star).map(w=>[w.star,w]));
 const result={guides:[],recordings:[],calls:[],errors:[],mismatches:[],ok:false};
 let b,stage='';
 const check=async()=>{
@@ -124,7 +126,7 @@ const check=async()=>{
     });
     for(const n of sky.nodes){
       const row=summary.find(r=>r.id===n.id);
-      const measured=sky.origins.contributions.byStar[n.id],{undated,...dated}=measured.months;
+      const measured=measuredByStar.get(n.id),{undated,...dated}=measured.months;
       try{
         assert.equal(row.chakra,String(n.center));assert.equal(row.names,measured.requests);
         assert.equal(row.undated,undated||0);assert.deepEqual(row.dated,dated);

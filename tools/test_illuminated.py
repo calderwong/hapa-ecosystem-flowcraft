@@ -15,14 +15,18 @@ ids=[n['id'] for n in mapped]
 
 
 def packets():
+    packet,_=origins.packet_at(origins.ROOT/'Hapa-Constellations'/origins.FILE)
+    current=origins.current_activity(dict(root=origins.ROOT),packet)
+    def brief(chosen):
+        return origins.reading_brief(sky,book,chosen,current,packet)
     for sid in ids:
-        yield origins.reading_brief(sky,book,[sid])
+        yield brief([sid])
     for _,*steps in sky['readingPaths']:
         selected=[s[0] for s in steps if s[0] in ids]
         if len(selected)<=7 and all(s in ids for s in selected) and len(set(selected))==len(selected):
-            yield origins.reading_brief(sky,book,selected)
+            yield brief(selected)
     for index in range(0,len(ids),7):
-        yield origins.reading_brief(sky,book,ids[index:index+7])
+        yield brief(ids[index:index+7])
 
 
 class TestBrief(unittest.TestCase):
@@ -90,6 +94,27 @@ class TestBrief(unittest.TestCase):
         guide['Mind']['subjects'].append(guide['Soul']['subjects'][0])
         with self.assertRaisesRegex(ValueError,'repeated or incomplete'):
             validate(rows)
+
+    def test_goal_briefs_match_their_evidence(self):
+        guide=json.loads(origins.RULES.with_name('brief.json').read_text(encoding='utf-8'))
+        selections={','.join(k for k,_ in steps if k in ids) for _,*steps in sky['readingPaths']}
+        self.assertEqual(set(guide['goals']),selections)
+        self.assertEqual(len(selections),len(sky['readingPaths']))
+        for chosen in selections:
+            keys=chosen.split(',')
+            brief=origins.reading_brief(sky,book,keys)
+            handoff=brief['handoff']
+            self.assertIn(handoff['lead'],keys)
+            if handoff['owner'] is not None:
+                self.assertIn(handoff['owner'],keys)
+            self.assertTrue(handoff['question'].endswith('?'))
+            self.assertTrue(handoff['check'] and handoff['takeaway'])
+            states=[x['status'] for x in brief['connections']]
+            self.assertEqual(handoff['counts'],{s:states.count(s) for s in set(states)})
+            self.assertEqual(handoff['meaning'],{s:guide['status'][s] for s in set(states)})
+        custom=origins.reading_brief(sky,book,['role-cards'])
+        self.assertIsNone(custom['handoff']['owner'])
+        self.assertEqual(custom['handoff']['counts'],{})
 
     def test_paths_include_references_without_new_stars(self):
         for name,*steps in sky['readingPaths']:

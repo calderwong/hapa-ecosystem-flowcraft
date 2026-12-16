@@ -8,6 +8,67 @@
     "api": "hapaOrigins.star(id)",
     "all": "#origins/agents",
     "search": "#origins/library",
-    "openQuestion": "Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?"
+    "openQuestion": "Which part of the visitor’s work could benefit, what evidence supports that fit, and what would still need to be checked?",
+    "forAgent": "Use the project context your human has already shared with you. Return a short recommendation naming the need, the relevant tools, one source for each proposed use, any unverified handoffs and the next decision. Ask for missing context locally."
+  },
+  "goals": {
+    "avatar-builder,role-npc,harness,second-brain-node,dreamer": {
+      "lead": "second-brain-node",
+      "owner": "second-brain-node",
+      "takeaway": "Second Brain keeps the original record. Hapa NPC limits what a character witnessed. Harness prepares the reply. Dreamer can suggest a lesson, and Avatar Builder defines the character that might use it.",
+      "question": "Which event in your project should this character remember next time, who witnessed it, and who can approve or correct the memory?",
+      "check": "Compare the original event with the memory offered to the character. Verify who may receive it before treating the proposed recall path as available."
+    },
+    "writers-room,wisdom-studio,role-echo,role-audio-atlas,campfire": {
+      "lead": "writers-room",
+      "owner": null,
+      "takeaway": "Start with a scene in Writers’ Room. Wisdom Studio helps revise a line. Echo Album keeps the song with its inspiration. Audio Atlas lets you locate a change in mood that could guide the lights in Campfire.",
+      "question": "Which line or musical change should the audience notice, and which recording is the reference?",
+      "check": "Find the passage and the matching time in the recording. Check how the stage accepts cues before planning an automatic transfer."
+    },
+    "krea2-identity-node,trellis,mesh2motion,avatar-builder,verseus-prototype": {
+      "lead": "avatar-builder",
+      "owner": null,
+      "takeaway": "Separate appearance, motion and behavior. A portrait can guide a model request. Rigging prepares the model for movement. Avatar Builder describes how the character acts. Versus provides a game example.",
+      "question": "What must stay recognizable when your character moves from a portrait to a playable scene?",
+      "check": "Check the target game’s model format, rig and behavior requirements. The map lists these tools separately and gives no evidence of a direct transfer."
+    },
+    "quest-keeper,overwatch-kanban,repository-observatory": {
+      "lead": "overwatch-kanban",
+      "owner": "overwatch-kanban",
+      "takeaway": "Quest Keeper shows which boards need attention. Overwatch Kanban keeps each project’s sequence of task changes. A reopened task can explain why a completed count changed. Repo Observatory checks what a newcomer can read.",
+      "question": "Which project and date should the report cover, and what evidence counts as finished for your team?",
+      "check": "Compare the board’s latest event with the dashboard date and the result attached to the task. A past observation can go stale."
+    },
+    "role-raw,lore-node,wiki-growth-agent,worldbuilding-wiki": {
+      "lead": "role-raw",
+      "owner": "worldbuilding-wiki",
+      "takeaway": "Raw Library preserves source material. Lore finds passages to compare. Wiki Growth prepares a draft for review. The Worldbuilding Wiki holds the details the writers have accepted.",
+      "question": "Which story detail is disputed, and who can approve a change to the accepted version?",
+      "check": "Compare the exact passage and edition with the accepted page before treating a suggested article as story canon."
+    },
+    "skills-app,anvil-node,overwind-node": {
+      "lead": "skills-app",
+      "owner": null,
+      "takeaway": "A Skill Card carries instructions someone can reuse. Skills App holds the procedure. Anvil checks the Card’s information. Overwind tracks which revision each app received.",
+      "question": "Which procedure should another person or agent repeat, and which app needs to receive its updates?",
+      "check": "Choose a revision and confirm the receiving app understands its fields. Verify the delivery record separately."
+    }
+  },
+  "custom": {
+    "lead": null,
+    "owner": null,
+    "takeaway": "Read the tools and roles in your chosen order. Check each exchange for evidence that one actually sends information to another.",
+    "question": "Which decision in your project should these tools help with, and who owns the original information?",
+    "check": "Name the input, the result you need and the evidence that would show the exchange works."
+  },
+  "status": {
+    "documented": "Described in a source. The current connection may still need a test.",
+    "proposed": "A suggested exchange. Verify it before relying on it.",
+    "observed": "Seen in a dated snapshot. Check its current state.",
+    "bounded": "A test covered a limited case.",
+    "offline": "Only the local example is supported.",
+    "configured": "Settings exist. Successful transfer remains unconfirmed.",
+    "planned": "Listed as future work."
   }
 }

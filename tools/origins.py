@@ -804,7 +804,7 @@ def context(s,primer,packet):
     return dict(schema='hapa.origins.context/1',map=s['meta'],protocol=primer,work=packet)
 
 
-def reading_brief(d,primer,ids):
+def reading_brief(d,primer,ids,activity=None,packet=None):
     """The browser's compact reading contract. No access to raw records or network."""
     stars={row['id']:(row,k,i) for k in ('nodes','annotations') for i,row in enumerate(d[k])}
     require(isinstance(ids,list) and 1<=len(ids)<=7 and
@@ -855,6 +855,8 @@ def reading_brief(d,primer,ids):
                 for e in d['edges'] if (e['source']==sid and e['target'] not in ids)
                 or (e['target']==sid and e['source'] not in ids)]
         m=index['contributions']['byStar'].get(sid)
+        if m and activity:
+            m=current_star(star_evidence(d,packet,sid),activity)['activity']
         recordings=[]
         primary=n.get('primaryAction')
         active=[] if n.get('actionOwner') else [primary] if primary else n.get('clips',[])
@@ -879,17 +881,26 @@ def reading_brief(d,primer,ids):
                     activity=dict(requestsNamingProject=m.get('requests'),replyOnly=m.get('replyOnly'),
                                   firstNamedInRequest=m.get('firstRequest') or None,
                                   lastNamedInRequest=m.get('lastRequest') or None,
-                                  sourceRevision=m.get('revision') or None,route='#origins/project/'+sid) if m else None,
+                                  sourceRevision=m.get('revision') or None,route='#origins/project/'+sid,
+                                  **({f:m[f] for f in ('edition','through','document','pointer')}
+                                     if activity and 'edition' in m else {})) if m else None,
                     evidence=take(refs,3),otherConnections=take(others,2))
 
     import learning
     example={'illustration':learning.journey(d)} if set(ids)==set(learning.MEMORY) else {}
+    links=[e for e in d['edges'] if e['source'] in ids and e['target'] in ids]
+    counts={}
+    for edge in links:
+        label=edge['status']
+        counts[label]=counts.get(label,0)+1
+    goal=guide['goals'].get(','.join(ids),guide['custom']) if here else guide['custom']
+    handoff=dict(**goal,counts=counts,meaning={k:guide['status'].get(k,'Check this status in the source edition.') for k in counts})
     return dict(**example,schema=guide['schema'],route='#origins/agents?stars='+','.join(map(key,ids)),
                 readingPath=here[0] if here else None,purpose=guide['purpose'],
                 edition=dict(mapDate=d['asOf'],contributionDate=index['contributions']['date'],
                              resumeRevision=index['source']['revision'],resumeSHA256=index['digest']),
                 members=[one(sid,i) for i,sid in enumerate(ids)],readingReferences=reading,
-                connections=[e for e in d['edges'] if e['source'] in ids and e['target'] in ids],
+                handoff=handoff,connections=links,
                 connectionNotes=[dict(pointer='/edges/'+str(i),meaning=explanations.get(key_of(e)))
                                  for i,e in enumerate(d['edges']) if e['source'] in ids and e['target'] in ids],
                 principles=[dict(id=c['id'],route=c['route'],principle=c['title'],meaning=c['lead'])
@@ -909,9 +920,18 @@ def current_activity(s,packet):
     return skill_activity.load(path,keys,RULES.parent)
 
 
+def activity_keys(packet):
+    keys=[entry['projectKey'] for entry in packet['records'][APPS]['entries']]
+    require(len(keys)==len(set(keys)),'ambiguous activity project references')
+    return json.dumps(keys,separators=(',',':')).replace('<',r'\u003c')
+
+
 def checked_activity(page,root,packet):
     """Keep the offline browser, agent queries and source edition inseparable."""
     a=current_activity(dict(root=root),packet)
+    if 'const activityProjects=' in page:
+        require('const activityProjects='+activity_keys(packet)+';' in page,
+                'activity pointers differ from the source edition')
     marker='const activityEdition='
     if marker not in page and not a:
         return None  # Original map export, before the skill sheet.
@@ -1015,7 +1035,8 @@ def result(args,s,primer):
         require(not args.pointer and args.offset==0 and args.limit is None,'Paging applies to source documents.')
         if getattr(args,'card_examples',False):
             return json.loads(RULES.with_name('plates.json').read_text(encoding='utf-8'))
-        return reading_brief(s['data'],primer,args.trail)
+        packet,_ = packet_at(s['root']/'Hapa-Constellations'/FILE)
+        return reading_brief(s['data'],primer,args.trail,current_activity(s,packet),packet)
     packet,_ = packet_at(s['root']/'Hapa-Constellations'/FILE)
     a=current_activity(s,packet)
     if args.query is not None:

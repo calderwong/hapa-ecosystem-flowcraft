@@ -31,6 +31,8 @@ The demo runs in your browser without a Hapa account. Choose **Enable sound** fo
 
 **One entry point for agents**
 
+Open [For your agent](Hapa-Constellations/index.html#origins/agents). Pick a goal or select up to seven tools and roles. Save the reading brief as a printable HTML page or give your agent the matching JSON. Each explains which connections have evidence and what your project still needs to establish. See [how to read a brief](docs/ORIGINS.md#bring-a-question-to-the-map) for the command line and browser interface.
+
 For current activity counts, read [Skill-Activity.json](Hapa-Constellations/Skill-Activity.json) or run `node tools/skill-tree.cjs --activity research`. For the earlier résumé snapshot, use `python3 -B tools/atlas.py origins --document contributions.json --pointer /conversations/totals`. Search with `python3 -B tools/atlas.py origins --query "second brain"` or take the entire map, protocol and published résumé with `python3 -B tools/atlas.py origins --full`. The [map and source index](Hapa-Constellations/ecosystem.json) points into the [complete reading edition](Hapa-Constellations/Living-Resume.json). This is the same reading edition available from [the agent view](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#origins/agents). Links to separately managed projects may require access.
 
 [Hapa Protocol](Hapa-Constellations/README.md#hapa-protocol-and-hapa-cards) is a set of working agreements for people and AI agents. It describes how to choose what to do next, preserve the reasons behind decisions and share results between apps. A Hapa Card is a portable record that apps can display and act on. Choose **Protocol** or **Cards** in the map to read the seven principles.

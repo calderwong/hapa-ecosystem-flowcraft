@@ -47,8 +47,12 @@ async function run(){
   await p.goto(url+'#sky',{waitUntil:'domcontentloaded',timeout:12500});
   await p.locator('#panel .or-door').waitFor();
   await observe('home');
-  const contribution=source.records['contributions.json'],activity=edition.origins.contributions.byStar;
-  const figures=contribution.conversations.totals;
+  const contribution=source.records['contributions.json'],tree=require('./skill-tree.cjs').readTree(dir);
+  const latest=tree.activity,raw=edition.origins.contributions.byStar;
+  const activity=latest?Object.fromEntries(tree.work.filter(p=>p.star&&raw[p.star]).map(p=>[p.star,p])):raw;
+  const values=Object.values(activity);
+  const figures=latest?{exchanges:latest.measurements.textInputs,sentWords:latest.measurements.inputWords,
+    replyWords:latest.measurements.textReplyWords}:contribution.conversations.totals;
   const profile=async()=>{
     await p.locator('.or-presented iframe').waitFor();
     const frame=p.frames().find(f=>f.parentFrame()===p.mainFrame());
@@ -57,7 +61,7 @@ async function run(){
     assert.equal(await frame.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     const area=await frame.locator('#contribution').innerText();
     for(const n of [figures.exchanges,figures.sentWords,figures.replyWords,contribution.cards.wikiCards,
-      contribution.skills.personal,contribution.ecosystem.nodes])assert(area.includes(n.toLocaleString('en-US')),String(n));
+      tree.totals.personal,contribution.ecosystem.nodes])assert(area.includes(n.toLocaleString('en-US')),String(n));
     return frame
   };
   await go('#origins','#panel .or-door');
@@ -105,7 +109,8 @@ async function run(){
   await observe('node-list');
   for(const [trace,key] of [['input','asked'],['reply','replyOnly'],['source','noText']]){
     await p.selectOption('[data-or-filter=trace]',trace);
-    const expected=contribution.ecosystem.nodeNames[key];
+    const expected=latest?values.filter(x=>(x.requests?'asked':x.replies?'replyOnly':'noText')===key).length:contribution.ecosystem.nodeNames[key];
+    assert((await p.locator('.or-activity-tally a[href$="trace='+trace+'"] strong').textContent()).includes(String(expected)));
     await p.locator('.or-status').filter({hasText:expected?'of '+expected+' nodes':'No matching records'}).waitFor();
   }
   await p.locator('.or-reset').click();
@@ -171,7 +176,7 @@ async function run(){
   assert.equal(await p.locator('.or-linkage').count(),lineage.length);
   for(const [i,r] of lineage.entries()){
     const text=await p.locator('.or-linkage').nth(i).innerText();
-    assert(text.includes(r.app)&&text.includes(r.requests.toLocaleString('en-US')+' request'))
+    assert(text.includes(r.app)&&text.includes((latest?latest.projects[r.projectKey].inputs:r.requests).toLocaleString('en-US')+' request'))
   }
   await go('#origins/projects');
   await observe('projects');
@@ -202,6 +207,7 @@ async function run(){
   await p.locator('a[href="#origins/project/papas-island-godot"]').waitFor();
   await p.locator('a[href="#origins/project/papas-island-progress-viewer"]').waitFor();
   await p.locator('a[href="#origins/project/role-island"]').waitFor();
+  await p.locator('.hd-more summary').click();
   await go('#origins/resume/directory','a[href="#origins/resume/directory"]');
   const indexPage=await profile();
   await indexPage.locator('#cr-index a').first().waitFor();
@@ -232,11 +238,22 @@ async function run(){
   await observe('versus');
   await go('#origins/skills');
   await observe('skills');
+  if(latest){
+    for(const role of ['q','r','d','']){
+      await p.selectOption('[data-or-filter=role]',role);
+      const total=Object.values(latest.skills).filter(r=>!role||r.roles[role]).length;
+      await p.locator('.or-status').filter({hasText:'of '+total+' skills'}).waitFor()
+    }
+    const link=await p.locator('.or-results a').first().getAttribute('href');
+    assert(/^#origins\/skills\/[a-z0-9-]+\.[a-z]+$/.test(link));
+    await go(link,'.or-results a')
+  }else{
   for(const [value,total] of [['',contribution.skills.personal],['multi',contribution.skills.crossConversation],['archive',contribution.skills.archive],['',contribution.skills.personal]]){
     await p.selectOption('[data-or-filter=scope]',value)
     await p.locator('.or-status').filter({hasText:'of '+total+' skill patterns'}).waitFor()
   }
   await go('#origins/skills/1','.or-results a');
+  }
   await observe('pattern',false);
   await go('#origins/proof');
   await observe('proof');
@@ -295,6 +312,8 @@ async function run(){
       await p.locator('[data-or-save="'+kind+'"]').click();
       const file=await promise,where=await file.path();
       assert(fs.statSync(where).size<21*1024**2);
+      const size=fs.statSync(where).size.toLocaleString('en-US')+' bytes';
+      assert((await p.locator('[data-or-save="'+kind+'"]').textContent()).includes(size));
       if(kind==='packet')assert.equal(hash(where),result.packet);
       else{
         const d=JSON.parse(fs.readFileSync(where));assert.deepEqual(d.map.sky,edition);assert.deepEqual(d.work,source);
@@ -312,6 +331,10 @@ async function run(){
   await observe('directory',false);
   await p.fill('#query','Calder Wong');
   assert(await p.locator('#app a[href="#star/living-resume"]').count());
+  for (const sel of ['.hd-fold','.h-routes']){
+    const toggle=p.locator('.directory '+sel+':not([open])>summary');
+    if(await toggle.isVisible())await toggle.click()
+  }
   await go('#origins','.directory .or-door');
   await go('#protocol',null,'.pr-doc');
   assert.equal(await p.locator('.or-practice').count(),7);
@@ -338,6 +361,7 @@ async function run(){
     assert((await p.locator('.or-build h1').innerText()).includes('Second Brain'));
     const checked=await p.evaluate(async()=>{
       const index=hapaOrigins.index(),source=await hapaOrigins.files();
+      const projects=source.activity?await hapaOrigins.read('Skill-Activity.json','/projects'):null;
       let citations=0;
       for(const [sid,rows] of Object.entries(index.byStar)){
         const record=await hapaOrigins.star(sid);
@@ -347,7 +371,17 @@ async function run(){
       const measured=Object.entries(index.contributions.byStar);
       for (const [id,activity] of measured){
         const entry=await hapaOrigins.star(id);
-        if(entry.star.layer!=='capability'||JSON.stringify(entry.activity)!==JSON.stringify(activity))throw Error('Activity drift in '+id)
+        if(entry.star.layer!=='capability')throw Error('Unexpected activity owner '+id);
+        if(projects){
+          const ref=entry.records.find(r=>r.document==='hapa-app-turn-skill-layer.json');
+          const project=projects[ref.record.projectKey],v=entry.activity;
+          const brief=hapaOrigins.trail([id]).members[0].activity;
+          if(v.edition!==source.activity.edition||v.requests!==project.inputs||v.replyOnly!==project.responseOnly||
+            v.firstRequest!==project.first||v.lastRequest!==project.last||v.revision!==activity.revision||
+            v.pointer!=='/projects/'+ref.record.projectKey||brief.document!=='Skill-Activity.json'||
+            brief.pointer!==v.pointer||brief.requestsNamingProject!==v.requests||brief.replyOnly!==v.replyOnly)
+              throw Error('Current activity drift in '+id);
+        }else if(JSON.stringify(entry.activity)!==JSON.stringify(activity))throw Error('Activity drift in '+id)
       }
       return {citations,documents:source.documents.length,measured:measured.length};
     });

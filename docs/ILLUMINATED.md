@@ -107,9 +107,9 @@ Give every transition a departure, a destination and a way back.
 
 ![A five-item reading selection with one directed exchange highlighted and its evidence status in the side panel](illuminated/reading-map.jpg)
 
-A **reading brief** is a small JSON document containing one to seven tools or roles. Choose **For your agent** on the map. Start from a question, add or remove stars, then choose **Map this selection**. Highlight each recorded exchange using the arrows. Expand **Source wording** to compare the short explanation with the original. Selecting a star opens its own detail. **Edit brief** returns to the selection. A visitor can download the brief and give it to their own agent with whatever context they choose.
+A **reading brief** pairs a printable page with a JSON file for an agent. Both cover the same one to seven tools or roles. Choose **For your agent** on the map. Start from a question, add or remove stars, then choose **Map this selection**. Highlight each recorded exchange using the arrows. Expand **Source wording** to compare the short explanation with the original. Selecting a star opens its own detail. **Edit brief** returns to the selection. A visitor can download the brief and give it to their own agent with whatever context they choose.
 
-The **Give a character a memory** path connects five choices and nine recorded relationships in this edition. The numbered order suggests what to read first. Arrows describe which way information is documented or expected to move. They can point back to an earlier choice. A proposed connection still needs implementation evidence. No edge means the atlas has no exchange to show.
+The **Give a character a memory** path connects five choices. Two exchanges are documented and seven are proposed in this edition. The numbered order suggests what to read first. Arrows describe which way information is documented or expected to move. They can point back to an earlier choice. A proposed connection still needs implementation evidence. No edge means the atlas has no exchange to show.
 
 Open these fragments after `Hapa-Constellations/index.html`. Only map IDs belong in the link.
 
@@ -123,7 +123,7 @@ python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second
 python3 -B tools/atlas.py origins --card-examples
 ```
 
-The CLI returns the document under `data`. Browser code can use `window.hapaOrigins.trail(['avatar-builder','role-npc','harness','second-brain-node','dreamer'])`. `hapaOrigins.examples()` gives the seven demonstrations and their hashes. `hapaOrigins.cardExamples()` returns the four illustrations with their original source. The complete record remains available through the [origin reader](ORIGINS.md#read-the-same-records-without-a-browser).
+The CLI returns the document under `data`. Its `handoff` gives the next project question, the check to make and the record owner when known. Use `hapaOrigins.readingPage(ids)` for the matching printable page. Browser code can use `window.hapaOrigins.trail(['avatar-builder','role-npc','harness','second-brain-node','dreamer'])`. `hapaOrigins.examples()` gives the seven demonstrations and their hashes. `hapaOrigins.cardExamples()` returns the four illustrations with their original source. The complete record remains available through the [origin reader](ORIGINS.md#read-the-same-records-without-a-browser).
 
 For an agent preparing advice, keep the visitor's own material in their environment. Begin with their goal and an actual constraint. Pick the smallest set of useful tools. Follow `members` to the original entries. Read `connections` alongside `connectionNotes` and the status of each exchange. `readingReferences` can include a handbook outside the group of stars. Recover the exact documents behind any pivotal claim. Describe what could help, what would have to change and what it would cost the person in time or effort if known. Point back to a demo, an implementation or a relevant recorded decision. Label inference and missing evidence. A reading brief never authorizes access to a tool or to another person's records.
 
@@ -155,6 +155,9 @@ python3 -B tools/atlas.py check
 python3 -B tools/test_illuminated.py
 node tools/check-illuminated.cjs .
 node tools/check-selection.cjs .
+node tools/check-brief.cjs .
+node tools/check-revisit.cjs .
+node tools/check-directory.cjs .
 node tools/check-framing.cjs .
 node tools/check-exhibits.cjs .
 node tools/check-reading.cjs .

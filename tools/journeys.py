@@ -126,6 +126,7 @@ def render(html, sources=None):
         js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source())
         from illuminate import edition
         css,js = edition(css,js,ART)
+        js = once(js,'/* ACTIVITY_KEYS */null',origins.activity_keys(origins.parse(sources)))
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
     if JS_TAG not in html:

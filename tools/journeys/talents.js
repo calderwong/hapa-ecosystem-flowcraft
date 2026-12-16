@@ -6,6 +6,20 @@ const atlasTalents=(()=>{
   const disciplines=/* SKILL_DISCIPLINES */null;
   const extraSubjects=/* SKILL_SUBJECTS */null;
   const activityEdition=/* SKILL_EVIDENCE */null;
+  const activityProjects=/* ACTIVITY_KEYS */null;
+  // The sky can read current counts before anyone opens the full résumé.
+  // Match the exact pointer in the source edition. A name never joins records.
+  function snapshot(sky,id){
+    const original=sky.origins.contributions.byStar[id];
+    if(!original||!activityEdition)return original;
+    const refs=sky.origins.byStar[id]?.filter(x=>x.document===sourceNames.matches)||[];
+    if(refs.length!==1||!/^\/entries\/\d+$/.test(refs[0].pointer))return;
+    const key=activityProjects[Number(refs[0].pointer.split('/')[2])],now=activityEdition.projects[key];
+    if(!now)return;
+    return {requests:now.inputs,replyOnly:now.responseOnly,firstRequest:now.first,lastRequest:now.last,
+      months:now.months,revision:original.revision,edition:activityEdition.edition,through:activityEdition.through,
+      document:'Skill-Activity.json',pointer:'/projects/'+key}
+  }
   const projectData=/* PROJECT_ROLES */null;
   const sourceNames={
     skills:'hapa-skill-codex.json',projects:'github-portfolio.json',matches:'hapa-app-turn-skill-layer.json',
@@ -471,6 +485,6 @@ const atlasTalents=(()=>{
     const token=['hpt1',action,role,area,subject,relation,n,a.edition].join(':');
     return {token,inputs:n,edition:a.edition,ownerCommand:['find','--selection',token]}
   }
-  return {model,compare,card,activity,activityPair,turnFilter,filterTree,evidence}
+  return {model,compare,card,activity,activityPair,turnFilter,filterTree,evidence,snapshot}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

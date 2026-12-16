@@ -6,7 +6,7 @@ const atlasJournal=(()=>{
   function band(){
     const groups=field.centers.map(c=>{
       const list=field.nodes.filter(n=>n.center===c.id);
-      const shape=list.map(n=>status(field.origins.contributions.byStar[n.id])).sort((a,b)=>states.indexOf(a)-states.indexOf(b));
+      const shape=list.map(n=>status(atlasTalents.snapshot(field,n.id))).sort((a,b)=>states.indexOf(a)-states.indexOf(b));
       const n=s=>shape.filter(x=>x===s).length;
       const info=`${c.name} · ${list.length} nodes. ${n('named')} named by Calder, ${n('reply')} in replies only, ${n('source')} from project evidence${n('unknown')?', '+n('unknown')+' unmeasured':''}.`;
       return `<button type="button" data-or-band="${c.id}" style="--tone:${tone(c.id)}" aria-pressed="false" title="${esc(info)}" aria-label="Filter by ${esc(info)}">
@@ -18,7 +18,7 @@ const atlasJournal=(()=>{
       <span><i class="named"></i>Named by Calder</span>
       <span><i class="reply"></i>Reply only</span>
       <span><i class="source"></i>Project evidence</span>
-      ${field.nodes.some(n=>!field.origins.contributions.byStar[n.id])?'<span><i class="unknown"></i>Unmeasured</span>':''}
+      ${field.nodes.some(n=>!atlasTalents.snapshot(field,n.id))?'<span><i class="unknown"></i>Unmeasured</span>':''}
       <span>Choose a Chakra to filter ↓</span></div>
       <div class="h-braid" role="group" aria-label="All mapped nodes by Chakra">${groups}</div></div>`
   }

@@ -102,6 +102,7 @@ const originsReader=(()=>{
       return atlasDirectory.catalog(key,data?.[G]?.projects)
     },
     trail:ids=>atlasPaths.pack(ids),
+    readingPage:ids=>atlasPaths.human(ids),
     learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
@@ -782,13 +783,18 @@ const originsReader=(()=>{
     return pre+parallel+contextNote+body+`<div class="or-inline">${href(O+'/library?doc='+encodeURIComponent(key),'Search this document →')}${ext(file.url,'Source file')}${href(O+'/agents','Agent access →')}</div></div>`
   }
 
+  let completeBytes;
+  const indexExport=()=>({index:idx,files:packet.files,documents:Object.keys(data)});
+  const byteSize=value=>number(new Blob([typeof value==='string'?value:JSON.stringify(value)]).size)+' bytes';
   function agents(opts){
+    completeBytes??=byteSize(all());
     const tree=talentModel(),starter=tree.builds[0]?.ids||tree.skills.filter(s=>s.exchanges).slice(0,1).map(s=>s.id);
     const chosen=atlasTalents.compare(tree,starter),feature=chosen.matches.find(v=>v.all)?.key||'none';
-    const intro=start('Human and agent access','Bring Hapa to your agent','Choose a few tools to explore together, or save the map, the seven principles and Calder’s full contribution record in one file. Both options work offline.',
-      '<button data-or-save="full" class="or-fill">Save complete context ↓</button> <a class="or-outline" href="agent-data.html" target="_blank" rel="noopener">Public data without JavaScript ↗</a>');
+    const intro=start('For people and their agents','What do you want to do?',
+      'Choose a goal to see which tools could help, what connects them and what to check. Take the brief to an agent that knows your project.');
+    const alternatives='<div class="hb-all"><button data-or-save="full" class="or-outline">Full context ↓ <small>JSON · '+completeBytes+'</small></button> <a href="agent-data.html" target="_blank" rel="noopener">Public data without JavaScript ↗</a></div>';
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
-    return intro+atlasPaths.open(opts)+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
+    return intro+atlasPaths.open(opts)+alternatives+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
       <div class="or-inline">${item(F,'/practice/examples','Worked examples')}${doc(recordKey,'Contribution data')}${doc('docs/COUNTS.md','Counts and dates')}${doc(G,'Project records')}</div></section>
       <section>${tag('One JSON file')}<h2>Complete context</h2>
@@ -797,7 +803,7 @@ const originsReader=(()=>{
       <section>${tag('Smaller context window')}<h2>Start with one question</h2>
        <p>Each project page offers a smaller file with the current star, connections, linked sources and claim rules. Use stable IDs to pick up where a previous agent left off.</p>
        <div class="or-inline">${href(O+'/projects','Find a project →')}${href(O+'/library?tab=claims','Check claims →')}</div>
-       <button data-or-save="index" class="or-outline">Save source index ↓</button></section></div>
+       <button data-or-save="index" class="or-outline">Save source index ↓ · ${byteSize(indexExport())}</button></section></div>
        ${section('Which edition is this?',href(O+'/library?tab=files','All source files →'))}
        ${fields([['Map record date',e(field.asOf)],['Résumé commit',ext(root.repository+'/commit/'+root.revision,root.revision)],
         ['Source tree',e(root.tree)],['Portfolio updated',date(data[G].asOf)],['Profile updated',date(data[F].updated)],['Career sheet updated',date(sheet.profile.lastUpdated)],
@@ -806,8 +812,11 @@ const originsReader=(()=>{
        <div class="or-inline">${ext(root.repository+'/commits/main/','Check source history')}${href(O+'/site','Open original résumé (separate edition) →')}${doc('living-resume-update-loop.json','How to revisit sources')}</div>
        ${section('Read from a browser or a checkout')}
        <div class="or-pair"><section><h3>From the open map</h3>
-        <p>The browser interface reads the embedded records on demand. The calls below return data without contacting a server.</p>
-        <pre>hapaOrigins.trail(["second-brain-node", "dreamer"])
+        <p>The browser reads this edition’s files as needed. The same calls work from a downloaded checkout.</p>
+        <pre>await hapaOrigins.directory('tools')
+await hapaOrigins.directory('projects')
+hapaOrigins.readingPage(['second-brain-node','dreamer'])
+hapaOrigins.trail(["second-brain-node", "dreamer"])
 hapaOrigins.cardExamples()
 hapaOrigins.examples()
 hapaOrigins.index()
@@ -836,7 +845,7 @@ python3 -B tools/atlas.py origins --query 'catalog'
 python3 -B tools/atlas.py origins --star catalog-node
 python3 -B tools/atlas.py origins --document hapa-skill-codex.json --pointer /skills --limit 10
 python3 -B tools/atlas.py origins --full</pre></section></div>
-        <div class="or-inline">${tree.activity?'<button class="or-outline" data-or-save="activity">Save Skill-Activity.json ↓</button>':''}<button class="or-outline" data-or-save="packet">Save Living-Resume.json ↓</button>${href('ecosystem.json','ecosystem.json ↗')}${href('Directory.md','Directory.md ↗')}</div>
+        <div class="or-inline">${tree.activity?'<button class="or-outline" data-or-save="activity">Save Skill-Activity.json ↓ · '+byteSize(tree.activity)+'</button>':''}<button class="or-outline" data-or-save="packet">Save Living-Resume.json ↓ · ${byteSize(sourceText)}</button>${href('ecosystem.json','ecosystem.json ↗')}${href('Directory.md','Directory.md ↗')}</div>
        ${section('What each source can establish')}
        <ul class="or-bullets">${idx.rules.map(s=>`<li>${e(s)}</li>`).join('')}</ul>
        ${section('Discovery and handoff documents')}
@@ -867,7 +876,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
       let name,value;
       switch(btn.dataset.orSave){
         case 'topic': name='Hapa-Topic';value=proofTopic(btn.dataset.topic);break;
-        case 'index': name='Hapa-source-index';value={index:idx,files:packet.files,documents:Object.keys(data)};break;
+        case 'index': name='Hapa-source-index';value=indexExport();break;
         case 'item': name=clearId(id+ptr);value={source:root,document:id,pointer:ptr,record:read(id,ptr),rules:idx.rules};break;
         case 'star': name='Hapa-'+btn.dataset.sid;value=proof(btn.dataset.sid);break;
         case 'activity': name='Skill-Activity';value=talentModel().activity;if(!value)return;break;
