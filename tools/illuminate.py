@@ -52,8 +52,8 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css'])
-    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css'])
+    js += '\n'+files(['compass.js','sky-picker.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
                              ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
@@ -98,6 +98,11 @@ def edition(css, js, art):
 
 def install(page, once, splice):
     """Link the historical map to maintained modules. The data and chart model stay intact."""
+    if 'function constellation(c){' in page:
+        from pathlib import Path
+        folder = Path(__file__).parent/'journeys'
+        page = splice(page,'function constellation(c){','function skydome(){',
+                      (folder/'constellation.js').read_text().rstrip()+'\n')
     if 'function renderAtlasRoute(' not in page:
         hook = 'function draw(route=location.hash){'
         page = once(page,hook,hook+'''

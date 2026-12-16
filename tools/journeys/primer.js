@@ -40,10 +40,11 @@ const primerReader=(()=>{
   };
   const doors=()=>`<div class="pr-doors"><a href="#protocol">${icon('protocol')} Hapa Protocol <span>↗</span></a><a href="#cards">${icon('cards')} Hapa Cards <span>↗</span></a></div>`;
   // The first visit describes existing tools. Story studies are optional.
-  const welcome=()=>`<div class="meta"><i></i> Start here · What is Hapa?</div><h2>Tools for <i>shared work</i></h2>
-    <p>Hapa connects apps for writing, music, games and software development. Each star represents a node, a tool with a specific job. People and AI agents use these tools to create, remember and share their work.</p>
-    <a class="primary" href="#index">Browse apps and demos <span>→</span></a>
-    <div class="h-welcome"><a href="#intro">▷ &nbsp; Seven-Chakra tour</a><a href="${atlasPaths.few()}" data-brief-link>${atlasPaths.label()}</a></div>`;
+  const welcome=()=>`<div class="meta"><i></i> Reading the map</div><h2>What does each <i>star</i> do?</h2>
+    <p>Each star opens a tool and shows what it does. Gold diamonds explain roles and ideas. The seven flowers group tools by their jobs, from keeping memories to building worlds.</p>
+    <a class="primary" href="#guide/examples/6">Watch seven tools at work <span>→</span></a>
+    <div class="h-welcome"><a href="#intro">▷ &nbsp; Full tour · 3:15</a><a href="${atlasPaths.few()}" data-brief-link>${atlasPaths.label()}</a></div>
+    <a class="hs-context" href="agent-data.html">Hapa’s R&amp;D lab: what these counts mean ↗</a>`;
   const guideIntro=()=>`<p>${esc(book.subtitle)} ${esc(book.introduction)}</p><p>${esc(book.purpose)}</p>${doors()}`;
   function routes(){
     const stops=[

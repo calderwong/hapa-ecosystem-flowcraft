@@ -3094,6 +3094,61 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
   .hc-view .observatory>.hc-article details{margin:3px 0 0}
   .hc-view .hc-controls{align-items:flex-start}
 }
+
+/* The artwork and the hit layer have different jobs. Keep a clear label band. */
+[data-atlas=sky][data-leaf=""] .orrery .speck{
+  width:2.45cqw;height:2.45cqw;min-width:0;min-height:0;cursor:pointer
+}
+[data-atlas=sky][data-leaf=""] .speck:is(.major,.primaryStar)::before,
+[data-atlas=sky][data-leaf=""] .speck.primaryStar::after,
+[data-atlas=sky][data-leaf=""] .speck svg{pointer-events:none}
+[data-atlas=sky][data-leaf=""] .orrery .speck.primaryStar .hs-label{
+  top:auto;bottom:121%;display:block;width:max-content;max-width:21cqw;text-align:center;
+  padding:0 .4cqw;pointer-events:auto;line-height:1.18;
+  font-size:clamp(11px,1.66cqw,18px)
+}
+[data-atlas=sky][data-leaf=""] .orrery .nameplate{width:max-content;max-width:22cqw}
+[data-atlas=sky][data-leaf=""] .speck:focus-visible{outline:2px solid #ffda94;outline-offset:4px;z-index:10}
+[data-atlas=sky][data-leaf=""] .orrery .speck:focus-visible:not(.primaryStar):after{
+  position:absolute;content:attr(aria-label);bottom:150%;left:50%;transform:translateX(-50%);font:600 11px/1.4 var(--hapa-mono);
+  padding:6px 10px;background:#071526;color:var(--tone);border:1px solid;border-radius:5px;white-space:nowrap;pointer-events:none
+}
+[data-atlas=sky][data-leaf=""] .observatory{padding-block:16px 12px}
+[data-atlas=sky][data-leaf=""] .headline h1{margin:4px 0 6px}
+[data-atlas=sky][data-leaf=""] .headline p{line-height:1.45;max-width:63ch}
+.hs-doors{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.hs-doors a,.horizon .hs-picker{display:inline-flex;align-items:center;justify-content:center;font-size:14px;min-height:40px;padding:7px 16px;border-radius:5px;border:1px solid #79dedb75;background:#102235;color:#9bf1ea;font-weight:590}
+.hs-doors a:first-child{color:#fff0cc;background:linear-gradient(113deg,#3c2c20cc,#211f31);border-color:#d5af72aa}
+.hs-doors a:hover,.horizon .hs-picker:hover{border-color:currentColor;box-shadow:0 0 23px #84dbed23}
+.hs-context{color:#afc9df;font-size:13px;display:inline-flex;align-items:center;min-height:38px}
+.hs-pick{width:min(565px,94vw);max-height:87svh;padding:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 80% 200px at 0 0,#27335680,transparent),#081423;color:#eff5ff;box-shadow:0 25px 100px #010713;border:1px solid #b69c75;border-radius:14px}
+.hs-pick:not([open]){display:none}.hs-pick::backdrop{background:#010714c9;backdrop-filter:blur(5px)}
+.hs-top,.hs-groups,.hs-list a{display:flex;gap:8px;align-items:center}
+.hs-top{justify-content:space-between;padding:20px 22px 12px}
+.hs-top h2{color:var(--tone);font:400 clamp(25px,5vw,35px)/1.1 var(--engrave);letter-spacing:-.04em;margin:7px 0}
+.hs-top small,.hs-list em{font:600 11px/1.3 var(--hapa-mono);letter-spacing:.1em;color:#f4cf8c}
+.hs-pick button{background:#122235;border:1px solid #344860;font:560 14px/1.3 inherit;color:#e4eaf4;min-height:40px;padding:6px 11px;border-radius:5px}
+.hs-top button{width:42px;font-size:20px}
+.hs-groups{gap:5px;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid #2b3e56}
+.hs-groups button{flex:1;font-size:13px}.hs-groups :is(button:hover,button[aria-pressed=true]){color:var(--tone);border-color:var(--tone)}
+.hs-list{padding:4px 10px 10px;overflow-y:auto;overscroll-behavior:contain}
+.hs-list a{min-height:58px;padding:12px;border-bottom:1px solid #263751}
+.hs-list a:hover,.hs-list a:focus-visible{background:#16263c}
+.hs-list a span:first-child{font-size:24px;color:var(--tone);padding-inline-end:6px}
+.hs-list a b{font:500 21px/1.28 var(--engrave);letter-spacing:-.02em;color:#fff1d1}
+.hs-list a small{display:block;font:14px/1.4 system-ui;color:#c4d5e6;padding:4px 0}
+.hs-list em{color:var(--tone);margin-left:auto;letter-spacing:0}
+@media(max-width:640px){
+ [data-atlas=sky][data-leaf=""] .orrery .speck.primaryStar .hs-label{font-size:2.6cqw;bottom:138%}
+ [data-atlas=sky][data-leaf=""] .orrery .nameplate b{font-size:4.1cqw}
+ [data-atlas=sky][data-leaf=""] .headline p{max-width:40ch;padding-inline:10px;font-size:14px}
+ .hs-doors a{padding:6px 13px;font-size:13px}
+ .hs-list a{padding:10px 6px}.hs-list a small{font-size:13px}
+ .hs-groups{padding-inline:12px}.hs-top{padding:16px}
+}
+@media(min-width:921px){
+ [data-atlas=sky][data-leaf=""] .orrery{width:min(100%,max(585px,calc((100svh - 333px)*1.475)))}
+}
 </style></head>
 <body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -3553,10 +3608,11 @@ const roleGem='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 30 16 
 function constellation(c){
  let a=region(c).concat(field.annotations.filter(n=>n.center===c)),feature=house(c)[2].split(' '),r=seeded(421+c*19);
  a=[...feature.map(getStar),...a.filter(n=>!feature.includes(n.id))];
- const spots=[[333,0],[149,19],[254,56],[447,-46],[62,52],[433,40],[254,-72],[94,1]];
- const ok=(x,y)=>!spots.some(([u,v])=>Math.hypot(u-x,v-y)<25)&&!(x>229&&x<432&&y>-67&&y< -6)&&!(x<271&&y<1);
- for(let k=0;k<2200&&spots.length<a.length;k++){
-  const x=49+r()*412,y=(r()-.5)*165;
+ // Reserve a continuous band above the stars for the group and featured labels.
+ const spots=[[333,0],[149,19],[254,56],[478,-46],[62,52],[433,40],[483,9],[94,1]];
+ const ok=(x,y)=>!spots.some(([u,v])=>Math.hypot(u-x,v-y)<30)&&!(x<461&&y<4);
+ for(let k=0;k<3600&&spots.length<a.length;k++){
+  const x=36+r()*460,y=(r()-.5)*165;
   if(ok(x,y))spots.push([x,y])
  }
  if(spots.length<a.length)throw Error('star layout '+c);
@@ -3568,13 +3624,13 @@ function constellation(c){
    let [p,q]=spots.slice(0,j).sort(([m,f],[g,h])=>Math.hypot(m-u,f-v)-Math.hypot(g-u,h-v))[0];
    lines+=`<path d="M${ax(p,c)} ${sy(c)+q}L${x} ${y}" opacity="${j<8?.59:.27}"/>`
   }
-  html+=`<a class="speck ${j<3?'major':''} ${j===0?'primaryStar':''}" ${n.layer==='role'?'data-role':'data-star'}="${n.id}" href="${n.href}" aria-label="${n.layer==='role'?'Role · ':'Node · '}${esc(n.name)} · ${C(c).term}"  style="--tone:${tone(c)};--d:${-r()*5}s;--size:${j===0?4:j<3?2.8:1.08+r()*.92}cqw;left:${x/11.8}%;top:${y/8}%">${n.layer==='role'?roleGem:dustIcon}${!j?`<span>${esc(n.name)}</span>`:''}</a>`
+  html+=`<a tabindex="-1" class="speck ${j<3?'major':''} ${j===0?'primaryStar':''}" ${n.layer==='role'?'data-role':'data-star'}="${n.id}" href="${n.href}" aria-label="${n.layer==='role'?'Role · ':'Node · '}${esc(n.name)} · ${C(c).term}"  style="--tone:${tone(c)};--d:${-r()*5}s;--size:${j===0?4:j<3?2.8:1.08+r()*.92}cqw;left:${x/11.8}%;top:${y/8}%">${n.layer==='role'?roleGem:dustIcon}${!j?`<span class="hs-label">${esc(n.name)}</span>`:''}</a>`
  }
  const s=c%2?1:-1,yy=sy(c),t=tone(c);
  let lace=Array.from({length:11},(_,i)=>`<path opacity="${i===5?.72:.26}" d="M${ax(333,c)} ${yy} C${ax(430,c)} ${yy-48+8*i},${ax(453,c)} ${yy+78-13*i},590 ${yy}"/>`).join('');
  lines=`<g stroke="${t}" stroke-width="1.15" fill="none">${lines}${lace}</g>`;
  html+=`<a class="skyHeart" style="--tone:${t};top:${yy/8}%" aria-label="Explore ${C(c).term}" href="#cluster/${c}">${lotus(c,t)}</a>
- <a href="#cluster/${c}" class="nameplate ${s<0?'rightSky':''}" style="--tone:${t};top:${(yy-77)/8}%"><b>${C(c).term}</b><sup>${region(c).length}</sup><small>${C(c).chakra} · ${house(c)[0]}</small></a>`;
+ <a href="#cluster/${c}" tabindex="-1" class="nameplate ${s<0?'rightSky':''}" style="--tone:${t};top:${(yy-77)/8}%"><b>${C(c).term}</b><sup>${region(c).length}</sup><small>${C(c).chakra} · ${house(c)[0]}</small></a>`;
  return {lines,html}
 }
 function skydome(){
@@ -7187,10 +7243,11 @@ const primerReader=(()=>{
   };
   const doors=()=>`<div class="pr-doors"><a href="#protocol">${icon('protocol')} Hapa Protocol <span>↗</span></a><a href="#cards">${icon('cards')} Hapa Cards <span>↗</span></a></div>`;
   // The first visit describes existing tools. Story studies are optional.
-  const welcome=()=>`<div class="meta"><i></i> Start here · What is Hapa?</div><h2>Tools for <i>shared work</i></h2>
-    <p>Hapa connects apps for writing, music, games and software development. Each star represents a node, a tool with a specific job. People and AI agents use these tools to create, remember and share their work.</p>
-    <a class="primary" href="#index">Browse apps and demos <span>→</span></a>
-    <div class="h-welcome"><a href="#intro">▷ &nbsp; Seven-Chakra tour</a><a href="${atlasPaths.few()}" data-brief-link>${atlasPaths.label()}</a></div>`;
+  const welcome=()=>`<div class="meta"><i></i> Reading the map</div><h2>What does each <i>star</i> do?</h2>
+    <p>Each star opens a tool and shows what it does. Gold diamonds explain roles and ideas. The seven flowers group tools by their jobs, from keeping memories to building worlds.</p>
+    <a class="primary" href="#guide/examples/6">Watch seven tools at work <span>→</span></a>
+    <div class="h-welcome"><a href="#intro">▷ &nbsp; Full tour · 3:15</a><a href="${atlasPaths.few()}" data-brief-link>${atlasPaths.label()}</a></div>
+    <a class="hs-context" href="agent-data.html">Hapa’s R&amp;D lab: what these counts mean ↗</a>`;
   const guideIntro=()=>`<p>${esc(book.subtitle)} ${esc(book.introduction)}</p><p>${esc(book.purpose)}</p>${doors()}`;
   function routes(){
     const stops=[
@@ -9257,6 +9314,115 @@ const atlasCompass=(()=>{
   return {open,nav,reflect}
 })();
 
+// One tab stop per Chakra. Keep the stars as native links for direct access,
+// discovery and return focus. The dialog is an alternative to precision pointing.
+const skyPicker=(()=>{
+  const idOf=a=>a.dataset.star||a.dataset.role;
+  const forPoint=a=>starById.get(idOf(a));
+  const members=room=>[...room.querySelectorAll('a.speck')];
+  let pop=null;
+  function dismiss(){
+    if(pop){const previous=pop;pop=null;previous.close();previous.remove()}
+  }
+  function open(room,center,source,near=[]){
+    dismiss();hidePeek();
+    const dlg=pop=document.createElement('dialog');
+    dlg.className='hs-pick';dlg.setAttribute('aria-labelledby','hs-title');
+    dlg.innerHTML='<div class="hs-top"><div><small>STAR MAP</small><h2 id="hs-title"></h2></div><button type="button" aria-label="Close star list" autofocus>×</button></div>'+
+      '<div class="hs-groups" aria-label="Choose a Chakra" role="group"></div><div class="hs-list"></div>';
+    const groups=dlg.querySelector('.hs-groups'),list=dlg.querySelector('.hs-list');
+    const links=members(room);
+    function draw(k,items=null){
+      const shown=items||links.filter(a=>Number(a.dataset.center)===k).sort((a,b)=>forPoint(a).name.localeCompare(forPoint(b).name));
+      dlg.style.setProperty('--tone',tone(k));
+      dlg.querySelector('h2').textContent=items?'Which star?':C(k).term+' · '+house(k)[0];
+      groups.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!items&&Number(b.dataset.group)===k)));
+      list.innerHTML=shown.map(el=>{
+        const s=forPoint(el),role=s.layer==='role';
+        return '<a style="--tone:'+tone(s.center)+'" href="'+esc(el.hash)+'"><span aria-hidden="true">'+(role?'◇':'✧')+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.summary||s.question||C(s.center).term)+'</small></span><em>'+(role?'Role':C(s.center).term)+'</em></a>'
+      }).join('');
+      list.scrollTop=0;
+    }
+    for(const c of centers){
+      const b=document.createElement('button');
+      b.type='button';b.style.setProperty('--tone',c.color);b.textContent=c.term;b.dataset.group=c.id;
+      b.onclick=()=>draw(c.id);
+      groups.append(b);
+    }
+    draw(center,near.length?near:null);
+    const close=()=>{
+      dismiss();
+      if(source?.isConnected){hoverPin=source;source.focus({preventScroll:true})}
+    };
+    dlg.querySelector('button').onclick=close;
+    dlg.oncancel=e=>{e.preventDefault();close()};
+    dlg.addEventListener('click',e=>{
+      if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}
+      if(e.target.closest('a'))dismiss()
+    });
+    dlg.onkeydown=e=>{
+      if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+      const rows=[...list.querySelectorAll('a')],j=rows.indexOf(e.target);
+      if(!rows.length)return;
+      const d=e.key==='ArrowUp'?-1:1;
+      e.preventDefault();rows[j<0?(d>0?0:rows.length-1):(j+d+rows.length)%rows.length].focus();
+    };
+    document.body.append(dlg);dlg.showModal();
+  }
+  function bind(room){
+    const marks=members(room),flowers=[...room.querySelectorAll('.skyHeart')];
+    const group=k=>flowers.find(el=>Number(el.dataset.center)===k);
+    room.setAttribute('role','group');room.setAttribute('aria-label','Seven Chakras. Enter opens the journey. Use the arrow keys to visit stars in a group, Space for the list and Escape to return.');
+    // Hover and focus never change the hit regions. Decorative halos cannot win a tap.
+    flowers.forEach(el=>el.setAttribute('aria-keyshortcuts','ArrowRight ArrowLeft ArrowDown ArrowUp Space'));
+    const button=app.querySelector('.horizon [data-stars]');
+    if(button)button.onclick=()=>open(room,7,button);
+    room.addEventListener('keydown',e=>{
+      const a=e.target.closest('.skyHeart,.speck');
+      if(!a||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+      const k=+a.dataset.center,items=marks.filter(el=>+el.dataset.center===k);
+      if(e.key===' '){e.preventDefault();open(room,k,a);return}
+      if(e.key==='Escape'&&a.matches('.speck')){
+        e.preventDefault();hidePeek();hoverPin=group(k);group(k)?.focus({preventScroll:true});return;
+      }
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)||!items.length)return;
+      e.preventDefault();const i=items.indexOf(a),dir=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
+      const j=e.key==='Home'?0:e.key==='End'?items.length-1:i<0?(dir>0?0:items.length-1):(i+dir+items.length)%items.length;
+      items[j].focus({preventScroll:true})
+    });
+    let finger=null;
+    room.addEventListener('touchstart',e=>{
+      const t=e.touches[0];
+      finger=e.touches.length===1?{x:t.clientX,y:t.clientY,at:performance.now()}:null
+    },{passive:true});
+    room.addEventListener('touchcancel',()=>{finger=null},{passive:true});
+    // Intercept before the main router records the origin of a navigation.
+    // Read positions at click time, including after a rotation or scale change.
+    const resolve=e=>{
+      if(!room.isConnected||!room.contains(e.target)||e.button||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!e.detail)return;
+      if(e.target.closest('.nameplate,.skyHeart,.hs-label'))return;
+      const touch=e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents;
+      const xy=touch&&finger&&performance.now()-finger.at<850?finger:{x:e.clientX,y:e.clientY};finger=null;
+      const near=[];
+      for(const a of marks){
+        const b=a.getBoundingClientRect(),d=Math.hypot(b.x+b.width/2-xy.x,b.y+b.height/2-xy.y);
+        if(d<=(touch?21:15))near.push({a,d})
+      }
+      if(!near.length)return;
+      near.sort((a,b)=>a.d-b.d);
+      const first=near[0],crowded=near.length>1&&first.d>3&&near[1].d-first.d<(touch?8:3);
+      if(!crowded&&first.a.contains(e.target))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(crowded)open(room,+first.a.dataset.center,first.a,near.map(it=>it.a));
+      else first.a.click();
+    };
+    window.addEventListener('click',resolve,true);
+    return ()=>window.removeEventListener('click',resolve,true)
+  }
+  let off;
+  return {clear(){dismiss();off?.();off=null},init(room){off=bind(room)}}
+})();
+
 // Positions, names, filters and targets come from the published graph.
 const atlasDesign=(()=>{
   'use strict';
@@ -9286,6 +9452,7 @@ const atlasDesign=(()=>{
   }
   let changed=true;
   function enter(route){
+    skyPicker.clear();
     atlasSelection.off();
     const [,page,part]=String(route||'').match(/^#([\w-]+)\/?([\w.-]*)/)||[];
     changed=root.dataset.atlas!==(page||'sky');
@@ -9335,7 +9502,15 @@ const atlasDesign=(()=>{
     if(root.dataset.atlas==='loop')return;
     const sub=app.querySelector('.observatory .headline p');
     if(root.dataset.atlas==='sky'&&sub){
-      sub.innerHTML='Stars are Hapa tools. Gold diamonds mark roles and ideas. <a class="h-quick" href="#guide/examples/6">Watch seven tools at work ↗</a> <a class="h-quick" href="agent-data.html">Hapa’s R&amp;D lab: what these counts mean ↗</a>'
+      sub.textContent='Hapa connects tools that people and AI agents use to make games, write stories and remember what they learn together.';
+      if(!root.dataset.leaf){
+        sub.after(make('div','hs-doors','<a href="#cluster/7">✧ &nbsp; Trace a memory</a><a href="#index">Find a tool &nbsp; ↗</a>'));
+        const search=app.querySelector('.horizon a[href="#index"]');
+        if(search)search.replaceWith(make('button','hs-picker','✧ &nbsp; Stars by Chakra'));
+        const picker=app.querySelector('.hs-picker');
+        if(picker){picker.dataset.stars='';picker.type='button';picker.setAttribute('aria-haspopup','dialog')}
+        skyPicker.init(room);
+      }
     }
     const rows=new Map();
     const groups=[...room.querySelectorAll('.threads>g:not([id])')];
