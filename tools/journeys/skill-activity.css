@@ -1,0 +1,82 @@
+/* Skill / activity views share the portrait, controls and seven Chakra colors. */
+#contribution .sk-switch:has([data-view=activity]){max-width:100%}
+#contribution .sk-switch:has([data-view=activity]) .sk-tab{padding-inline:clamp(8px,1.1cqw,19px)}
+#contribution .sk-move button.sa-expand{
+  margin-left:auto;text-align:right;font-size:clamp(12px,1.25cqw,15px);
+  color:var(--accent);border-bottom:1px solid color-mix(in srgb,var(--accent) 38%,transparent)}
+.sa-percent{
+  display:flex;align-items:baseline;gap:4px 20px;flex-wrap:wrap;margin:0 0 10px;
+  padding:8px 0 9px;border-block:1px solid var(--brass-line)}
+.sa-percent div{display:flex;align-items:baseline;gap:5px;font-size:13px;color:var(--mist)}
+.sa-percent b,.sa-kind b,.sa-ranking b{font:600 14px/1.4 var(--hapa-mono);color:var(--ivory)}
+.sa-percent b{color:var(--accent)}
+.sa-view,.sa-column{min-width:0;display:grid;gap:24px}
+.sa-focus{border-top:1px solid var(--brass-line);padding-top:18px}
+.sa-heading{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sa-heading .sk-rune{color:var(--accent);width:30px;height:30px}
+.sa-heading .sk-tag{margin-left:auto}
+.content #contribution :is(.sa-focus,.sa-subjects,.sa-column) h3{
+  color:var(--ivory);font:500 clamp(24px,2.6cqw,35px)/1.13 var(--hapa-serif,Georgia,serif);
+  margin:5px 0;text-transform:none;letter-spacing:-.035em}
+.sa-view .sk-body,.sa-breakdown .sk-body{font-size:15px;line-height:1.52;margin:10px 0;text-wrap:pretty}
+.sa-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:15px 0 0}
+#contribution button.sa-role{display:grid;gap:3px;padding:11px 6px 10px;justify-items:center;
+  background:#081427b0;color:var(--mist);border:1px solid #6b85a455;border-radius:3px;min-width:0}
+#contribution button.sa-role[aria-pressed=true],#contribution button.sa-role:hover{
+  border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#0a1525);color:var(--accent)}
+#contribution .sa-role b{font:600 clamp(19px,2cqw,25px)/1.1 var(--hapa-mono);color:inherit}
+.sa-role span{font-size:clamp(11px,1.16cqw,14px)}
+.sa-view .sa-meaning{min-height:3.1em;font-size:14px;color:var(--mist)}
+#sk-stage[data-mode=activity] .he-gem .sk-rune{height:9cqw;width:9cqw;color:var(--accent);display:block}
+#sk-stage[data-mode=activity] .he-gem b{font-size:clamp(22px,7.3cqw,39px);letter-spacing:-.03em}
+#sk-stage[data-mode=activity] .he-gem small{letter-spacing:.06em}
+#sk-stage[data-mode=activity] .sk-caption p{margin:.35em 0;font-size:14px}
+#sk-stage[data-mode=activity] .sk-caption .sk-tag{display:block;letter-spacing:.08em}
+.sa-breakdown{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(18px,3cqw,52px)}
+.sa-subjects,.sa-column>div{min-width:0;scroll-margin-top:90px}
+.sa-reads{border-top:1px solid var(--brass-line);padding-top:22px}
+#contribution button.sa-rank{width:100%;display:grid;align-items:center;grid-template-columns:34px 1fr auto 1em;
+  gap:13px;text-align:left;color:var(--ivory);padding:13px 6px;min-height:58px;
+  border-bottom:1px solid #a4bcf020;font-size:16px}
+#contribution button.sa-rank:hover{background:color-mix(in srgb,var(--signal) 9%,transparent)}
+.sa-rank .sk-seal{width:34px;color:var(--signal);--hue:var(--signal)}
+.sa-rank>span:last-child{color:var(--signal)}
+.sa-kind{display:grid;gap:0 20px;align-items:baseline;grid-template-columns:1fr auto;
+  font-size:15px;line-height:1.4;margin:13px 0}
+.sa-gauge{display:block;grid-column:1/-1;height:3px;margin-top:7px;background:#263852;position:relative}
+.sa-gauge:after{display:block;content:'';width:var(--fill);height:100%;background:var(--signal,var(--accent));
+  box-shadow:0 0 8px color-mix(in srgb,var(--signal,var(--accent)) 45%,transparent)}
+.sa-also{display:flex;flex-wrap:wrap;gap:3px 17px}
+.sa-counts{font-size:15px;color:var(--mist);margin-top:12px}
+.sa-counts summary{font-weight:600;color:var(--ivory);padding:12px 0;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-still]):not([data-sleep]) .sa-gauge:after{
+    transform-origin:left;animation:sa-extend .53s cubic-bezier(.21,.72,.18,1) both}
+}
+@keyframes sa-extend{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@container (max-width:1050px){
+  .sa-actions.sk-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #contribution .sa-role span{font-size:12px}
+}
+@container (max-width:850px){
+  .sa-breakdown{grid-template-columns:1fr}
+  .sa-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #contribution button.sa-role{display:flex;justify-content:space-evenly;padding:10px 4px;gap:4px}
+}
+@media(max-width:780px){
+  .sa-breakdown{grid-template-columns:1fr}
+  .sa-view{gap:18px}
+  #contribution .sk-switch:has([data-view=activity]){width:100%;gap:0;padding:2px;display:grid;grid-template-columns:.95fr 1.1fr .84fr 1fr 1.1fr}
+  #contribution .sk-switch:has([data-view=activity]) button.sk-tab{font-size:clamp(11px,3vw,14px);padding:5px 1px;min-height:48px}
+  #contribution .sk-switch:has([data-view=activity]) button.sk-tab span{font-size:10px}
+  .sa-percent{gap:5px 10px}
+  .sa-percent div{font-size:12px}
+  #contribution .sk-move button.sa-expand{padding-inline:2px}
+  #contribution button.sa-rank{font-size:15px}
+}
+@media(max-width:445px){
+  .sa-actions.sk-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sa-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #contribution button.sa-role{display:grid;min-height:58px}
+  #contribution .sa-view .sk-split{flex-wrap:wrap;gap:8px}
+}

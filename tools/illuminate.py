@@ -53,20 +53,33 @@ def edition(css, js, art):
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css'])
-    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-sheet.js','selection.js'])
+    js += '\n'+files(['compass.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
+                             ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())
         tag = '/* '+marker+' */null'
         if js.count(tag) != 1:
             raise ValueError('Missing or ambiguous reader data slot: '+marker)
         js = js.replace(tag, json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
-    for feature in ('skill-paths','skill-card'):
+    import skill_activity
+    slot='/* SKILL_EVIDENCE */null'
+    if js.count(slot)!=1:
+        raise ValueError('Missing or ambiguous skill edition')
+    edition=art.parents[1]/'Hapa-Constellations'
+    source=edition/skill_activity.NAME
+    activity=None
+    if source.exists() or source.is_symlink():
+        records=json.loads((edition/'Living-Resume.json').read_bytes())['records']
+        keys=[item['projectKey'] for item in records['github-portfolio.json']['projects']]
+        activity=skill_activity.load(source,keys,art)
+    js=js.replace(slot,json.dumps(activity,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    for feature in ('skill-paths','skill-card','skill-activity'):
         slot = '/* '+feature.upper().replace('-','_')+' */null'
         if js.count(slot) != 1:
             raise ValueError('Missing or ambiguous reader for '+feature)
         js = js.replace(slot, (art/(feature+'.js')).read_text().strip())
-    frame = palette+'\n'+files(['character.css','skill-sheet.css','skill-paths.css','skill-card.css'])
+    frame = palette+'\n'+files(['character.css','skill-sheet.css','skill-paths.css','skill-card.css','skill-activity.css'])
     if '</' in frame or '<script' in frame:
         raise ValueError('Invalid inline reader style')
     # Inline just the thumbnails and compress the reader's style text. The

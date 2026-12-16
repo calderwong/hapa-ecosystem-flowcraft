@@ -3,7 +3,8 @@
 function mountSkillSheet(options){
   'use strict';
   const {el,stage,note,slot,link,sky,send,compare,navigate,card,trace}=options;
-  const {tree,selected:initial}=sky, {totals}=tree;
+  const {tree,selected:initial}=sky, {totals,activity:edition}=tree;
+  const input=edition?'input':'exchange';
   const count=n=>n==null?'—':n.toLocaleString('en-US');
   const how=(n,name,plural=name+'s')=>count(n)+' '+(n===1?name:plural);
   const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -56,8 +57,13 @@ function mountSkillSheet(options){
   if((initial.skill&&!fromId)||(initial.node&&!fromNode)||(initial.project&&!projectBy.has(initial.project)))invalid=true;
   let skill=fromId||lookup.get(equipped[0])||best(topics('Mind')[0]);
   const remembered=new Map([[skill.chakra,skill.id]]);
-  let mode=showTime?'growth':fromNode||record||initial.original?'work':fromId?'skills':initial.set||initial.view==='loadout'?'loadout':'skills';
-  const opening=(showTime&&groupFor(initial.area)?.id)||fromNode?.id||groupFor(record?.area)?.id||groupFor(skill.chakra).id;
+  const activityStart=edition&&initial.activity&&Object.hasOwn(edition.actions,initial.activity);
+  let activity=activityStart?initial.activity:skill.action;
+  let role=activityStart&&['q','r','d'].includes(initial.role)?initial.role:'all';
+  let scopeArea=!!(activityStart&&areaBy(initial.area));
+  if((initial.activity&&!activityStart)||(initial.role&&role==='all'))invalid=true;
+  let mode=activityStart?'activity':showTime?'growth':fromNode||record||initial.original?'work':fromId?'skills':initial.set||initial.view==='loadout'?'loadout':'skills';
+  const opening=((showTime||scopeArea)&&groupFor(initial.area)?.id)||fromNode?.id||groupFor(record?.area)?.id||groupFor(skill.chakra).id;
   let c=groups.find(g=>g.id===opening),panel,control;
   let node=fromNode?projectBy.get(initial.project)?.star||initial.node:null;
   const entry=el('a','sk-locate','Skill tree ↓');
@@ -71,7 +77,9 @@ function mountSkillSheet(options){
   const nav=label(div('sk-switch'),'Character sheet views');nav.setAttribute('role','group');
   const tabs={};
   const help=el('details','sk-help');
-  help.append(el('summary','','How to read this sheet'),body('Each skill pairs an action with a subject. Build and Review count separately even when they concern the same project. One exchange can involve several skills.'),
+  if(edition)help.append(el('summary','','How to read this sheet'),...tree.rules.map(line=>body(line)),
+    button('Open the original skill records ↗','sk-text',()=>send('skillGo',{target:'archive'})));
+  else help.append(el('summary','','How to read this sheet'),body('Each skill pairs an action with a subject. Build and Review count separately even when they concern the same project. One exchange can involve several skills.'),
     body(how(totals.recurring,'pattern')+' appear in several conversations. A brighter mark shows a recurring action. Counts describe activity and give no score for ability. The dates show the first and latest recorded examples.'),
     body('Skills belong to the Chakra that best describes their purpose. The same skills can appear in work from several Chakras. A project lists up to five leading patterns in Calder’s requests.'),
     button('See the full archive, including '+count(totals.archiveOnly)+' other patterns ↗','sk-text',()=>send('skillGo',{target:'archive'})));
@@ -82,7 +90,7 @@ function mountSkillSheet(options){
   const announce=el('div','sk-announce');announce.setAttribute('role','status');announce.setAttribute('aria-live','polite');
   note.append(head,hint,announce);
   if(invalid)note.append(body('This link includes an unknown selection. Choose a skill or a build below.','sk-invalid'));
-  for(const [key,name,val] of [['skills','Skills',totals.personal],['work','Work',totals.projects],...(months.length?[['growth','Growth','']]:[]),['loadout','Loadout','0/3']]){
+  for(const [key,name,val] of [['skills','Skills',totals.personal],...(edition?[['activity','Activity','']]:[]),['work','Work',totals.projects],...(months.length?[['growth','Growth','']]:[]),['loadout','Loadout','0/3']]){
     const b=button(name,'sk-tab',()=>switchTo(key,true));if(val)b.append(el('span','',String(val)));
     b.dataset.view=key;b.setAttribute('aria-controls','sk-stage');tabs[key]=b;nav.append(b)
   }
@@ -163,7 +171,7 @@ function mountSkillSheet(options){
       div('',el('b','',count(totals.recurring)),el('small','','In multiple conversations')));
     left.append(book,personalStat);
     const copy=profile.querySelector('.sheet-main>p');
-    if(copy)copy.textContent='Each skill pairs an action with a subject from Calder’s exchanges with AI. Choose one to trace it to a project or combine it with skills from other Chakras.';
+    if(copy)copy.textContent='Each skill pairs an action with a subject from Calder’s conversations with AI. Choose one to trace it to a project or combine it with skills from other Chakras.';
     const select=label(el('select','sk-filter'),'Featured skill per Chakra');
     for(const [key,title] of [['conversations','Most conversations'],['projects','Most linked projects'],['first','Newest first appearance']])
       select.add(new Option(title,key));
@@ -244,7 +252,7 @@ function mountSkillSheet(options){
     new MutationObserver(linkDecision).observe(practice,{subtree:true,childList:true})
   }
   const sync=path=>send('skillView',{view:path?.card?'loadout':path?'skills':mode,set:equipped,skill:path?.skill||skill.id,card:path?.card,face:path?.face,
-    via:path?.via,pair:path?.pair,node,project:record?.key,month:months[dateIndex]?.month,area:c.term,scope:allAreas?'all':'chakra',period});
+    via:path?.via,pair:path?.pair,activity,role,node,project:record?.key,month:months[dateIndex]?.month,area:mode==='activity'&&!scopeArea?null:c.term,scope:allAreas?'all':'chakra',period});
   const sound=()=>send('picked',{id:c.start});
   const compact=()=>matchMedia('(max-width:780px)').matches;
   function frame(move=true){
@@ -264,6 +272,9 @@ function mountSkillSheet(options){
     else frame(move)
   }
   function switchTo(name,move){
+    if(name==='activity'&&mode!=='activity'){
+      activity=skill.action;role='all';scopeArea=false
+    }
     if(name==='growth'){allAreas=true;period='added'}
     if(name==='skills')skill=lookup.get(remembered.get(c.term))||best(topics(c.term)[0]);
     control.reset();goToView(name,move);
@@ -305,14 +316,14 @@ function mountSkillSheet(options){
       ...(doc.preset?[doc.preset.description,'']:[]),
       how(complete.length,'project')+(complete.length===1?' lists':' list')+' every selected skill.'+(partial.length?' '+how(partial.length,'other project')+(partial.length===1?' lists':' list')+' some of them.':''),
       '','## Selected skills','',...doc.skills.flatMap(x=>[
-        '- '+link(x.name,x.inspect)+' · '+x.chakra+' · '+how(x.exchanges,'exchange')+' in '+how(x.conversations,'conversation'),
+        '- '+link(x.name,x.inspect)+' · '+x.chakra+' · '+how(x.exchanges,input)+' in '+how(x.conversations,'conversation'),
         '  '+doc.subjects.find(t=>t.id===x.subject).purpose]),
       '','## Projects with every selected skill','',
       ...complete.flatMap(w=>['### '+link(w.name,w.inspect),'',w.description,'',explain(w),'']),
-      ...(complete.length?[]:['No exact match among the listed leading patterns.']),...alternatives,
+      ...(complete.length?[]:['No listed project has all the selected skills.']),...alternatives,
       ...(doc.decisions.length?['','## Decisions involving these skills',...doc.decisions.flatMap(d=>['','### '+link(d.title,d.route),'',d.date+' · '+names.get(d.id),'',d.example])]:[]),
       ...(partial.length?['','## Partial matches','',...partial.map(w=>'- '+link(w.name,w.inspect)+' ('+w.hits.length+'/'+doc.skills.length+') · '+explain(w))]:[]),'',
-      '## Coverage','',how(doc.coverage.projectsWithLeading,'project')+' list leading patterns out of '+doc.coverage.projects+' records.',
+      '## Coverage','',how(doc.coverage.projectsWithLeading,'project')+' have skill links out of '+doc.coverage.projects+' records.',
       '',doc.ordering,'',...doc.rules.map(s=>'- '+s),'','Source · '+doc.source.owner+' @ '+doc.source.revision,
       '','Links use the index.html file in Hapa-Constellations. Open the brief beside that file for offline navigation.',''].join('\n')
   }
@@ -347,7 +358,7 @@ function mountSkillSheet(options){
         pairing.size?'Counts show how many projects would list the whole selection.':'No listed project joins an additional skill to this selection. You can still collect the skills together.'))
     }else{
       pairing=new Map([...listed].map(([id,work])=>[id,work.length]));
-      resultHint.replaceChildren(el('span','','Choose a first skill. Counts show how many projects list it among their leading skills.'))
+      resultHint.replaceChildren(el('span','','Choose a first skill. Counts show how many projects have a link to that skill.'))
     }
   }
   search.before(resultHint);
@@ -454,8 +465,8 @@ function mountSkillSheet(options){
       const text=item.name;
       row.dataset.item=works?item.key:item.id;
       const projects=!works&&q?listed.get(item.id)?.filter(p=>matches(q,p.name)):[];
-      const desc=works?(item.star?'Mapped node':'Project record')+(item.leading?.length?' · '+how(item.leading.length,'leading pattern'):''):
-        (projects?.length?'Overall · ':'')+how(item.exchanges,'exchange')+' · '+how(item.conversations,'conversation')+
+      const desc=works?(item.star?'Mapped node':'Project record')+(item.leading?.length?' · '+how(item.leading.length,'linked skill'):''):
+        (projects?.length?'Overall · ':'')+how(item.exchanges,input)+' · '+how(item.conversations,'conversation')+
         (!projects?.length&&hasMatch.has(item.id)?' · Linked work':'');
       const info=div('',tag(area?.name||'Other'),el('b','',text),el('small','',desc));
       if(projects?.length===1){
@@ -607,7 +618,20 @@ function mountSkillSheet(options){
       i+=1.35
     }
     for(const [key,d] of Object.entries(marks))if(d)ticks.append(svg('path',{d,'class':'sk-'+key}));
-    if(mode!=='work')skyRing.append(ticks);
+    if(mode!=='work'&&mode!=='activity')skyRing.append(ticks);
+    if(mode==='activity'){
+      const metric=edition.actions[activity],step=2*Math.PI/groups.length;
+      const high=Math.max(1,...groups.map(g=>sizeOf(metric.areas[g.term])));
+      for(const [j,g] of groups.entries()){
+        const n=sizeOf(metric.areas[g.term]),r=106+50*Math.sqrt(n/high),angle=step*j;
+        const arc=(distance)=>'M'+pie(angle-step*.39,distance)+'A'+distance+' '+distance+' 0 0 1 '+pie(angle+step*.39,distance);
+        const ray=arc(r)+'L'+pie(angle+step*.39,100)+'A100 100 0 0 0 '+pie(angle-step*.39,100)+'Z';
+        const on=!scopeArea||g.term===c.term;
+        skyRing.append(svg('path',{d:arc(102),fill:'none',stroke:g.tone,opacity:.4}));
+        if(n)skyRing.append(svg('path',{d:ray,fill:g.tone,opacity:on?.2:.055}),
+          svg('path',{d:arc(r),stroke:g.tone,fill:'none','stroke-width':on?3:1,opacity:on?1:.45}))
+      }
+    }
     if(mode==='growth'){
       const m=months[dateIndex],high=Math.max(...Object.values(months.at(-1).byArea),1);
       const vertices=groups.map((g,j)=>{
@@ -628,10 +652,15 @@ function mountSkillSheet(options){
         label(b,g.term+' · '+how(Number(b.dataset.firsts),'skill')+' through '+months[dateIndex].month)
       }else{
         delete b.dataset.firsts;
-        if(mode==='work')state.dataset.count=g.total;
+        if(mode==='activity'){
+          const n=sizeOf(edition.actions[activity].areas[g.term]);
+          state.dataset.count=count(n);
+          label(b,g.term+' · '+how(n,'input')+' for '+activity);
+          pressed(b,scopeArea&&c.term===g.term)
+        }else if(mode==='work')state.dataset.count=g.total;
         else state.dataset.count=a.personal
       }
-      if(equippedHere.length&&mode!=='growth'){
+      if(equippedHere.length&&mode!=='growth'&&mode!=='activity'){
         b.dataset.slots=equippedHere.length;
         const theta=j*2*Math.PI/7;
         points.push(pie(theta,149));
@@ -647,14 +676,25 @@ function mountSkillSheet(options){
       center.textContent=count(months[dateIndex].through);stat.textContent='dated skills'
     }
     gem.replaceChildren(center,stat);
-    if(mode!=='work'){
+    if(mode==='activity'){
+      const rec=edition.actions[activity];
+      center.textContent=count(sizeOf(scopeArea?rec.areas[c.term]:rec));
+      stat.textContent=cap(activity);
+      gem.prepend(glyph(activity))
+    }else if(mode!=='work'){
       const avatar=el('img','sk-avatar');avatar.src=sky.portrait;avatar.alt='';
       gem.prepend(avatar)
     }
     let caption=stage.querySelector('.sk-caption');
     if(!caption){caption=div('sk-caption');stage.append(caption)}
     caption.replaceChildren();
-    if(mode==='growth'){
+    if(mode==='activity'){
+      const n=sizeOf(edition.actions[activity].areas.general);
+      caption.append(tag((scopeArea?c.term:'All areas')+'  ·  '+(role==='all'?'All roles':cap(edition.roles[role]))));
+      if(!scopeArea&&n)caption.append(body(how(n,'input')+' without a subject'));
+      if(scopeArea)caption.append(button('All areas ↗','sk-text',()=>changeActivity(activity,role,false,'area')));
+      else caption.append(body('Choose a Chakra to narrow the subjects.'))
+    }else if(mode==='growth'){
       caption.append(tag(monthName(months[dateIndex].month)+'  ·  '+c.term+'  '+months[dateIndex].byArea[c.term]))
     }else if(mode==='work'){
       caption.append(button('Browse all '+count(totals.projects)+' projects ↗','sk-text',()=>find('work')))
@@ -701,7 +741,7 @@ function mountSkillSheet(options){
   const nameOfGrid=el('h3','');nameOfGrid.id='sk-matrix-title';
   const navigation=label(div('sk-groups'),'Choose a Chakra');navigation.setAttribute('role','group');
   const by=label(el('select','sk-filter'),'Count by');
-  for(const [id,txt] of [['conversations','Conversations'],['exchanges','Exchanges'],['projects','Linked projects']])by.add(new Option(txt,id));
+  for(const [id,txt] of [['conversations','Conversations'],['exchanges',edition?'Inputs':'Exchanges'],['projects','Linked projects']])by.add(new Option(txt,id));
   const actionFilter=label(el('select','sk-filter'),'Compare an action');
   actionFilter.add(new Option('All actions',''));
   for(const id of actions)actionFilter.add(new Option(cap(id),id));
@@ -720,8 +760,8 @@ function mountSkillSheet(options){
     grid.style.setProperty('--accent',a.color);
     navigation.replaceChildren();
     const links=by.value==='projects';
-    guide.textContent=links?'Counts show projects listing the skill among their leading patterns. An open circle means no listed match.':
-      'Choose a number to open the skill. Gold marks link to project evidence. One '+(by.value==='exchanges'?'exchange':'conversation')+' can cover several skills.';
+    guide.textContent=links?'Counts show projects linked to each skill. An open circle means no listed match.':
+      'Choose a number to open the skill. Gold marks link to project evidence. One '+(by.value==='exchanges'?input:'conversation')+' can cover several skills.';
     for(const group of tree.areas){
       const b=button('','sk-cluster',()=>{
         territory=group.name;actionFilter.value='';drawGrid();
@@ -748,7 +788,7 @@ function mountSkillSheet(options){
         const skillId=topic.id+'.'+act,match=lookup.get(skillId),td=row.insertCell();
         if(!match){
           const empty=el('span','sk-missing','–');
-          empty.title='No personal exchanges in this edition';
+          empty.title='No personal records for this combination';
           td.append(empty);items.push(null);continue
         }
         const n=projectCounts.get(match.id),qty=links?n:match[by.value];
@@ -761,7 +801,7 @@ function mountSkillSheet(options){
         b.tabIndex=-1;
         b.append(el('small','',cap(act)),el('b','',text));
         const proof=n?how(n,'linked project'):'No listed project match';
-        const detail=how(match.conversations,'conversation')+' · '+how(match.exchanges,'exchange')+' · '+proof;
+        const detail=how(match.conversations,'conversation')+' · '+how(match.exchanges,input)+' · '+proof;
         label(b,match.name+'. '+detail);b.title=match.name+' · '+detail;
         const summary=()=>{
           reading.replaceChildren(glyph(match.action),div('',el('strong','',match.name),el('small','',detail)))
@@ -799,6 +839,18 @@ function mountSkillSheet(options){
     })
   }
   by.onchange=actionFilter.onchange=drawGrid;
+  function sizeOf(row){return role==='all'?row.inputs:row.roles[role]}
+  function changeActivity(next,filter,scoped,target){
+    activity=next;role=filter;scopeArea=scoped;
+    if(mode!=='activity'){
+      control.reset();goToView('activity',true);
+      focus(tabs.activity);return
+    }
+    paintDial();showActivity();sync();
+    const selected=panel.querySelector(target==='role'?'[data-role][aria-pressed=true]':'[data-activity][aria-pressed=true]');
+    focus(selected);announce.textContent=cap(activity)+' · '+how(sizeOf(edition.actions[activity]),'input')
+  }
+  const showActivity=/* SKILL_ACTIVITY */null;
   function showSkills(){
     const subject=subjectOf(skill),items=topics(c.term);
     const choose=el('select','he-choice sk-choose');choose.id='sk-topic';
@@ -819,7 +871,7 @@ function mountSkillSheet(options){
       skill=x;remembered.set(c.term,x.id);
       keys.forEach((b,i)=>{const on=x.id===itemsHere[i].id;pressed(b,on);b.tabIndex=on?0:-1});
       const stats=div('sk-stats');
-      for(const [number,txt] of [[x.exchanges,'Exchange'],[x.conversations,'Conversation']]){
+      for(const [number,txt] of [[x.exchanges,cap(input)],[x.conversations,'Conversation']]){
         stats.append(div('sk-stat',el('b','',count(number)),el('span','',txt+(number===1?'':'s'))))
       }
       const trail=x.first&&x.last&&x.first!==x.last?fmt(x.first)+' – '+fmt(x.last):fmt(x.first||x.last);
@@ -837,6 +889,14 @@ function mountSkillSheet(options){
       stats.append(dates);
       const desc=div('sk-move',glyph(x.action),el('b','',cap(x.action)),tag(x.coverage));
       const info=label(div('sk-inside',desc,stats),'Record for '+x.name);
+      if(edition){
+        const total=edition.actions[x.action].inputs;
+        const jump=button('All '+cap(x.action)+'  ·  '+count(total)+' ↗','sk-text sa-expand',()=>changeActivity(x.action,'all',false));
+        label(jump,'See all '+how(total,'input')+' for '+x.action+' across every subject');
+        desc.replaceChildren(glyph(x.action),el('b','',cap(x.action)),jump);
+        info.append(div('sa-percent',...Object.entries(x.evidence.roles).map(([k,n])=>div('',
+          el('b','',count(n)),el('span','',cap(edition.roles[k]))))))
+      }
       const record=button('Skill record ↗','sk-text',()=>send('skillGo',{target:'record',skill:x.id}));
       const links=withEvidence(x.id).length;
       const linked=button(links?how(links,'project')+' ↓':'Related work ↓','sk-text',()=>{
@@ -851,15 +911,15 @@ function mountSkillSheet(options){
       detail.replaceChildren(info);
       showSkillEvidence(x);
       if(manual){
-        paintDial();sync();sound();announce.textContent=x.name+', '+how(x.exchanges,'exchange')+' across '+how(x.conversations,'conversation')
+        paintDial();sync();sound();announce.textContent=x.name+', '+how(x.exchanges,input)+' across '+how(x.conversations,'conversation')
       }
     }
     for(const [i,x] of itemsHere.entries()){
       const b=button('','sk-action',()=>chooseAction(x,true));
       b.append(glyph(x.action),el('b','',cap(x.action)),el('small','',count(x.exchanges)));
       b.dataset.ability=x.id;
-      label(b,cap(x.action)+', '+how(x.exchanges,'exchange')+', '+how(x.conversations,'conversation'));
-      b.title=cap(x.action)+' · '+how(x.exchanges,'exchange')+' · '+x.coverage;
+      label(b,cap(x.action)+', '+how(x.exchanges,input)+', '+how(x.conversations,'conversation'));
+      b.title=cap(x.action)+' · '+how(x.exchanges,input)+' · '+x.coverage;
       b.classList.toggle('sk-once',x.conversations<2);
       b.classList.toggle('sk-equipped',equipped.includes(x.id));
       b.onkeydown=e=>{
@@ -874,7 +934,7 @@ function mountSkillSheet(options){
     }
     const compactCompare=button('Compare ↗','sk-text sk-compare-small',()=>openGrid(c.term));
     const intro=div('sk-intro',div('sk-split',brow,div('sk-tools-local',inspect,compactCompare)),choose,body(subject.purpose));
-    const branch=div('sk-branch',div('sk-split',tag('Choose an action'),tag('Exchanges')),buttons);
+    const branch=div('sk-branch',div('sk-split',tag('Choose an action'),tag(edition?'Inputs in this subject':'Exchanges')),buttons);
     panel.replaceChildren(div('sk-leaf he-entrance',intro,branch,detail));
     chooseAction(skill,false)
   }
@@ -940,7 +1000,7 @@ function mountSkillSheet(options){
     if(data.length){
       journal.append(leadIn('Work  /  '+x.name,how(data.length,'linked project'),
         button('All projects ↗','sk-text',()=>find('work'))),
-        body('Each count shows requests naming the project that also involved this action. One request can mention several projects.'),
+        body('These inputs name the project and involve the selected skill. One input can mention several projects.'),
         recount(data,([p,h])=>projectCard(p,[h])))
     }else{
       const related=skillsAt(x.subject).filter(y=>withEvidence(y.id).length);
@@ -950,7 +1010,7 @@ function mountSkillSheet(options){
       related.forEach(y=>other.append(button('See '+how(withEvidence(y.id).length,'project')+' for '+cap(y.action)+' →','sk-text',()=>openSkill(y.id))));
       if(!related.length)other.append(button('Find skills linked to projects →','sk-text',()=>find('skills',false,'linked')));
       journal.append(leadIn('Evidence  /  '+x.name,'Explore the subject'),
-        body('The project index lists only the leading patterns for each project. This action has a conversation record and no match in those short lists.'),other)
+        body(edition?'This skill appears in human inputs. None of those inputs also names a project in the directory.':'The project index lists only the leading patterns for each project. This action has a conversation record and no match in those short lists.'),other)
     }
     decisions(chosen);
     if(data.length){
@@ -1029,7 +1089,7 @@ function mountSkillSheet(options){
       const other=tree.families.find(f=>f.links.some(([id])=>id===p.key))?.links.map(([id])=>projectBy.get(id)).find(w=>w.leading?.length);
       if(other)journal.append(body('The original project has its own design and testing record. You can follow those decisions separately from this edition.'),
         button('See '+how(other.leading.length,'skill')+' for '+other.name+' →','sk-text',()=>openWork(other.key)));
-      else journal.append(body('The conversation index lists no leading skills for this entry. Follow the project record for the work itself.'))
+      else journal.append(body('This entry has no direct links to a skill. Follow the project record for the work itself.'))
     }
     journal.append(button('Read the project record  ↗','sk-text',()=>navigate('record-'+p.key)));
     decisions(tree.decisions.filter(d=>d.key===p.key))
@@ -1100,7 +1160,7 @@ function mountSkillSheet(options){
     if(!equipped.length){
       group.append(body('Start with a combination found in the work. You can swap any skill or build your own.'),
         div('sk-plans',...tree.builds.map(starter)),button('Choose your own skills  →','sk-primary',()=>find('skills',false,'',true)));
-      journal.append(leadIn('Matching method','What counts as a match?'),body('A project matches when the skills are among its leading patterns. They can come from different requests. The index lists leading skills for '+totals.projectsWithLeading+' of '+totals.projects+' projects.'))
+      journal.append(leadIn('Matching method','What counts as a match?'),body('A match means all selected skills link to the same project. They can come from different inputs. The index links skills to '+totals.projectsWithLeading+' of '+totals.projects+' projects.'))
     }else{
       const doc=compare(tree,equipped);
       const slots=div('sk-edit');
@@ -1113,7 +1173,7 @@ function mountSkillSheet(options){
         div('sk-outcome',el('b','',count(doc.coverage.all)),el('span','',doc.coverage.all===1?'project lists every selected skill':'projects list every selected skill'),
           button(matchedLabel(doc),'sk-text',()=>{journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)})),tools);
       const matched=doc.matches.filter(w=>w.all),rest=doc.matches.filter(w=>!w.all);
-      const coverage=doc.coverage.projectsWithLeading+' of '+doc.coverage.projects+' projects list leading skills.';
+      const coverage=doc.coverage.projectsWithLeading+' of '+doc.coverage.projects+' projects have skill links.';
       const cards=w=>projectCard(projectBy.get(w.key),w.hits);
       if(matched.length){
         journal.append(leadIn('Across the portfolio',equipped.length===1?'Projects that list this skill':'Projects with all selected skills'),
@@ -1187,11 +1247,11 @@ function mountSkillSheet(options){
     journal.replaceChildren(heading,choices);
     const rows=subsets[period];
     if(rows.length){
-      journal.append(body(period==='undated'?'These skills appear in personal exchanges without a recorded first date.':
+      journal.append(body(period==='undated'?'These skills have no recorded input date.':
         'The date beside each skill is its first appearance. Open one to see its full history.'),
         recount(rows,id=>skillRow(id,period==='undated'?'Undated':fmt(lookup.get(id).first)),8))
     }else{
-      journal.append(body(period==='undated'?'Every skill in this selection has a dated first exchange.':
+      journal.append(body(period==='undated'?'Every skill in this selection has a dated first appearance.':
         'No first appearances in this selection. Earlier skills may still have been used during this month.'))
     }
     if(period!=='undated'){
@@ -1280,20 +1340,21 @@ function mountSkillSheet(options){
     if(manual)record=null;
     if(manual&&mode==='growth'){allAreas=false;period='through'}
     if(manual&&mode==='loadout')mode='skills';
+    if(manual&&mode==='activity')scopeArea=true;
     if(mode==='skills')skill=lookup.get(remembered.get(c.term))||best(topics(c.term)[0]);
     stage.dataset.mode=mode;
     stage.setAttribute('aria-label','Chakra '+(mode==='skills'?'skills':mode==='work'?'work':mode));
     note.style.setProperty('--accent',c.tone);under.style.setProperty('--accent',c.tone);
     for(const [key,b] of Object.entries(tabs))pressed(b,key===mode);
-    hint.textContent=mode==='growth'?'Move through the months to see when each skill first appears in Calder’s exchanges. Select a Chakra to explore its history.':mode==='skills'?'A skill pairs an action with a subject. Pick a Chakra and equip up to three skills to see where they appear together.':
-      mode==='work'?'Explore '+totals.nodes+' mapped tools by Chakra or browse all '+totals.projects+' project records. Each bar counts requests that named the project.':
+    hint.textContent=mode==='activity'?'Count each human input once per activity, across all subjects. An input can describe up to three activities.':mode==='growth'?'Move through the months to see when each skill first appears in Calder’s conversations. Select a Chakra to explore its history.':mode==='skills'?'A skill pairs an action with a subject. Pick a Chakra and equip up to three skills to see where they appear together.':
+      mode==='work'?'Explore '+totals.nodes+' mapped tools by Chakra or browse all '+totals.projects+' project records. Each bar counts human inputs that named the project.':
       'Compare skills across projects. Select a Chakra to return to its skills with your loadout intact.';
-    title.textContent=mode==='growth'?'Skill growth':mode==='work'?'Work by Chakra':mode==='loadout'?'Skill loadout':'Calder’s skill tree';
+    title.textContent=mode==='activity'?'Activity across subjects':mode==='growth'?'Skill growth':mode==='work'?'Work by Chakra':mode==='loadout'?'Skill loadout':'Calder’s skill tree';
     prompt.textContent=mode==='work'?'Search projects ↗':'Search all skills ↗';
     paintDial();displaySlots();
     if(mode==='work'&&record){showRecord(record);return true}
     if(mode==='work')return false;
-    if(mode==='skills')showSkills();else if(mode==='growth')showGrowth();else showLoadout();
+    if(mode==='activity')showActivity();else if(mode==='skills')showSkills();else if(mode==='growth')showGrowth();else showLoadout();
     if(manual){sound();sync()}
     return true
   }

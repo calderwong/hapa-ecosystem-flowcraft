@@ -4,6 +4,8 @@
 const atlasTalents=(()=>{
   'use strict';
   const disciplines=/* SKILL_DISCIPLINES */null;
+  const extraSubjects=/* SKILL_SUBJECTS */null;
+  const activityEdition=/* SKILL_EVIDENCE */null;
   const sourceNames={
     skills:'hapa-skill-codex.json',projects:'github-portfolio.json',matches:'hapa-app-turn-skill-layer.json',
     choices:'profile.json',shelf:'public-media-catalog.json'
@@ -41,10 +43,10 @@ const atlasTalents=(()=>{
       months.push({month,through:at,byArea:{...byArea},added})
     }
     if(at!==dates.length)throw Error('Skill tree · unresolved first appearance');
-    return {basis:'First dated personal exchange for each action and subject, through the selected month. A first appearance is not the date someone learned a skill.',
+    return {basis:'First dated personal record for each action and subject, through the selected month. A first appearance is not the date someone learned a skill.',
       undated,months}
   }
-  function model(field,records,groups=disciplines){
+  function model(field,records,groups=disciplines,evidence=activityEdition,extra=extraSubjects){
     const raw=records[sourceNames.skills], layers=records[sourceNames.matches].entries;
     const projects=records[sourceNames.projects].projects;
     const choices=records[sourceNames.choices].practice.examples;
@@ -65,7 +67,8 @@ const atlasTalents=(()=>{
     const areas=field.centers.map(({name,id,color})=>{
       const group=groups[name];
       need(group?.subjects?.length,'missing Chakra '+name);
-      group.subjects.forEach(t=>{
+      const rows=evidence?[...group.subjects,...extra[name]]:group.subjects;
+      rows.forEach(t=>{
         need(!byTopic.has(t.topic)&&/^[a-z][a-z0-9-]+$/.test(t.id),'ambiguous subject '+t.id);
         byTopic.set(t.topic,{...t,chakra:name,reading:0})
       });
@@ -124,9 +127,58 @@ const atlasTalents=(()=>{
         key:matches.length===1?matches[0].key:null,pointer:'/practice/examples/'+i,
         route:'#origins/resume/practice-'+d.date}
     });
+    const asOf=evidence?.through||raw.updated;
+    if(evidence){
+      need(evidence.schema==='hapa.skill-activity/2'&&Object.keys(evidence.projects).length===projects.length,'wrong evidence edition');
+      const topics=new Map(subjects.map(t=>[t.id,t]));
+      need(topics.size===Object.keys(evidence.subjects).length&&subjects.every(t=>
+        evidence.subjects[t.id]?.topic===t.topic&&evidence.subjects[t.id]?.area===t.chakra),'different subject dictionary');
+      // Keep numeric links into the original card file. New subjects are keyed by
+      // stable IDs, so a change in ranking cannot move a saved selection.
+      for(const id of Object.keys(evidence.skills).sort()){
+        const [subject,action]=id.split('.'),t=topics.get(subject),data=evidence.skills[id];
+        need(id===subject+'.'+action&&t&&Object.hasOwn(evidence.actions,action)&&data.inputs>0&&
+          data.inputs<=evidence.actions[action].inputs&&data.inputs<=evidence.subjects[subject].inputs,'bad skill '+id);
+        if(!ids.has(id)){
+          const label=action[0].toUpperCase()+action.slice(1);
+          ids.set(id,skills.length);
+          skills.push({id,subject,chakra:t.chakra,action,name:label+' · '+t.name,
+            label:label+' · '+t.topic,archive:null,pointer:null,route:'#origins/skills/'+id})
+        }
+      }
+      for(const s of skills){
+        const d=evidence.skills[s.id];
+        s.inputs=s.exchanges=d?.inputs??0;
+        s.conversations=d?.conversations??0;
+        s.first=d?.first??null;s.last=d?.last??null;
+        s.coverage=s.conversations>1?'across conversations':s.inputs>1?'repeated in one conversation':
+          s.inputs?'one input':'archive only';
+        s.inspect=d?'#origins/tree?skill='+s.id:s.route;
+        if(d){
+          s.path='/skills/'+s.id;
+          s.evidence=d;
+          s.archiveRoute=s.pointer?s.route:null;
+          s.route='#origins/skills/'+s.id
+        }
+      }
+      for(const w of work){
+        const d=evidence.projects[w.key];
+        need(d&&Number.isSafeInteger(d.inputs),'no project evidence '+w.key);
+        w.requests=d.inputs;w.replies=d.responseOnly;w.responseFirst=d.responseFirst;w.responseLast=d.responseLast;
+        w.months=d.months;w.first=d.first;w.last=d.last;w.undated=d.undated;
+        w.leading=Object.entries(d.links).map(([id,n])=>{
+          need(n>0&&n<=Math.min(d.inputs,evidence.skills[id]?.inputs),'invalid project activity');
+          return {id,requests:n}
+        }).sort((a,b)=>b.requests-a.requests||a.id.localeCompare(b.id,'en'));
+        w.patterns=w.leading.length;w.archiveAssociation=w.association;w.association='/projects/'+w.key
+      }
+    }
     for(const t of subjects){
       const list=skills.filter(s=>s.subject===t.id);
-      need(list.length,'empty subject '+t.id);
+      if(evidence){
+        t.inputs=evidence.subjects[t.id].inputs;
+        t.conversations=evidence.subjects[t.id].conversations
+      }else need(list.length,'empty subject '+t.id);
       t.personal=list.filter(x=>x.exchanges).length;
       t.recurring=list.filter(x=>x.conversations>1).length;
       t.linked=list.filter(x=>work.some(w=>w.leading?.some(l=>l.id===x.id))).length;
@@ -153,16 +205,48 @@ const atlasTalents=(()=>{
       archiveOnly:skills.filter(s=>!s.exchanges).length,subjects:subjects.filter(t=>t.personal).length,
       projects:work.length,projectsWithLeading:work.filter(x=>x.leading?.length).length,
       projectLinks:work.reduce((n,w)=>n+(w.leading?.length||0),0),nodes:starFor.size,decisions:decisions.length};
-    return {schema:'hapa.skill-tree/1',source:field.origins.source,asOf:raw.updated,documents:sourceNames,totals,
-      rules:[
+    if(evidence)Object.assign(totals,{inputs:evidence.measurements.textInputs,paired:evidence.measurements.textPairs,
+      conversations:evidence.measurements.textConversations,active:evidence.active.inputs,context:evidence.context.inputs});
+    const presets=builds.filter(b=>b.ids.every(id=>ids.has(id)&&skills[ids.get(id)].exchanges)&&work.some(w=>b.ids.every(id=>w.leading?.some(l=>l.id===id))));
+    if(evidence&&presets.length<4){
+      // Replace retired combinations only with selections from actual project inputs.
+      const used=new Set(presets.flatMap(b=>b.ids));
+      const ranked=work.filter(w=>w.leading.length>=3).sort((a,b)=>b.requests-a.requests||a.key.localeCompare(b.key,'en'));
+      for(const w of ranked){
+        const picked=[],topics=new Set(),actions=new Set();
+        for(let i=0;i<3&&picked.length<3;i++){
+          for(const {id} of w.leading){
+            const s=skills[ids.get(id)];
+            if(topics.has(s.subject)||(!i&&used.has(id))||(i<2&&actions.has(s.action)))continue;
+            picked.push(s);topics.add(s.subject);actions.add(s.action);
+            if(picked.length===3)break
+          }
+        }
+        if(picked.length!==3||actions.size<2||picked.every(s=>used.has(s.id)))continue;
+        presets.push({name:w.name,ids:picked.map(s=>s.id),
+          description:'Compare '+picked.map(s=>s.action).join(', ')+' in human inputs that name '+w.name+'.'});
+        picked.forEach(s=>used.add(s.id));
+        if(presets.length===4)break
+      }
+    }
+    return {schema:evidence?'hapa.skill-tree/2':'hapa.skill-tree/1',source:field.origins.source,asOf,totals,
+      ...(evidence?{activity:evidence,documents:{...sourceNames,activity:'Skill-Activity.json'}}:{documents:sourceNames}),
+      rules:evidence?[
+        'Count one human text input once in each applicable activity. A turn has up to three tags. Totals for different activities can overlap.',
+        'The activity spans every subject. A skill is one activity within one subject. An unidentified subject contributes only to the broader activity.',
+        'Asked means the person sought help. Demonstrated means the action is visible in their wording. Reported means they described what they did.',
+        'The dates show recorded inputs. Undated work contributes to counts and stays outside the timeline.',
+        'A project link requires both a human mention of the project and the activity on the same input. Several links to a project can come from different inputs.',
+        'The reading catalog and curated examples provide context. Counts alone cannot establish proficiency, authorship or a completed result.'
+      ]:[
         'A skill combines a subject with an action in Calder’s exchanges. The same exchange can involve several skills.',
         'Chakras group subjects by purpose. A project belongs to its own area and can use skills from many areas.',
         'The dates are the first and latest recorded personal occurrences. The archive also includes supporting activity.',
         'Projects report leading patterns in requests that mention them. Each count is for one pattern in one project.',
         'A match means the patterns appear in the same project record. They may come from different requests. Other patterns may be present.',
         'Frequency and reading associations cannot establish proficiency, authorship, completion or influence.'
-      ],areas,subjects,skills,work,decisions,growth:chronology(skills,areas,raw.updated),
-      builds:builds.filter(b=>b.ids.every(id=>ids.has(id)&&skills[ids.get(id)].exchanges)&&work.some(w=>b.ids.every(id=>w.leading?.some(l=>l.id===id)))),
+      ],areas,subjects,skills,work,decisions,growth:chronology(skills,areas,asOf),
+      builds:presets,
       families:families.filter(f=>f.links.every(([k])=>byProject.has(k)))}
   }
   // Portable, deterministic. This exact function also runs inside the isolated frame.
@@ -236,6 +320,19 @@ const atlasTalents=(()=>{
       decisions:project?model.decisions.filter(d=>d.key===project.key):[],
       project:project||null,documents:model.documents,coverage:model.coverage,rules:model.rules}
   }
-  return {model,compare,card}
+  // A compact retrieval step for an unfamiliar agent. No raw text or owner links.
+  function activity(tree,key){
+    const a=tree.activity;
+    if(!a)throw Error('No current activity edition installed');
+    if(key==null)return a;
+    if(typeof key!=='string'||!Object.hasOwn(a.actions,key))throw Error('Unknown activity');
+    return {action:key,label:a.labels[key],definition:a.actions[key],roles:a.roles,measurements:a.measurements,
+      codes:Object.fromEntries(Object.entries(a.codes).filter(([,v])=>v[0]===key)),
+      subjects:tree.skills.filter(s=>s.inputs&&s.action===key).sort((p,q)=>q.inputs-p.inputs||
+        p.id.localeCompare(q.id,'en')).map(s=>({id:s.id,subject:s.subject,name:s.name,chakra:s.chakra,
+        ...s.evidence,path:s.path,open:s.inspect,record:s.route})),
+      edition:a.edition,through:a.through,snapshot:a.snapshot,rules:tree.rules}
+  }
+  return {model,compare,card,activity}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=atlasTalents;

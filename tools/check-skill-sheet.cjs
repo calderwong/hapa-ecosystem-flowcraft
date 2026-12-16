@@ -54,6 +54,70 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='activity'){
+    const a=tree.activity;assert(a,'Install the current count edition');
+    const read=async q=>Number((await inPage(q).first().textContent()).replaceAll(',',''));
+    const m=a.measurements;
+    stage='One denominator in the header, first-party skill API and calendar';
+    assert.equal(await read('.cr-totals button strong'),m.textInputs);
+    assert.equal(await read('.cr-totals [data-measure=sentWords] strong'),m.inputWords);
+    assert.equal(await read('.cr-totals [data-measure=replyWords] strong'),m.textReplyWords);
+    assert.equal(await read('.cr-track [data-insight=skills] strong'),tree.totals.personal);
+    assert.deepEqual(await p.evaluate(()=>hapaOrigins.activity('research')),
+      require('./journeys/talents.js').activity(tree,'research'));
+    await click('.cr-totals button');
+    await inPage('#cr-year').waitFor();
+    const totals=await inPage('#cr-by-year').innerText();
+    assert(totals.includes(m.textInputs.toLocaleString('en-US')));
+    const year=Object.keys(a.years).filter(k=>k!=='undated').at(-1);
+    await inPage('#cr-year').selectOption(year);
+    assert((await inPage('#cr-by-year').innerText()).includes(a.years[year].inputs.toLocaleString('en-US')));
+    done();
+    stage='Jump from a specific subject to the full activity and filter by role';
+    const x=tree.skills.find(x=>x.id==='identity.research'&&x.inputs)||tree.skills.find(x=>x.action==='research'&&x.inputs);
+    assert(x);
+    await route(x.inspect);await view('skills');
+    const link=inPage('.sa-expand');
+    assert((await link.textContent()).includes(a.actions.research.inputs.toLocaleString('en-US')));
+    await link.click();await view('activity');await waitHash('activity=research');
+    assert.equal(await read('.sa-role[data-role=all] b'),a.actions.research.inputs);
+    assert.equal(await inPage('[data-activity]').count(),12);
+    await checkTargets('.sa-role');
+    await click('[data-activity=review]');await click('[data-role=d]');
+    await waitHash('activity=review&role=d');
+    const selected=a.actions.review;
+    assert.equal(await read('.he-gem b'),selected.roles.d);
+    assert.equal(await inPage('.sa-rank').count(),tree.skills.filter(x=>x.action==='review'&&x.evidence?.roles.d>0).length);
+    const area=tree.areas.find(g=>selected.areas[g.name].roles.d>0);
+    assert(area);
+    await click('[data-chakra="'+area.id+'"]');
+    await waitHash('area='+area.name);
+    assert.equal(await read('.he-gem b'),selected.areas[area.name].roles.d);
+    const target=await inPage('.sa-rank').first().getAttribute('data-topic');
+    await click('.sa-rank');await view('skills');await waitHash('skill='+target+'.review');
+    done();
+    stage='The record and its index use the same action, subject and count';
+    await click('.sk-ctas .sk-text:has-text("Skill record")');await waitHash('skills/'+target+'.review');
+    await p.locator('.or-build').waitFor();
+    assert((await p.locator('.or-build').first().innerText()).includes(a.skills[target+'.review'].inputs.toLocaleString('en-US')+' human input'));
+    await p.locator('.or-crumb a:has-text("Skill index")').first().click();
+    await p.locator('[data-or-filter=action]').selectOption('research');
+    await p.locator('[data-or-filter=role]').selectOption('q');
+    assert(await p.locator('.or-results a').count());
+    done();
+    for(const width of [390,805,1190]){
+      stage='Activity and subject at '+width+' px';
+      await p.setViewportSize({width,height:825});
+      await route('#origins/tree?activity=research&role=q');await view('activity');
+      assert.equal(await read('.he-gem b'),a.actions.research.roles.q);
+      const fits=async()=>assert(await inPage('#sk-stage').evaluate(e=>document.documentElement.scrollWidth<=innerWidth+1));
+      await fits();
+      await checkTargets('.sa-role,.sa-rank,.sa-actions .sk-action');
+      await tab('skills');await view('skills');await fits();
+      done()
+    }
+    report.ok=true;return
+  }
   if(process.argv[3]==='finder'){
     const global=inPage('#global-search'),results=inPage('#search-jump'),treeLink=results.locator('.sk-open-search');
     stage='Enter the exact project from the original search and preserve its history';

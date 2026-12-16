@@ -64,6 +64,16 @@ const originsReader=(()=>{
       if(doc.schema!=='hapa.origins.sources/1'||doc.source.revision!==root.revision)throw Error('The edition changed');
       packet=doc;data=packet.records;sheet=data[P];timeline=data[A].entries;catalog=data[M].items;
       appSkills=data[T].entries;codex=data[C].skills;sources=new Map();
+      const tree=talentModel();
+      if(tree.activity){
+        const current=integrateActivity(data,tree);
+        const associations=new Map(current[T].entries.map(r=>[r.projectKey,r]));
+        appSkills=appSkills.map(r=>{
+          const now=associations.get(r.projectKey);
+          if(!now)throw Error('No matching source project.');
+          return {...r,...now}
+        })
+      }
       for(const [sid,recs] of Object.entries(idx.byStar))for(const r of recs){
         let key=r.document+'|'+r.pointer;
         if(!sources.has(key))sources.set(key,[]);
@@ -83,13 +93,15 @@ const originsReader=(()=>{
   let skillsModel;
   const talentModel=()=>skillsModel??=atlasTalents.model(field,data);
   const all=()=>({schema:'hapa.origins.context/1',map:JSON.parse(document.getElementById('atlas-data').textContent),
-    protocol:JSON.parse(document.getElementById('hapa-primer').textContent),work:packet});
+    protocol:JSON.parse(document.getElementById('hapa-primer').textContent),work:packet,
+    ...(talentModel().activity?{activity:talentModel().activity,activityRules:talentModel().rules}:{})});
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
     trail:ids=>atlasPaths.pack(ids),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
     async skillTree(){await load();return structuredClone(talentModel())},
+    async activity(key){await load();return structuredClone(atlasTalents.activity(talentModel(),key))},
     async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},
     async characterCard(ids,key){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(talentModel(),ids),key))},
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
@@ -176,7 +188,7 @@ const originsReader=(()=>{
         </article>
         <article>${tag('Skill Codex')}<h2>${number(graph.skills.length)} ${graph.skills.length===1?'pattern':'patterns'}</h2>
           <p>Actions grouped from Calder’s work with AI. Open a pattern to see dates and counts.</p>
-          <ul>${graph.skills.map(i=>`<li>${href(O+'/skills/'+(i+1),codex[i].action+' ↗')}<small>${number(codex[i].personal)} personal · ${number(codex[i].turns)} archive turns</small></li>`).join('')}</ul>
+          <ul>${graph.skills.map(i=>`<li>${href(O+'/skills/'+(i+1),codex[i].action+' ↗')}<small>${number(talentModel().skills[i].exchanges)} personal · ${number(codex[i].turns)} archive turns</small></li>`).join('')}</ul>
           ${graph.skills.length?href(O+'/skills?topic='+encodeURIComponent(key),'Explore patterns →'):doc(C,'Read the skill boundary')}
         </article>
         <article>${tag('Application index')}<h2>${number(graph.apps.length)} ${graph.apps.length===1?'project':'projects'}</h2><p>${e(proofText)}</p>
@@ -300,8 +312,8 @@ const originsReader=(()=>{
   function association(i){
     const r=appSkills[i];
 
-    return `<article class="or-linkage">${tag('How this work was indexed · '+data[T].updated)}<h3>${e(r.app)}</h3>
-     <p>${number(r.requests)} ${r.requests===1?'request mentions':'requests mention'} this project. ${number(r.replyOnly)} ${r.replyOnly===1?'exchange names':'exchanges name'} it only in replies. ${number(r.titleOnly)} more match a conversation title.</p>
+    return `<article class="or-linkage">${tag('How this work was indexed · '+(talentModel().activity?.through||data[T].updated))}<h3>${e(r.app)}</h3>
+     <p>${number(r.requests)} ${r.requests===1?'request mentions':'requests mention'} this project. ${number(r.replyOnly)} ${r.replyOnly===1?'exchange names':'exchanges name'} it only in replies.${r.titleOnly?' '+number(r.titleOnly)+' more match a conversation title.':''}</p>
      ${r.minedSkills.length?`<p>Open a topic to explore the skills, media and projects that share it.</p>${relSkills(r.minedSkills.map(k=>labelOfSkill({label:k})))}`:''}
      <div class="or-inline">${talentModel().work.find(p=>p.key===r.projectKey)?.star?href(O+'/tree?node='+talentModel().work.find(p=>p.key===r.projectKey).star,'See skills & work →'):''}${item(T,'/entries/'+i,'Aliases and source coverage ↗')}${item(T,'/method','Counting method ↗')}</div></article>`
   }
@@ -482,7 +494,68 @@ const originsReader=(()=>{
         render:({p,route,n})=>begin(route,p.name,p.desc,
           [p.area==='Other'?'':p.area,p.classification,access[p.access],n?.demoCoverage==='action'?'Action demo':''].filter(Boolean).join(' · '))})
   }
+  function activityRecords(token,options,tree){
+    const a=tree.activity, parts=tree.subjects;
+    const subject=x=>parts.find(s=>s.id===x.subject);
+    const actions=Object.keys(a.actions);
+    const title=word=>word[0].toUpperCase()+word.slice(1);
+    const human=x=>number(x.inputs)+' human '+(x.inputs===1?'input':'inputs');
+    const roleText=d=>Object.entries(d.roles).map(([k,n])=>number(n)+' '+a.roles[k]).join('  ·  ');
+    const specific=token&&(tree.skills.find(s=>s.id===token)||(/^\d+$/.test(token)&&tree.skills[Number(token)-1]?.pointer&&tree.skills[Number(token)-1]));
+    if(specific){
+      const x=specific,t=subject(x),d=x.evidence,b=a.actions[x.action];
+      const old=x.pointer?item(C,x.pointer,'Original archive record ↗'):'';
+      const all=href(O+'/tree?activity='+x.action,'All '+title(x.action)+' · '+number(b.inputs)+' ↗','or-outline');
+      const trail=`<div class="or-crumb">${href(O+'/skills','← Skill index')}${old}</div>`;
+      if(!d)return trail+start('Archive  /  '+x.chakra,x.name,
+        'This pairing appears in the earlier archive. The current reading has no human input tagged with both this action and subject. Explore the action across subjects or open the earlier record.',all);
+      const evidence=tree.work.filter(w=>w.leading.some(s=>s.id===x.id)).map(w=>({
+        w,n:w.leading.find(s=>s.id===x.id).requests
+      })).sort((l,r)=>r.n-l.n||l.w.name.localeCompare(r.w.name,'en'));
+      const ranks=Object.entries(d.kinds).sort((l,r)=>r[1]-l[1]);
+      const when=value=>value?date(value):'Undated';
+      return trail+start(x.chakra+'  /  '+a.through,x.name,t.purpose,all)+
+        `<div class="or-build"><div>
+        <p>${human(d)} on this subject, out of ${number(b.inputs)} for ${e(title(x.action))} across all subjects. ${number(d.conversations)} ${d.conversations===1?'conversation':'conversations'}.</p>
+        ${fields([['Asked for help',number(d.roles.q)],['Demonstrated in the input',number(d.roles.d)],['Reported by Calder',number(d.roles.r)],
+          ['First dated input',when(d.first)],['Latest dated input',when(d.last)],['Undated inputs',number(d.undated)]])}
+        <div class="or-inline">${href(x.inspect,'Open in skill tree →','or-fill')}
+        ${href(O+'/skills?topic='+encodeURIComponent(t.topic),'More on this subject →')}
+        ${t.reading?href(O+'/learning?skill='+encodeURIComponent(t.topic),'Related reading →'):''}</div>
+        <h2>What the inputs involved</h2>
+        ${fields(ranks.map(([code,n])=>[a.codes[code][1],number(n)]))}
+        <h2>Connections to the record</h2>
+        <p>The two passes read each input from different angles. One uses the human messages. The second also considers the available replies, earlier readings and conversation context.</p>
+        ${fields([['Activity found by both passes',number(d.bothReads)],['With earlier analysis',number(d.readings)],['With a linked reply',number(d.paired)],['With a Turn Card',number(d.cards)]])}
+        <p>These counts can overlap. A request shows what Calder asked for. A demonstration shows an action in his own words. A report describes work he says he did.</p>
+        <details class="or-note"><summary>For agents</summary>
+          <p>Activity key <code>${e(x.id)}</code> · aggregate record <code>Skill-Activity.json#${e(x.path)}</code>.</p>
+          <p>With access to the owner’s Turn finder, combine activity <code>${e(x.action)}</code> and subject <code>${e(x.subject)}</code>. Use the resulting IDs to retrieve the original exchange. This page contains counts only.</p>
+        </details></div>
+        <aside class="or-mini">${tag('Project mentions  /  '+number(evidence.length))}
+        <p>Each count is a human input that names the project and contains this activity on this subject.</p>
+        ${evidence.length?evidence.map(({w,n})=>begin(O+'/tree?'+(w.star?'node='+w.star:'project='+w.key),w.name,'',number(n)+(n===1?' input':' inputs'))).join(''):
+          '<p>No project was named on the same input. Explore the other subjects linked to this activity.</p>'}
+        </aside></div>`
+    }
+    const topic=options.get('topic');
+    const topics=parts.filter(s=>s.personal).map(s=>s.topic).sort();
+    if(topic&&!topics.includes(topic)){options.delete('topic');options.set('q',topic)}
+    const list=tree.skills.filter(x=>x.evidence).sort((l,r)=>r.inputs-l.inputs||l.name.localeCompare(r.name,'en'));
+    return start('Skill index · '+a.through,'Activity by subject',
+      number(tree.totals.personal)+' combinations of activity and subject appear in '+number(a.measurements.textInputs)+' human inputs. Narrow the list by what Calder asked for, demonstrated or reported.',
+      href(O+'/tree?activity=research','Compare activities →','or-outline'))+
+      `<div class="or-inline">${href(O+'/tree','Open the skill tree →')}${href(jumpProfile('practice'),'Decisions and reading →')}${doc(C,'Original archive')}</div>`+
+      grid(options,{items:list,hint:'Search subjects and activities',unit:'skills',
+        facets:[['role','Role',[['q','Asked'],['d','Demonstrated'],['r','Reported']]],['area','Chakra',tree.areas.map(t=>t.name)],
+          ['action','Activity',actions.map(k=>[k,title(k)])],['topic','Subject',topics]],
+        search:x=>[x.name,x.label,x.id,subject(x).topic,x.chakra,...Object.keys(x.evidence.kinds).map(k=>a.codes[k][1])].join(' '),
+        match:(x,v)=>(!v.role||x.evidence.roles[v.role])&&(!v.topic||subject(x).topic===v.topic)&&(!v.area||x.chakra===v.area)&&(!v.action||x.action===v.action),
+        render:x=>begin(x.route,x.name,roleText(x.evidence),x.chakra+' · '+human(x))})
+  }
   function skills(token,options){
+    const current=talentModel();
+    if(current.activity)return activityRecords(token,options,current);
     const n=Number(token)-1,x=codex[n];
     if(x){
       const label=labelOfSkill(x);
@@ -678,6 +751,8 @@ const originsReader=(()=>{
   }
 
   function agents(opts){
+    const tree=talentModel(),starter=tree.builds[0]?.ids||tree.skills.filter(s=>s.exchanges).slice(0,1).map(s=>s.id);
+    const chosen=atlasTalents.compare(tree,starter),feature=chosen.matches.find(v=>v.all)?.key||'none';
     const intro=start('Human and agent access','Bring Hapa to your agent','Choose a few tools to explore together, or save the map, the seven principles and Calder’s full contribution record in one file. Both options work offline.',
       '<button data-or-save="full" class="or-fill">Save complete context ↓</button>');
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
@@ -708,19 +783,20 @@ await hapaOrigins.files()
 await hapaOrigins.search("second brain")
 await hapaOrigins.star("verseus-prototype")
 await hapaOrigins.topic("Knowledge Graph Modeling")
-await hapaOrigins.read('contributions.json', '/conversations/totals')
+${tree.activity?'await hapaOrigins.activity("research")':'await hapaOrigins.read("contributions.json", "/conversations/totals")'}
 await hapaOrigins.star('second-brain-node')
 await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <p>Use the command line or read the source files directly. Each project link has a document key and a JSON pointer into its record.</p>
         <p>Choose up to three skills to find projects where those patterns appear together. Each result links to the source of the match.</p>
-        <div class="or-inline">${href(O+'/tree','Open the skill tree →')}${href(O+'/tree?set=graphs.build,interfaces.build,schema.build','Compare a knowledge base loadout →')}</div>
+        <div class="or-inline">${href(O+'/tree','Open the skill tree →')}${href(O+'/tree?set='+starter.join(','),'Compare a recorded skill combination →')}</div>
+        ${tree.activity?'<p>Start with Skill-Activity.json for human inputs and skill counts. Each activity can span several subjects. Older files in Living-Resume.json preserve the original exchange-based counts. Each has a separate scope and date.</p>':''}
         <pre>await hapaOrigins.skillTree()
-await hapaOrigins.loadout(['graphs.build','interfaces.build','schema.build'])
-await hapaOrigins.characterCard(['experience.build','layout.build'],'1305251097')
-node tools/skill-tree.cjs --card 1305251097 experience.build layout.build
+await hapaOrigins.loadout(${e(JSON.stringify(starter))})
+await hapaOrigins.characterCard(${e(JSON.stringify(starter))},'${e(feature)}')
+${tree.activity?'node tools/skill-tree.cjs --activity research\n':''}node tools/skill-tree.cjs --card ${e(feature+' '+starter.join(' '))}
 node tools/skill-tree.cjs --all
-node tools/skill-tree.cjs --loadout graphs.build interfaces.build schema.build</pre>
+node tools/skill-tree.cjs --loadout ${e(starter.join(' '))}</pre>
         <pre>python3 -B tools/atlas.py origins
 python3 -B tools/atlas.py origins --trail second-brain-node dreamer
 python3 -B tools/atlas.py origins --card-examples

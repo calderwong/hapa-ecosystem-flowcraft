@@ -173,7 +173,15 @@ def validate(a,project_keys,art):
             need(other in actions-{f} and count(value)<=x['inputs'] and a['actions'][other]['also'][f]==value)
     need(collect(a['actions'].values(),'inputs')==sum(i*v for i,v in enumerate(hist)))
     for k,b in obj(a['projects'],set(project_keys)).items():
-        metric(b,deep=False,extra={'links','responseOnly','months'})
+        metric(b,deep=False,extra={'links','responseOnly','months','responseFirst','responseLast','responseUndated'})
+        unseen=count(b['responseUndated'])
+        need(unseen<=count(b['responseOnly']))
+        if b['responseOnly']>unseen:
+            day(b['responseFirst'])
+            day(b['responseLast'])
+            need(b['responseFirst']<=b['responseLast']<=a['through'])
+        else:
+            need(b['responseFirst'] is None and b['responseLast'] is None)
         need(count(b['responseOnly'])+b['inputs']<=n)
         need(sums(b['months'])==b['inputs'] and b['months'].get('undated',0)==b['undated'])
         for month_key in b['months']:

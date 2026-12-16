@@ -5,7 +5,8 @@ const assert=require('node:assert/strict');
 const {readTree,compare}=require('./skill-tree.cjs');
 const {model}=require('./journeys/talents.js');
 const areas=require('./journeys/disciplines.json');
-const tree=readTree(),sky=require('../Hapa-Constellations/ecosystem.json');
+// Frozen profile contract. Current human activity is exercised separately.
+const tree=readTree(undefined,{legacy:true}),sky=require('../Hapa-Constellations/ecosystem.json');
 const {records}=require('../Hapa-Constellations/Living-Resume.json');
 const source=records[tree.documents.skills].skills;
 const entries=records[tree.documents.matches].entries;

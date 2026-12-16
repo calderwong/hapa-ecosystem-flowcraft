@@ -1,0 +1,99 @@
+// Offline checks. A test aggregate can be substituted before installing an edition.
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const lib=require('./journeys/talents.js'),profile=require('./journeys/skill-edition.js');
+const groups=require('./journeys/disciplines.json'),extra=require('./journeys/activity-subjects.json');
+const sky=require('../Hapa-Constellations/ecosystem.json');
+const {records}=require('../Hapa-Constellations/Living-Resume.json');
+const source=process.env.SKILL_ACTIVITY_FIXTURE||path.join(__dirname,'..','Hapa-Constellations','Skill-Activity.json');
+if(!fs.existsSync(source)){
+  test('A current aggregate is required for current counts',{skip:'No Skill-Activity.json installed'},()=>{});
+}else{
+  const a=JSON.parse(fs.readFileSync(source,'utf8'));
+  const build=x=>lib.model(sky,records,groups,x,extra);
+  const tree=build(a),m=a.measurements;
+  const before=JSON.stringify(records['contributions.json']);
+  const view=profile(records,tree);
+  const sum=(list,name)=>list.reduce((n,v)=>n+v[name],0);
+  test('Human inputs, replies and time buckets all name the same scope',()=>{
+    const c=view['contributions.json'],t=c.conversations.totals;
+    assert.equal(tree.schema,'hapa.skill-tree/2');
+    assert.equal(m.textInputs+m.nontext,m.placements);
+    assert.equal(tree.totals.inputs,t.exchanges);
+    assert.equal(m.textInputs,t.exchanges);
+    assert.equal(t.withoutReply,m.textInputs-m.textPairs);
+    assert.equal(t.dated+t.undated,m.textInputs);
+    for(const key of ['exchanges','sentWords','replyWords','paired']){
+      for(const level of ['channels','years','months'])assert.equal(sum(Object.values(c.conversations[level]),key),t[key]);
+      assert.equal(sum(c.calendar,key),t[key])
+    }
+    for(const [year,x] of Object.entries(a.years)){
+      assert.equal(x.inputs,c.conversations.years[year].exchanges);
+      assert.equal(x.conversations,c.conversations.years[year].threads)
+    }
+    assert.equal(JSON.stringify(records['contributions.json']),before)
+  });
+  test('Each skill retains a direct route and sub-counts on all three roles',()=>{
+    assert.equal(tree.totals.personal,Object.keys(a.skills).length);
+    assert.equal(tree.subjects.length,Object.keys(a.subjects).length);
+    assert.equal(tree.areas.length,7);
+    assert.equal(Object.keys(a.actions).length,12);
+    const ids=new Set(tree.skills.map(s=>s.id));
+    assert.equal(ids.size,tree.skills.length);
+    assert.equal(a.active.inputs+a.context.inputs,m.textInputs);
+    assert.equal(a.tagsPerInput.reduce((n,x,i)=>n+i*x,0),sum(Object.values(a.actions),'inputs'));
+    for(const [key,row] of Object.entries(a.actions)){
+      const piece=lib.activity(tree,key);
+      assert.equal(piece.edition,a.edition);
+      assert.equal(piece.definition,row);
+      const known=Object.values(row.areas).filter(x=>x!==row.areas.general);
+      assert.equal(sum(piece.subjects,'inputs')+row.unspecified,row.inputs);
+      assert.equal(sum(known,'inputs'),sum(piece.subjects,'inputs'));
+      for(const r of ['q','d','r']){
+        assert.equal(row.roles[r],sum(Object.values(row.areas).map(x=>x.roles),r));
+        assert.equal(row.roles[r],sum(Object.values(row.kinds).map(x=>x.roles),r));
+        assert.equal(row.roles[r],sum(piece.subjects.map(x=>x.roles),r)+row.areas.general.roles[r])
+      }
+      for(const x of piece.subjects){
+        assert.equal(x.open,'#origins/tree?skill='+x.id);
+        assert.equal(x.record,'#origins/skills/'+x.id);
+        assert.equal(x.inputs,a.skills[x.id].inputs);
+        assert.equal(x.inputs,Object.values(x.roles).reduce((m,n)=>m+n,0));
+        assert.equal(x.inputs,Object.values(x.kinds).reduce((m,n)=>m+n,0))
+      }
+    }
+    assert.throws(()=>lib.activity(tree,'constructor'),/Unknown activity/);
+    const legacy=records[tree.documents.skills].skills;
+    for(const [i,x] of legacy.entries())assert.equal(tree.skills[i].label,x.label);
+    for(const x of tree.skills.filter(s=>!s.evidence))assert.equal(x.exchanges,0)
+  });
+  test('Project evidence joins by stable key and excludes response-only mentions',()=>{
+    const layer=view[tree.documents.matches];
+    assert.equal(layer.entries.length,tree.work.length);
+    const mapped=tree.work.filter(w=>w.star);
+    assert.equal(new Set(mapped.map(w=>w.star)).size,tree.totals.nodes);
+    for(const [i,w] of tree.work.entries()){
+      const p=a.projects[w.key],x=layer.entries[i];
+      assert.equal(x.projectKey,w.key);
+      assert.equal(x.requests,p.inputs);
+      assert.equal(x.replyOnly,p.responseOnly);
+      assert.equal(x.firstReplyOnly,p.responseFirst);
+      assert.equal(w.first,p.first);
+      assert.equal(x.leading.length,Object.keys(p.links).length);
+      for(const hit of w.leading)assert.equal(hit.requests,p.links[hit.id]);
+      if(!w.requests)assert.equal(x.leading.length,0)
+    }
+    for(const b of tree.builds){
+      const matches=lib.compare(tree,b.ids);
+      assert.ok(matches.matches.find(w=>w.all));
+      const card=lib.card(matches);assert.ok(card.project);
+      assert.deepEqual(card.skills.map(s=>s.id),b.ids)
+    }
+    const bad=structuredClone(a);
+    delete bad.projects[tree.work[0].key];
+    assert.throws(()=>build(bad),/edition/);
+    assert.equal(JSON.stringify(records['contributions.json']),before)
+  })
+}

@@ -39,9 +39,11 @@
       transcriptWords:y.transcriptWords,historyImportedThrough:y.importThrough},snapshot:true}
   };
   // This function is embedded inside the sandbox. It has no access to map state.
-  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card){
+  function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card,integrate){
     'use strict';
     const {metrics}=sky;
+    window.inputSummary=sky.tree.activity;
+    window.readActivity=source=>integrate(source,sky.tree);
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
     const setMotion=val=>{
@@ -207,6 +209,21 @@
         el('.cr-track [data-insight=skills] strong',n(metrics.skills.personal));
         el('.cr-track [data-insight=skills] small',n(metrics.skills.crossConversation)+' recur across conversations');
       }
+      const activity=sky.tree.activity;
+      if(activity){
+        const t=activity.measurements;
+        el('.cr-eyebrow span',new Date(activity.through+'T12:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}));
+        el('.cr-totals button:not([data-measure]) strong',n(t.textInputs));
+        el('.cr-totals button:not([data-measure]) span',n(t.textConversations)+' conversations');
+        el('.cr-totals [data-measure=sentWords] strong',n(t.inputWords));
+        el('.cr-totals [data-measure=replyWords] strong',n(t.textReplyWords));
+        el('.cr-totals [data-measure=replyWords] span',n(t.textPairs)+' inputs with a reply');
+        el('.cr-track [data-insight=skills] strong',n(sky.tree.totals.personal));
+        el('.cr-track [data-insight=skills] small',n(sky.tree.totals.recurring)+' recur across conversations');
+        document.querySelectorAll('[data-current=exchanges]').forEach(x=>x.textContent=n(t.textInputs));
+        document.querySelectorAll('[data-current=crossConversation]').forEach(x=>x.textContent=n(sky.tree.totals.recurring));
+        el('.proof-stage--turns p','A human input keeps the link to each recorded reply.');
+      }
       el('.cr-track [data-insight=nodes] b','Entries on this map');
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
       const note=document.createElement('p');
@@ -215,6 +232,7 @@
       note.textContent=(metrics.snapshot?'Pinned offline figures':stale?'Last synced figures (not current)':'Second Brain and wiki counts synced')+
         ' · '+metrics.asOf+' UTC. YouTube history imported through '+y.historyImportedThrough+
         '. Charts, project directory, and detailed records remain the reviewed edition.';
+      if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  Reading and Card counts from '+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
       document.querySelector('.cr-ledger')?.before(note);
     }
     window.addEventListener('DOMContentLoaded',()=>{
@@ -279,6 +297,11 @@
             if(m.skill===m.pair||!valid(m.pair)||![m.skill,m.pair].every(id=>project?.leading?.some(l=>l.id===id)))return;
             params.push('via='+encodeURIComponent(m.via),'pair='+m.pair)
           }
+        }
+        else if(m.view==='activity'&&typeof m.activity==='string'&&Object.hasOwn(talentModel().activity?.actions||{},m.activity)){
+          params.push('activity='+m.activity);
+          if(['q','d','r'].includes(m.role))params.push('role='+m.role);
+          if(talentModel().areas.some(a=>a.name===m.area))params.push('area='+m.area)
         }
         else if(m.view==='work'&&talentModel().work.some(w=>!w.star&&w.key===m.project))params.push('project='+encodeURIComponent(m.project));
         else if(m.view==='work'&&talentModel().work.some(w=>w.star&&w.star===m.node))params.push('node='+encodeURIComponent(m.node));
@@ -363,16 +386,16 @@
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
       });
-      const selected={face:options?.get('face'),card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
+      const selected={activity:options?.get('activity'),role:options?.get('role'),face:options?.get('face'),card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
-      const details=Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
+      const details=talentModel().activity?Object.fromEntries(talentModel().work.map(p=>[p.key,p.months])):Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
       const sky={metrics:figures,exact,captions,details,tree:talentModel(),selected,portrait:portrait[0],ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
         still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
         JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
         JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
-        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+')';
+        atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
         '<script>'+program+'<'+'/script>';
@@ -387,7 +410,7 @@
         .stream().pipeThrough(new DecompressionStream('gzip'))).text();
       if(!live||!frame.isConnected)return;
       const skin='<style>'+picture+sheet+'<'+'/style>';
-      const doc=raw.replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
+      const doc=refreshSkillView(raw,sky.tree.activity).replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
         .replace('sections.forEach(s=>io.observe(s));','')
         // Stop the pinned background canvas when the reader chooses stillness.
         .replace('resize();if(!reduced)draw();',()=>`resize();
@@ -408,7 +431,75 @@
       cleanup();stage.innerHTML='<div class="or-width"><p>The original layout needs a verified local copy. The complete records remain available here.</p><div class="or-inline">'+href(O+'/guide','Open the reading guide')+href(O+'/nodes','Browse node records')+ext(root.site,'Open the published résumé')+'</div></div>'
     }
   }
-  const currentActivity=sid=>idx.contributions?.byStar[sid];
+  function refreshSkillView(html,active){
+    if(!active)return html;
+    // Only the separately hash-verified profile reaches this point. The adapter
+    // replaces fixed presentation seams and passes all counts as data.
+    function between(first,end,body){
+      const i=html.indexOf(first),j=html.indexOf(end,i+1);
+      if(i<0||j<i||html.indexOf(first,i+1)!==-1)throw Error('Profile activity seam');
+      html=html.slice(0,i)+body+'\n'+html.slice(j)
+    }
+    function swap(before,after){
+      if(html.split(before).length!==2)throw Error('Profile activity binding');
+      html=html.replace(before,()=>after)
+    }
+    const source="JSON.parse(document.getElementById('founder-record').textContent)";
+    swap('window.hapaProfile='+source,'window.hapaProfile=window.readActivity('+source+')');
+    swap('>Personal turns<span>', '>Human inputs<span>');
+    swap('>Words AI returned<span>', '>Linked reply words<span>');
+    between('    const scope = z.withinHapa,',"+'<div class=\"cr-controls\"><label>Year",
+      `    const a=window.inputSummary,m=a.measurements
+    return heading('What counts as one input?', 'A human text message counts once. '+n(m.textPairs)+' of the '+n(t.exchanges)+' messages have a linked text reply. '+n(t.withoutReply)+' have no visible reply text. The '+n(m.nontext)+' additional attachment-only or empty records are outside these totals.')`);
+    between("      +'<div class=\"cr-margin\">'+heading('How much of this work involved Hapa?",
+      '  function updateYears() {',
+      `      +heading('Where do the projects appear?', 'Each input appears once below. A project name can appear in the human text, only in a response, or nowhere in the exchange. Indirect work can be missed when a project goes unnamed.')
+      +table('Project mentions',['First mention','Inputs','Words sent','Reply words'],[['inputs','In human text'],['responses','Only in replies'],['other','No direct match']].map(([k,name])=>{
+        const v=a.mentions[k];return [name,n(v.inputs),n(v.inputWords),n(v.replyWords)]}))
+      +pair('<h4>What do the word counts cover?</h4><p>'+e(z.definitions.words)+'</p>',
+        '<h4>What might be missing?</h4><p>'+n(a.responses.partial)+' linked replies have a partial source. '+n(a.responses.nonterminal)+' have no recorded closing event. '+n(m.intervals)+' inputs have an interval timestamp.</p>')
+      +links(link('#builds','Follow the work ↓'),'<button data-insight="method">See the counting rules →</button>')
+  }`);
+    between('  function practice() {','  function nodes() {',
+      `  function practice(){
+    const a=window.inputSummary
+    return heading('What does a skill mean here?',e(z.definitions.skill))
+      +pair(large(skills.personal,'activity and subject combinations. '+n(skills.crossConversation)+' appear in multiple conversations.'),
+        large(a.active.inputs,'human inputs describe an activity. '+n(a.context.inputs)+' provide context or have no clear action.'))
+      +note('Asked, demonstrated and reported describe the human role. An AI answer does not prove that Calder carried out the task.')
+      +table('Activity by human role',['Activity','Asked','Demonstrated','Reported','Inputs'],Object.entries(a.actions).sort(([,x],[,y])=>y.inputs-x.inputs).map(([k,x])=>[e(a.labels[k]),n(x.roles.q),n(x.roles.d),n(x.roles.r),n(x.inputs)]))
+      +links(link('#he-history','Explore the skill tree ↓'),link('#practice','Follow a decision ↓'),link('#complete-skill-codex','Search skills ↓'))
+  }`);
+    swap("const archive='<p>Whole archive", "const archive=x.origin!=='linked'?'':'<p>Whole archive");
+    swap("'<details><summary>Archive counts</summary>'+archive+'</details></div></details>'",
+      `(x.details?'<p>'+n(x.details.roles.q)+' asked · '+n(x.details.roles.d)+' demonstrated · '+n(x.details.roles.r)+' reported</p>':'')+
+        (x.origin==='linked'?'<details><summary>Earlier archive counts</summary>'+archive+'</details>':'')+'</div></details>'`);
+    swap("n(linked.turns)+' project requests match </span>",
+      "(linked?n(linked.turns)+(linked.turns===1?' named input for ':' named inputs for '):'Curated example of ')+'</span>");
+    swap("link('./contributions.json','Contribution data')","link('./contributions.json','Original archived counts')");
+    return html
+  }
+  let byActiveStar;
+  const currentActivity=sid=>{
+    const original=idx.contributions?.byStar[sid];
+    if(!original)return original;
+    const tree=talentModel();
+    if(!tree.activity)return original;
+    if(!byActiveStar){
+      byActiveStar=new Map();
+      const lookup=new Map(tree.skills.map(s=>[s.id,s]));
+      for(const w of tree.work){
+        if(!w.star)continue;
+        const current=tree.activity.projects[w.key];
+        byActiveStar.set(w.star,{requests:w.requests,replyOnly:w.replies,threads:current.conversations,titleOnly:null,
+          firstRequest:current.first,lastRequest:current.last,firstReplyOnly:w.responseFirst,lastReplyOnly:w.responseLast,
+          patterns:w.patterns,months:current.months,leading:w.leading.map(h=>({label:lookup.get(h.id).name,
+            id:h.id,turns:h.requests})),through:tree.activity.through})
+      }
+    }
+    const entry=byActiveStar.get(sid);
+    return entry?{...original,...entry}:undefined
+  };
   const jumpProfile=anchor=>O+'/resume/'+anchor;
   // Named projects can be local. Inventory-only rows retain their original source
   // pointers but cannot become map stars just by receiving a project entry.
@@ -428,6 +519,7 @@
     const repo=m.repository,first=m.firstRequest,latest=m.lastRequest;
     const evidence=repo?decisionLinks(repo):[];
     const links=m.leading.map(x=>{
+      if(x.id)return chip(O+'/skills/'+x.id,x.label+' · '+number(x.turns));
       const i=codex.findIndex(s=>s.label===x.label);
       return i>=0?chip(O+'/skills/'+(i+1),x.label+' · '+number(x.turns)):tag(x.label)
     });
@@ -445,11 +537,11 @@
       'The evidence for this tool comes from its project record. The exchange index has no direct name match.';
     const entry=projectFor(sid);
     return `<section class="or-activity">
-      ${tag('Second Brain · '+date(idx.contributions.date))}<h2>How the work took shape</h2>
+      ${tag('Second Brain · '+date(m.through||idx.contributions.date))}<h2>How the work took shape</h2>
       <p>${statement}${m.titleOnly?' The title alone matches in '+number(m.titleOnly)+' more.':''}</p>
       ${evidence.map(([d,i])=>`<div class="or-request">${tag(date(d.date)+' · Recorded direction')}<h3>${e(d.title)}</h3><p>${e(d.detail)}</p>${item(recordKey,'/decisionTrail/'+i,'Decision record ↗')} ${href(jumpProfile('practice-'+d.date),'Skill and related book →')}</div>`).join('')}
       ${sequence.length?`<ol class="or-dates">${sequence.map(([d,x])=>`<li><time>${date(d)}</time><span>${e(x)}</span></li>`).join('')}</ol>`:''}
-      ${links.length?`<p>The requests touch ${number(m.patterns)} ${m.patterns===1?'pattern':'patterns'} of work. Open a skill to see how it recurs.</p><div class="or-tags">${links.join('')}</div>`:''}
+      ${links.length?`<p>The human inputs cover ${number(m.patterns)} ${m.patterns===1?'pattern':'patterns'} of work. Open a skill to see how it recurs.</p><div class="or-tags">${links.join('')}</div>`:''}
       <div class="or-inline">${entry?href(jumpProfile('record-'+entry.projectKey),'Open this project’s history ↗')+(entry.proof?ext(entry.proof,'Source at the time of review'):''):''}
        ${href(O+'/nodes','Compare all nodes →')}${href(jumpProfile('contribution/method'),'How names and dates are counted')}</div>
       </section>`
@@ -467,7 +559,7 @@
       ].map(([value,total,text])=>`<a href="${O}/nodes?trace=${value}"><strong>${number(total)}</strong>${text}</a>`).join('')}
       <a href="${jumpProfile('builds')}"><strong>${number(a.knownProjects)}</strong>All projects</a>
       <a href="${O}/builds"><strong>${number(a.chapters)}</strong>Design stories</a></div>
-      <p class="or-bound">${number(dated)} nodes have an activity record as of ${date(z.asOf)}. The first three counts group these nodes by where their names occur. The project directory covers these nodes, related editions, workflows and designs. Dates below show the earliest available request, or a reply or source date when no dated request matched.</p>
+      <p class="or-bound">${number(dated)} nodes have an activity record as of ${date(talentModel().activity?.through||z.asOf)}. The first three counts group these nodes by where their names occur. The project directory covers these nodes, related editions, workflows and designs. Dates below show the earliest available request, or a reply or source date when no dated request matched.</p>
       <div class="or-inline">${href(O+'/proof','How topics connect →')}${href(O+'/guide','Follow a career decision →')}${doc(recordKey,'Counts and source notes')}</div>`+
       grid(options,{items:all,unit:'nodes',label:'Find a node',hint:'Tool, action, skill or year',
         facets:[['trace','Where it appears',Object.entries(outcomes).filter(([key])=>all.some(o=>activation(o.m)===key))],

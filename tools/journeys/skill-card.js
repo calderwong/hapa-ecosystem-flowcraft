@@ -131,8 +131,8 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       text(match?.name||'Individual skills',m,395,60,ivory,font,'center',500,817);
       const n=doc.skills.length;
       const description=match?.description||(n===1?
-        'This skill appears in Calder’s exchanges. The project index lists only the leading skills for each project.':
-        'These skills appear in Calder’s exchanges. The project index has no leading list that includes all of them together.');
+        'This skill appears in Calder’s conversations. It has no direct project link in this edition.':
+        'Each of these skills appears in Calder’s conversations. No project links them all.');
       lines(description,464,785,30,4,34,fog);
       rule(606);
       text(match?how(t,'request')+(t===1?' names':' name')+' this project':'When each skill first appears',m,650,29,ivory,small,'center',600);
@@ -151,14 +151,14 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
         }else text(s.first?fmt(s.first):'Undated',870,y,30,ivory,small,'right',500,230);
         if(n===1)text(subjectOf(s).purpose,m,y+102,26,fog,small,'center',400,795)
       });
-      text(match?'One request can involve several skills.':'Dates come from the available exchanges.',m,1096,25,fog,small);
+      text(match?'One input can involve several skills.':'Dates follow the recorded human inputs.',m,1096,25,fog,small);
       rule(1140);
       const choice=data.decisions[0];
       const heading=choice?'RELATED DECISION   ·   '+fmt(choice.date).toUpperCase():match?'ACROSS THE PORTFOLIO':'PROJECT COVERAGE';
       const rest=doc.coverage.all,others=doc.coverage.some;
       const below=match?how(rest,'project')+(rest===1?' lists ':' list ')+(n>1?'all '+n+' skills':'this skill')+
         (others?', with '+how(others,'partial match','partial matches')+'.':'.'):
-        how(doc.coverage.projectsWithLeading,'project')+' list their leading skills out of '+how(doc.coverage.projects,'record')+'.';
+        how(doc.coverage.projectsWithLeading,'project')+' have skill links out of '+how(doc.coverage.projects,'record')+'.';
       text(heading,m,1189,22,gilt,mono,'center',600);
       lines(choice?.title||below,1241,773,35,2,41,ivory,font)
     }
@@ -200,7 +200,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       const n=doc.skills.length,load=doc.preset?.name||how(n,'skill')+' equipped';
       text(load,m,709,34,primary,small,'center',550);
       rule(759);
-      for(const [word,h] of [['ALL WORK  /  SKILL',75],['EXCHANGES',642],['CONVERSATIONS',884]])text(word,h,803,22,gilt,mono,h===75?'left':'right',600);
+      for(const [word,h] of [['ALL WORK  /  SKILL',75],[tree.activity?'INPUTS':'EXCHANGES',642],['CONVERSATIONS',884]])text(word,h,803,22,gilt,mono,h===75?'left':'right',600);
       const gap=326/n;
       doc.skills.forEach((s,i)=>{
         const y=828+gap*(i+.5),color=hue(s),a=tree.areas.findIndex(g=>g.name===s.chakra);
@@ -216,8 +216,8 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       });
       const total=doc.coverage.all;
       text(match?'FEATURED PROJECT':'PROJECT RECORDS',m,1198,23,gilt,mono,'center',600);
-      text(match?.name||(n===1?'No leading project listed':'No shared project listed'),m,1251,44,ivory,font,'center',400,780);
-      text(total?how(total,'project')+(total===1?' lists ':' list ')+(n===1?'this skill':'all '+n+' skills'):'No match in the leading skills for '+doc.coverage.projectsWithLeading+' projects',
+      text(match?.name||(n===1?'No linked project listed':'No shared project listed'),m,1251,44,ivory,font,'center',400,780);
+      text(total?how(total,'project')+(total===1?' lists ':' list ')+(n===1?'this skill':'all '+n+' skills'):'No match in the skill links for '+doc.coverage.projectsWithLeading+' projects',
         m,1297,25,fog,small);
     }
     rule(1334);
@@ -234,7 +234,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
     const token=++version,packet=cardData();
     canvas.hidden=true;save.disabled=flip.disabled=true;status.textContent='Preparing the portrait…';
     const children=doc.skills.map(s=>{
-      const text=el('span','','Overall · '+how(s.exchanges,'exchange')+' · '+how(s.conversations,'conversation'));
+      const text=el('span','','Overall · '+how(s.exchanges,tree.activity?'input':'exchange')+' · '+how(s.conversations,'conversation'));
       const hit=button('','sc-entry',()=>leave(()=>openSkill(s.id)));
       hit.style.setProperty('--hue',areaBy(s.chakra).color);
       hit.append(el('b','',s.name+' ↗'),text);
@@ -252,7 +252,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       if(decision)info.append(button('Decision · '+decision.title+'\u00a0↗','sk-text sc-decision',
         ()=>leave(()=>navigate('practice-'+decision.date))));
       if(!field.childElementCount||field.value!==match.key)field.value=match.key
-    }else info.append(el('p','sk-body','No project lists this selection among its leading skills. You can save the individual observations together.'));
+    }else info.append(el('p','sk-body','No project links to this entire selection. You can save the individual observations together.'));
     canvas.setAttribute('aria-label',packet.record+' · '+doc.skills.map(s=>s.name).join(' / ')+' · '+(match?.name||'No matching project'));
     face();
     try{
