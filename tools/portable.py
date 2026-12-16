@@ -129,7 +129,7 @@ def guide(text):
                 '**[Open the live star map]('+SITE+'#sky) · [GitHub repository](https://github.com/'+REPO+')**\n\n'
                 'Choose a Chakra, then select a star to see a tool in use. '
                 'For offline use, extract the repository and open [index.html](index.html). '
-                'Keep the Clips folder and both neighboring HTML pages in place. '
+                'Keep the Clips and Blocks folders and both neighboring HTML pages in place. '
                 'The December 12 map draws on the December 11 repository snapshot. '
                 'Some source files and boards require access from their owners.'
             )+text[j:]

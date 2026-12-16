@@ -83,7 +83,13 @@ async function main(){
     const at=bytes.indexOf('const fiddle=');
     assert(at>0);
     score=JSON.parse(bytes.slice(at+'const fiddle='.length,bytes.indexOf('\n',at)).trim().replace(/;$/, ''));
-    audio=Buffer.from(score.audio,'base64');
+    if(score.audio.block){
+      const id=score.audio.block;
+      assert.match(id,/^[a-f0-9]{64}$/);
+      const css=fs.readFileSync(path.join(path.dirname(source),'Blocks',id+'.css'),'ascii');
+      audio=Buffer.from([...css.matchAll(/--b\d+:"([A-Za-z0-9+/=]+)";/g)].map(m=>m[1]).join(''),'base64');
+      assert.equal(sha(audio),id);
+    }else audio=Buffer.from(score.audio,'base64');
     assert.equal(sha(audio),score.encodedSha256);
   }
   const frames=sky?still.frames:proof?cuts.flatMap((_,j)=>[0,54,132,168,198].map(k=>Math.ceil(j*total/7)+k)):Array.from({length:total},(_,i)=>i);

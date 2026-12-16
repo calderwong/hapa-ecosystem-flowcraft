@@ -59,6 +59,7 @@ node tools/check-skill-sheet.cjs . cards
 node tools/check-versus-preview.cjs .
 python3 -B tools/atlas.py check
 node tools/check-maintenance.cjs .
+node tools/check-delivery.cjs .
 node tools/check-illuminated.cjs .
 node tools/check-exhibits.cjs .
 node tools/check-reading.cjs .

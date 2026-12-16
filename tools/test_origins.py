@@ -303,7 +303,7 @@ class Story(unittest.TestCase):
         sky=o.parse(files[a.BASE+'/ecosystem.json'])
         self.assertEqual(len(sky['nodes']),len(self.sky['nodes'])+1)
         self.assertEqual(sky['origins']['digest'],self.index['digest'])
-        o.check_pair(page,sky,self.body)
+        o.check_pair(a.delivery.expand(page,a.ROOT/a.BASE),sky,self.body)
         self.assertNotIn(a.BASE+'/'+o.FILE,files)
 
     def test_next_revision_and_reviewed_application(self):

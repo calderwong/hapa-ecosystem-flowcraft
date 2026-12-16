@@ -52,7 +52,7 @@ const originsReader=(()=>{
   const load=async()=>{
     if(!pending)pending=(async()=>{
       const s=document.getElementById('hapa-records').textContent;
-      const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+      const bytes=await atlasDelivery.bytes(s.startsWith('{')?JSON.parse(s):s);
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       const buf=await new Response(stream).arrayBuffer();
       if(crypto.subtle){
@@ -80,7 +80,7 @@ const originsReader=(()=>{
         sources.get(key).push(sid)
       }
       return doc
-    })();
+    })().catch(err=>{pending=null;packet=null;throw err});
     return pending
   };
   const proof=sid=>{
@@ -932,8 +932,9 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     const fail=err=>{
       if(sequence!==token)return;
       console.error(err);
-      app.innerHTML=shell('library',`<h1>We couldn’t open that record</h1><p>${e(err.message)}. Use the source list, open the original website or read the paired JSON file.</p>
-        <div class="or-inline">${href(O+'/library?tab=documents','Source documents')}${ext(root.site,'Original website')}${href(idx.file,'Living-Resume.json ↗')}</div>`)
+      app.innerHTML=shell('library',`<h1>We couldn’t open that record</h1><p>${e(err.message)}. Retry, open the original website or read the paired JSON file.</p>
+        <div class="or-inline"><button class="or-outline" data-retry>Try again</button>${ext(root.site,'Original website')}${href(idx.file,'Living-Resume.json ↗')}</div>`);
+      app.querySelector('[data-retry]').onclick=()=>draw(route)
     };
     const show=()=>route.startsWith(O+'/learning')?resumeMetrics().then(()=>{if(sequence===token)display(route)}):display(route);
     if(packet){try{Promise.resolve(show()).catch(fail)}catch(error){fail(error)}}else{

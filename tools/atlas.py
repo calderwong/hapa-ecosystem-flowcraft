@@ -24,6 +24,7 @@ import time
 
 import identity
 import journeys
+import delivery
 import origins
 import portable
 import public_state
@@ -207,7 +208,7 @@ def read_edition(root,updating=False):
     place = root/BASE
     check(not place.is_symlink() and not (place/"Clips").is_symlink(), "linked app directory")
     page = reads(place/"index.html", 25*MB)
-    raw = page.decode("utf8")
+    raw = delivery.expand(page.decode("utf8"),place)
     d = parse(reads(place/"ecosystem.json", 4*MB))
     check(raw.count(KEY) == 1, "missing map data")
     meta = parse(raw.split(KEY,1)[1].split("</script>",1)[0])
@@ -221,6 +222,8 @@ def read_edition(root,updating=False):
     by = metadata(d)
     start, reels, stop = media(raw)
     linked = validate_media(d,reels,place)
+    if delivery.MARK+'{' in page.decode("utf8"):
+        linked = len(set(re.findall(rb'Clips/[a-f0-9]{64}\.(?:jpg|mp4)',page))) + len(set(re.findall(rb'"block":"[a-f0-9]{64}"',page)))
     score, _ = json.JSONDecoder().raw_decode(raw,raw.index("const fiddle=")+len("const fiddle="))
     check(digest(base64.b64decode(score["audio"], validate=True)) == score["encodedSha256"], "soundtrack")
     guide = reads(place/"README.md",MB)
@@ -535,6 +538,7 @@ def plan(s, spec, parent):
 
 def include_public_agent_page(root, files):
     app = root / BASE
+    delivery.stage(app,files)
     if not (app / 'agent-data.html').exists():
         return  # Pre-parity historical exercise editions do not publish this route.
     changed = {name:files[BASE+'/'+name] for name in ('ecosystem.json','Skill-Activity.json','Resume-Metrics.json')
@@ -590,7 +594,7 @@ def accept(root, spec, receipt, files, reviewed):
     for name,body in files.items():
         path = root/name
         check(not path.is_symlink(), "linked target")
-        if "/Clips/" in name and path.exists():
+        if ("/Clips/" in name or "/Blocks/" in name) and path.exists():
             check(reads(path,16*MB)==body, "asset path occupied")
     # Restrict recovery to the reviewed paths. The tracked version remains in Git.
     # Prepare all members before moving any, then switch the entry point last.

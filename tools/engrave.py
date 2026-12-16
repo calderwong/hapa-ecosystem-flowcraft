@@ -1,14 +1,15 @@
 """Refresh the existing app's journey sources without changing the data edition."""
 import argparse
 from pathlib import Path
-import companion, journeys, origins, portable, public_state, versus_preview
+import delivery, companion, journeys, origins, portable, public_state, versus_preview
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true', help='Update the local entry after edition checks')
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1]/'Hapa-Constellations'/'index.html'
-    original = path.read_text()
+    stored = path.read_text()
+    original = delivery.expand(stored,path.parent)
     packed, extra = versus_preview.link(original, path.parent)
     updated = journeys.render(packed)
     # This renderer is deliberately presentation-only.
@@ -19,7 +20,9 @@ def main():
     size = len(updated.encode())
     if size > 25 * 1024**2:
         raise ValueError('Page exceeds offline cap')
-    editions = {path:(original,updated)}
+    updated, members = delivery.split(updated)
+    delivery.install(path.parent,members,args.write)
+    editions = {path:(stored,updated)}
     agent_path = path.parent/'agent-data.html'
     if agent_path.exists():
         editions[agent_path] = (agent_path.read_text(), public_state.render_lab_context(public_state.render_agent_page(path.parent)).decode('utf-8'))

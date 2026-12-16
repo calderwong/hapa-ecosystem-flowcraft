@@ -2,7 +2,7 @@
 
 **[Open the live star map](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) · [GitHub repository](https://github.com/calderwong/hapa-ecosystem-flowcraft)**
 
-Choose a Chakra, then select a star to see a tool in use. For offline use, extract the repository and open [index.html](index.html). Keep the Clips folder and both neighboring HTML pages in place. The December 12 map draws on the December 11 repository snapshot. Some source files and boards require access from their owners.
+Choose a Chakra, then select a star to see a tool in use. For offline use, extract the repository and open [index.html](index.html). Keep the Clips and Blocks folders and both neighboring HTML pages in place. The December 12 map draws on the December 11 repository snapshot. Some source files and boards require access from their owners.
 
 138 verified unique nodes shown · 16 roles · 303 inventory records (22 awaiting review) · 57 retained clips including 45 action demos
 

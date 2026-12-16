@@ -2,5 +2,6 @@
 Hapa-Constellations/** -text
 Hapa-Constellations/*.html -diff
 Hapa-Constellations/Clips/** binary
+Hapa-Constellations/Blocks/** binary
 Hapa-Constellations-Demos.html -text -diff
 Hapa-Constellations-Quests.html -text -diff

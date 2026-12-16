@@ -53,7 +53,7 @@ def edition(css, js, art):
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css'])
-    js += '\n'+files(['compass.js','sky-picker.js','learning.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
+    js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','atlas.js','plates.js','pathways.js','journal.js','exhibits.js','talents.js','skill-edition.js','skill-sheet.js','selection.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
                              ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
@@ -109,6 +109,13 @@ def edition(css, js, art):
 
 def install(page, once, splice):
     """Link the historical map to maintained modules. The data and chart model stay intact."""
+    for prior, current in [
+        ("deckData[k].delivery==='relative'?mediaReels.poster[k]", "mediaReels.poster[k].startsWith('Clips/')?mediaReels.poster[k]"),
+        ("if(deckData[key].delivery==='relative')return mediaReels.assets[key];", "if(mediaReels.assets[key].startsWith('Clips/'))return mediaReels.assets[key];"),
+        ("const encoded=Uint8Array.from(atob(fiddle.audio),c=>c.charCodeAt(0));", "const encoded=await atlasDelivery.bytes(fiddle.audio);"),
+    ]:
+        if prior in page:
+            page = once(page,prior,current)
     if 'function constellation(c){' in page:
         from pathlib import Path
         folder = Path(__file__).parent/'journeys'

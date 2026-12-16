@@ -439,7 +439,7 @@
       const portrait=css.match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/);
       if(!portrait)throw Error('No portrait');
       const media={'assets/avatar-cast/cj-operator.png':portrait[0]};
-      for(const [key,member] of Object.entries(presentation.members)){
+      for(const [key,member] of Object.entries((await atlasDelivery.profile(presentation)).members)){
         if(packet.files[key]?.blob!==member.source)throw Error('New source media');
         media[key]='data:'+(key.endsWith('.mp4')?'video/mp4':'image/jpeg')+';base64,'+member.payload
       }
