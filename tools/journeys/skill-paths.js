@@ -10,7 +10,7 @@ function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,com
   const title=el('h3','','Skill paths');title.id='sp-title';
   const close=button('Close  ×','sk-text',()=>paths.close());
   const top=div('sp-head',div('',tag(how(linked.size,'skill')+'  /  '+how(paired.length,'linked project')),title),close);
-  const prompt=el('p','sp-note','Pick a project and a second skill. Each count shows how often Calder asked for that skill in this project. The requests can be different.');
+  const prompt=el('p','sp-note','Choose two skills linked to a project. Each count shows how many of Calder’s inputs name the project and use that skill. The two skills can appear in different inputs.');
   const web=div('sp-web'),summary=div('sp-summary'),details=div('sp-information');
   paths.append(top,prompt,web,details,summary);
   let start,item,mate,origin,image;
@@ -22,6 +22,8 @@ function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,com
     return [labeled(name,select),select]
   };
   const name=s=>subjectOf(s).name;
+  const describe=s=>s.action+' · '+name(s);
+  const pairNames=(a,b)=>name(a)===name(b)?describe(a)+' + '+describe(b):name(a)+' + '+name(b);
   const tone=s=>areaBy(s.chakra);
   const valid=(id,key,other)=>{
     const p=projectBy.get(key),has=s=>p?.leading?.some(a=>a.id===s);
@@ -139,17 +141,42 @@ function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,com
     const center=div('sp-column',two,nav,preview);
     const branches=div('sp-branches');
     const output=div('sp-column',el('div','sp-label','03   Other skills in this project'),branches);
-    for(const s of candidates){
+    // A project can have hundreds of links. Keep the visible graph within
+    // the frame and expose every branch through a keyboard-selectable list.
+    const many=candidates.length>4;
+    let other;
+    if(many){
+      const [caption,picker]=show('other','03   Second skill   ·   '+candidates.length+' choices');
+      other=picker;
+      for(const g of tree.areas){
+        const opt=el('optgroup','');opt.label=g.name;
+        for(const s of candidates.filter(s=>s.chakra===g.name).sort((a,b)=>a.name.localeCompare(b.name,'en')))
+          opt.append(new Option(s.name+'   ('+leg(s.id).requests+')',s.id));
+        if(opt.childElementCount)picker.append(opt)
+      }
+      picker.value=mate.id;
+      picker.onchange=()=>{
+        mate=lookup.get(picker.value);showBranches();choose();pick(mate)
+      };
+      output.replaceChildren(caption,picker,branches)
+    }
+    function showBranches(){
+      const visible=candidates.slice(0,4);
+      if(!visible.includes(mate))visible[3]=mate;
+      branches.replaceChildren(...visible.map(makeLeaf))
+    }
+    function makeLeaf(s){
       const line=button('','sp-leaf',()=>{
-        mate=s;choose();pick(s)
+        mate=s;if(other)other.value=s.id;choose();pick(s)
       });
       const match=tone(s);
       line.style.setProperty('--hue',match.color);
       line.dataset.link=s.id;
       line.append(symbol(match.id),div('',tag(s.chakra+'  /  '+s.action),el('b','',name(s)),el('small','',count(s.id))),
         el('span','sp-check','◇'));
-      branches.append(line)
+      return line
     }
+    showBranches();
     const connector=div('sp-wires');connector.setAttribute('aria-hidden','true');
     web.append(source,center,output,connector);
     choose();
@@ -172,9 +199,9 @@ function skillPaths({tree,lookup,projectBy,areaBy,nodeFor,subjectOf,groupFor,com
       details.append(b)
     }
     const pair=[start.id,mate.id],len=compare(tree,pair).coverage.all;
-    const stat=div('sp-pair',el('b','',name(start)+' + '+name(mate)),el('span','',how(len,'project')+(len===1?' lists':' list')+' both skills'));
+    const stat=div('sp-pair',el('b','',pairNames(start,mate)),el('span','',how(len,'project')+(len===1?' lists':' list')+' both skills'));
     stat.setAttribute('role','status');
-    const nextPath=button('Follow '+name(mate)+'  →','sk-text sp-follow',()=>{
+    const nextPath=button('Follow '+(name(mate)===name(start)?describe(mate):name(mate))+'  →','sk-text sp-follow',()=>{
       const other=next(mate).find(w=>w.key!==item.key);
       trace(mate.id,other?.key||item.key);
       paths.querySelector('#sp-work').focus()

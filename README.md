@@ -11,6 +11,7 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 The screenshot shows the **Neoblade × Constellations** design. [Download this branch](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/design/constellations-illuminated.zip), extract it and open `Hapa-Constellations/index.html`. The live links above follow `main`.
 
 - **Watch seven tools at work** pairs each Chakra with a real recorded action. **Explore** or `/` jumps to a tool, a concept or another part of the atlas.
+- **[Activity](Hapa-Constellations/index.html#origins/tree?activity=research)** counts distinct human inputs across subjects. Compare Research and Build on the same inputs or follow one into later work. Separate what Calder asked for, demonstrated and reported. The [agent guide](docs/SKILL_TREE.md#go-from-a-count-to-an-original-exchange) explains how the owner can retrieve exact exchanges.
 - **Living résumé** → **Skill tree** shows how Calder’s work with AI combines different skills. Pick a Chakra, choose a subject and action, then equip up to three skills to find projects that use them together. Turn a character card over to see the requests behind a project.
 - **Work** follows tool mentions, **Growth** shows first appearances and **Loadout** compares combinations. [Tour the character sheet and read the numbers](docs/SKILL_TREE.md).
 - **For your agent** → **Give a character a memory** → **Map this selection** traces the recorded exchanges. Download that brief or assemble a different one from up to seven stars.

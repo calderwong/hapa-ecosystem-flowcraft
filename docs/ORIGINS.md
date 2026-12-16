@@ -4,6 +4,12 @@ Start with [Calder and Hapa](../Hapa-Constellations/index.html#origins). The fir
 
 Open the [map](../Hapa-Constellations/index.html#sky) locally in a current browser. Choose **Calder Wong’s Living Résumé** on the opening map, in **Directory**, or on the existing Living Résumé star. The original illustrated character sheet belongs to the profile. A person, portrait, journal entry or separate edition never adds a star.
 
+## Which counts apply today?
+
+The [human activity layer](../Hapa-Constellations/Skill-Activity.json) supplies the current conversation counts for this branch. Look up `snapshot` for the source cutoff and `through` for the last dated input. The [skill guide](SKILL_TREE.md) explains how to trace the same selection from the map into the owner's reader. An agent can use `python3 -B tools/atlas.py origins`. The current figures are in `data.contribution`. The preserved profile has a separate `data.archivedContribution`.
+
+A human input can exist without a recorded answer. A response can contain several messages. Each text input contributes once, regardless of how many replies or prior analyses it has. The reply word total includes only the visible responses linked to those text inputs. A later automated run in the same session can add words without answering a new human question. Source boundaries keep that work separate. The original portfolio, decisions, books, videos and Cards retain their own cutoffs.
+
 ## Bring a question to the map
 
 **Which skills appear together in actual work?** Open the [skill tree](../Hapa-Constellations/index.html#origins/tree). A skill is a recorded pair of an action and a subject. Equip one to three and compare their shared projects in **Loadout**. The [character sheet guide](SKILL_TREE.md) explains the matching rules, partial matches, dates, downloadable cards and the equivalent agent commands.
@@ -37,6 +43,13 @@ The [complete record](../Hapa-Constellations/Living-Resume.json) is available fo
 | How can another agent continue? | [For agents](../Hapa-Constellations/index.html#origins/agents) | Save the full context, the index, a topic or a project. Use the source edition and pointer when quoting a record. |
 
 Each [protocol chapter](../Hapa-Constellations/index.html#protocol) connects its explanation to an actual build. A comparison to a problem Calder saw at work does not attribute an independent prototype to an employer. Cite the author, date and linked source alongside a claim.
+
+## Refresh the human activity counts
+
+1. Use Second Brain's [human turn procedure](https://github.com/calderwong/hapa-second-brain-node/blob/ff467986496470485b56c9db5ed2ad98222e8851/docs/HUMAN_TURN_SKILLS.md) to reconcile the eight inputs, earlier interpretations and any owner corrections. Keep original message IDs, actor evidence and source digests private. A copy of a conversation does not count as another human experience.
+2. Check `coverage`, then `build` and `verify-links`. Confirm that all inputs are accounted for, including messages with no reply, attachments and inputs without reliable timestamps. Test a real selection through the private reader. The reply count can change when a previously missing answer is found.
+3. Use `export` to prepare the text-free aggregate. Only this aggregate goes to `Hapa-Constellations/Skill-Activity.json`. The reader, its postings, configuration and retrieved messages stay outside the repository. Keep the earlier `Living-Resume.json` intact unless making a separate profile refresh.
+4. Run `python3 -B tools/engrave.py --write`, `python3 -B tools/atlas.py check`, `python3 -B tools/test_skill_activity.py` and `node --test tools/test-skill-activity.cjs tools/test-skill-tree.cjs`. Run the [reader checks](SKILL_TREE.md#maintaining-the-sheet) for the current edition. Match a filter's edition and count back to the owner. Refresh the worked example in the skill guide after any change to its numbers. The project and subject vocabulary must agree before embedding.
 
 ## The December 13, 2026 baseline
 

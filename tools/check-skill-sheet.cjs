@@ -168,6 +168,111 @@ async function check(){
     }
     report.ok=true;return
   }
+  // The archived profile has short, curated project lists. Exercise the
+  // complete human-input edition against its own links and denominators.
+  if(tree.activity){
+    const mode=process.argv[3],scope=m=>!mode||mode===m||mode==='compact';
+    const w=tree.work.find(x=>x.key==='1305251097');
+    const ids=['code.build','code.research','identity.review'],doc=compare(tree,ids);
+    assert(w&&ids.every(id=>w.leading.some(hit=>hit.id===id)));
+    assert(!mode||['finder','equip','paths','cards','compact'].includes(mode));
+    if(scope('finder')){
+      stage='All project skills across search pages, exact counts and focus return';
+      const global=inPage('#global-search'),jump=inPage('#search-jump .sk-open-search');
+      await global.fill(w.name);await jump.waitFor();
+      assert.equal(await jump.textContent(),w.leading.length+' skills in the tree ↗');
+      await jump.press('Enter');await modal.waitFor();
+      const seen=new Map(),pages=Math.ceil(w.leading.length/20);
+      for(let i=0;i<pages;i++){
+        if(i)await modal.locator('.sk-summary button').last().click();
+        for(const [id,text] of await modal.locator('[data-item]').evaluateAll(rows=>rows.map(row=>
+          [row.dataset.item,row.querySelector('.sk-via')?.textContent]))){
+          assert(!seen.has(id));seen.set(id,text)
+        }
+      }
+      assert.equal(seen.size,w.leading.length);
+      for(const hit of w.leading)assert.equal(seen.get(hit.id),w.name+' · '+hit.requests+' of '+w.requests+' requests');
+      await query.press('Escape');await modal.waitFor({state:'hidden'});
+      assert.equal(await jump.evaluate(b=>b===b.ownerDocument.activeElement),true);
+      await global.fill('unknown-no-match-999889');assert.equal(await jump.count(),0);
+      await global.press('Escape');done()
+    }
+    if(scope('paths')){
+      stage='Dense project graph, every alternative, offscreen selection and demo playback';
+      const via='#origins/tree?skill='+ids[0]+'&via='+w.key+'&pair=';
+      await route(via+ids[2]);
+      const graph=inPage('.sp-paths[open]'),pick=graph.locator('#sp-other');
+      await graph.waitFor();
+      assert.equal(await pick.inputValue(),ids[2]);
+      const available=w.leading.filter(h=>h.id!==ids[0]).map(h=>h.id);
+      assert.deepEqual(new Set(await pick.locator('option').evaluateAll(opts=>opts.map(o=>o.value))),new Set(available));
+      assert.equal(await graph.locator('[data-link]').count(),4);
+      assert.equal(await graph.locator('.sp-wires path.sp-flow').count(),2);
+      assert(await graph.locator('.sp-tarot').evaluate(e=>e.getBoundingClientRect().bottom<innerHeight));
+      const last=available.at(-1);
+      await pick.selectOption(last);await waitHash(via+last);
+      assert.equal(await graph.locator('.sp-current').getAttribute('data-link'),last);
+      await pick.selectOption(ids[1]);await waitHash(via+ids[1]);
+      assert.match(await graph.locator('.sp-pair b').innerText(),/build.*research/i);
+      assert.equal(parseInt(await graph.locator('.sp-pair span').textContent()),compare(tree,ids.slice(0,2)).coverage.all);
+      await click('.sp-tarot');
+      await p.waitForFunction(()=>{const v=document.querySelector('.cinema[open] #bigClip');
+        return v?.loop&&v.currentTime>0&&v.muted&&!v.paused&&v.videoWidth>0});
+      await p.keyboard.press('Escape');await p.waitForSelector('.cinema[open]',{state:'hidden'});
+      await graph.waitFor();await waitHash(via+ids[1]);
+      await click('.sp-next');assert.notEqual(await graph.locator('#sp-work').inputValue(),w.key);
+      await click('.sp-back');await waitHash(via+ids[1]);
+      for(const width of [1024,768,390,320]){
+        await p.setViewportSize({width,height:761});
+        assert(await graph.evaluate(d=>d.scrollWidth-d.clientWidth<2));
+        await checkTargets('.sp-paths[open] :is(select,button)')
+      }
+      await click('.sp-tools .sk-primary');await waitHash('set='+ids.slice(0,2).join(','));
+      await p.setViewportSize({width:1470,height:960});done()
+    }
+    if(scope('equip')){
+      stage='Equip a new third skill and download the live intersection';
+      await route('#origins/tree?set='+ids.slice(0,2).join(',')+'&view=loadout');
+      await click('.sk-edit .sk-slot:nth-child(3) button');
+      await query.fill('review avatar identity');
+      const choice=modal.locator('[data-item="identity.review"]');
+      assert.equal(await choice.getAttribute('data-fit'),String(doc.coverage.all));
+      await choice.click();await waitHash('set='+ids.join(','));
+      assert.deepEqual(await p.evaluate(ids=>hapaOrigins.loadout(ids),ids),doc);
+      assert.deepEqual(JSON.parse(await download('.sk-combo .sk-ctas button:nth-child(2)')),doc);
+      assert((await download('.sk-combo .sk-ctas button:first-child')).includes(w.name));
+      assert.equal(await inPage('.sk-outcome b').textContent(),String(doc.coverage.all));
+      assert.equal(await inPage('.sk-edit .sk-remove').count(),3);done()
+    }
+    if(scope('cards')){
+      stage='Exact counts, front and back pixels and JSON on the current edition';
+      if(!scope('equip'))await route(doc.route);
+      const dialog=inPage('.sc-stage[open]'),choice=inPage('#sc-project'),turn=inPage('.sc-turn');
+      await click('.sc-open');await dialog.waitFor();
+      const keys=doc.matches.filter(m=>m.all).map(m=>m.key);
+      assert.deepEqual(await choice.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),keys);
+      await choice.selectOption(w.key);await waitHash('card='+w.key);
+      const face=card(doc,w.key);
+      assert.deepEqual(await p.evaluate(([ids,k])=>hapaOrigins.characterCard(ids,k),[ids,w.key]),face);
+      const saved=[];
+      for(const back of [false,true]){
+        if(back){await turn.press('Enter');await waitHash('face=work')}
+        assert.equal(new URL(p.url()).hash,back?face.reverse:face.route);
+        assert.deepEqual(JSON.parse(await download('.sc-buttons .sk-text')),face);
+        const png=await download('.sc-buttons .sk-primary',true);
+        assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,1440]);
+        const surface=back?inPage('.sc-reverse'):inPage('.sc-canvas:not([hidden])');
+        assert(png.equals(Buffer.from(await surface.evaluate(c=>c.toDataURL('image/png').split(',')[1]),'base64')));
+        saved.push(png)
+      }
+      assert(!saved[0].equals(saved[1]));
+      assert.deepEqual(await dialog.locator('.sc-entry small').allInnerTexts(),ids.map(id=>
+        w.leading.find(h=>h.id===id).requests+' requests here'));
+      await p.reload({waitUntil:'domcontentloaded',timeout:12000});await inPage('.sc-flipped .sc-reverse').waitFor();
+      await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});done()
+    }
+    report.ok=true;return
+  }
   if(process.argv[3]==='finder'){
     const global=inPage('#global-search'),results=inPage('#search-jump'),treeLink=results.locator('.sk-open-search');
     stage='Enter the exact project from the original search and preserve its history';
