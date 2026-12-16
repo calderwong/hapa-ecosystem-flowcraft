@@ -26,6 +26,7 @@ import identity
 import journeys
 import origins
 import portable
+import versus_preview
 from map_view import BASE, Demos, check, label, media
 from projection import serialize
 
@@ -194,6 +195,9 @@ def validate_media(d, reels, folder, pending=None):
                 data = base64.b64decode(ref, validate=True)
                 embedded += len(data)
             check(digest(data) == c[field], "changed "+key+" "+table)
+    sheet, inline = versus_preview.inspect(d["clips"]["closeup"]["preview"], reels["board"], folder)
+    if inline is None:
+        linked.add(sheet)
     check(embedded <= 12*MB, "embedded media budget")
     return len(linked)
 

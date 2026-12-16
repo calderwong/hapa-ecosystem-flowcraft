@@ -651,6 +651,9 @@ const chakra = (()=>{
     if(film.classList.contains('boardOrbit')){
       runBoard(film);pausePreview(film);
       film.motion.currentTime=t*1000;film.meter.currentTime=t*1000;
+      if(boardSheet instanceof HTMLImageElement){
+        await boardSheet.decode();film.classList.add('ready')
+      }
       return;
     }
     if(!film.src){

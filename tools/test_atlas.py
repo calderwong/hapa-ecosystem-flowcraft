@@ -1,4 +1,5 @@
 """Local contract tests. A synthetic transport test does not approve actual footage."""
+import base64
 import copy
 from pathlib import Path
 import shutil
@@ -79,6 +80,38 @@ class Edition(unittest.TestCase):
         draft["editor"]="QA"
         with self.assertRaisesRegex(ValueError,"missing review"):
             a.plan(copy.deepcopy(self.s),draft,a.ROOT)
+
+    def test_preview_sheet_keeps_original_identity(self):
+        app = a.ROOT/a.BASE
+        preview = self.s["data"]["clips"]["closeup"]["preview"]
+        asset = self.s["reels"]["board"]
+        ref, inline = a.versus_preview.inspect(preview, asset, app)
+        self.assertIsNone(inline)
+        self.assertEqual(ref, "Clips/"+preview["digest"]+".jpg")
+        self.assertEqual(preview["frames"],preview["columns"]*preview["rows"])
+        self.assertEqual((self.s["raw"],None),a.versus_preview.link(self.s["raw"],app))
+        with self.assertRaisesRegex(ValueError,"preview reference"):
+            a.versus_preview.inspect(preview,"Clips/../other.jpg",app)
+
+    def test_sheet_move_checks_before_reuse(self):
+        data = b"\xff\xd8\xffmock"
+        preview = {"digest":a.digest(data)}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/"Clips").mkdir()
+            key, original = a.versus_preview.inspect(preview,base64.b64encode(data).decode(),root)
+            self.assertEqual(original,data)
+            asset = root/key
+            with self.assertRaisesRegex(ValueError,"Missing"):
+                a.versus_preview.inspect(preview,key,root)
+            a.versus_preview.write_once(asset,data)
+            a.versus_preview.write_once(asset,data)
+            self.assertEqual((key,None),a.versus_preview.inspect(preview,key,root))
+            with self.assertRaisesRegex(ValueError,"Unexpected contents"):
+                a.versus_preview.write_once(asset,data+b"!")
+            asset.write_bytes(data+b"?")
+            with self.assertRaisesRegex(ValueError,"does not match"):
+                a.versus_preview.inspect(preview,key,root)
 
     def test_detect_mismatched_clip(self):
         s=copy.deepcopy(self.s)

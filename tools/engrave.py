@@ -1,7 +1,7 @@
 """Refresh the existing app's journey sources without changing the data edition."""
 import argparse
 from pathlib import Path
-import companion, journeys, origins, portable
+import companion, journeys, origins, portable, versus_preview
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -9,7 +9,8 @@ def main():
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1]/'Hapa-Constellations'/'index.html'
     original = path.read_text()
-    updated = journeys.render(original)
+    packed, extra = versus_preview.link(original, path.parent)
+    updated = journeys.render(packed)
     # This renderer is deliberately presentation-only.
     for marker in (origins.KEY, origins.TAG, journeys.PRIMER_TAG, '<script id="shell" type="text/plain">'):
         if original.split(marker)[1].split('</script>')[0] != updated.split(marker)[1].split('</script>')[0]:
@@ -23,6 +24,8 @@ def main():
         source = path.parents[1]/('Hapa-Constellations-'+name+'.html')
         old = source.read_text()
         editions[source] = (old,companion.render(old,name))
+    if extra and args.write:
+        versus_preview.write_once(*extra)
     for target,(prior,edition) in editions.items():
         if prior == edition:
             print('Presentation current',target.name,len(edition.encode()))
