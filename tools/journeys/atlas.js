@@ -77,7 +77,7 @@ const atlasDesign=(()=>{
     if(root.dataset.atlas==='loop')return;
     const sub=app.querySelector('.observatory .headline p');
     if(root.dataset.atlas==='sky'&&sub){
-      sub.textContent='Hapa connects tools that people and AI agents use to make games, write stories and remember what they learn together.';
+      sub.textContent='People and AI agents use Hapa to build games, tell stories and remember what they learn together. Choose a star to see how a tool works.';
       if(!root.dataset.leaf){
         sub.after(make('div','hs-doors','<a href="#cluster/7">✧ &nbsp; Trace a memory</a><a href="#index">Find a tool &nbsp; ↗</a>'));
         const search=app.querySelector('.horizon a[href="#index"]');

@@ -74,6 +74,16 @@ const skyPicker=(()=>{
       const j=e.key==='Home'?0:e.key==='End'?items.length-1:i<0?(dir>0?0:items.length-1):(i+dir+items.length)%items.length;
       items[j].focus({preventScroll:true})
     });
+    const name=document.createElement('span');
+    name.className='hs-key-label';name.hidden=true;name.setAttribute('aria-hidden','true');room.append(name);
+    room.addEventListener('focusin',e=>{
+      const a=e.target.closest('.speck:focus-visible');
+      if(!a)return;
+      name.style.setProperty('--x',a.style.left);name.style.setProperty('--y',a.style.top);
+      name.style.setProperty('--tone',a.style.getPropertyValue('--tone'));
+      name.textContent=a.getAttribute('aria-label');name.hidden=false
+    });
+    room.addEventListener('focusout',()=>{name.hidden=true});
     let finger=null;
     room.addEventListener('touchstart',e=>{
       const t=e.touches[0];

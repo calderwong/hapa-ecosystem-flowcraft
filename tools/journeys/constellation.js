@@ -3,10 +3,10 @@ function constellation(c){
  a=[...feature.map(getStar),...a.filter(n=>!feature.includes(n.id))];
  // Reserve a continuous band above the stars for the group and featured labels.
  const spots=[[333,0],[149,19],[254,56],[478,-46],[62,52],[433,40],[483,9],[94,1]];
- const ok=(x,y)=>!spots.some(([u,v])=>Math.hypot(u-x,v-y)<30)&&!(x<461&&y<4);
- for(let k=0;k<3600&&spots.length<a.length;k++){
+ const ok=(x,y,gap)=>!spots.some(([u,v])=>Math.hypot(u-x,v-y)<gap)&&!(x<461&&y<4);
+ for(const gap of [30,25,22])for(let k=0;k<3600&&spots.length<a.length;k++){
   const x=36+r()*460,y=(r()-.5)*165;
-  if(ok(x,y))spots.push([x,y])
+  if(ok(x,y,gap))spots.push([x,y])
  }
  if(spots.length<a.length)throw Error('star layout '+c);
  let lines='',html='';
