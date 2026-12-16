@@ -20,9 +20,9 @@ function integrateActivity(source,tree){
   }
   const totals={exchanges:m.textInputs,threads:m.textConversations,sentWords:m.inputWords,
     replyWords:m.textReplyWords,exchangedWords:m.inputWords+m.textReplyWords,
-    dated:m.dated,undated:m.textInputs-m.dated,paired:m.textPairs,withoutReply:m.textInputs-m.textPairs,
+    dated:m.textInputs-a.allText.undated,undated:a.allText.undated,paired:m.textPairs,withoutReply:m.textInputs-m.textPairs,
     mediaOrEmpty:m.nontext,partial:a.responses.partial,nonterminal:a.responses.nonterminal,
-    active:a.responses.open,replyMessages:m.replyParts};
+    active:a.responses.open,replyMessages:m.textReplyParts??null};
   const channels=Object.fromEntries(Object.entries(a.channels).map(([name,b])=>[name,bucket(b)]));
   const conversations={channels,months,years,totals,first:a.allText.first,latest:a.allText.last};
   const skills={...profile.skills,personal:tree.totals.personal,crossConversation:tree.totals.recurring,
@@ -30,7 +30,7 @@ function integrateActivity(source,tree){
     personalExamples:tree.skills.reduce((n,s)=>n+s.inputs,0)};
   const definitions={...profile.definitions,
     exchange:'One human text input, including an unanswered request. Replies are linked to it in source order. A second analysis of an input adds no turns.',
-    skill:'A human activity on a specific subject. The first pass reads the human messages. The second considers the available conversation, earlier readings and context. A turn has one to three tags, including context when no activity is clear.',
+    skill:'A skill here pairs an activity with a subject, such as comparing approaches to software design. The miner reads the human message and considers its conversation and earlier notes. '+(m.roleRead?'A separate reading checks who did what. ':'')+'Up to three activities can be recorded for one input.',
     dates:'Dated inputs use UTC. An interval is placed at its recorded start. Undated inputs keep their source order outside the calendar.',
     words:'Words include pasted text, code and visible updates. The reply count uses the text linked to human text inputs. It does not measure how many words someone read.'};
   const updated={...profile,schema:'hapa.human-input-view/2',asOf:a.through,scope:'Human text inputs through '+a.through+'. Project and reading records have their own source dates.',

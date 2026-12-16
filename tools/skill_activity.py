@@ -127,7 +127,7 @@ def validate(a,project_keys,art):
         need(a[k]==vocab[k])
     m=a['measurements']
     tracked='roleRead' in m
-    sums(m,MEASURE|({'linkedPrevious','roleRead'} if tracked else set()))
+    sums(m,MEASURE|({'linkedPrevious','roleRead','textIntervals','textReplyParts'} if tracked else set()))
     if tracked:
         need(m['roleRead']==m['textInputs'] and m['linkedPrevious']<=m['placements'])
     need(m['textInputs']+m['nontext']==m['placements'] and m['textPairs']<=m['textInputs'])
@@ -143,6 +143,11 @@ def validate(a,project_keys,art):
     for k in ('allText','active','context'):
         metric(a[k])
     need(n==a['allText']['inputs']==a['active']['inputs']+a['context']['inputs'])
+    n_dated=n-a['allText']['undated']
+    need(n_dated<=m['dated']<=n_dated+m['nontext'])
+    if tracked:
+        need(m['textIntervals']<=n_dated and 0<=m['intervals']-m['textIntervals']<=m['dated']-n_dated)
+        need(m['textPairs']<=m['textReplyParts'] and m['textReplyParts']+m['referencePairs']<=m['replyParts'])
     need(a['allText']['conversations']==m['textConversations'] and a['allText']['paired']==m['textPairs'])
     need(sums(a['responses'],STATES)==n)
     need(n-m['textPairs']==a['responses']['open']+a['responses']['no-visible-text'])

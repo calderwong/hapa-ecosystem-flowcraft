@@ -25,6 +25,8 @@ if(!fs.existsSync(source)){
     assert.equal(m.textInputs,t.exchanges);
     assert.equal(t.withoutReply,m.textInputs-m.textPairs);
     assert.equal(t.dated+t.undated,m.textInputs);
+    assert.equal(t.undated,a.allText.undated);
+    assert.equal(t.replyMessages,m.textReplyParts??null);
     for(const key of ['exchanges','sentWords','replyWords','paired']){
       for(const level of ['channels','years','months'])assert.equal(sum(Object.values(c.conversations[level]),key),t[key]);
       assert.equal(sum(c.calendar,key),t[key])

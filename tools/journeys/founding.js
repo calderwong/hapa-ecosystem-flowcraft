@@ -446,6 +446,7 @@
     }
     const source="JSON.parse(document.getElementById('founder-record').textContent)";
     swap('window.hapaProfile='+source,'window.hapaProfile=window.readActivity('+source+')');
+    swap("n(t.dated)+' dated turns · '","n(t.dated)+' dated inputs · '");
     swap('>Personal turns<span>', '>Human inputs<span>');
     swap('>Words AI returned<span>', '>Linked reply words<span>');
     between('    const scope = z.withinHapa,',"+'<div class=\"cr-controls\"><label>Year",
@@ -457,7 +458,7 @@
       +table('Project mentions',['First mention','Inputs','Words sent','Reply words'],[['inputs','In human text'],['responses','Only in replies'],['other','No direct match']].map(([k,name])=>{
         const v=a.mentions[k];return [name,n(v.inputs),n(v.inputWords),n(v.replyWords)]}))
       +pair('<h4>What do the word counts cover?</h4><p>'+e(z.definitions.words)+'</p>',
-        '<h4>What might be missing?</h4><p>'+n(a.responses.partial)+' linked replies have a partial source. '+n(a.responses.nonterminal)+' have no recorded closing event. '+n(m.intervals)+' inputs have an interval timestamp.</p>')
+        '<h4>What might be missing?</h4><p>'+n(a.responses.partial)+' linked replies have a partial source. '+n(a.responses.nonterminal)+' have no recorded closing event. '+(m.textIntervals==null?'':n(m.textIntervals)+' messages use the start of a recorded time interval. ')+'Another '+n(a.allText.undated)+' have no reliable date and stay outside the dated chart.</p>')
       +links(link('#builds','Follow the work ↓'),'<button data-insight="method">See the counting rules →</button>')
   }`);
     between('  function practice() {','  function nodes() {',
