@@ -1,11 +1,11 @@
 // Offline browser acceptance against the generated app. One browser, one tab.
-// Bounded in-memory export checks. No host UI, network or user data access.
+// Bounded export checks. Optional cards output goes to an existing folder, with no overwrite. No host UI, network or user data access.
 'use strict';
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright-core');
-const {readTree,compare}=require('./skill-tree.cjs');
+const {readTree,compare,card}=require('./skill-tree.cjs');
 const dir=path.resolve(process.argv[2]||'.','Hapa-Constellations');
 const root=pathToFileURL(path.join(dir,'index.html')).href;
 const tree=readTree(dir),report={passed:[],errors:[],requests:0,ok:false};
@@ -35,12 +35,12 @@ async function check(){
     await viewReady()
   };
   const viewReady=async()=>{await inPage('#sk-stage .he-mark').first().waitFor()};
-  const download=async q=>{
+  const download=async (q,raw=false)=>{
     const [item]=await Promise.all([p.waitForEvent('download'),click(q)]);
     const stream=await item.createReadStream();
     const bytes=[];let n=0;
-    for await(const part of stream){n+=part.length;assert(n<1048576);bytes.push(part)}
-    return Buffer.concat(bytes).toString('utf8')
+    for await(const part of stream){n+=part.length;assert(n<(raw?3145728:1048576));bytes.push(part)}
+    return raw?Buffer.concat(bytes):Buffer.concat(bytes).toString('utf8')
   };
   await p.goto(root+'#origins',{waitUntil:'domcontentloaded',timeout:15000});
   await viewReady();
@@ -48,6 +48,77 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='cards'){
+    const ids=['experience.build','layout.build','runtime.build'];
+    const doc=compare(tree,ids),dialog=inPage('.sc-stage[open]');
+    const canvas=inPage('.sc-canvas:not([hidden])'),choice=inPage('#sc-project');
+    const read=async key=>{
+      await waitHash('card='+key);await canvas.waitFor();
+      const json=await download('.sc-buttons .sk-text');
+      const packet=JSON.parse(json),expected=card(doc,key);
+      assert.deepEqual(packet,expected);
+      assert.deepEqual(await p.evaluate(({ids,key})=>hapaOrigins.characterCard(ids,key),{ids,key}),expected);
+      const png=await download('.sc-buttons .sk-primary',true);
+      assert.equal(png.subarray(1,4).toString(),'PNG');
+      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,1440]);
+      const visible=await canvas.evaluate(c=>c.toDataURL('image/png').split(',')[1]);
+      assert(png.equals(Buffer.from(visible,'base64')),'The saved pixels must match the displayed card');
+      return {png,json}
+    };
+    stage='Export a three-skill card and compare screen, PNG, JSON, offline and browser data';
+    await route(doc.route);
+    await click('.sc-open');await dialog.waitFor();
+    assert.equal(await dialog.locator('.sc-entry').count(),3);
+    assert.deepEqual(await choice.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),doc.matches.filter(w=>w.all).map(w=>w.key));
+    const avatar=await read('1305251097');
+    if(process.argv[4]){
+      const out=path.resolve(process.argv[4]);
+      for(const ext of ['png','json']){
+        require('node:fs').writeFileSync(path.join(out,'Calder-Avatar-Interface.'+ext),avatar[ext],{flag:'wx',mode:0o600})
+      }
+    }
+    done();
+    stage='Change the featured project, reopen its permalink and return to the equipped portrait';
+    await choice.selectOption('fleet-compiler');
+    const fleet=await read('fleet-compiler');
+    assert(!fleet.png.equals(avatar.png));
+    await p.reload({waitUntil:'domcontentloaded',timeout:12000});await canvas.waitFor();
+    assert.equal(await choice.inputValue(),'fleet-compiler');
+    await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+    await p.waitForURL(u=>!u.hash.includes('card='));
+    await click('#rail-nav a[href="#character-sheet-top"]');
+    await inPage('.sc-set:not([hidden])').waitFor();
+    assert.equal(await inPage('.sk-lights .sc-live').count(),3);
+    await click('.sc-set .sc-profile');await canvas.waitFor();
+    await click('.sc-entry');await waitHash('skill=experience.build');
+    await dialog.waitFor({state:'hidden'});
+    done();
+    stage='Keep a non-matching project off the card';
+    await route(doc.route+'&card=papas-island');
+    await inPage('.sk-invalid').waitFor();
+    assert.equal(await dialog.count(),0);
+    done();
+    stage='An unmatched combination has a card with no fabricated project';
+    const none=card(compare(tree,['games.build','graphs.build']),'none');
+    await route(none.route);await canvas.waitFor();
+    assert.equal(await dialog.locator('.sc-choice:not([hidden])').count(),0);
+    assert.deepEqual(JSON.parse(await download('.sc-buttons .sk-text')),none);
+    done();
+    stage='Card controls on touch widths, changing a project and exiting by keyboard';
+    await route(card(doc,'1305251097').route);await canvas.waitFor();
+    for(const width of [1024,768,390,320]){
+      await p.setViewportSize({width,height:width>390?818:722});
+      await choice.selectOption(width>390?'fleet-compiler':'1305251097');await canvas.waitFor();
+      const dims=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,document.documentElement.scrollWidth-innerWidth,
+        [...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+2).map(b=>b.className),
+        d.querySelector('canvas').clientWidth]);
+      assert(dims[0]<2&&dims[1]<2&&!dims[2].length&&dims[3]>199,JSON.stringify({width,dims}))
+    }
+    await click('.sc-header .sk-text');await dialog.waitFor({state:'hidden'});
+    await inPage('.sc-open:focus').waitFor();
+    done();
+    report.ok=true;return
+  }
   if(process.argv[3]==='paths'){
     stage='Open a skill path from the skill and inspect real branches';
     await route('#origins/tree?skill=experience.build');

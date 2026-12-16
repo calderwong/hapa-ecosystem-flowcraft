@@ -28,7 +28,10 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
   const status=el('small','sc-status');status.setAttribute('role','status');
   const area=div('sc-right',caption,entries,choice,info,div('sc-buttons',save,json),status);
   stage.append(div('sc-header',head,end),div('sc-body',paper,area));
-  let doc,match,assets,version=0;
+  let doc,match,assets,opener,version=0;
+  function leave(fn){
+    opener=null;stage.close();fn()
+  }
   const size=n=>n.toLocaleString('en-US');
   function cardData(){
     return card(doc,match?.key)
@@ -131,7 +134,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
     canvas.hidden=true;save.disabled=true;status.textContent='Preparing the portrait…';
     const children=doc.skills.map(s=>{
       const text=el('span','',how(s.exchanges,'exchange')+' · '+how(s.conversations,'conversation'));
-      const hit=button('','sc-entry',()=>{stage.close();openSkill(s.id)});
+      const hit=button('','sc-entry',()=>leave(()=>openSkill(s.id)));
       hit.style.setProperty('--hue',areaBy(s.chakra).color);
       hit.append(el('b','',s.name+' ↗'),text);
       return hit
@@ -139,7 +142,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
     entries.replaceChildren(...children);
     info.replaceChildren();
     if(match){
-      const b=button('Inspect project →','sk-text',()=>{stage.close();openWork(match.key)});
+      const b=button('Inspect project →','sk-text',()=>leave(()=>openWork(match.key)));
       info.append(el('p','sk-body',match.description),b);
       if(!field.childElementCount||field.value!==match.key)field.value=match.key
     }else info.append(el('p','sk-body','No project lists this selection among its leading skills. You can save the individual observations together.'));
@@ -155,7 +158,7 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
       status.textContent='The portrait could not load. Card data is still available.'
     }
   }
-  function show(key){
+  function show(key,trigger){
     if(!readSet().length||stage.open)return false;
     doc=compare(tree,readSet());
     const exact=doc.matches.filter(w=>w.all);
@@ -164,10 +167,21 @@ function skillCard({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how
     choice.hidden=!match;
     field.replaceChildren(...exact.map(w=>new Option(w.name,w.key)));
     stage.style.setProperty('--accent',areaBy(doc.skills[0].chakra).color);
+    opener=trigger||document.querySelector('.sc-open');
     stage.showModal();redraw();
     return true
   }
   field.onchange=()=>{match=doc.matches.find(w=>w.all&&w.key===field.value);redraw();send('picked',{id:groupFor(doc.skills[0].chakra).start})};
-  stage.onclose=()=>{version++;sync();canvas.hidden=true};
+  stage.onclose=()=>{
+    if(stage.open)return;
+    version++;sync();canvas.hidden=true;
+    if(opener?.isConnected)opener.focus();
+    opener=null
+  };
+  stage.onclick=e=>{
+    if(e.target!==stage)return;
+    const r=stage.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)stage.close()
+  };
   return show
 }

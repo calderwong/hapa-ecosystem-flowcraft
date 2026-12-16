@@ -177,7 +177,7 @@ function mountSkillSheet(options){
       setBox.hidden=!kit.length;
       setBox.replaceChildren();
       if(kit.length)setBox.append(div('',tag('Equipped   /   '+kit.length+' of 3'),
-        el('b','',kit.map(s=>subjectOf(s).name).join('  ·  '))),button('View card ↗','sc-profile',()=>openCard()))
+        el('b','',kit.map(s=>subjectOf(s).name).join('  ·  '))),button('View card ↗','sc-profile',e=>openCard(undefined,e.currentTarget)))
     };
     const chooseColor=a=>{
       book.style.setProperty('--signature',a.color);
@@ -1016,7 +1016,7 @@ function mountSkillSheet(options){
       for(let i=0;i<3;i++)slots.append(socket(equipped[i],i,true));
       const tools=div('sk-ctas',button('Download brief','sk-primary',()=>brief(markdown(doc),'Loadout')),
         button('Agent JSON ↓','sk-text',()=>brief(doc,'Loadout')),
-        button('Character card','sk-text sc-open',()=>openCard()),
+        button('Character card','sk-text sc-open',e=>openCard(undefined,e.currentTarget)),
         button('Clear','sk-text',()=>{equipped=[];goToView('loadout',true,true);focus(panel.querySelector('.sk-plan'))}));
       group.append(body(which?.description||'Choose a skill to read its record or remove it to free a slot.'),slots,
         div('sk-outcome',el('b','',count(doc.coverage.all)),el('span','',doc.coverage.all===1?'project lists every selected skill':'projects list every selected skill'),
