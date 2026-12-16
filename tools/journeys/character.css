@@ -40,7 +40,7 @@
   .main .topbar{padding:9px var(--inset);gap:16px;border-color:var(--glass-line);background:#091222ed;backdrop-filter:blur(18px)}
   .main .topbar .search-box{background:#060e1bbb;border-color:#546b87a1;border-radius:4px;min-height:38px;box-shadow:none}
   .main .topbar .search-box:focus-within{border-color:var(--aqua)}
-  .main .topbar .search-box input{color:var(--ink);outline:none;font-size:14px}
+  .main .topbar .search-box input{color:var(--frost);caret-color:var(--aqua);outline:none;font-size:14px}
   .main .topbar .search-box input::placeholder{color:#aebed4;opacity:1}
   .topbar .mini-btn{min-height:36px;padding-block:8px;font-size:12px}
   .content #contribution.record{
@@ -139,6 +139,15 @@
   .rail .rail-nav{margin:0}
   .main .topbar{padding-block:6px;gap:6px}
   .main .topbar .search-box input{font-size:16px}
+}
+@media screen and (max-width:560px){
+  .main .topbar .search-box:has(input:not(:placeholder-shown)) svg{display:none}
+  .main .topbar .search-box input:not(:placeholder-shown){padding-inline:9px 6px}
+  .main .topbar .icon-btn{min-height:40px;min-width:40px;padding-inline:8px}
+}
+@media screen and (max-width:370px){
+  .main .topbar .top-actions a.icon-btn svg{display:none}
+  .main .topbar .top-actions{gap:5px}
 }
 @container(max-width:665px){
   .record .cr-head{min-height:0;padding-block:17px}

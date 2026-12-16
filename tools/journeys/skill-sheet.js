@@ -351,9 +351,44 @@ function mountSkillSheet(options){
     }
   }
   search.before(resultHint);
-  function find(kind,local=false,filter='',toSlot=false){
+  const skillProject=(q,x)=>q&&listed.get(x.id)?.find(p=>matches(q,p.name));
+  const skillHit=(q,x)=>matches(q,x.name,x.label,x.chakra,subjectOf(x).purpose)||skillProject(q,x);
+  const workHit=(q,p)=>matches(q,p.name,p.area,p.description,p.leading?.map(l=>lookup.get(l.id)?.name).join(' '));
+  // Keep the original index destinations. A project name can also bring up
+  // the actions associated with it, even if the old index only lists titles.
+  const headerSearch=document.querySelector('#global-search');
+  const headerResults=document.querySelector('#search-jump');
+  let fromHeader=false;
+  if(headerSearch&&headerResults){
+    const longHint=headerSearch.placeholder,bar=headerSearch.closest('.topbar');
+    const fit=()=>{
+      if(bar)headerResults.style.setProperty('--reader-bar',bar.offsetHeight+'px');
+      const w=headerSearch.clientWidth;
+      const hint=w<225?'Search':w<370?'Search the record':longHint;
+      if(headerSearch.placeholder!==hint)headerSearch.placeholder=hint
+    };
+    fit();
+    if(window.ResizeObserver){
+      const resize=new ResizeObserver(fit);
+      resize.observe(headerSearch);
+      if(bar)resize.observe(bar)
+    }
+    headerSearch.addEventListener('input',()=>{
+      const q=headerSearch.value.trim();
+      if(!q)return;
+      const n=personal.filter(x=>skillHit(q,x)).length;
+      if(!n&&!tree.work.some(p=>workHit(q,p)))return;
+      const b=button(n?how(n,'skill')+' in the tree ↗':'Find in Work ↗','sk-open-search',
+        ()=>find(n?'skills':'work',false,'',false,q));
+      b.setAttribute('aria-haspopup','dialog');
+      if(!headerResults.children.length)headerResults.replaceChildren();
+      headerResults.prepend(b)
+    })
+  }
+  function find(kind,local=false,filter='',toSlot=false,query=''){
+    fromHeader=!!query;
     adding=toSlot&&equipped.length<3;
-    catalogMode=kind;region=local?c.term:'';facet=filter;search.value='';page=0;
+    catalogMode=kind;region=local?c.term:'';facet=filter;search.value=query;page=0;
     previewFit();updateCatalog();dialog.showModal();search.focus({preventScroll:true})
   }
   function updateCatalog(){
@@ -379,14 +414,13 @@ function mountSkillSheet(options){
   function renderCatalog(){
     const q=search.value.trim(),works=catalogMode==='work';
     lead.textContent=works?'Find a project':adding?'Equip a skill':'Find a skill';
-    search.placeholder=works?'Search for a project or a listed skill':'Search skills or projects';
-    const related=x=>q&&listed.get(x.id)?.find(p=>matches(q,p.name));
+    search.placeholder=works?'Search projects or skills':'Search skills or projects';
     const hasMatch=listed;
     const found=works?tree.work.filter(p=>(!region||region===p.area)&&
-      matches(q,p.name,p.area,p.description,p.leading?.map(l=>lookup.get(l.id)?.name).join(' '))&&
+      workHit(q,p)&&
       (!facet||(facet==='linked'&&p.leading?.length)||(facet==='decision'&&tree.decisions.some(d=>d.key===p.key))||
         (facet==='node'&&p.star)||(facet==='demo'&&nodeFor(p.star)?.action))):
-      personal.filter(x=>(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&(matches(q,x.name,x.label,x.chakra,subjectOf(x).purpose)||related(x))&&
+      personal.filter(x=>(!adding||!equipped.includes(x.id))&&(!region||region===x.chakra)&&skillHit(q,x)&&
         (!facet||(facet==='together'&&pairing.has(x.id))||(facet==='linked'&&hasMatch.has(x.id))||(facet==='decision'&&tree.decisions.some(d=>d.id===x.id))||
           (facet==='recur'&&x.conversations>1)||(facet==='single'&&x.conversations===1)));
     if(adding)found.sort((a,b)=>(pairing.get(b.id)||0)-(pairing.get(a.id)||0));
@@ -404,6 +438,10 @@ function mountSkillSheet(options){
       const area=areaBy(works?item.area:item.chakra);
       const row=button('','sk-list-row',()=>{
         dialog.close();
+        if(fromHeader){
+          headerSearch.value='';
+          headerSearch.dispatchEvent(new Event('input',{bubbles:true}))
+        }
         if(works)openWork(item.key);
         else if(adding){
           equip(item.id);
@@ -415,11 +453,15 @@ function mountSkillSheet(options){
       row.style.setProperty('--hue',area?.color||'var(--gilt)');
       const text=item.name;
       row.dataset.item=works?item.key:item.id;
+      const projects=!works&&q?listed.get(item.id)?.filter(p=>matches(q,p.name)):[];
       const desc=works?(item.star?'Mapped node':'Project record')+(item.leading?.length?' · '+how(item.leading.length,'leading pattern'):''):
-        how(item.exchanges,'exchange')+' · '+how(item.conversations,'conversation')+(hasMatch.has(item.id)?' · Linked work':'');
+        (projects?.length?'Overall · ':'')+how(item.exchanges,'exchange')+' · '+how(item.conversations,'conversation')+
+        (!projects?.length&&hasMatch.has(item.id)?' · Linked work':'');
       const info=div('',tag(area?.name||'Other'),el('b','',text),el('small','',desc));
-      const record=!works&&related(item);
-      if(record)info.append(el('span','sk-via','Listed in '+record.name));
+      if(projects?.length===1){
+        const project=projects[0],hit=project.leading.find(h=>h.id===item.id);
+        info.append(el('span','sk-via',project.name+' · '+count(hit.requests)+' of '+how(project.requests,'request')))
+      }else if(projects?.length)info.append(el('span','sk-via','Listed in '+how(projects.length,'matching project')));
       const more=el('span','sk-start',adding?'+ Equip':'↗');
       if(adding){
         const n=pairing.get(item.id);

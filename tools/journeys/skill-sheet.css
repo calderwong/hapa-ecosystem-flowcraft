@@ -709,6 +709,27 @@ html:is([data-still],[data-sleep]) :is(#he-history,#sk-stage,.sk-under,.sk-catal
 html:is([data-still],[data-sleep]) :is(.sk-person,.sk-signatures) *{animation:none!important;transition:none!important}
 @media print{.sk-signatures,.sk-turn-area,.sk-turn,.sk-totals,.sk-obverse,.sk-reveal{display:none!important}}
 
+/* The résumé search keeps its project, skill index and experience links.
+   The tree button carries a search into the chooser without changing the URL. */
+@media screen{
+  #main-content #search-jump:not([hidden]){
+    display:flex;align-items:center;gap:2px 16px;flex-wrap:wrap;
+    padding:5px var(--inset);position:sticky;top:var(--reader-bar,62px);z-index:21;
+    background:#0b192dfc;border-bottom:1px solid var(--glass-line);font:500 14px/1.35 var(--hapa-font)
+  }
+  #main-content #search-jump a{display:inline-flex;align-items:center;min-height:40px;color:var(--aqua)}
+  #main-content #search-jump button.sk-open-search{
+    font:600 14px/1.3 var(--hapa-font);text-transform:none;letter-spacing:0;cursor:pointer;
+    padding:8px 13px;min-height:40px;background:#ffcf8913;border:1px solid var(--brass-line);box-shadow:none;
+    color:var(--gilt);border-radius:2px;clip-path:none
+  }
+  #main-content #search-jump button.sk-open-search:is(:hover,:focus-visible){background:#ffcf8928;color:var(--ivory)}
+  #main-content #search-jump :focus-visible{outline:2px solid var(--aqua);outline-offset:1px}
+}
+@media screen and (max-width:820px){
+  #main-content #search-jump:not([hidden]){gap:2px 12px;font-size:13px}
+  #main-content #search-jump button.sk-open-search{font-size:13px;padding-inline:9px}
+}
 /* Preview the change to the selected set before choosing a slot. */
 @media screen{
   .sk-catalog .sk-fit-note{display:grid;gap:4px;font:400 14px/1.4 var(--hapa-font);

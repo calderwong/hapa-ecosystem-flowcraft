@@ -54,6 +54,75 @@ async function check(){
   assert.deepEqual(fromBrowser,tree);
   const scrub=inPage('.sk-range');
   const modal=inPage('.sk-catalog[open]'),query=modal.locator('.sk-input');
+  if(process.argv[3]==='finder'){
+    const global=inPage('#global-search'),results=inPage('#search-jump'),treeLink=results.locator('.sk-open-search');
+    stage='Enter the exact project from the original search and preserve its history';
+    const name='Hapa Avatar Builder';
+    const ids=tree.work.find(w=>w.key==='1305251097').leading.map(h=>h.id);
+    await global.fill(name);
+    await treeLink.waitFor();
+    assert((await results.locator('a[href="#builds"]').count())>0);
+    assert.equal(await treeLink.textContent(),ids.length+' skills in the tree ↗');
+    const contrast=await global.evaluate(input=>{
+      const linear=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+      const light=rgb=>rgb.reduce((l,c,i)=>l+linear(c/255)*[.2126,.7152,.0722][i],0);
+      const actual=getComputedStyle(input).color.match(/[\d.]+/g).slice(0,3).map(Number);
+      return (light(actual)+.05)/(light([9,18,34])+.05)
+    });
+    assert(contrast>=7,'Search text on the reader header needs a light foreground');
+    await treeLink.press('Enter');
+    assert.equal(await query.inputValue(),name);
+    assert.deepEqual(new Set(await modal.locator('[data-item]').evaluateAll(rows=>rows.map(r=>r.dataset.item))),new Set(ids));
+    for(const hit of tree.work.find(w=>w.key==='1305251097').leading)
+      assert.equal(await modal.locator('[data-item="'+hit.id+'"] .sk-via').textContent(),name+' · '+hit.requests+' of 164 requests');
+    await query.press('Escape');
+    await modal.waitFor({state:'hidden'});
+    assert.equal(await global.inputValue(),name);
+    assert.equal(await results.locator('.sk-open-search:focus').count(),1);
+    await treeLink.click();
+    await modal.locator('[data-item="experience.build"]').click();
+    await waitHash('skill=experience.build');
+    assert.equal(await global.inputValue(),'');
+    assert(await results.isHidden());
+    assert(!new URL(p.url()).hash.includes('Avatar'));
+    done();
+    stage='Follow a skill and preserve the previous loadout';
+    await click('.sk-equip');
+    await global.fill('responsive build');
+    await treeLink.click();
+    await modal.locator('[data-item="layout.build"]').click();
+    await waitHash('skill=layout.build');
+    await waitHash('set=experience.build');
+    await global.fill('no-such-record-99991');
+    assert.equal(await treeLink.count(),0);
+    assert((await results.textContent()).includes('No matching'));
+    await global.press('Escape');
+    assert(await results.isHidden());
+    done();
+    stage='Search while reading on a phone and switch to the project itself';
+    await p.setViewportSize({width:320,height:700});
+    await global.evaluate(n=>n.ownerDocument.defaultView.scrollBy({top:820,behavior:'instant'}));
+    await global.fill(name);
+    await treeLink.waitFor();
+    assert.equal(await global.getAttribute('placeholder'),'Search');
+    assert((await global.getAttribute('aria-label')).includes('skills'));
+    await checkTargets('#search-jump :is(a,button),.topbar .icon-btn');
+    assert.equal(await inPage('#print-top').getAttribute('aria-label'),'Print');
+    const size=await results.evaluate(el=>{
+      const bar=document.querySelector('.topbar').getBoundingClientRect(),b=el.getBoundingClientRect();
+      return [document.documentElement.scrollWidth-innerWidth,b.top-bar.bottom,b.bottom-innerHeight]
+    });
+    assert(size[0]<=1&&Math.abs(size[1])<=1&&size[2]<0,JSON.stringify(size));
+    await treeLink.click();
+    await modal.locator('select[aria-label="Browse"]').selectOption('work');
+    await modal.locator('[data-item="1305251097"]').click();
+    await view('work');
+    assert.equal(await inPage('#he-select').inputValue(),'avatar-builder');
+    await waitHash('set=experience.build');
+    assert(await results.isHidden());
+    done();
+    report.ok=true;return
+  }
   if(process.argv[3]==='equip'){
     stage='Find every linked skill by the exact project name and preview shared projects';
     const one=compare(tree,['experience.build']),pair=compare(tree,['experience.build','layout.build']);

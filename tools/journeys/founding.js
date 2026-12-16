@@ -29,6 +29,10 @@
       const pose=$('.cr-portrait');
       pose?.insertAdjacentHTML('afterbegin',sky.ring);
       const brand=$('.brand-sigil');if(brand)brand.innerHTML=sky.mark;
+      for(const icon of document.querySelectorAll('.topbar button.icon-btn')){
+        const name=icon.querySelector('.label-hide')?.textContent.trim();
+        if(name&&!icon.hasAttribute('aria-label'))icon.setAttribute('aria-label',name)
+      }
       const rail=$('#rail-nav');if(rail)rail.setAttribute('aria-label','Sections in the character sheet');
       // The same source decisions link back to map records only on a unique repo match.
       function passage(text,go){
