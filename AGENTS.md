@@ -16,6 +16,8 @@ Use the [Neoblade × Constellations guide](docs/ILLUMINATED.md) and the [sound s
 
 A visitor can select up to seven nodes and roles. The same selection is readable using `python3 -B tools/atlas.py origins --trail avatar-builder role-npc harness second-brain-node dreamer`. Preserve direction, reference, source wording, scope and status. Review the corresponding `tools/journeys/connections.json` entry whenever any edge changes. A brief contains the visitor's choice of public records. Keep their project, private data and instructions in the visitor's own system.
 
+For the [character sheet](docs/SKILL_TREE.md), edit the shared model in `tools/journeys/talents.js`, the reviewed topic map in `disciplines.json` and the adjacent `skill-*` presentation files. Keep subject and action IDs stable. Compare the slot picker, shared projects, card, agent interface and CLI after a join changes. For new posters follow [the thumbnail refresh](docs/SKILL_TREE.md#maintaining-the-sheet). Keep the Versus preview digest, regular movie and poster distinct.
+
 ## Maintain the atlas
 
 For Hapa’s working philosophy, read the [seven short chapters](docs/TEACHING.md) or run `python3 -B tools/atlas.py primer`. Add a chapter ID such as `nodes` to read only the relevant part. These are explanations. Use the current owner contract for an actual operation.
@@ -44,6 +46,13 @@ python3 -B tools/test_pages.py
 python3 -B tools/test_origins.py
 python3 -B tools/test_contribution_projection.py
 node tools/check-origins.cjs .
+node tools/test-skill-tree.cjs
+node tools/pack-skill-posters.cjs --check
+node tools/check-skill-sheet.cjs .
+node tools/check-skill-sheet.cjs . equip
+node tools/check-skill-sheet.cjs . paths
+node tools/check-skill-sheet.cjs . cards
+node tools/check-versus-preview.cjs .
 python3 -B tools/atlas.py check
 node tools/check-maintenance.cjs .
 node tools/check-illuminated.cjs .

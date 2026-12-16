@@ -11,7 +11,8 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 The screenshot shows the **Neoblade × Constellations** design. [Download this branch](https://github.com/calderwong/hapa-ecosystem-flowcraft/archive/refs/heads/design/constellations-illuminated.zip), extract it and open `Hapa-Constellations/index.html`. The live links above follow `main`.
 
 - **Watch seven tools at work** pairs each Chakra with a real recorded action. **Explore** or `/` jumps to a tool, a concept or another part of the atlas.
-- **Living résumé** → **Explore by Chakra** relates Calder's exchanges with AI to the tools on the map. Follow a month, a source or a demo.
+- **Living résumé** → **Skill tree** shows how Calder’s work with AI combines different skills. Pick a Chakra, choose a subject and action, then equip up to three skills to find projects that use them together. Turn a character card over to see the requests behind a project.
+- **Work** follows tool mentions, **Growth** shows first appearances and **Loadout** compares combinations. [Tour the character sheet and read the numbers](docs/SKILL_TREE.md).
 - **For your agent** → **Give a character a memory** → **Map this selection** traces the recorded exchanges. Download that brief or assemble a different one from up to seven stars.
 
 [Design guide and examples](docs/ILLUMINATED.md) · [Selection and evidence format](docs/ORIGINS.md#bring-a-question-to-the-map)
@@ -156,6 +157,7 @@ For a local cutover only, `python3 -B tools/install_map.py "$next"` checks the o
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Review the editable Hapa ownership diagrams | Flowcraft overview | Static files | `node tools/build.mjs` with the pinned checkout | Committed chart data | Authorized project inputs | [Scoped check](AGENTS.md#verification) | Derived atlas |
 | Trace a build through the Living Résumé | Contribution record, node history, Proof Map and evidence | `window.hapaOrigins` | `python3 -B tools/atlas.py origins` | Published résumé revision and current map | Public reading edition | `tools/check-origins.cjs` | Pages, offline records and optional original site |
+| Compare skills and projects | Character sheet, skill tree, project paths and two-sided cards | `hapaOrigins.skillTree()`, `loadout(ids)`, `characterCard(ids,key)` | `node tools/skill-tree.cjs` | [Published record and editorial groups](docs/SKILL_TREE.md#what-the-numbers-mean) | Local selection, no account required | `tools/test-skill-tree.cjs`, `tools/check-skill-sheet.cjs` | Design branch, offline |
 | Explore seven Chakras and loop Tarot Cards | Star map and introduction | `window.hapaJourney` | `python3 -B tools/journeys.py` | Reviewed map edition | Public reading | `tools/check-journeys.cjs` | Pages and offline |
 
 ## Historical reconstruction with owner inputs

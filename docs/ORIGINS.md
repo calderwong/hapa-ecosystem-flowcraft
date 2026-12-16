@@ -6,7 +6,9 @@ Open the [map](../Hapa-Constellations/index.html#sky) locally in a current brows
 
 ## Bring a question to the map
 
-The [design guide](ILLUMINATED.md) explains how to follow the seven Chakra emblems from a tool to its activity. In **Living résumé**, choose **Explore by Chakra**, then choose a group and a tool. Each bar counts the requests mentioning the tool in a given month. Undated requests and matches found only in replies have different meanings. A single request can name several tools, so adding the bars across all projects overcounts turns. **Project history** opens the sources for one tool.
+**Which skills appear together in actual work?** Open the [skill tree](../Hapa-Constellations/index.html#origins/tree). A skill is a recorded pair of an action and a subject. Equip one to three and compare their shared projects in **Loadout**. The [character sheet guide](SKILL_TREE.md) explains the matching rules, partial matches, dates, downloadable cards and the equivalent agent commands.
+
+The [design guide](ILLUMINATED.md) explains how to follow the seven Chakra emblems from a tool to its activity. In **Living résumé**, choose **Skill tree** → **Work**, then choose a group and a tool. Each bar counts the requests mentioning the tool in a given month. Undated requests and matches found only in replies have different meanings. A single request can name several tools, so adding the bars across all projects overcounts turns. **Project history** opens the sources for one tool.
 
 The [agent view](../Hapa-Constellations/index.html#origins/agents) lets a visitor choose a reading path or assemble a brief of one to seven mapped IDs. **Map this selection** shows each documented or proposed exchange with its source wording. A reference outside the map remains a reading link. Save JSON to carry the chosen records into a separate conversation.
 
@@ -105,6 +107,8 @@ The Skills tab starts with patterns in Calder’s own turns. Multiple conversati
 Use `map.sky.origins.byStar[id]` to find the exact document name, JSON pointer and connection basis. Resolve the pointer inside `work.records[document]`. A pointer is relative to a revision. Cite both. Search results for `ecosystem.json`, `atlas-data` and `hapa-primer` resolve inside `map.sky`, `map` and `protocol`, respectively. Follow the route for the human view. The map may include controls, aliases and historical inventory without an independent node. An empty project match only says the current sources did not establish that link.
 
 ## Refresh either source
+
+Follow [the skill tree refresh steps](SKILL_TREE.md#maintaining-the-sheet) for subject labels, linked projects and posters. Preserve every archived subject. A new or retired label needs review before the next data edition can pass the reader checks.
 
 The updated source of a career statement is the Living Résumé. The updated source of a star or recording is the atlas. Make edits in the owning repository and use its existing branch, board and verification path. The atlas never writes back into the résumé.
 

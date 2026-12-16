@@ -14,7 +14,8 @@ A newcomer should be able to point to a tool, explain its job, see a real result
 | --- | --- | --- |
 | What is Hapa? | **Star map** → **Watch seven tools at work** | Each star has a job. The seven groups show how those jobs fit together. |
 | Where does a character get a memory? | **For your agent** → **Give a character a memory** → **Map this selection** | Which tool holds the record, who uses it and which exchanges are documented. |
-| Who did the work? | **Living résumé** → **Explore by Chakra** | The human's requests, responses from AI and the corresponding project, with dates and gaps. |
+| How did Calder and AI work together? | **Living résumé** → **Skill tree** → **Work** | Which requests named the project, what only appeared in replies, and what the recorded tool does. |
+| Which skills meet in a project? | **Skill tree** → **Skill paths** or **Loadout** | An actual combination, its projects and an example they can open. |
 | What can travel between apps? | **Cards** → the four illustrations | A record of an exchange, a repeatable method, a tool's capability or a shared rule. |
 | How can I adapt this? | **Explore** → search for a tool → add it to a brief | A small reusable selection with source links. The visitor supplies their own context where they choose. |
 
@@ -35,6 +36,18 @@ On phones and small tablets, selecting a flower can fold the ring into seven tou
 | A change to shared knowledge | Where that tool appears in the record |
 | --- | --- |
 | ![Wiki Viewer in the guide with the Soul control selected](illuminated/phone-guide.jpg) | ![Wiki Viewer in the contribution record, showing requests by month](illuminated/phone-activity.jpg) |
+
+### The character sheet
+
+![Chakra skills, a highlighted action, a portrait dial and three empty slots](illuminated/skill-tree.jpg)
+
+The figure in the star map represents the whole system. The portrait places an individual at the center of a particular record. Use the flower positions to carry meaning across both scenes. In **Skills**, a mark on the inner ring is one action paired with a subject. Brighter marks recur across conversations. In **Growth**, the same ring follows the month the visitor selects. In **Work**, a group counts its mapped tools.
+
+**Give every role-playing gesture a practical consequence.** Choosing a discipline filters the subjects. Choosing an action brings up its counts and dates. Following a branch opens the actual project where two skills appear. Equipping a skill previews what the next choice would change. A swap always names what leaves and what takes its place.
+
+**Use the two sides of the card to change scale.** The portrait face compares exchanges and conversations across the record. Turn it over to see requests in one project. A teal line or a longer bar must have a readable value and a named unit. Never turn a mention count into XP, a level or a statement of competence.
+
+Keep the engraved silhouette and quiet space around the portrait. Use short responses to deliberate choices, light on the selected path and the same motion and sound controls as the sky. The still view must show the selected state, project name and numbers without a transition. Every card has a text equivalent. [Worked example and agent contract](SKILL_TREE.md) · [Visual review](audits/2026-12-15-character-sheet.md)
 
 ### A practical palette
 
@@ -136,6 +149,11 @@ node tools/check-selection.cjs .
 node tools/check-framing.cjs .
 node tools/check-exhibits.cjs .
 node tools/check-reading.cjs .
+node tools/test-skill-tree.cjs
+node tools/check-skill-sheet.cjs .
+node tools/check-skill-sheet.cjs . equip
+node tools/check-skill-sheet.cjs . paths
+node tools/check-skill-sheet.cjs . cards
 node tools/check-journeys.cjs .atlas-work/tour local .
 ```
 
