@@ -17,15 +17,28 @@ function ownerPlan(c){
       .map(x=>x.id.slice('project:'.length)),find:c.view(s.id).filter(x=>x.kind==='activity')
       .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
 }
+const C=require('./journeys/chakra-context.js');
+function input(pathname){
+  const f=fs.openSync(pathname,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+  try{
+    const st=fs.fstatSync(f);
+    S.insist(st.isFile()&&st.size<=1024*1024,'Provide a regular, bounded configuration');
+    return JSON.parse(fs.readFileSync(f,'utf8'))
+  }finally{fs.closeSync(f)}
+}
 async function run([command='catalog',...args]){
   const c=await load();
+  if(command==='build'&&args.length>=1&&args.length<=2)return C.build(c,args[0],args[1]?input(args[1]):{});
+  if(command==='pack'&&args.length>=1&&args.length<=2)return C.pack(c,input(args[0]),args[1]);
+  if(command==='search'&&args.length===2)return C.lookup(c,input(args[0]),args[1]);
+  if(command==='open'&&args.length===3)return C.expand(c,input(args[0]),args[1],args[2]);
   if(command==='owner-plan'&&!args.length)return ownerPlan(c);
   if(command==='catalog'&&!args.length)return S.summary(c);
   if(command==='self'&&args.length===1)return S.choose(c,args[0]);
   if(command==='records'&&args.length===1)return {revision:c.revision,rows:c.view(args[0])};
   if(command==='resolve'&&args.length===3)return c.resolve({who:args[0],id:args[1],atRevision:args[2]});
-  throw Error('Use catalog | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
+  throw Error('Use catalog | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | open BUILD RECORD REVISION | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
 }
 if(require.main===module)run(process.argv.slice(2)).then(result=>console.log(JSON.stringify(result,null,2)))
   .catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={load,run,ownerPlan};
+module.exports={load,run,ownerPlan,input};
