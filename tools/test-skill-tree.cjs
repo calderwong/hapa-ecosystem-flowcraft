@@ -89,3 +89,47 @@ test('Reject ambiguous joins, missing counts and unknown labels instead of guess
   assert.throws(()=>model(sky,withEntries([{...entries[0],repoId:-7},...entries.slice(1)]),areas),/identity/);
   assert.throws(()=>model(sky,withEntries([{...entries[0],leading:[{label:'Unknown',turns:1}]},...entries.slice(1)]),areas),/unresolved/)
 });
+
+test('Monthly first appearances preserve gaps and undated skills without counting one skill twice',()=>{
+  const {months,undated}=tree.growth,seen=new Set(undated);
+  assert.equal(undated.length,source.filter(x=>x.personal&&!x.firstPersonal).length);
+  let previous=0;
+  for(const m of months){
+    const rows=source.filter(x=>x.personal&&x.firstPersonal&&x.firstPersonal.slice(0,7)<=m.month);
+    assert.equal(m.through,rows.length);
+    assert.equal(m.added.length,m.through-previous);
+    for(const id of m.added){
+      assert(!seen.has(id));
+      assert.equal(tree.skills.find(x=>x.id===id).first.slice(0,7),m.month);
+      seen.add(id)
+    }
+    for(const a of tree.areas)assert.equal(m.byArea[a.name],tree.skills.filter(x=>x.exchanges&&x.chakra===a.name&&x.first&&x.first.slice(0,7)<=m.month).length);
+    assert.equal(m.through,Object.values(m.byArea).reduce((x,y)=>x+y,0));
+    previous=m.through
+  }
+  assert.equal(seen.size,tree.totals.personal);
+  assert.equal(months.at(-1).month,tree.asOf.slice(0,7))
+});
+
+test('Skill combinations give repeatable rankings and preserve each contributing project',()=>{
+  for(const s of tree.skills.filter(s=>s.exchanges)){
+    const one=compare(tree,[s.id]);
+    assert.equal(one.preset,null);
+    const others=new Set(one.matches.flatMap(w=>tree.work.find(p=>p.key===w.key).leading.map(l=>l.id)));
+    others.delete(s.id);
+    assert.deepEqual(others,new Set(one.companions.map(x=>x.id)));
+    for(const candidate of one.companions){
+      const pair=compare(tree,[s.id,candidate.id]);
+      assert.deepEqual(new Set(candidate.projects),new Set(pair.matches.filter(w=>w.all).map(w=>w.key)));
+      for(let i=1;i<pair.matches.length;i++){
+        const a=pair.matches[i-1],b=pair.matches[i];
+        assert(a.hits.length>b.hits.length||(a.hits.length===b.hits.length&&a.minimumRequests>=b.minimumRequests))
+      }
+    }
+  }
+  for(const preset of tree.builds){
+    const doc=compare(tree,preset.ids);
+    assert.deepEqual(doc.preset,preset);
+    assert.equal(doc.companions.length,0)
+  }
+});

@@ -211,8 +211,14 @@
         if(m.view==='skills'&&valid(m.skill))params.push('skill='+m.skill);
         else if(m.view==='work'&&talentModel().work.some(w=>!w.star&&w.key===m.project))params.push('project='+encodeURIComponent(m.project));
         else if(m.view==='work'&&talentModel().work.some(w=>w.star&&w.star===m.node))params.push('node='+encodeURIComponent(m.node));
+        else if(m.view==='growth'&&talentModel().growth.months.some(t=>t.month===m.month)&&talentModel().areas.some(a=>a.name===m.area))
+          params.push('month='+m.month,'area='+m.area);
         else if(m.view==='loadout')params.push('view=loadout');
         else return;
+        if(m.view==='growth'){
+          if(m.scope==='chakra')params.push('scope=chakra');
+          if(['through','undated'].includes(m.period))params.push('period='+m.period)
+        }
         if(m.set.length)params.push('set='+m.set.join(','));
         const link=O+'/tree?'+params.join('&');
         try{history.replaceState(history.state,'',link)}catch{}
@@ -276,7 +282,7 @@
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
       });
-      const selected={view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
+      const selected={scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
       const details=Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));

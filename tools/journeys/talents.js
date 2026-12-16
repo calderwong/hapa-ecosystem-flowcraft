@@ -23,6 +23,27 @@ const atlasTalents=(()=>{
       ['papas-island','Original project'],['1477846889','Playable game'],['1478207410','Art revisions']
     ]}
   ];
+  function chronology(skills,areas,updated){
+    const recorded=skills.filter(x=>x.exchanges);
+    const dates=recorded.filter(x=>x.first).sort((a,b)=>a.first.localeCompare(b.first)||a.id.localeCompare(b.id,'en'));
+    const undated=recorded.filter(x=>!x.first).map(x=>x.id);
+    const monthIndex=date=>Number(date.slice(0,4))*12+Number(date.slice(5,7))-1;
+    const start=dates.length?monthIndex(dates[0].first):0,end=dates.length?monthIndex(updated):-1;
+    if(!Number.isInteger(start)||!Number.isInteger(end)||end-start>=1200||dates.some(x=>!/^\d{4}-\d{2}-\d{2}$/.test(x.first)||x.first>updated))
+      throw Error('Skill tree · check the dates in the source edition');
+    const months=[],byArea=Object.fromEntries(areas.map(a=>[a.name,0]));
+    let at=0;
+    for(let t=start;t<=end;t++){
+      const month=Math.floor(t/12)+'-'+String(1+t%12).padStart(2,'0'),added=[];
+      while(at<dates.length&&dates[at].first.slice(0,7)===month){
+        const s=dates[at++];added.push(s.id);byArea[s.chakra]++
+      }
+      months.push({month,through:at,byArea:{...byArea},added})
+    }
+    if(at!==dates.length)throw Error('Skill tree · unresolved first appearance');
+    return {basis:'First dated personal exchange for each action and subject, through the selected month. A first appearance is not the date someone learned a skill.',
+      undated,months}
+  }
   function model(field,records,groups=disciplines){
     const raw=records[sourceNames.skills], layers=records[sourceNames.matches].entries;
     const projects=records[sourceNames.projects].projects;
@@ -63,7 +84,7 @@ const atlasTalents=(()=>{
       need(/^[a-z]+$/.test(x.action),'invalid action');
       for(const k of ['personal','personalThreads','turns'])need(Number.isSafeInteger(x[k])&&x[k]>=0,'missing '+k);
       need(x.personal>=x.personalThreads&&x.turns>=x.personal,'inconsistent coverage');
-      return {id:t.id+'.'+x.action,subject:t.id,chakra:t.chakra,action:x.action,label:x.label,
+      return {id:t.id+'.'+x.action,inspect:'#origins/tree?skill='+t.id+'.'+x.action,subject:t.id,chakra:t.chakra,action:x.action,label:x.label,
         name:x.action[0].toUpperCase()+x.action.slice(1)+' · '+t.name,
         exchanges:x.personal,conversations:x.personalThreads,archive:x.turns,
         coverage:x.personalThreads>1?'across conversations':x.personal>1?'repeated in one conversation':
@@ -129,7 +150,7 @@ const atlasTalents=(()=>{
         'Projects report leading patterns in requests that mention them. Each count is for one pattern in one project.',
         'A match means the patterns appear in the same project record. They may come from different requests. Other patterns may be present.',
         'Frequency and reading associations cannot establish proficiency, authorship, completion or influence.'
-      ],areas,subjects,skills,work,decisions,
+      ],areas,subjects,skills,work,decisions,growth:chronology(skills,areas,raw.updated),
       builds:builds.filter(b=>b.ids.every(id=>ids.has(id)&&skills[ids.get(id)].exchanges)&&work.some(w=>b.ids.every(id=>w.leading?.some(l=>l.id===id)))),
       families:families.filter(f=>f.links.every(([k])=>byProject.has(k)))}
   }
@@ -145,15 +166,31 @@ const atlasTalents=(()=>{
     const matches=[];
     for(const w of tree.work){
       const hits=w.leading?.filter(s=>selection.includes(s.id))||[];
-      if(hits.length)matches.push({key:w.key,name:w.name,area:w.area,star:w.star,route:w.route,
+      if(hits.length)matches.push({key:w.key,repoId:w.repoId,name:w.name,description:w.description,area:w.area,star:w.star,route:w.route,
+        inspect:'#origins/tree?'+(w.star?'node='+w.star:'project='+w.key),minimumRequests:Math.min(...hits.map(l=>l.requests)),
         record:w.record,association:w.association,hits,all:hits.length===selection.length})
     }
-    matches.sort((a,b)=>b.hits.length-a.hits.length||Number(!!b.star)-Number(!!a.star)||a.key.localeCompare(b.key,'en'));
+    matches.sort((a,b)=>b.hits.length-a.hits.length||b.minimumRequests-a.minimumRequests||
+      a.name.localeCompare(b.name,'en')||a.key.localeCompare(b.key,'en'));
     const decisions=tree.decisions.filter(d=>selection.includes(d.id));
+    const others=new Map();
+    if(selection.length<3){
+      for(const p of matches.filter(x=>x.all)){
+        for(const item of tree.work.find(w=>w.key===p.key).leading){
+          if(selection.includes(item.id))continue;
+          if(!others.has(item.id))others.set(item.id,[]);
+          others.get(item.id).push(p.key)
+        }
+      }
+    }
+    const companions=[...others].map(([id,keys])=>({id,projects:keys})).sort((a,b)=>
+      b.projects.length-a.projects.length||a.id.localeCompare(b.id,'en'));
     return {schema:'hapa.skill-loadout/1',asOf:tree.asOf,source:tree.source,documents:tree.documents,rules:tree.rules,
+      preset:tree.builds.find(b=>b.ids.length===skills.length&&b.ids.every(id=>selection.includes(id)))||null,
+      ordering:'Most selected skills matched, then highest minimum request count among the matched skills, then name and project key.',
       route:'#origins/tree?set='+selection.join(','),skills,subjects:tree.subjects.filter(t=>skills.some(x=>x.subject===t.id)),
       coverage:{projects:tree.work.length,projectsWithLeading:tree.totals.projectsWithLeading,
-        all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions}
+        all:matches.filter(x=>x.all).length,some:matches.filter(x=>!x.all).length},matches,decisions,companions}
   }
   return {model,compare}
 })();
