@@ -751,9 +751,11 @@ def inject(html, body, once, splice):
     if TAG not in html:
         html = once(html,KEY,TAG+'</script>\n'+KEY)
         html = once(html,'<title>Hapa · Ecosystem</title>','<title>Hapa · Ecosystem</title>\n'
+                    '<link rel="alternate" type="text/html" href="agent-data.html" title="Current public evidence, counts and protocol links">\n'
                     '<link rel="alternate" type="application/json" href="ecosystem.json" title="Map, origin index and project links">\n'
                     '<link rel="alternate" type="application/json" href="Living-Resume.json" title="Living Résumé records and source manifest">\n'
-                    '<meta name="description" content="Explore the Hapa ecosystem, its principles, projects and Calder Wong’s published work. Open #origins/agents for the complete context.">')
+                    '<meta name="description" content="Explore Hapa projects and their evidence. Read agent-data.html for current figures, source cutoffs and routes that work without JavaScript.">')
+        html = once(html,'<body>','<body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript>')
         hooks = [
             ('if(primerReader.draw(route))return;','if(primerReader.draw(route))return;if(originsReader.draw(route))return;'),
             ('function titleOf(hash){','function titleOf(hash){\n if(originsReader.owns(hash))return "Calder’s work";'),

@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#080f1c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23080f1c%22/%3E%3Cpath d=%22M16 2Q17 15 30 16Q17 17 16 30Q15 17 2 16Q15 15 16 2%22 fill=%22%23e8c98f%22/%3E%3C/svg%3E">
 <meta property="og:image:alt" content="The Hapa star map with seven constellations of tools around a human figure.">
+<link rel="alternate" type="text/html" href="agent-data.html" title="Current public evidence, counts and protocol links">
 <link rel="alternate" type="application/json" href="ecosystem.json" title="Map, origin index and project links">
 <link rel="alternate" type="application/json" href="Living-Resume.json" title="Living Résumé records and source manifest">
-<meta name="description" content="Explore the Hapa ecosystem, its principles, projects and Calder Wong’s published work. Open #origins/agents for the complete context.">
+<meta name="description" content="Explore Hapa projects and their evidence. Read agent-data.html for current figures, source cutoffs and routes that work without JavaScript.">
 <style>*{box-sizing:border-box}
 :root{--bg:#080f1c;--ink:#eff1fa;--muted:#a5b2c6;--line:#243146;--gold:#e8c98f;--tone:var(--gold);--display:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,monospace;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a,button{color:inherit;text-decoration:none;cursor:pointer}button,select,input{font:inherit;border:1px solid var(--line);background:#101b2d;border-radius:8px;color:var(--ink);padding:8px 14px}button:hover,select:hover,.pager a:hover{background:#18283f;border-color:#516786}a:hover{color:white}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
@@ -3094,7 +3095,7 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
   .hc-view .hc-controls{align-items:flex-start}
 }
 </style></head>
-<body><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
+<body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
 <button class="edit" id="edit"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="1" width="8" height="5" rx="1"/><path d="M10 6v4m-7 4v-4h14v4"/><rect x="0.8" y="14" width="5" height="5" rx="1"/><rect x="14" y="14" width="5" height="5" rx="1"/></svg><span>Open in </span>Flowcraft</button></header>
 <main id="app"><div class="atlas-load" role="status">
@@ -7820,6 +7821,11 @@ const originsReader=(()=>{
         document.querySelectorAll('[data-current=crossConversation]').forEach(x=>x.textContent=n(sky.tree.totals.recurring));
         el('.proof-stage--turns p','A human input keeps the link to each recorded reply.');
       }
+      if(!activity){
+        for(const selector of ['.cr-totals button:not([data-measure]) strong','.cr-totals [data-measure=sentWords] strong','.cr-totals [data-measure=replyWords] strong','.cr-track [data-insight=skills] strong'])el(selector,'—');
+        el('.cr-totals button:not([data-measure]) span','Activity edition unavailable');
+        el('.cr-track [data-insight=skills] small','Activity edition unavailable');
+      }
       el('.cr-track [data-insight=nodes] b','Entries on this map');
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
       const note=document.createElement('p');
@@ -7828,7 +7834,8 @@ const originsReader=(()=>{
       note.textContent=(metrics.snapshot?'Pinned offline figures':stale?'Last synced figures (not current)':'Second Brain and wiki counts synced')+
         ' · '+metrics.asOf+' UTC. YouTube history imported through '+y.historyImportedThrough+
         '. Charts, project directory, and detailed records remain the reviewed edition.';
-      if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  Reading and Card counts from '+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
+      if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  '+(metrics.snapshot?'Pinned offline reading and Card figures from ':stale?'Last synced reading and Card figures from ':'Reading and Card counts from ')+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
+      if(!activity)note.textContent='Current activity edition unavailable. Historical counts are separate. '+note.textContent;
       document.querySelector('.cr-ledger')?.before(note);
     }
     window.addEventListener('DOMContentLoaded',()=>{
@@ -8375,7 +8382,7 @@ const originsReader=(()=>{
      <p class="or-deck">How did a request turn into a working tool?</p>
      <p>Calder asked for separate counts of what people supplied and what AI returned. Follow that decision to see how Second Brain handles a pasted document, a question and several replies.</p>
      <div class="or-actions">${href(jumpProfile('practice-2026-05-26'),'See the decision','or-fill')}${href(O+'/skills','Browse skills →','or-outline')}</div>
-     <div class="or-inline">${href(O+'/proof','Proof Map ↗')}${href(O+'/site','Original résumé ↗')}${href(O+'/agents','Read as an agent ↗')}</div>
+     <div class="or-inline">${href(O+'/proof','Proof Map ↗')}${href(O+'/site','Original résumé (separate edition) ↗')}${href(O+'/agents','Read as an agent ↗')}</div>
      </div>${heroChart()}</div>
      <form class="or-universal" role="search" aria-label="Search Hapa">
       <label for="or-everywhere">Search the whole ecosystem</label><div><input id="or-everywhere" type="search" placeholder="Find a project, skill, interface or claim"><button class="or-outline">Search →</button></div></form>
@@ -8904,7 +8911,7 @@ const originsReader=(()=>{
     const tree=talentModel(),starter=tree.builds[0]?.ids||tree.skills.filter(s=>s.exchanges).slice(0,1).map(s=>s.id);
     const chosen=atlasTalents.compare(tree,starter),feature=chosen.matches.find(v=>v.all)?.key||'none';
     const intro=start('Human and agent access','Bring Hapa to your agent','Choose a few tools to explore together, or save the map, the seven principles and Calder’s full contribution record in one file. Both options work offline.',
-      '<button data-or-save="full" class="or-fill">Save complete context ↓</button>');
+      '<button data-or-save="full" class="or-fill">Save complete context ↓</button> <a class="or-outline" href="agent-data.html" target="_blank" rel="noopener">Public data without JavaScript ↗</a>');
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
     return intro+atlasPaths.open(opts)+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
@@ -8921,7 +8928,7 @@ const originsReader=(()=>{
         ['Source tree',e(root.tree)],['Portfolio updated',date(data[G].asOf)],['Profile updated',date(data[F].updated)],['Career sheet updated',date(sheet.profile.lastUpdated)],
         ['Skill Codex',date(data[C].updated)],['Learning catalog',date(data[M].generatedAt)],['Résumé file SHA-256',`<code>${e(idx.digest)}</code>`]])}
        <p>The revision identifies the copy in this map. New work on GitHub can appear in the original résumé before the next import. Check the source before treating a dated record as current.</p>
-       <div class="or-inline">${ext(root.repository+'/commits/main/','Check source history')}${href(O+'/site','Open original résumé →')}${doc('living-resume-update-loop.json','How to revisit sources')}</div>
+       <div class="or-inline">${ext(root.repository+'/commits/main/','Check source history')}${href(O+'/site','Open original résumé (separate edition) →')}${doc('living-resume-update-loop.json','How to revisit sources')}</div>
        ${section('Read from a browser or a checkout')}
        <div class="or-pair"><section><h3>From the open map</h3>
         <p>The browser interface reads the embedded records on demand. The calls below return data without contacting a server.</p>
@@ -8961,8 +8968,8 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
        <div class="or-books">${guides.filter(k=>Object.hasOwn(data,k)).map(k=>`<a href="${path(k)}"><b>${e(pretty(k))}</b><small>${e(k)}</small></a>`).join('')}</div>`
   }
   function site(){
-    return start('Original design · GitHub Pages','Living Résumé','The original website includes the complete interactive character sheet, portfolio, Proof Map and media. Loading it here contacts GitHub Pages and shows the published version, which may change independently of the offline records.',ext(root.site,'Open in a new tab'))+
-      `<div class="or-inline"><button data-or-site class="or-fill">Load the original website here ↗</button>${href(O,'Read offline instead')}</div><div id="or-host"></div>`
+    return start('Original design · GitHub Pages','Living Résumé','The original website includes the complete interactive character sheet, portfolio, Proof Map and media. Loading it here contacts the separate original GitHub Pages site. It may show the earlier baseline and has its own publication cadence. Use the Constellations activity edition for current counts.',ext(root.site,'Open in a new tab'))+
+      `<div class="or-inline"><button data-or-site class="or-fill">Load the original (separate edition) ↗</button>${href(O,'Read offline instead')}</div><div id="or-host"></div>`
   }
   function bind(rootEl,key,id,ptr){
     rootEl.querySelector('.or-universal')?.addEventListener('submit',ev=>{

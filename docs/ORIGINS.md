@@ -6,6 +6,8 @@ Open the [map](../Hapa-Constellations/index.html#sky) locally in a current brows
 
 ## Which counts apply today?
 
+Start with [Public evidence and data](../Hapa-Constellations/agent-data.html) from a text-only client. Run `python3 -B tools/atlas.py public-state` in a matching checkout for the same definitions, cutoffs and source hashes. The separate original site and the preserved profile are not the current Constellations activity edition.
+
 The [human activity layer](../Hapa-Constellations/Skill-Activity.json) supplies the current conversation counts for this branch. Look up `snapshot` for the source cutoff and `through` for the last dated input. The [skill guide](SKILL_TREE.md) explains how to trace the same selection from the map into the owner's reader. An agent can use `python3 -B tools/atlas.py origins`. The current figures are in `data.contribution`. The preserved profile has a separate `data.archivedContribution`.
 
 A human input can exist without a recorded answer. A response can contain several messages. Each text input contributes once, regardless of how many replies or prior analyses it has. The reply word total includes only the visible responses linked to those text inputs. A later automated run in the same session can add words without answering a new human question. Source boundaries keep that work separate. The original portfolio, decisions, books, videos and Cards retain their own cutoffs.

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hapa Constellations public evidence and data</title>
+<style>body{max-width:52rem;margin:3rem auto;padding:0 1rem;font:1.05rem/1.55 system-ui}code{overflow-wrap:anywhere}</style>
+<h1>Hapa Constellations public evidence and data</h1>
+<p>Hapa connects apps for writing, music, games and software development. Its evidence traces a human request through recorded agent responses and reusable practices to the tools those exchanges informed. These are traceable associations, not automatic proof of proficiency or causation.</p>
+<nav><a href="index.html">Open the interactive map</a> · <a href="index.html#origins">Open the living résumé</a> · <a href="index.html#protocol">Open the protocol tour</a> · <a href="index.html#origins/agents">Open the interactive agent view</a></nav>
+<p>This page and the files below work without JavaScript. A <code>#fragment</code> selects an interactive view in a browser; it does not select a different HTTP response.</p>
+<h2>Current human activity and portfolio</h2>
+<p>Read <a href="Skill-Activity.json">Skill-Activity.json</a> for the reviewed activity edition. Read <code>edition</code>, <code>snapshot</code> and <code>through</code> before quoting it. Use <code>measurements.textInputs</code>, <code>textConversations</code>, <code>inputWords</code>, <code>textReplyWords</code> and <code>textPairs</code>. One human text input counts once, whether or not it has a reply. Linked words exclude replies not tied to a measured human text input. Count keys in <code>skills</code> for distinct activity–subject pairs; recurring pairs are entries with <code>conversations &gt; 1</code>. Count keys in <code>projects</code> for portfolio projects.</p>
+<h2>Map and separate daily figures</h2>
+<p>Read <a href="ecosystem.json">ecosystem.json</a> for the map edition. Count <code>nodes</code> for mapped capabilities and <code>inventory</code> for separate review records. Do not add inventory, annotations, projects or registrations to the node count. Read its own <code>asOf</code>. The <a href="Resume-Metrics.json">daily aggregate</a> supplies <code>registrations</code>, <code>cards</code> and <code>youtube</code>; use its separately dated <code>asOf</code> and <code>youtube.historyImportedThrough</code>. Its conversation and skill fields are fallback definitions, not the current activity edition. If a source cannot be fetched, report its values unavailable; any cached copy must be labeled last-known with its original date. Do not use the date of your fetch as the data cutoff.</p>
+<h2>Protocol and provenance</h2>
+<p>Use the <a href="../docs/ORIGINS.md">counting and reading guide</a> and <a href="../docs/EVIDENCE.md">evidence policy</a>. The <a href="Living-Resume.json">complete source packet</a> carries older contribution figures and historical documentation. Treat the older 9,609-turn or 424-pattern baseline as a separately scoped historical record. The 167 historical registry rows count <code>records[&quot;hapa-node-timeline.json&quot;].entries</code> in that packet, not current map entries. Do not combine counts with incompatible scopes or compare them as growth without reconciliation.</p>
+<p>In a matching checkout, run <code>python3 -B tools/atlas.py public-state</code> for the compact current rollup, status labels, cutoffs and exact hashes. To establish release parity, compare served data bytes, repository revision, and a fresh browser rendering separately.</p>
+</html>

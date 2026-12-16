@@ -26,6 +26,7 @@ import identity
 import journeys
 import origins
 import portable
+import public_state
 import versus_preview
 from map_view import BASE, Demos, check, label, media
 from projection import serialize
@@ -648,6 +649,8 @@ def refresh(s,args):
 
 
 def execute(args):
+    if args.command == "public-state":
+        return public_state.current()
     if args.command == "primer":
         # An agent can read the same guide even without the media archive.
         page = reads(ROOT/BASE/"index.html", 25*MB).decode()
@@ -710,6 +713,7 @@ def main():
             p.add_argument("file",type=Path)
         if cmd == "apply":
             p.add_argument("--reviewed",required=True,help="complete candidate digest from preview")
+    subs.add_parser("public-state", help="Current public résumé counts, source hashes and distinct cutoffs")
     query=subs.add_parser('origins',help='Full résumé and ecosystem context with source links')
     which=query.add_mutually_exclusive_group()
     which.add_argument('--query',help='search the map, activities, protocol and public records')

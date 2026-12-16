@@ -1,0 +1,118 @@
+'use strict';
+// Compare the exact data served over local HTTP, default CLI, fresh browser and no-JS routes.
+const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const assert=require('node:assert/strict');
+const {runInNewContext}=require('node:vm');
+const url=process.argv.slice(2).find(x=>!x.startsWith('--')) || 'http://127.0.0.1:8223/Hapa-Constellations/';
+const state=JSON.parse(execFileSync('python3',['-B','tools/atlas.py','public-state'])).data;
+const number=n=>n.toLocaleString('en-US');
+(async()=>{
+  const data={};
+  for (const [file,{sha256}] of Object.entries(state.sources)) {
+    const r=await fetch(new URL(file,url));assert(r.ok,file);
+    const bytes=Buffer.from(await r.arrayBuffer());
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
+    data[file]=JSON.parse(bytes.toString('utf8'));
+  }
+  const shells=await Promise.all(['','#origins','#protocol','#origins/agents'].map(async hash=>{
+    const r=await fetch(url+hash);assert(r.ok);return r.text()
+  }));
+  assert(shells.every(s=>s===shells[0]));
+  assert.match(shells[0],/<noscript><p><a href="agent-data.html">/);
+  const entry=await fetch(new URL('agent-data.html',url));
+  assert(entry.ok);
+  assert.match(await entry.text(),/Skill-Activity.json/);
+  const fn=shells[0].match(/function presentCounts\(\)\{[\s\S]*?\n    \}(?=\n    window\.addEventListener)/)?.[0];
+  assert(fn,'Missing exact embedded rendering function');
+  const activity=data['Skill-Activity.json'], elems=new Map(), note={};
+  const element=s=>{if(!elems.has(s))elems.set(s,{before:()=>{}});return elems.get(s)};
+  const a=state.activity,m=state.map,d=state.daily;
+  runInNewContext(fn+';presentCounts()',{
+    metrics:data['Resume-Metrics.json'],
+    sky:{tree:{activity,totals:{personal:Object.keys(activity.skills).length,recurring:Object.values(activity.skills).filter(s=>s.conversations>1).length}}},
+    document:{querySelector:element,querySelectorAll:()=>[],createElement:()=>note}
+  ,});
+  const fmt=(k,v)=>{const s=elems.get(k);assert(s&&s.textContent.includes(typeof v==='number'?number(v):v),k)};
+  fmt('.cr-totals button:not([data-measure]) strong',a.humanInputs);
+  fmt('.cr-totals button:not([data-measure]) span',a.conversations);
+  fmt('.cr-totals [data-measure=sentWords] strong',a.inputWords);
+  fmt('.cr-totals [data-measure=replyWords] strong',a.linkedReplyWords);
+  fmt('.cr-totals [data-measure=replyWords] span',a.inputsWithReply);
+  fmt('.cr-track [data-insight=skills] strong',a.skills);
+  fmt('.cr-track [data-insight=skills] small',a.recurring);
+  fmt('.cr-track [data-insight=nodes] small',d.registrations);
+  fmt('.cr-track [data-insight=learning] strong',d.youtube.watched);
+  fmt('.cr-track [data-insight=learning] small',d.youtube.transcribed);
+  fmt('.cr-track [data-insight=cards] strong',d.cards.wiki);
+  fmt('.cr-track [data-insight=cards] small',d.cards.indexed);
+  assert(note.textContent.includes(a.through)&&note.textContent.includes(d.asOf)&&note.textContent.includes(d.youtube.historyImportedThrough));
+  const evaluate=(metrics,activity,now)=>{
+    elems.clear();
+    class FixedDate extends Date {static now(){return Date.parse(now)}}
+    runInNewContext(fn+';presentCounts()',{
+      Date:FixedDate,metrics,
+      sky:{tree:{activity,totals:{personal:a.skills,recurring:a.recurring}}},
+      document:{querySelector:element,querySelectorAll:()=>[],createElement:()=>note}
+    });
+  };
+  const daily=data['Resume-Metrics.json'];
+  const later={...daily,asOf:'2026-12-17',youtube:{...daily.youtube,watched:d.youtube.watched+1}};
+  evaluate(later,activity,'2026-12-17T12:00:00Z');
+  fmt('.cr-track [data-insight=learning] strong',d.youtube.watched+1);
+  fmt('.cr-totals button:not([data-measure]) strong',a.humanInputs);
+  assert(note.textContent.includes(a.through)&&note.textContent.includes(later.asOf));
+  evaluate(later,activity,'2026-12-21T12:00:00Z');
+  assert.match(note.textContent,/Last synced reading/);
+  evaluate({...later,snapshot:true},activity,'2026-12-17T12:00:00Z');
+  assert.match(note.textContent,/Pinned offline/);
+  fmt('.cr-totals button:not([data-measure]) strong',a.humanInputs);
+  evaluate(later,null,'2026-12-17T12:00:00Z');
+  assert.match(note.textContent,/Current activity edition unavailable/);
+  fmt('.cr-totals button:not([data-measure]) strong','—');
+  fmt('.cr-track [data-insight=skills] strong','—');
+  if(process.argv.includes('--http-only')){
+    console.log('Matched source bytes, CLI, exact embedded renderer in a DOM stub, and no-JS HTTP discovery (not a browser run).');
+    return;
+  }
+  const {chromium}=require('playwright-core');
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+  try{
+    const p=await browser.newPage();
+    await p.goto(url+'#origins',{waitUntil:'domcontentloaded'});
+    const f=p.frameLocator('.or-presentation iframe');
+    await f.locator('.cr-track [data-insight=learning] strong').waitFor({timeout:25000});
+    const check = async (selector,want) => {
+      await f.locator(selector).first().waitFor();
+      assert((await f.locator(selector).first().innerText()).includes(typeof want==='number'?number(want):want),selector);
+    };
+    const a=state.activity,m=state.map,d=state.daily;
+    await check('.cr-totals button:not([data-measure]) strong',a.humanInputs);
+    await check('.cr-totals button:not([data-measure]) span',a.conversations);
+    await check('.cr-totals [data-measure=sentWords] strong',a.inputWords);
+    await check('.cr-totals [data-measure=replyWords] strong',a.linkedReplyWords);
+    await check('.cr-totals [data-measure=replyWords] span',a.inputsWithReply);
+    await check('.cr-track [data-insight=skills] strong',a.skills);
+    await check('.cr-track [data-insight=skills] small',a.recurring);
+    await check('.cr-track [data-insight=nodes] strong',m.capabilities);
+    await check('.cr-track [data-insight=nodes] small',d.registrations);
+    await check('.cr-track [data-insight=learning] strong',d.youtube.watched);
+    await check('.cr-track [data-insight=learning] small',d.youtube.transcribed);
+    await check('.cr-track [data-insight=cards] strong',d.cards.wiki);
+    await check('.cr-track [data-insight=cards] small',d.cards.indexed);
+    await check('.cr-code',a.through);
+    await p.goto(url+'#origins/agents',{waitUntil:'domcontentloaded'});
+    await p.getByRole('link',{name:'Public data without JavaScript'}).waitFor();
+    const plain=await browser.newPage({javaScriptEnabled:false});
+    for(const hash of ['', '#origins','#protocol','#origins/agents']){
+      await plain.goto(url+hash,{waitUntil:'domcontentloaded'});
+      assert.equal(await plain.getByRole('link',{name:'Read current Constellations evidence and counts without JavaScript'}).count(),1);
+    }
+    const res=await plain.goto(new URL('agent-data.html',url).href);
+    assert(res.ok());
+    for(const label of ['Skill-Activity.json','ecosystem.json','daily aggregate','evidence policy']){
+      assert.equal(await plain.getByRole('link',{name:label,exact:true}).count(),1,label);
+    }
+    console.log('Matched CLI source bytes, browser headline counts, both cutoff routes and no-JS discovery.');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

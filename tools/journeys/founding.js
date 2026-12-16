@@ -224,6 +224,11 @@
         document.querySelectorAll('[data-current=crossConversation]').forEach(x=>x.textContent=n(sky.tree.totals.recurring));
         el('.proof-stage--turns p','A human input keeps the link to each recorded reply.');
       }
+      if(!activity){
+        for(const selector of ['.cr-totals button:not([data-measure]) strong','.cr-totals [data-measure=sentWords] strong','.cr-totals [data-measure=replyWords] strong','.cr-track [data-insight=skills] strong'])el(selector,'—');
+        el('.cr-totals button:not([data-measure]) span','Activity edition unavailable');
+        el('.cr-track [data-insight=skills] small','Activity edition unavailable');
+      }
       el('.cr-track [data-insight=nodes] b','Entries on this map');
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' Second Brain registrations (separate scope)');
       const note=document.createElement('p');
@@ -232,7 +237,8 @@
       note.textContent=(metrics.snapshot?'Pinned offline figures':stale?'Last synced figures (not current)':'Second Brain and wiki counts synced')+
         ' · '+metrics.asOf+' UTC. YouTube history imported through '+y.historyImportedThrough+
         '. Charts, project directory, and detailed records remain the reviewed edition.';
-      if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  Reading and Card counts from '+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
+      if(activity)note.textContent='Human inputs through '+activity.through+' UTC  ·  '+(metrics.snapshot?'Pinned offline reading and Card figures from ':stale?'Last synced reading and Card figures from ':'Reading and Card counts from ')+metrics.asOf+'  ·  YouTube history through '+y.historyImportedThrough;
+      if(!activity)note.textContent='Current activity edition unavailable. Historical counts are separate. '+note.textContent;
       document.querySelector('.cr-ledger')?.before(note);
     }
     window.addEventListener('DOMContentLoaded',()=>{

@@ -245,7 +245,7 @@ const originsReader=(()=>{
      <p class="or-deck">How did a request turn into a working tool?</p>
      <p>Calder asked for separate counts of what people supplied and what AI returned. Follow that decision to see how Second Brain handles a pasted document, a question and several replies.</p>
      <div class="or-actions">${href(jumpProfile('practice-2026-05-26'),'See the decision','or-fill')}${href(O+'/skills','Browse skills →','or-outline')}</div>
-     <div class="or-inline">${href(O+'/proof','Proof Map ↗')}${href(O+'/site','Original résumé ↗')}${href(O+'/agents','Read as an agent ↗')}</div>
+     <div class="or-inline">${href(O+'/proof','Proof Map ↗')}${href(O+'/site','Original résumé (separate edition) ↗')}${href(O+'/agents','Read as an agent ↗')}</div>
      </div>${heroChart()}</div>
      <form class="or-universal" role="search" aria-label="Search Hapa">
       <label for="or-everywhere">Search the whole ecosystem</label><div><input id="or-everywhere" type="search" placeholder="Find a project, skill, interface or claim"><button class="or-outline">Search →</button></div></form>
@@ -774,7 +774,7 @@ const originsReader=(()=>{
     const tree=talentModel(),starter=tree.builds[0]?.ids||tree.skills.filter(s=>s.exchanges).slice(0,1).map(s=>s.id);
     const chosen=atlasTalents.compare(tree,starter),feature=chosen.matches.find(v=>v.all)?.key||'none';
     const intro=start('Human and agent access','Bring Hapa to your agent','Choose a few tools to explore together, or save the map, the seven principles and Calder’s full contribution record in one file. Both options work offline.',
-      '<button data-or-save="full" class="or-fill">Save complete context ↓</button>');
+      '<button data-or-save="full" class="or-fill">Save complete context ↓</button> <a class="or-outline" href="agent-data.html" target="_blank" rel="noopener">Public data without JavaScript ↗</a>');
     const guides=[recordKey,'docs/COUNTS.md','agent-discovery.json','retrieval-taxonomy.json','briefing-packets.json','agent-economics.json','opportunity-lenses.json','living-resume-update-loop.json','llms.txt','index.html#mcp-resource-catalog','index.html#a2a-agent-card-template','index.html#application/ld+json'];
     return intro+atlasPaths.open(opts)+`<section class="or-activity or-node-lens">${tag('Start with the human contribution')}<h2>Follow a decision through the records</h2>
       <p>Match the date and repository ID in <code>profile.json → practice.examples</code> to the decision in <code>contributions.json</code>. Look up the project revision by that same ID. Use the exact pattern label for personal turn counts and the book ID for related reading.</p>
@@ -791,7 +791,7 @@ const originsReader=(()=>{
         ['Source tree',e(root.tree)],['Portfolio updated',date(data[G].asOf)],['Profile updated',date(data[F].updated)],['Career sheet updated',date(sheet.profile.lastUpdated)],
         ['Skill Codex',date(data[C].updated)],['Learning catalog',date(data[M].generatedAt)],['Résumé file SHA-256',`<code>${e(idx.digest)}</code>`]])}
        <p>The revision identifies the copy in this map. New work on GitHub can appear in the original résumé before the next import. Check the source before treating a dated record as current.</p>
-       <div class="or-inline">${ext(root.repository+'/commits/main/','Check source history')}${href(O+'/site','Open original résumé →')}${doc('living-resume-update-loop.json','How to revisit sources')}</div>
+       <div class="or-inline">${ext(root.repository+'/commits/main/','Check source history')}${href(O+'/site','Open original résumé (separate edition) →')}${doc('living-resume-update-loop.json','How to revisit sources')}</div>
        ${section('Read from a browser or a checkout')}
        <div class="or-pair"><section><h3>From the open map</h3>
         <p>The browser interface reads the embedded records on demand. The calls below return data without contacting a server.</p>
@@ -831,8 +831,8 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
        <div class="or-books">${guides.filter(k=>Object.hasOwn(data,k)).map(k=>`<a href="${path(k)}"><b>${e(pretty(k))}</b><small>${e(k)}</small></a>`).join('')}</div>`
   }
   function site(){
-    return start('Original design · GitHub Pages','Living Résumé','The original website includes the complete interactive character sheet, portfolio, Proof Map and media. Loading it here contacts GitHub Pages and shows the published version, which may change independently of the offline records.',ext(root.site,'Open in a new tab'))+
-      `<div class="or-inline"><button data-or-site class="or-fill">Load the original website here ↗</button>${href(O,'Read offline instead')}</div><div id="or-host"></div>`
+    return start('Original design · GitHub Pages','Living Résumé','The original website includes the complete interactive character sheet, portfolio, Proof Map and media. Loading it here contacts the separate original GitHub Pages site. It may show the earlier baseline and has its own publication cadence. Use the Constellations activity edition for current counts.',ext(root.site,'Open in a new tab'))+
+      `<div class="or-inline"><button data-or-site class="or-fill">Load the original (separate edition) ↗</button>${href(O,'Read offline instead')}</div><div id="or-host"></div>`
   }
   function bind(rootEl,key,id,ptr){
     rootEl.querySelector('.or-universal')?.addEventListener('submit',ev=>{
