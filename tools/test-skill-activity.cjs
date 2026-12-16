@@ -43,6 +43,13 @@ if(!fs.existsSync(source)){
         if(left===right)continue;
         const x=lib.activityPair(tree,left,right);
         assert.equal(x.sameInput,b.also[right]||0);
+        if(b.bySource){
+          for(const series of [x.channels,x.mentions]){
+            assert.equal(sum(series,'left'),b.inputs);
+            assert.equal(sum(series,'right'),c.inputs);
+            assert.equal(sum(series,'inputs'),m.textInputs)
+          }
+        }
         assert.equal(x.either,x.leftOnly+x.rightOnly+x.sameInput);
         assert.equal(x.left.inputs,x.leftOnly+x.sameInput);
         assert.ok(x.either<=m.textInputs);

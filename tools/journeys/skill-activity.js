@@ -158,11 +158,38 @@ function activityPanel(){
     series.add(new Option('Share of monthly inputs','share'));
     series.add(new Option('Number of inputs','inputs'));
     const caption=body('','sa-clarify');
+    const sources=el('details','sa-counts sa-sources');
+    const groups=div('sa-splits');
+    sources.append(el('summary','','Compare by app and project mentions'),groups);
     section.append(title,facts,caption,div('sk-split',legend,series),plot);
+    if(rec.bySource)section.append(sources);
+    function table(title,series,other){
+      const labels={inputs:'In human text',responses:'Only in a reply',other:'No name matched',
+        chatgpt:'ChatGPT',notebooklm:'NotebookLM',hermes:'Hermes',bionic:'Bionic',pi:'Pi',grok:'Grok',codex:'Codex',windsurf:'Windsurf'};
+      const t=el('table','sa-table');
+      t.append(el('caption','',title));
+      const head=t.createTHead().insertRow();
+      for(const title of ['Group','Inputs',name,other]){
+        const cell=el('th','',title);cell.scope='col';head.append(cell)
+      }
+      const tbody=t.createTBody();
+      for(const item of series){
+        const r=tbody.insertRow(),first=el('th','',labels[item.key]||item.key);first.scope='row';
+        r.dataset.source=item.key;
+        r.append(first);
+        for(const key of ['inputs','left','right'])r.insertCell().textContent=count(item[key])
+      }
+      return t
+    }
     let current=null;
     function draw(){
       const data=activityPair(tree,activity,select.value),other=cap(data.right.key),months=data.months;
       const share=series.value==='share';
+      if(data.channels){
+        groups.replaceChildren(div('',table('Where a project name appears',data.mentions,other),
+          body('Each input belongs to one row. A match in human text takes priority. A project can come up in discussion without being named.','sa-note')),
+          table('App that recorded the input',data.channels.sort((x,y)=>y.inputs-x.inputs),other))
+      }
       const describe=(obj,side)=>{
         const box=div('sa-stat '+side,tag(cap(obj.key)),div('sa-volume',el('strong','',count(obj.inputs)),el('span','',obj.inputs===1?'input':'inputs')),
           el('span','',how(obj.conversations,'conversation')));

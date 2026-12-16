@@ -194,8 +194,16 @@ def validate(a,project_keys,art):
         k=b['month']
         available[k]=available.get(k,0)+b['inputs']
     need(available.get('undated',0)==a['allText']['undated'])
-    for f,x in obj(a['actions'],actions).items():
-        metric(x,tag=True,extra=SUBTYPES|({'followedBy'} if tracked else set()))
+    splits=any('bySource' in x for x in obj(a['actions'],actions).values())
+    for f,x in a['actions'].items():
+        metric(x,tag=True,extra=SUBTYPES|({'followedBy'} if tracked else set())|({'bySource'} if splits else set()))
+        if splits:
+            d=obj(x['bySource'],{'channels','mentions'})
+            for part,totals in (('channels',channels),('mentions',mentions)):
+                for k,b in obj(d[part],set(totals)).items():
+                    need(sums(b,ROLE)<=totals[k]['inputs'])
+                for role in ROLE:
+                    need(sum(b[role] for b in d[part].values())==x['roles'][role])
         if tracked:
             progression(x,actions,a['actions'],m['linkedPrevious'])
         need(x['inputs']<=a['active']['inputs'])

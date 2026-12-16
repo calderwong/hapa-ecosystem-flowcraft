@@ -156,3 +156,14 @@
  .sa-pair .sa-reading b{font-size:14px}
  .sa-pair .sa-legend{gap:12px;font-size:14px}
 }
+
+.sa-splits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,405px),1fr));gap:30px;align-items:start;padding:12px 0 4px}
+#contribution table.sa-table{border-collapse:collapse;table-layout:auto;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+#contribution .sa-table caption{text-align:left;color:var(--ivory);font:500 21px/1.3 var(--hapa-serif,Georgia,serif);margin-bottom:8px}
+#contribution .sa-table :is(th,td){border:0;border-bottom:1px solid var(--brass-line);padding:10px 5px;font:500 14px/1.28 var(--hapa-sans,system-ui);text-align:right;color:var(--mist);letter-spacing:0;text-transform:none}
+#contribution .sa-table th:first-child{text-align:left;padding-left:0}
+#contribution .sa-table :is(th,td):nth-child(3){color:var(--pulse)}
+#contribution .sa-table :is(th,td):nth-child(4){color:var(--echo);padding-right:0}
+@media(max-width:485px){
+ #contribution .sa-table :is(th,td){font-size:13px;padding:10px 3px;overflow-wrap:anywhere}
+}

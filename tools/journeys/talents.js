@@ -360,7 +360,12 @@ const atlasTalents=(()=>{
     }
     const summary=(key,item)=>({key,inputs:item.inputs,conversations:item.conversations,
       roles:item.roles,undated:item.undated,open:'#origins/tree?activity='+key});
+    const breakdown=(part,field)=>Object.entries(a[part]).map(([key,base])=>{
+      const n=x=>Object.values(x.bySource[part][key]).reduce((u,v)=>u+v,0);
+      return {key,inputs:base.inputs,left:n(p),right:n(q),find:['find',field,key]}
+    });
     return {schema:'hapa.activity-comparison/1',edition:a.edition,through:a.through,
+      ...(p.bySource&&q.bySource?{channels:breakdown('channels','--harness'),mentions:breakdown('mentions','--mention')}:{}),
       allTextInputs:a.measurements.textInputs,left:summary(left,p),right:summary(right,q),
       sameInput:both,either:union,leftOnly:p.inputs-both,rightOnly:q.inputs-both,
       months,undated:part('undated'),

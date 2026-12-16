@@ -97,6 +97,11 @@ async function check(){
     assert.equal(await read('.sa-meet strong'),cross.sameInput);
     await inPage('.sa-other').selectOption('explain');
     assert.equal(await read('.sa-meet strong'),a.actions.research.also.explain||0);
+    if(cross.mentions){
+      await click('.sa-sources summary');
+      assert.equal(await read('tr[data-source=inputs] td:nth-child(3)'),cross.mentions.find(s=>s.key==='inputs').left);
+      assert.equal(await inPage('.sa-table tbody tr').count(),cross.mentions.length+cross.channels.length)
+    }
     await inPage('.sa-scale').selectOption('inputs');
     await inPage('.sa-range').press('Home');
     assert.match(await inPage('.sa-range').getAttribute('aria-valuetext'),/Research.*Explain/);
