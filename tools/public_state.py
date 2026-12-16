@@ -55,6 +55,8 @@ def render_lab_context(page):
     context=lab_context()
     body = ''.join('<p>'+escape(t)+'</p>\n' for t in context['paragraphs'])
     body += '<p><a href="../docs/EVIDENCE.md">Evidence scope and what you can verify</a>. Try matching this page’s figures against its linked JSON and the CLI. That tests this edition’s published parity, not protocol adoption.</p>\n'
+    role = context['editionRole']
+    body += f'<p><strong>{escape(role["label"])}</strong>. {escape(role["description"])} <a href="{escape(role["archiveUrl"], quote=True)}">{escape(role["archiveLabel"])}</a>.</p>\n'
     body += '<h2>What these figures count</h2>\n<dl>\n' + ''.join(
         f'<dt><strong>{escape(label)}</strong></dt><dd>{escape(note)}</dd>\n'
         for label, note in context['countingNotes']) + '</dl>\n'

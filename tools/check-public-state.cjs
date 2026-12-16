@@ -96,8 +96,8 @@ const number=n=>n.toLocaleString('en-US');
     const f=p.frameLocator('.or-presentation iframe');
     await f.locator('.cr-track [data-insight=learning] strong').waitFor({timeout:25000});
     const reader=f.getByRole('region',{name:'How to read this evidence'});
-    assert.deepEqual(await reader.locator('p').allTextContents(),copy.paragraphs);
-    assert(await reader.getByRole('link').isVisible());
+    assert.deepEqual((await reader.locator('p').allTextContents()).slice(0,2),copy.paragraphs);
+    assert(await reader.getByRole('link',{name:'Read the evidence and what you can verify'}).isVisible());
     assert(await reader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
     if(process.env.HAPA_FIRST_READ_SCREENSHOT)await p.screenshot({path:process.env.HAPA_FIRST_READ_SCREENSHOT});
 
@@ -133,9 +133,11 @@ const number=n=>n.toLocaleString('en-US');
     const reread=await plainReader.locator('p').allTextContents();
     assert.deepEqual(reread.slice(0,2),copy.paragraphs);
     assert.deepEqual(await plainReader.locator('dd').allTextContents(),copy.countingNotes.map(x=>x[1]));
+    assert.equal(await plainReader.getByRole('link',{name:copy.editionRole.archiveLabel}).getAttribute('href'),copy.editionRole.archiveUrl);
     await p.goto(url+'#origins',{waitUntil:'domcontentloaded'});
     const human=p.frameLocator('iframe').getByRole('region',{name:'How to read this evidence'});
     await human.waitFor();
+    assert.equal(await human.getByRole('link',{name:copy.editionRole.archiveLabel}).getAttribute('href'),copy.editionRole.archiveUrl);
     assert.deepEqual(await human.locator('dd').allTextContents(),copy.countingNotes.map(x=>x[1]));
 
     assert(await plainReader.evaluate(e=>e.getBoundingClientRect().top < innerHeight));
