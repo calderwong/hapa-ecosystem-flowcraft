@@ -52,7 +52,8 @@ async function check(){
     const ids=['experience.build','layout.build','runtime.build'];
     const doc=compare(tree,ids),dialog=inPage('.sc-stage[open]');
     const canvas=inPage('.sc-canvas:not([hidden])'),choice=inPage('#sc-project');
-    const read=async key=>{
+    const turn=inPage('.sc-turn');
+    const read=async (key,back=false)=>{
       await waitHash('card='+key);await canvas.waitFor();
       const json=await download('.sc-buttons .sk-text');
       const packet=JSON.parse(json),expected=card(doc,key);
@@ -61,7 +62,9 @@ async function check(){
       const png=await download('.sc-buttons .sk-primary',true);
       assert.equal(png.subarray(1,4).toString(),'PNG');
       assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,1440]);
-      const visible=await canvas.evaluate(c=>c.toDataURL('image/png').split(',')[1]);
+      assert.equal(await turn.getAttribute('data-side'),back?'work':'portrait');
+      const surface=back?inPage('.sc-reverse'):canvas;
+      const visible=await surface.evaluate(c=>c.toDataURL('image/png').split(',')[1]);
       assert(png.equals(Buffer.from(visible,'base64')),'The saved pixels must match the displayed card');
       return {png,json}
     };
@@ -71,10 +74,23 @@ async function check(){
     assert.equal(await dialog.locator('.sc-entry').count(),3);
     assert.deepEqual(await choice.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),doc.matches.filter(w=>w.all).map(w=>w.key));
     const avatar=await read('1305251097');
+    done();
+    stage='Flip to exact project requests, reopen that face and save its own pixels';
+    await turn.focus();await turn.press('Enter');
+    await waitHash('card=1305251097&face=work');
+    const back=await read('1305251097',true);
+    assert(!back.png.equals(avatar.png));assert.equal(back.json,avatar.json);
+    assert((await dialog.locator('.sc-distribution').innerText()).includes('164 requests'));
+    assert.deepEqual(await dialog.locator('.sc-entry small').allInnerTexts(),['48 requests here','50 requests here','38 requests here']);
+    await p.reload({waitUntil:'domcontentloaded',timeout:12000});
+    await inPage('.sc-flipped .sc-reverse').waitFor();await waitHash('face=work');
+    assert((await dialog.locator('.sc-decision').innerText()).includes('Keep a character recognizable'));
+    await click('.sc-decision');await inPage('#practice .sk-reveal[data-pattern="layout.build"]').waitFor();
+    await route(doc.route);await click('.sc-open');await canvas.waitFor();
     if(process.argv[4]){
       const out=path.resolve(process.argv[4]);
-      for(const ext of ['png','json']){
-        require('node:fs').writeFileSync(path.join(out,'Calder-Avatar-Interface.'+ext),avatar[ext],{flag:'wx',mode:0o600})
+      for(const [suffix,content] of [['-Front.png',avatar.png],['-Work.png',back.png],['.json',avatar.json]]){
+        require('node:fs').writeFileSync(path.join(out,'Calder-Avatar-Interface'+suffix),content,{flag:'wx',mode:0o600})
       }
     }
     done();
@@ -102,6 +118,9 @@ async function check(){
     const none=card(compare(tree,['games.build','graphs.build']),'none');
     await route(none.route);await canvas.waitFor();
     assert.equal(await dialog.locator('.sc-choice:not([hidden])').count(),0);
+    await turn.click();await waitHash('card=none&face=work');
+    assert.equal(await dialog.locator('.sc-decision').count(),0);
+    assert((await dialog.locator('.sc-entry small').allInnerTexts()).every(t=>t.startsWith('First seen ')));
     assert.deepEqual(JSON.parse(await download('.sc-buttons .sk-text')),none);
     done();
     stage='Card controls on touch widths, changing a project and exiting by keyboard';
@@ -109,6 +128,8 @@ async function check(){
     for(const width of [1024,768,390,320]){
       await p.setViewportSize({width,height:width>390?818:722});
       await choice.selectOption(width>390?'fleet-compiler':'1305251097');await canvas.waitFor();
+      await turn.click();
+      await dialog.locator('.sc-turn[data-side="'+([1024,390].includes(width)?'work':'portrait')+'"]').waitFor();
       const dims=await dialog.evaluate(d=>[d.scrollWidth-d.clientWidth,document.documentElement.scrollWidth-innerWidth,
         [...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+2).map(b=>b.className),
         d.querySelector('canvas').clientWidth]);

@@ -182,3 +182,26 @@ test('A Card binds only a matching project. Related routes always name a shared 
   assert.equal(card(empty,'none').project,null);
   assert.throws(()=>card(empty,'1305251097'),/full selection/)
 });
+
+test('Project face uses the actual request denominator, and decisions require both project and skill',()=>{
+  const {card}=require('./skill-tree.cjs');
+  let projects=new Set(),links=0;
+  for(const w of tree.work){
+    if(!w.leading?.length)continue;
+    const layer=entries.find(x=>x.projectKey===w.key);
+    for(const hit of w.leading){
+      const packet=card(compare(tree,[hit.id]),w.key);
+      assert.equal(packet.project.requests,layer.requests);
+      assert(packet.project.requests>=hit.requests&&hit.requests>0);
+      assert.equal(packet.reverse,packet.route+'&face=work');
+      assert.deepEqual(packet.decisions,tree.decisions.filter(d=>d.key===w.key&&d.id===hit.id));
+      projects.add(w.key);links++
+    }
+  }
+  assert.equal(projects.size,tree.totals.projectsWithLeading);assert.equal(links,tree.totals.projectLinks);
+  const showing=card(compare(tree,['experience.build','layout.build','runtime.build']),'1305251097');
+  const one=card(compare(tree,['experience.build']),'1305251097');
+  assert.equal(showing.decisions[0].id,'layout.build');
+  assert.deepEqual(one.decisions,[]);
+  assert.deepEqual(card(compare(tree,['graphs.build','games.build'])).decisions,[])
+});

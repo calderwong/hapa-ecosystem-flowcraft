@@ -232,7 +232,8 @@
           const canFeature=w=>m.set.every(id=>w.leading?.some(x=>x.id===id));
           const matches=talentModel().work.filter(canFeature);
           if(matches.length?!matches.some(w=>w.key===m.card):m.card!=='none')return;
-          params.push('card='+encodeURIComponent(m.card))
+          params.push('card='+encodeURIComponent(m.card));
+          if(m.face==='work')params.push('face=work')
         }
         const link=O+'/tree?'+params.join('&');
         try{history.replaceState(history.state,'',link)}catch{}
@@ -297,7 +298,7 @@
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
       });
-      const selected={card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
+      const selected={face:options?.get('face'),card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
       const details=Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));

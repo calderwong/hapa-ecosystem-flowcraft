@@ -1,7 +1,7 @@
 /* The exported face and its text equivalent share one review selection. */
 @media screen{
   .sc-stage.sk-catalog{
-    --face-height:min(80dvh,708px);
+    --face-height:clamp(360px,100dvh - 208px,673px);
     width:min(94vw,960px);max-width:none;overflow:auto;padding:clamp(14px,2vw,26px);overscroll-behavior:contain;
     background:linear-gradient(111deg,#091523dc,#070e1bf5 50%),var(--plate-study) 64% center/cover
   }
@@ -11,12 +11,27 @@
   .sc-header{margin-block:0 15px}
   .sc-stage .sc-header button.sk-text{min-height:42px;border:1px solid var(--glass-line);padding:7px 13px}
   .sc-body{display:grid;align-items:center;grid-template-columns:min(51%,calc(var(--face-height) / 1.5)) minmax(0,1fr);gap:clamp(15px,2.3vw,34px)}
+  .sc-stage button.sc-turn{display:flex;flex-direction:column;gap:5px;width:100%;align-self:center;color:var(--gilt)}
+  .sc-tip{display:grid;place-items:center;min-height:35px;font-size:14px;letter-spacing:.012em}
+  .sc-turn:is(:focus-visible,:hover) .sc-tip{color:var(--aqua);text-decoration:underline}
   .sc-paper{
-    aspect-ratio:2/3;position:relative;background:#061126;isolation:isolate;
-    border-radius:2.7%/1.8%;overflow:hidden;box-shadow:0 0 48px color-mix(in srgb,var(--accent) 16%,#0000)
+    display:block;width:100%;aspect-ratio:2/3;position:relative;perspective:1200px;
+    border-radius:2.7%/1.8%;box-shadow:0 0 48px color-mix(in srgb,var(--accent) 16%,#0000)
   }
-  .sc-canvas:not([hidden]){width:100%;height:auto;display:block;position:relative;animation:h-bloom .44s var(--hapa-ease-out) both}
-  .sc-paper:after{content:"";position:absolute;inset:0;pointer-events:none;
+  .sc-faces,.sc-paper canvas{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+  .sc-faces{transform-style:preserve-3d}
+  .sc-paper canvas{backface-visibility:hidden;background:#061126}
+  .sc-paper canvas[hidden],.sc-turn:disabled .sc-faces{visibility:hidden}
+  .sc-reverse{transform:rotateY(180deg)}
+  .sc-flipped .sc-faces{transform:rotateY(-180deg)}
+  .sc-stage .sc-info .sc-decision{display:flex;color:var(--aqua);width:fit-content;justify-content:flex-start}
+  .sc-entry small{font:600 13px/1.4 var(--hapa-font);color:var(--ivory);white-space:nowrap}
+  .sc-choice .sc-distribution{font:400 14px/1.43 var(--hapa-font);color:var(--frost)}
+  .sc-stage .sc-info .sc-decision{text-wrap:balance}
+  @media (prefers-reduced-motion:no-preference){
+    html:not([data-still]):not([data-sleep]) .sc-faces{transition:transform .54s cubic-bezier(.33,.04,.2,1)}
+  }
+  .sc-paper:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:linear-gradient(121deg,transparent 32%,#ffd98509 37%,#fff6cf24 42%,transparent 49%) 124% 0/270% 100%;
     transition:background-position 1s var(--hapa-ease-out)}
   .sc-paper:hover:after{background-position:-15% 0}
@@ -24,10 +39,10 @@
   .sc-entries,.sc-choice{gap:7px}
   .sc-choice[hidden]{display:none}
   .sc-caption h4{color:var(--ivory);font:400 clamp(28px,3vw,39px)/1.07 var(--engrave);margin:5px 0 0;letter-spacing:-.04em;text-wrap:balance}
-  .sc-entries button.sc-entry{display:flex;flex-direction:column;align-items:flex-start;width:100%;gap:3px;padding:11px 15px;
+  .sc-entries button.sc-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:100%;gap:4px 8px;padding:11px 13px;
     border-left:2px solid var(--hue);background:linear-gradient(105deg,color-mix(in srgb,var(--hue) 11%,#09162a),#0b1929)}
   .sc-entry b{color:var(--hue);font:600 15px/1.3 var(--hapa-font)}
-  .sc-entry span{font:500 12px/1.45 var(--hapa-mono);color:var(--mist)}
+  .sc-entry span{grid-column:1/-1;grid-row:2;font:500 12px/1.45 var(--hapa-mono);color:var(--mist)}
   .sc-entry:hover b{text-decoration:underline}
   .sc-choice .sk-filter{max-width:100%;width:100%;min-width:0;min-height:43px}
   .sc-info .sk-body{font-size:15px;margin:0;line-height:1.44}
@@ -53,11 +68,14 @@
 @media screen and (max-width:740px){
   .sc-header{position:sticky;top:-16px;z-index:4;background:#091526;padding:6px 0}
   .sc-body{display:flex;flex-direction:column}
-  .sc-paper{width:min(100%,398px)}
+  .sc-stage button.sc-turn{width:min(100%,398px)}
   .sc-right{width:min(100%,420px)}
   .sc-caption h4{font-size:27px}
   .sc-stage .sc-header h3{font-size:25px}
   .sc-info .sk-body{font-size:14px}
+  .sc-entries button.sc-entry{display:flex;flex-direction:column;align-items:flex-start}
+  .sc-entry small{order:1}
+  .sc-entry span{order:2}
   .sc-buttons{justify-content:space-between}
 }
 @media print{.sc-stage,.sc-set{display:none!important}}

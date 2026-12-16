@@ -178,7 +178,7 @@ const atlasTalents=(()=>{
     for(const w of tree.work){
       const hits=w.leading?.filter(s=>selection.includes(s.id))||[];
       if(hits.length)matches.push({key:w.key,repoId:w.repoId,name:w.name,description:w.description,area:w.area,star:w.star,route:w.route,
-        inspect:'#origins/tree?'+(w.star?'node='+w.star:'project='+w.key),minimumRequests:Math.min(...hits.map(l=>l.requests)),
+        inspect:'#origins/tree?'+(w.star?'node='+w.star:'project='+w.key),requests:w.requests,minimumRequests:Math.min(...hits.map(l=>l.requests)),
         record:w.record,association:w.association,hits,all:hits.length===selection.length})
     }
     matches.sort((a,b)=>b.hits.length-a.hits.length||b.minimumRequests-a.minimumRequests||
@@ -209,8 +209,10 @@ const atlasTalents=(()=>{
     const exact=model.matches.filter(w=>w.all);
     const project=key===undefined?exact[0]:exact.find(w=>w.key===key);
     if(!project&&(exact.length||(key!==undefined&&key!=='none')))throw Error('The featured project must list the full selection.');
+    const route=model.route+'&card='+(project?.key||'none');
     return {schema:'hapa.skill-card/1',record:'Calder Wong',asOf:model.asOf,source:model.source,
-      route:model.route+'&card='+(project?.key||'none'),skills:model.skills,subjects:model.subjects,
+      route,reverse:route+'&face=work',skills:model.skills,subjects:model.subjects,
+      decisions:project?model.decisions.filter(d=>d.key===project.key):[],
       project:project||null,documents:model.documents,coverage:model.coverage,rules:model.rules}
   }
   return {model,compare,card}

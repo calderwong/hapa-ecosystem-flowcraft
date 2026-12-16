@@ -243,7 +243,7 @@ function mountSkillSheet(options){
     linkDecision();
     new MutationObserver(linkDecision).observe(practice,{subtree:true,childList:true})
   }
-  const sync=path=>send('skillView',{view:path?.card?'loadout':path?'skills':mode,set:equipped,skill:path?.skill||skill.id,card:path?.card,
+  const sync=path=>send('skillView',{view:path?.card?'loadout':path?'skills':mode,set:equipped,skill:path?.skill||skill.id,card:path?.card,face:path?.face,
     via:path?.via,pair:path?.pair,node,project:record?.key,month:months[dateIndex]?.month,area:c.term,scope:allAreas?'all':'chakra',period});
   const sound=()=>send('picked',{id:c.start});
   const compact=()=>matchMedia('(max-width:780px)').matches;
@@ -468,10 +468,10 @@ function mountSkillSheet(options){
 
   const cardReader=/* SKILL_CARD */null;
   const openCard=cardReader({tree,sky,compare,card,areaBy,subjectOf,el,tag,div,button,how,
-    fmt,readSet:()=>equipped,openWork,openSkill,sync,send,groupFor,brief});
+    fmt,readSet:()=>equipped,openWork,openSkill,navigate,sync,send,groupFor,brief});
   if(initial.card&&!invalid){
     requestAnimationFrame(()=>{
-      if(!openCard(initial.card))note.append(body('This project does not list every equipped skill. Choose a match from the loadout.','sk-invalid'))
+      if(!openCard(initial.card,null,initial.face))note.append(body('This project does not list every equipped skill. Choose a match from the loadout.','sk-invalid'))
     })
   }
   const connect=/* SKILL_PATHS */null;
