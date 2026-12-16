@@ -65,6 +65,14 @@ async function check(){
     assert.equal(await read('.cr-track [data-insight=skills] strong'),tree.totals.personal);
     assert.deepEqual(await p.evaluate(()=>hapaOrigins.activity('research')),
       require('./journeys/talents.js').activity(tree,'research'));
+    const activityPath='Skill-Activity.json';
+    assert.deepEqual(await p.evaluate(k=>hapaOrigins.read(k,'/actions/research'),activityPath),a.actions.research);
+    const searchResult=await p.evaluate(()=>hapaOrigins.search('Skill-Activity.json Research',{limit:500}));
+    assert(searchResult.records.some(r=>r.document===activityPath&&r.route==='#origins/tree?activity=research'));
+    const trial=tree.work.find(x=>x.star&&x.requests&&x.leading?.length);
+    const reference=await p.evaluate(id=>hapaOrigins.star(id),trial.star);
+    assert.equal(reference.activity.pointer,'/projects/'+trial.key);
+    assert.equal(reference.activity.requests,trial.requests);
     await click('.cr-totals button');
     await inPage('#cr-year').waitFor();
     const totals=await inPage('#cr-by-year').innerText();

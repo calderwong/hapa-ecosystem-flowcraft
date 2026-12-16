@@ -212,9 +212,11 @@ def read_edition(root,updating=False):
     meta = parse(raw.split(KEY,1)[1].split("</script>",1)[0])
     check(d == meta["sky"], "ecosystem.json and embedded sky differ")
     meta["sky"] = d
+    activity=None
     if 'origins' in d or origins.TAG in raw or (place/origins.FILE).exists():
         check('origins' in d, 'partial résumé edition')
-        origins.check_pair(raw,d,reads(place/origins.FILE,origins.BUDGET),updating)
+        packet=origins.check_pair(raw,d,reads(place/origins.FILE,origins.BUDGET),updating)
+        activity=origins.checked_activity(raw,root,packet)
     by = metadata(d)
     start, reels, stop = media(raw)
     linked = validate_media(d,reels,place)
@@ -237,7 +239,7 @@ def read_edition(root,updating=False):
     check(set(by) == set(re.findall(r'\]\(index\.html#star/([^)]+)\)', directory.decode())), "directory routes")
     pin = digest(b'\x00'.join((page,guide,directory,queue)))
     return dict(data=d, by=by, raw=raw, meta=meta, reels=reels, queue=queue.decode(),
-                guide=guide.decode(), pin=pin, linked=linked, start=start, stop=stop, root=root)
+                guide=guide.decode(), pin=pin, linked=linked, start=start, stop=stop, root=root, checkedActivity=activity)
 
 
 
@@ -665,6 +667,8 @@ def execute(args):
     if args.command == "check":
         if 'origins' in d:
             info['origins']={k:d['origins'][k] for k in ('source','counts','digest')}
+            if s.get('checkedActivity'):
+                info['activity']={k:s['checkedActivity'][k] for k in ('edition','through','measurements')}
         return info
     if args.command == "groups":
         return {g:dict(center=v["center"], title=v["title"],question=v["question"]) for g,v in d["groups"].items()}

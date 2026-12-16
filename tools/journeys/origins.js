@@ -105,8 +105,15 @@ const originsReader=(()=>{
     async activity(key){await load();return structuredClone(atlasTalents.activity(talentModel(),key))},
     async loadout(ids){await load();return structuredClone(atlasTalents.compare(talentModel(),ids))},
     async characterCard(ids,key){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(talentModel(),ids),key))},
-    async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files)}},
-    async read(key,ptr=''){await load();return structuredClone(read(key,ptr))},
+    async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files),...(talentModel().activity?{activity:{document:'Skill-Activity.json',edition:talentModel().activity.edition,through:talentModel().activity.through}}:{})}},
+    async read(key,ptr=''){
+      await load();
+      if(key==='Skill-Activity.json'&&talentModel().activity){
+        if(ptr&&!ptr.startsWith('/'))throw Error('Invalid activity pointer');
+        return structuredClone(prop(talentModel().activity,ptr))
+      }
+      return structuredClone(read(key,ptr))
+    },
     async star(sid){await load();return structuredClone(proof(sid))},
     async search(query,{limit=20,offset=0}={}){
       await load();
@@ -114,6 +121,7 @@ const originsReader=(()=>{
       const ws=parts(query);
       const found=catalogIndex().filter(r=>eq(searchable(r),ws));
       return {source:{...root},rules:[...idx.rules],query,offset,total:found.length,
+        ...(talentModel().activity?{activitySource:(({edition,through,snapshot})=>({edition,through,snapshot}))(talentModel().activity)}:{}),
         records:found.slice(offset,offset+limit).map(r=>({document:r.key,pointer:r.ptr,title:r.title,route:r.url||path(r.key,r.ptr)}))}
     },
     async topic(label){await load();return structuredClone(proofTopic(label))},
@@ -673,6 +681,14 @@ const originsReader=(()=>{
     meta.charts.forEach((x,i)=>add('atlas-data','/charts/'+i,'Flowcharts',x.d.title,'#flow/'+x.i+'/0',x.d));
     field.edges.forEach((x,i)=>add('ecosystem.json','/edges/'+i,'Map connections',x.label,'#star/'+x.source,x));
     Object.entries(field.clips).forEach(([k,x])=>add('ecosystem.json','/clips/'+k,'Recorded examples',x.name,'#star/'+x.appId,x));
+    const tree=talentModel(),a=tree.activity;
+    if(a){
+      for(const k of Object.keys(a.actions).sort())
+        add(tree.documents.activity,'/actions/'+k,'Activities',k[0].toUpperCase()+k.slice(1)+' · '+a.labels[k],O+'/tree?activity='+k,a.actions[k]);
+      const byID=new Map(tree.skills.map(x=>[x.id,x]));
+      for(const k of Object.keys(a.skills).sort())
+        add(tree.documents.activity,'/skills/'+k,'Skills',byID.get(k).name,O+'/skills/'+k,a.skills[k])
+    }
     for(const [key,value] of Object.entries(data)){
       const text=packet.readings[key]?.text||value;
       const group=category(key);
@@ -695,6 +711,8 @@ const originsReader=(()=>{
     let line=x?.summary||x?.statement||x?.desc||x?.lead||x?.description||x?.purpose||x?.what||x?.why||
       x?.positioning?.summary||x?.bullets?.[0]||[x?.creator,x?.topic].filter(Boolean).join(' · ');
     if(r.group==='Directory inventory')line=x.disposition;
+    if(r.key==='Skill-Activity.json')line=number(x.inputs)+' human inputs in '+number(x.conversations)+' conversations. '+
+      number(x.roles.q)+' asked · '+number(x.roles.d)+' demonstrated · '+number(x.roles.r)+' reported.';
     if(x?.statement===r.title)line=x.sources?.[0]?.scope||heading(x.class);
     if(!line)line=typeof x==='string'?excerpt(x,words):x?.boundary||x?.name||x?.evidenceStory||'Open the complete record and its source.';
     if(typeof line!=='string')line='Open the complete record and its source.';
@@ -714,7 +732,7 @@ const originsReader=(()=>{
          <code>${e(v.blob)}</code>${v.sha256?`<div>${doc(name,'Read in map →')}</div>`:''}</div>`});
     if(show==='documents')return intro+links+`<div class="or-books">${distinct(keys.map(category)).map(cat=>`<section><h2>${e(cat)}</h2>${keys.filter(k=>category(k)===cat).map(k=>`<a href="${e(path(k))}"><b>${e(pretty(k))}</b><small>${e(k)}</small></a>`).join('')}</section>`).join('')}</div>`;
     const search=grid(options,{label:'Search the whole map and résumé',hint:'Project, interface, skill, decision or claim',items:catalogIndex(),
-      unit:'records',facets:[['doc','Source',[...['ecosystem.json','atlas-data','hapa-primer'].map(k=>[k,pretty(k)]),...keys.map(k=>[k,pretty(k)])]],['group','Collection',distinct(catalogIndex().map(r=>r.group))]],
+      unit:'records',facets:[['doc','Source',[...(talentModel().activity?[['Skill-Activity.json','Current activity']]:[]),...['ecosystem.json','atlas-data','hapa-primer'].map(k=>[k,pretty(k)]),...keys.map(k=>[k,pretty(k)])]],['group','Collection',distinct(catalogIndex().map(r=>r.group))]],
       match:({key,group},f)=>(!f.doc||f.doc===key)&&(!f.group||group===f.group),
       search:searchable,render:r=>showResult(r,options)});
     return intro+links+`<div class="or-inline">${doc(P)}${doc(A)}${doc('build-journal.json')}${doc('agent-discovery.json')}</div>`+search
@@ -784,7 +802,7 @@ await hapaOrigins.files()
 await hapaOrigins.search("second brain")
 await hapaOrigins.star("verseus-prototype")
 await hapaOrigins.topic("Knowledge Graph Modeling")
-${tree.activity?'await hapaOrigins.activity("research")':'await hapaOrigins.read("contributions.json", "/conversations/totals")'}
+${tree.activity?'await hapaOrigins.activity("research")\nawait hapaOrigins.compareActivities("research","build")':'await hapaOrigins.read("contributions.json", "/conversations/totals")'}
 await hapaOrigins.star('second-brain-node')
 await hapaOrigins.read("claims.json", "/claims/0")
 await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
@@ -795,7 +813,7 @@ await hapaOrigins.context()</pre></section><section><h3>From the repository</h3>
         <pre>await hapaOrigins.skillTree()
 await hapaOrigins.loadout(${e(JSON.stringify(starter))})
 await hapaOrigins.characterCard(${e(JSON.stringify(starter))},'${e(feature)}')
-${tree.activity?'node tools/skill-tree.cjs --activity research\n':''}node tools/skill-tree.cjs --card ${e(feature+' '+starter.join(' '))}
+${tree.activity?'node tools/skill-tree.cjs --activity research\nnode tools/skill-tree.cjs --compare research build\n':''}node tools/skill-tree.cjs --card ${e(feature+' '+starter.join(' '))}
 node tools/skill-tree.cjs --all
 node tools/skill-tree.cjs --loadout ${e(starter.join(' '))}</pre>
         <pre>python3 -B tools/atlas.py origins
@@ -805,7 +823,7 @@ python3 -B tools/atlas.py origins --query 'catalog'
 python3 -B tools/atlas.py origins --star catalog-node
 python3 -B tools/atlas.py origins --document hapa-skill-codex.json --pointer /skills --limit 10
 python3 -B tools/atlas.py origins --full</pre></section></div>
-        <div class="or-inline"><button class="or-outline" data-or-save="packet">Save Living-Resume.json ↓</button>${href('ecosystem.json','ecosystem.json ↗')}${href('Directory.md','Directory.md ↗')}</div>
+        <div class="or-inline">${tree.activity?'<button class="or-outline" data-or-save="activity">Save Skill-Activity.json ↓</button>':''}<button class="or-outline" data-or-save="packet">Save Living-Resume.json ↓</button>${href('ecosystem.json','ecosystem.json ↗')}${href('Directory.md','Directory.md ↗')}</div>
        ${section('What each source can establish')}
        <ul class="or-bullets">${idx.rules.map(s=>`<li>${e(s)}</li>`).join('')}</ul>
        ${section('Discovery and handoff documents')}
@@ -839,6 +857,7 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
         case 'index': name='Hapa-source-index';value={index:idx,files:packet.files,documents:Object.keys(data)};break;
         case 'item': name=clearId(id+ptr);value={source:root,document:id,pointer:ptr,record:read(id,ptr),rules:idx.rules};break;
         case 'star': name='Hapa-'+btn.dataset.sid;value=proof(btn.dataset.sid);break;
+        case 'activity': name='Skill-Activity';value=talentModel().activity;if(!value)return;break;
         case 'packet': name='Living-Resume';value=packet;break;
         case 'full': name='Hapa-Complete-Context';value=all();break;
         default:return

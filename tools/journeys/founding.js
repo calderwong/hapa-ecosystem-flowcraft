@@ -495,7 +495,8 @@
         byActiveStar.set(w.star,{requests:w.requests,replyOnly:w.replies,threads:current.conversations,titleOnly:null,
           firstRequest:current.first,lastRequest:current.last,firstReplyOnly:w.responseFirst,lastReplyOnly:w.responseLast,
           patterns:w.patterns,months:current.months,leading:w.leading.map(h=>({label:lookup.get(h.id).name,
-            id:h.id,turns:h.requests})),through:tree.activity.through})
+            id:h.id,turns:h.requests})),through:tree.activity.through,document:tree.documents.activity,
+          pointer:'/projects/'+w.key,edition:tree.activity.edition})
       }
     }
     const entry=byActiveStar.get(sid);

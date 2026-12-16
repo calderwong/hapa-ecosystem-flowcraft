@@ -891,6 +891,84 @@ def reading_brief(d,primer,ids):
                 interpretation=index['rules'],followUp=guide['followUp'])
 
 
+def current_activity(s,packet):
+    """The measured input edition and the original source packet have different owners."""
+    if 'checkedActivity' in s:
+        return s['checkedActivity']
+    import skill_activity
+    path=s['root']/'Hapa-Constellations'/skill_activity.NAME
+    if not path.exists() and not path.is_symlink():
+        return None
+    keys=[row['projectKey'] for row in packet['records'][PORT]['projects']]
+    return skill_activity.load(path,keys,RULES.parent)
+
+
+def checked_activity(page,root,packet):
+    """Keep the offline browser, agent queries and source edition inseparable."""
+    a=current_activity(dict(root=root),packet)
+    marker='const activityEdition='
+    if marker not in page and not a:
+        return None  # Original map export, before the skill sheet.
+    value=json.dumps(a,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    require(page.count(marker)==1 and marker+value+';' in page,
+            'Skill-Activity.json differs from the embedded activity. Rebuild the presentation.')
+    return a
+
+
+def display_topics():
+    original=json.loads(RULES.with_name('disciplines.json').read_bytes())
+    new=json.loads(RULES.with_name('activity-subjects.json').read_bytes())
+    return {r['id']:r['name'] for group in [*(v['subjects'] for v in original.values()),*new.values()] for r in group}
+
+
+def activity_title(topic_names,key):
+    subject,activity=key.split('.')
+    return activity.capitalize()+' · '+topic_names[subject]
+
+
+def activity_summary(a):
+    m=a['measurements']
+    return dict(document='Skill-Activity.json',edition=a['edition'],asOf=a['through'],snapshot=a['snapshot'],
+                scope='Human text inputs, across all roles and subjects. Count each input once for each of up to three activities.',
+                personal=dict(inputs=m['textInputs'],threads=m['textConversations'],sentWords=m['inputWords'],
+                              replyWords=m['textReplyWords'],paired=m['textPairs'],withoutReply=m['textInputs']-m['textPairs'],
+                              undated=a['allText']['undated'],otherPlacements=m['nontext']),
+                skills=dict(personal=len(a['skills']),crossConversation=sum(x['conversations']>1 for x in a['skills'].values())),
+                actions={k:{p:x[p] for p in ('inputs','conversations','roles')} for k,x in a['actions'].items()},
+                roles=a['roles'],withinHapa=dict(mentions=a['mentions']),
+                read='origins --document Skill-Activity.json --pointer /actions/research',
+                basis='Subjects attach to individual activities. Requests for assistance, actions in the message and first-person reports are separate. The archived contribution and topic files retain their own dates.')
+
+
+def current_star(answer,a):
+    previous=answer['activity']
+    links=[r for r in answer['records'] if r['document']==APPS]
+    if previous is None or not links:
+        return answer
+    require(len(links)==1,'ambiguous project activity')
+    key=links[0]['record']['projectKey']
+    entry=a['projects'][key]
+    titles=display_topics()
+    matches=[dict(label=activity_title(titles,k),id=k,turns=v)
+             for k,v in sorted(entry['links'].items(),key=lambda pair:(-pair[1],pair[0]))]
+    answer['activity']=dict(previous,requests=entry['inputs'],replyOnly=entry['responseOnly'],titleOnly=None,
+            threads=entry['conversations'],firstRequest=entry['first'],lastRequest=entry['last'],
+            firstReplyOnly=entry['responseFirst'],lastReplyOnly=entry['responseLast'],
+            patterns=len(matches),months=entry['months'],leading=matches,through=a['through'],
+            document='Skill-Activity.json',pointer='/projects/'+key,edition=a['edition'])
+    return answer
+
+
+def activity_search(a):
+    titles=display_topics()
+    for k in sorted(a['actions']):
+        yield ('Skill-Activity.json','/actions/'+k,k.capitalize()+' · '+a['labels'][k],
+               '#origins/tree?activity='+k,a['actions'][k])
+    for k in sorted(a['skills']):
+        yield ('Skill-Activity.json','/skills/'+k,activity_title(titles,k),
+               '#origins/skills/'+k,a['skills'][k])
+
+
 def result(args,s,primer):
     index = s['data']['origins']
     if getattr(args,'trail',None) is not None or getattr(args,'card_examples',False):
@@ -899,10 +977,12 @@ def result(args,s,primer):
             return json.loads(RULES.with_name('plates.json').read_text(encoding='utf-8'))
         return reading_brief(s['data'],primer,args.trail)
     packet,_ = packet_at(s['root']/'Hapa-Constellations'/FILE)
+    a=current_activity(s,packet)
     if args.query is not None:
-        return search(s,primer,packet,args.query,args.offset,args.limit or 20)
+        return search(s,primer,packet,args.query,args.offset,args.limit or 20,activity=a)
     if args.star:
-        return star_evidence(s['data'],packet,args.star)
+        answer=star_evidence(s['data'],packet,args.star)
+        return current_star(answer,a) if a else answer
     if args.topic:
         graph=index['topics']
         link=graph['labels'][args.topic]
@@ -913,16 +993,24 @@ def result(args,s,primer):
                     media=[r['id'] for r in packet['records'][CAT]['items']
                            if any(s['label']==args.topic for s in r['skills'])])
     if args.full:
-        return context(s,primer,packet)
+        answer=context(s,primer,packet)
+        if a:
+            answer.update(activity=a,activitySummary=activity_summary(a))
+        return answer
     if args.document:
         doc = args.document
-        require(doc in packet['records'],'unknown source')
-        value = select(packet,doc,args.pointer)
+        target=packet
+        source=index['source']
+        if doc=='Skill-Activity.json' and a:
+            target=dict(records={doc:a})
+            source={k:a[k] for k in ('schema','edition','through','snapshot')}
+        require(doc in target['records'],'unknown source')
+        value = select(target,doc,args.pointer)
         if args.limit is not None:
             require(1<=args.limit<=500 and args.offset>=0 and isinstance(value,list),'give an array pointer and valid page')
-            return dict(source=index['source'],rules=index['rules'],document=doc,pointer=args.pointer,
+            return dict(source=source,rules=index['rules'],document=doc,pointer=args.pointer,
                         total=len(value),offset=args.offset,records=value[args.offset:args.offset+args.limit])
-        return dict(source=index['source'],rules=index['rules'],document=doc,pointer=args.pointer,record=value)
+        return dict(source=source,rules=index['rules'],document=doc,pointer=args.pointer,record=value)
     require(not args.pointer and not args.offset and not args.limit,'supply a document')
     # Start with the measured record. The index also holds the full per-node joins.
     result = {}
@@ -936,10 +1024,14 @@ def result(args,s,primer):
         result['practice']=dict(document='profile.json',pointer='/practice/examples',
                                 count=len(packet['records']['profile.json']['practice']['examples']),
                                 basis=packet['records']['profile.json']['practice']['basis'])
+    if a:
+        if 'contribution' in result:
+            result['archivedContribution']=result.pop('contribution')
+        result['contribution']=activity_summary(a)
     return dict(**result,index=index,documents=list(packet['records']),files=packet['files'])
 
 
-def searchable(s,primer,packet):
+def searchable(s,primer,packet,activity=None):
     """Yield the same search units and addresses as the atlas, without a disk index."""
     sky = s['data']
     for group in ('nodes','annotations','inventory'):
@@ -955,6 +1047,8 @@ def searchable(s,primer,packet):
         yield ('ecosystem.json','/edges/'+str(i),x['label'],'#star/'+x['source'],x)
     for sid,x in sky['clips'].items():
         yield ('ecosystem.json','/clips/'+sid,x['name'],'#star/'+x['appId'],x)
+    if activity:
+        yield from activity_search(activity)
     for key,x in packet['records'].items():
         url='#origins/record/'+quote(key,safe='')
         body=packet['readings'][key]['text'] if key in packet['readings'] else x
@@ -973,17 +1067,20 @@ def searchable(s,primer,packet):
         yield (key,'',key,url,body)
 
 
-def search(s,primer,packet,query,offset,limit):
+def search(s,primer,packet,query,offset,limit,activity=None):
     require(query.strip() and 1<=limit<=500 and offset>=0,'provide search terms and a valid page')
     def fold(text):
         return ''.join(c for c in unicodedata.normalize('NFKD',text) if not '\u0300'<=c<='\u036f').lower()
     words=fold(query).split()
     found=[]
     total=0
-    for key,ptr,title,route,body in searchable(s,primer,packet):
+    for key,ptr,title,route,body in searchable(s,primer,packet,activity):
         text=fold(key+' '+str(title)+' '+encode(body).decode())
         if all(word in text for word in words):
             if offset<=total<offset+limit:
                 found.append(dict(document=key,pointer=ptr,title=title,route=route))
             total+=1
-    return dict(source=packet['source'],rules=s['data']['origins']['rules'],query=query,offset=offset,total=total,records=found)
+    result=dict(source=packet['source'],rules=s['data']['origins']['rules'],query=query,offset=offset,total=total,records=found)
+    if activity:
+        result['activitySource']={k:activity[k] for k in ('edition','through','snapshot')}
+    return result
