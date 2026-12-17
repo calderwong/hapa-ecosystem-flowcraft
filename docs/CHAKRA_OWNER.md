@@ -154,7 +154,7 @@ The search tests 3, 4, 6, 8, 12, 16, 32, 64 and 128 KiB plus your original limit
 
 1. Load the authorized owner and turn reader at the checked source revisions. Verify the activity edition, owner database, acting Avatar, trust domain, current head, source, policy and read-only binding. A build can narrow the search. It cannot mount another memory.
 2. Consider the complete union of area-tagged inputs and primary project mentions on either side. Deduplicate by source occurrence. Do not count a response-only mention as a human activity. Non-text placements remain in coverage but cannot become text quotations. Group counts overlap and must never be added.
-3. Use the native inverted index across human writing, replies, reviewed readings and chapters. Preserve evidence roles. Rank task words using the native field weights. Bound the extra weight from the assignment, pinned names and role cues. Keep the strongest candidate first, then cover distinct equipped skills and human project mentions across conversations. A project mentioned only by a reply can supply a locator when replies are enabled. **Recent first** orders matching records by date. A lookup uses at most 24 distinct terms per query or guide and reads 1–12 exact original turns.
+3. Use the native inverted index across human writing, replies, reviewed readings and chapters. Preserve evidence roles. Rank task words with the selected search version. Bound the extra weight from the assignment, pinned names and role cues. Keep the strongest candidate first, then cover distinct equipped skills and human project mentions across conversations. A project mentioned only by a reply can supply a locator when replies are enabled. **Recent first** orders matching records by date. A lookup uses at most 24 distinct terms per query or guide and reads 1–12 exact original turns.
 4. Combine the public assignment and evidence with private excerpts under **one UTF-8 byte limit**, up to 128 KiB for this reader. Reserve approximately 40% for public work or more if required by equipment. Each exact quotation carries its ID, revision, start and original character length. **Keep details** requires a whole human input. Compact strategies can take a complete matching sentence instead. **Follow sources** includes the charged second public read. **Role only** and **Full index** are controls for the public comparison, with no private recall. No source fitting the remaining budget produces an explicit miss. No invented value or silently truncated sentence fills a gap.
 5. Resolve originals under the owner’s existing authorization. Replies remain separate. Skip partial interpretations. With `--prove`, reopen all included IDs and verify original revisions, offsets and exact text for every included channel. Recheck the owner and edition after selection. A saved summary is historical evidence, never a future read grant.
 
@@ -192,6 +192,30 @@ Run `python3 -I -B tools/forge_owner.py --profile PATH` followed by the same swi
 Keep the profile and plan owner-only with mode 0600. Use a mode 0700 directory outside the repository. Pass trusted paths, never paths provided by an imported build. Do not transfer profiles as part of an Avatar. Exit 0 indicates delivery, 2 signals a selection or budget miss and 1 indicates a refused request. Check the reported status before reading an output.
 
 For independent operators, `node tools/selves.cjs owner-request BUILD` writes the inert request for `chakra_owner.py recall` on stdin. Use the same read-only profile values as named flags plus `--self` and `--watermark`. The authorized interface and owner-side approval checks are mandatory. The isolated reader's own stop marker remains effective.
+
+## Find a specific project or search a topic
+
+If you have a project in mind, use its **entire title** or `project:ID` as the assignment in its primary Chakra. Capitalization does not matter. An unambiguous title uses the registered project links. The lookup can return no match. The inputs-only mode skips reply-only links. With replies on, the reader can also follow a project named only by a responding system. A source link can point to a name outside the excerpt. Use the [speaker check](#who-mentioned-a-project) to settle the exact wording.
+
+A question in prose uses the wider search. A long prompt can contain many project names, copied files or earlier instructions. In version 2 the first match favors words in the human input, discounts the length advantage of large documents, and counts the strongest matching field most heavily. With three or more places, the earlier first match can occupy the last place if a pinned skill or project does not need that slot. This keeps a long but specific source reachable. **Recent first** deliberately keeps the date order. Check the original date and speaker before acting on any proposal.
+
+The earlier ranking is reproducible using `owner-request-v1` and `owner-budgets-v1` in place of the normal commands when preparing private input for `chakra_owner.py recall`. The report checksum ties it to the exact search and assignment. Earlier reports remain readable. Recheck each member before using a party recommendation from a different version.
+
+### Compare search methods on your own installation
+
+Run the next commands from the checkout with the operator profile outside Git. The catalog contains public titles. The evaluation reads the approved owner index and returns counts without opening original bodies. Use the same source, method, catalog and scorer digests for both reports.
+
+```sh
+set -o pipefail
+set -C
+umask 077
+node tools/selves.cjs ranking-questions |
+  "$ownerPython" -I -B tools/forge_relevance.py --profile "$ownerProfile" --split pilot > "$private/pilot.json"
+node tools/selves.cjs ranking-questions |
+  "$ownerPython" -I -B tools/forge_relevance.py --profile "$ownerProfile" --split holdout > "$private/holdout.json"
+```
+
+The split comes from a stable hash of the project ID. Each query supplies a title within its assigned Chakra. The three search methods receive no project ID or pin. The `link` control supplies the registered ID and measures exact routing against that same registry. Read it separately. Projects with a human mention, only a reply mention, and no linked text form distinct groups. `three` counts cases where any of the first three matches has the intended link, `first` requires the top hit, and `won` and `lost` compare those same cases with the earlier top three. In the absent group, `returned` is the number of questions that still got suggestions. Words count the size of selected originals before compression. These tests measure retrieval and routing. A helpful answer and the truth of the underlying claim require separate evidence.
 
 ## Check an edited Avatar or a whole party
 
@@ -244,7 +268,7 @@ The middle step sends **one private reference** through the pipe. Never print it
 
 ### Compare the four memory representations
 
-This is a separate local benchmark. It never runs on visiting the map. Use the trusted MLX Python from the installed profile. The approved reader and decoder, exact source edition and Seven Self registrations must be available on that same machine. Verify the program and model pins, place both profiles outside Git, and respect both stop markers. The operator can run the first two commands without loading weights. Use the reviewed draw digest printed by `--plan` as `$draw`.
+This is a separate local benchmark. It never runs on visiting the map. Use the trusted MLX Python from the installed profile. The approved reader and decoder, exact source edition and seven Self registrations must be available on that same machine. Verify the program and model pins, place both profiles outside Git, and respect both stop markers. The operator can run the first two commands without loading weights. Use the reviewed draw digest printed by `--plan` as `$draw`.
 
 ```sh
 "$modelPython" -I -B "$tools/forge_attribution.py" --profile "$ownerProfile" --runtime "$profile" --plan
@@ -256,6 +280,26 @@ node "$tools/forge-attribution.cjs" speaker.json all
 
 The check and measurement commands open the selected originals. The measurement runs greedy constrained inference on eligible prepared pairs on the owner's machine. The four versions use the same source and question. The full pair has sensitive paths and long identifiers masked where detected. The short version keeps the first 128 bytes per side. The name index holds distinct matched spellings per side without knowing the question. The targeted search uses the requested spelling to center up to 128 bytes per side. For the three non-prefix versions the literal side must remain identical to the original.
 
-The source check uses the normal owner reader with its pinned local decompressor before inference. Profile, source and authorization checks surround each scope. During inference the model cannot call tools, spawn workers or use a network connection through the runner. Output is restricted to one of four labels. The owner-only journal holds choice codes, counts, commitments and measured costs, never the original words. Stop or resume with the same draw, pins and command. The journal atomically accounts for completed four-reading questions. Recheck the latest complete entry after interruption. No public study or disclosure follows from running this tool.
+The source check uses the normal owner reader with its pinned local decompressor before inference. Profile, source and authorization checks surround each scope. During inference the model cannot call tools, spawn workers or use a network connection through the runner. Output is restricted to one of four labels. The owner-only journal holds choice codes, counts, commitments and measured costs, never the original words. Stop or resume with the same draw, pins and command. The journal flushes a sealed entry after each complete group of four readings. A damaged entry blocks reuse. No public study or disclosure follows from running this tool.
 
 Open **Context → Who named it?** in the file viewer, or add `--attribution "$file"` to the private launcher. The CLI and `hapaForge.attribution(report, area)` return the same counts. Compare full-pair successes retained, false human credit, missed human mentions, and actual token cost. Each case contributes one output token per representation. The name lookup is an exact-string control. Its score does not extend to paraphrases or referents. A direct source check is the appropriate way to resolve an actual disputed mention.
+
+## Run a question on local originals
+
+The operator can reuse the question file from **Ask** with one or two different lineups. Keep this file in your private working directory with mode 0600. The question can contain personal details. The ordinary **Prepare question** run uses the published map. To consult original inputs, choose the specific operation below. It uses the same model profile and the authorized reader on one machine.
+
+```sh
+node tools/forge-consult.cjs "$private/question.json"
+node tools/forge-consult.cjs "$private/question.json" --profile "$profile" \
+  --memory-profile "$ownerProfile" --memory-python "$ownerPython" --read
+node tools/forge-consult.cjs "$private/question.json" --profile "$profile" \
+  --memory-profile "$ownerProfile" --memory-python "$ownerPython" --answer
+```
+
+- The first command verifies the setup and prints the allocation. It performs no memory read. The second retrieves and verifies matching excerpts. The third also uses the local model, with at most one call per participant. Neither the normal question journal nor a new file receives the question, answer or memory. The CLI prints counts by default.
+- Each Self queries its registered area with the same task. No participant receives another's prompt, answer or private sources. The owner compares the independent responses. The shared byte limit divides equally up to each member's chosen limit. If one member needs less, other members can use the remaining allowance up to their own limits. There is no message relay to charge. Use 3–128 KiB per member and at most three members per side. The exact input must also fit the model. A size refusal leaves the verified sources available to read.
+- The default selects up to three inputs with the balanced strategy. Use `--limit 1` to `--limit 4`, `--policy standard|balance|protect` and `--layers inputs|replies|notes`. Replies add the recorded response. Notes add prior interpretations too. The model gets short source labels within its own call, the assignment, question and map evidence. The score sheet stays with the reviewer. A reply can mention a project that the person never named.
+- For a trusted local consumer only, add `--private-output` and pipe directly to it. This returns the actual text and references. Keep them off the ordinary map, network, terminal logs and shared drives. A citation like `[H1]` names the first human input, `[H1.1]` a separate passage of that input, `[R1]` its reply, and `[N1]` an earlier interpretation. These are local labels, never global record IDs. The model's copy masks some patterns such as paths and links. No filter makes this public material.
+- To verify a source again, pass an object with `schema`, `revision`, `edition`, the exact quote's `ref` and a zero-based character `position` on stdin to the same operator with `--source` in place of the question file and `--answer`. A new authorized read verifies the scope, revision, speaker, part and original excerpt digest. The frame is at most 2,400 Unicode code points. Add `--private-output` only for a trusted consumer. These reads do not call the model or amend its earlier answer.
+
+A reference that exists can still be the wrong evidence. Check the original before acting. A previous request, assistant suggestion or prediction by a model confers no new authority.

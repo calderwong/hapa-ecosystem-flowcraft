@@ -6,6 +6,7 @@ No transcript files, network, model calls or mutations.
 """
 import collections
 import hashlib
+import math
 import json
 import re
 import unicodedata
@@ -38,8 +39,10 @@ def intent(api, index, s, request):
     """Check exact identity, area, edition and allowed lenses even on a manual request."""
     keys = {"schema", "who", "avatar", "mode", "budget", "revision", "projects", "lookups",
             "terms", "front", "second"}
+    if isinstance(request, dict) and request.get("schema") == "hapa.chakra-owner-request/2":
+        keys.add("target")
     need(isinstance(request, dict) and set(request) == keys
-         and request["schema"] == "hapa.chakra-owner-request/1"
+         and request["schema"] in ("hapa.chakra-owner-request/1","hapa.chakra-owner-request/2")
          and request["who"] == s["id"] and request["revision"] == s["revision"]
          and request["avatar"] == s["avatar"], "wrong_build_or_edition")
     need(type(request["budget"]) is int and 1 <= request["budget"] <= 128 * 1024
@@ -47,6 +50,8 @@ def intent(api, index, s, request):
     need(unique(request["terms"], 6, 120) and unique(request["projects"], 64)
          and set(request["projects"]) <= set(s["projects"])
          and unique(request["lookups"], 6), "outside_project_or_bad_terms")
+    target = request.get("target")
+    need(target is None or type(target) is str and target and target in s["projects"], "wrong_target")
     front = request["front"]
     need(isinstance(front, dict) and set(front) == {"self", "role", "remit", "limit", "mission", "task",
          "response", "rules", "recall", "evidence"} and front["self"] == s["avatar"]
@@ -82,16 +87,61 @@ def query_terms(api, text):
     return selected
 
 
+# The original postings count matched fields, irrespective of how many words
+# a field contained. "Ask" can occur in a long pasted document almost by chance.
+# Keep all short inputs equally eligible, then temper the length advantage.
+# This is a retrieval prior, never a judgment of who wrote the material.
+FILLER = frozenset(("did does do have had would should may might need please tell say said ask asked "
+                    "asking which using use about know how want wanted get give me help now there hapa").split())
+
+
+def discount(n):
+    return 1 / (1 + .58 * math.log(max(1, n / 96)))
+
+
+def ranked(terms, words, index, *, query):
+    selected = [w for w in words if w not in FILLER] or words
+    mask = {1: "human", 2: "response", 4: "reading", 8: "chapter"}
+    stats = {}
+    for token in sorted(set(selected)):
+        hits = list(terms.find(token))
+        idf = 1 + math.log((terms.rows+1) / (len(hits)+1))
+        for i, bits in hits:
+            row = index["rows"][i]
+            item = stats.setdefault(i, [0,collections.Counter()])
+            for flag, field in mask.items():
+                if bits & flag:
+                    item[1][field] += 1
+            # The four fields often repeat one event. Give the strongest
+            # occurrence most weight. Do not reward repeats as independent.
+            contributions = (4*discount(row["words"]) if bits&1 else 0,
+                             1.4*discount(row["replyWords"]) if bits&2 else 0,
+                             1.15 if bits&4 else 0, .45 if bits&8 else 0)
+            item[0] += idf * (.85*max(contributions)+.15*sum(contributions))
+    answer = {}
+    for i, (score, hit) in stats.items():
+        if query:
+            score *= 1 + .5*hit["human"]/len(selected)
+        answer[i] = (score, dict(hit))
+    return answer
+
+
 def profile(api, index, s, req, terms):
     filters = intent(api, index, s, req)
     primary, pinned = set(s["projects"]), set(req["projects"])
+    target = req.get("target")
+    if target:
+        pinned = {target}
     need(primary <= set(index["catalog"]), "project_registry_changed")
     front = req["front"]
     words = query_terms(api, front["task"])
     more = query_terms(api, " ".join(req["terms"]) + " " + front["mission"] + " " + s["cues"])
     need(words or more or pinned or filters, "missing_focus")
-    matches = terms.rank(" ".join(words), match="any") if words else {}
-    guides = terms.rank(" ".join(more), match="any") if more else {}
+    broad = terms.rank(" ".join(words), match="any") if words else {}
+    prior = terms.rank(" ".join(more), match="any") if more else {}
+    focus = req["schema"].endswith("/2") and req["mode"] != "recent"
+    matches = ranked(terms, words, index, query=True) if focus else broad
+    guides = ranked(terms, more, index, query=False) if focus else prior
     unique_ids = set()
     counts = collections.Counter({k: 0 for k in ("scanned", "eligible", "area", "activity", "nonText",
                                                "inputProject", "replyOnlyProject", "candidates", "textInputs")})
@@ -124,14 +174,19 @@ def profile(api, index, s, req, terms):
         direct, indirect = pinned & user, pinned & reply - user
         score, lanes = matches.get(i, (0, {}))
         bias, _ = guides.get(i, (0, {}))
+        if target and not (direct or indirect):
+            continue
         if not (score or skills or direct or indirect or (not words and bias)):
             continue
         counts["candidates"] += 1
-        value = score + min(16, .24*bias) + 24*bool(skills) + 22*bool(direct) + 6*bool(indirect)
+        bonus = 24*bool(skills) + 22*bool(direct) + 6*bool(indirect)
+        value = score + min(16, .24*bias) + bonus
+        original = broad.get(i,(0,))[0] + min(16, .24*prior.get(i,(0,))[0]) + bonus
         # Inputs and distinct conversations, not model repetition, drive the evidence order.
         basis = "area" if tags else "input-project" if user else "reply-project"
         links = sorted(direct or indirect or user or reply)
         pool.append(dict(row=row, score=round(value, 5), skills=sorted(skills), lanes=lanes,
+                         broad=round(original,5) if focus and not target and i in broad else 0,
                          project=(links[0] if links else None), via=basis, tags=tags,
                          inputProjects=sorted(direct), replyProjects=sorted(indirect),
                          at=row.get("at") or "", direct=bool(direct), indirect=bool(indirect)))
@@ -140,12 +195,16 @@ def profile(api, index, s, req, terms):
         pool.sort(key=lambda x: (x["at"], x["score"], x["row"]["id"]), reverse=True)
     else:
         pool.sort(key=lambda x: (x["score"], x["at"], x["row"]["id"]), reverse=True)
+    if target:
+        pool.sort(key=lambda x: not x["direct"])
     return pool, dict(counts), signature.hexdigest(), set(words + more)
 
 
-def choose(pool, limit, mode="fold", replies=False):
+def choose(pool, limit, mode="fold", replies=False, *, target=None, rescue=True):
     """Round out the top match with other source conversations before repeating."""
     need(1 <= limit <= 12, "select_1_to_12_originals")
+    if target:
+        pool = [r for r in pool if target in r["inputProjects"] or (replies and target in r["replyProjects"])]
     if mode == "recent":
         return pool[:limit]
     # Reserve one slot for the best relevance hit. Spend the next slots
@@ -164,9 +223,15 @@ def choose(pool, limit, mode="fold", replies=False):
         picked.append(r)
     if pool:
         add(pool[0])
+    # A strong hit in a very long original may contain the only useful
+    # reference. For three or more seats, retain the former first hit unless
+    # a new equipped facet takes priority. It still pays the normal byte cost.
+    reserve = max(pool,key=lambda r:(r.get("broad",0),r.get("at",""),r["row"].get("id","")),default=None)
     while len(picked) < limit:
         choices = (r for r in pool if r["row"]["occurrence"] not in keys)
+        last = rescue and limit>=3 and len(picked)==limit-1
         candidate = max(choices, key=lambda r: (len(extent(r) - facets),
+                        bool(target and r["direct"]), bool(last and r is reserve and r.get("broad")),
                         r["row"]["conversation"] not in seen, r["score"]), default=None)
         if not candidate:
             break
@@ -326,7 +391,7 @@ def coverage(rows, spans):
 def load_selection(api,cfg,index,head,s,request,limit,replies,notes):
     terms=api.find.term_file(cfg,index,head)
     pool,counts,root,words=profile(api,index,s,request,terms)
-    selection=choose(pool,limit,request["mode"],replies)
+    selection=choose(pool,limit,request["mode"],replies,target=request.get("target"))
     api.ready(cfg)
     originals=[]
     if selection:

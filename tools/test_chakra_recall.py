@@ -43,6 +43,27 @@ class RecallTest(unittest.TestCase):
     def pack(self,**options):
         return R.pack(self.api,None,self.index,None,self.s,self.request,"TEST",3,**options)
 
+    def test_focused_search_retains_long_evidence_and_respects_exact_projects(self):
+        for i,r in enumerate(self.rows):
+            r.update(words=24833 if i==2 else 70,replyWords=103)
+        self.terms.rows=len(self.rows)
+        self.terms.find=lambda token:enumerate([1,2,1,1,2]) if token=="compass" else ()
+        self.request.update(schema="hapa.chakra-owner-request/2",target="inside")
+        result=self.pack(private_output=True,prove=True)
+        self.assertEqual([r["id"] for r in result["packet"]["memory"]["records"]],["T-3"])
+        result=self.pack(private_output=True,replies=True,prove=True)
+        self.assertEqual([r["id"] for r in result["packet"]["memory"]["records"]],["T-3","T-4","T-1"])
+        self.request.update(target="outside")
+        with self.assertRaises(ValueError):
+            self.pack()
+        self.request.update(target=None,lookups=[],projects=[])
+        self.terms.find=lambda token:enumerate([1,1,1,1,2]) if token=="compass" else ()
+        self.terms.rank=lambda q,match:{2:(200,{}),1:(10,{}),3:(1,{})}
+        pool=R.profile(self.api,self.index,self.s,self.request,self.terms)[0]
+        self.assertEqual(pool[0]["row"]["id"],"T-3")
+        self.assertIn("T-2",[v["row"]["id"] for v in R.choose(pool,3)])
+        self.assertNotIn("T-2",[v["row"]["id"] for v in R.choose(pool,2)])
+
     def test_boundaries_and_no_ambient_export(self):
         report=self.pack(notes=True,replies=True,prove=True)
         self.assertEqual(report["reopened"],dict(human=3,response=3,interpretation=3))

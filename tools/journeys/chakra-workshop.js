@@ -104,7 +104,16 @@ const ChakraWorkshop=((S,C,T)=>{
   }
   // Prepare a combined packet on the operator's machine. Everything here remains
   // inert. Only the owner can authenticate, find a turn or open its original.
-  function request(c,build,q){
+  // A full title is an explicit project lookup only in its owning area.
+  // Partial names, aliases and mentions in prose remain search terms.
+  function directProject(c,who,task){
+    const key=s=>s.normalize('NFKC').toLowerCase().trim();
+    const value=key(task);
+    const matches=c.view(who).filter(x=>x.kind==='project'&&x.primary===who&&
+      (key(x.name)===value||x.id===value));
+    return matches.length===1?matches[0].id.slice(8):null
+  }
+  function request(c,build,q,version=2){
     const b=C.validate(c,build),s=S.choose(c,b.who),task=q||b.mission;
     insist(['fold','rank','retrieve','recent','facts'].includes(b.mode),'For owner recall, choose a strategy with room for evidence.');
     insist(b.budget<=128*1024,'Owner recall has a 128 KiB packet limit.');
@@ -124,16 +133,18 @@ const ChakraWorkshop=((S,C,T)=>{
       }
       terms.add(r.name.slice(0,120))
     }
-    return {schema:'hapa.chakra-owner-request/1',revision:c.revision,who:b.who,avatar:s.avatar,mode:b.mode,budget:b.budget,
-      projects:[...projects],lookups:[...lookups],terms:[...terms],
+    insist([1,2].includes(version),'Choose a known search version.');
+    const target=version===2?directProject(c,b.who,task):null;
+    return {schema:'hapa.chakra-owner-request/'+version,revision:c.revision,who:b.who,avatar:s.avatar,mode:b.mode,budget:b.budget,
+      ...(version===2?{target}:{}),projects:target?[target]:[...projects],lookups:[...lookups],terms:[...terms],
       front:JSON.parse(part.wire),second:part.followup?JSON.parse(part.followup):null}
   }
-  function ownerPlan(c,build){
-    const b=C.validate(c,build),current=request(c,b);
+  function ownerPlan(c,build,version=2){
+    const b=C.validate(c,build),current=request(c,b,undefined,version);
     const caps=[...new Set([3072,4096,6144,8192,12288,16384,32768,65536,131072,b.budget])].sort((a,b)=>a-b);
     const plans=caps.map(budget=>{
       if(budget===b.budget)return {budget,request:current};
-      try{return {budget,request:request(c,{...b,budget})}}
+      try{return {budget,request:request(c,{...b,budget},undefined,version)}}
       catch(err){
         if(err.message!=='Increase the budget to hold both the assignment and an original.')throw err;
         return {budget,request:null}
@@ -155,8 +166,18 @@ const ChakraWorkshop=((S,C,T)=>{
         row.quotedInputBytes===proof.fullInputBytes&&row.addedQuotes===0)),'Inconsistent quotation counts.')
   }
   const isSweep=v=>v?.schema==='hapa.chakra-recall-sweep/1';
+  // Preserve the original digest and wire format. Tag an earlier verified
+  // report only in memory, so it cannot be silently replayed as today's ranker.
+  const earlier=new WeakSet(),legacy=v=>earlier.has(v);
+  function checkedCopy(v,first){
+    const out=clone(v);
+    if(first)earlier.add(out);
+    return out
+  }
   async function proofSeries(c,b,v){
-    const cmd=ownerPlan(c,b);
+    let cmd=ownerPlan(c,b);
+    const first=await S.sha(JSON.stringify(cmd))!==v.recipeSHA256;
+    if(first)cmd=ownerPlan(c,b,1);
     const {digest,...plain}=v;
     insist(e(v,['schema','self','revision','edition','budget','mode','verified','limit','replies','notes','recipeSHA256',
       'selectionSHA256','fullInputBytes','cueSentences','trials','at','buildSHA256','digest'])
@@ -192,7 +213,7 @@ const ChakraWorkshop=((S,C,T)=>{
           first.retainedCues<=row.retainedCues,'Balanced result lost earlier evidence.')
       }
     }
-    return clone(v)
+    return checkedCopy(v,first)
   }
   function smallest(v,criterion){
     insist(isSweep(v)&&['links','cues','whole'].includes(criterion),'Choose an owner comparison and a preservation goal.');
@@ -206,7 +227,10 @@ const ChakraWorkshop=((S,C,T)=>{
   async function ownerProof(c,build,v){
     const b=C.validate(c,build),enhanced=v?.schema==='hapa.chakra-recall-proof/2';
     if(isSweep(v))return proofSeries(c,b,v);
-    const cmd=request(c,b),expected=[
+    let cmd=request(c,b);
+    const first=await S.sha(JSON.stringify(cmd))!==v?.recipeSHA256;
+    if(first)cmd=request(c,b,undefined,1);
+    const expected=[
       'self','revision','edition','budget','bytes','returned','verified','wholeInputs','responsesIncluded','notesIncluded',
       'reopened','recipeSHA256','packetSHA256','mode','selectedFilters','equippedFilters','selectedInputProjects',
       'selectedReplyOnlyProjects','equippedProjects','distinctConversations','at','schema','buildSHA256','digest'];
@@ -235,7 +259,7 @@ const ChakraWorkshop=((S,C,T)=>{
       insist(['protect','balance'].includes(v.strategy)&&(v.reopened.cautions??0)===v.addedQuotes,'Additional quote check failed.');
       checkCounts(v,v)
     }
-    return clone(v)
+    return checkedCopy(v,first)
   }
   function inspect(c,teams,ids){
     insist(Array.isArray(ids)&&ids.length&&Array.isArray(teams)&&teams.length>0,'Choose a team and a task.');
@@ -287,7 +311,7 @@ const ChakraWorkshop=((S,C,T)=>{
       return {id,reason,homes,via:source?.who||withheld?.who||owns[0]?.who||possible[0]?.who||null}
     })
   }
-  return {format,lookup,filters,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof,ownerPlan,policyNames,isSweep,smallest}
+  return {format,lookup,filters,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,directProject,legacy,ownerProof,ownerPlan,policyNames,isSweep,smallest}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;

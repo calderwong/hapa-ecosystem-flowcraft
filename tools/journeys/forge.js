@@ -392,7 +392,7 @@ const chakraForge=(()=>{
   function recallSummary(v){
     const rows=v.trials.filter(t=>t.budget===v.budget);
     return `<div class="fg-return" role="status"><b>${v.verified} original inputs · ${num(v.trials.length)} comparisons</b>
-      <p>At ${fmt(v.budget)}, how much wording survived?</p>
+      <p>${W.legacy(v)?'Earlier search · saved measurements. ':''}At ${fmt(v.budget)}, how much wording survived?</p>
       ${rows.map(r=>`<div class="fg-proof-line"><span>${e(W.policyNames[r.strategy])}</span><span>${
         r.status==='packed'?num(r.retainedCues)+'/'+num(v.cueSentences)+' cue sentences':'Didn’t fit'}</span></div>`).join('')}
       <p>Words such as “unless” and “only” mark possible constraints. A match can miss the real point. Check originals before acting.</p>
@@ -405,7 +405,7 @@ const chakraForge=(()=>{
     const captions={links:'Include all selected inputs',cues:'Also retain all cue sentences',whole:'Keep all human inputs whole'};
     const base=v.trials.find(r=>r.budget===v.budget&&r.strategy==='standard');
     const display=(name,t)=>`<div class="fg-proof-goal"><h3>${e(name)}</h3>${t?
-      `<p>${fmt(t.budget)} · ${e(W.policyNames[t.strategy])}</p>${btn('fit-owner:'+v.trials.indexOf(t),'Get settings','fg-link')}`:
+      `<p>${fmt(t.budget)} · ${e(W.policyNames[t.strategy])}</p>${btn('fit-owner:'+v.trials.indexOf(t),W.legacy(v)?'Use in a new comparison':'Get settings','fg-link')}`:
       `<p>${base.status==='packed'?'No tested limit fits. Reopen the original.':'No standard packet to compare.'}</p>`}</div>`;
     pop('Which memory limit fits?',`<div class="fg-proof-fit">
       ${kicker('Smallest tested limits &nbsp; / &nbsp; '+get(b.who).name)}
@@ -435,7 +435,7 @@ const chakraForge=(()=>{
     const name='Hapa-'+b.who+'-'+item.strategy+'-'+item.budget+'.json';
     const args=[item.strategy==='standard'?'':'--'+item.strategy,v.notes?'--notes':'',v.replies?'--replies':''].filter(Boolean);
     download(name,C.build(c,b.who,{...b,budget:item.budget}));
-    pop('Reopen this setting',`<p>Only the build settings were exported. Place the file in the owner’s configured working directory. Use a new name for each result.</p>
+    pop('Reopen this setting',`${W.legacy(v)?'<p>This report used the earlier search. The new search can choose different records at this limit. Keep both reports.</p>':''}<p>Only the build settings were exported. Place the file in the owner’s configured working directory. Use a new name for each result.</p>
       <pre>./forge-owner --self ${b.who} --build ${name} --limit ${v.limit} ${args.join(' ')} --prove --report &gt; check.json</pre>
       <p>Import the exported build in Saved to compare it with the new report. The active copy is unchanged.</p>
       ${btn('owner-table','Return to comparison','fg-line')}`)
@@ -446,11 +446,12 @@ const chakraForge=(()=>{
       ${kicker('Second Brain · Private lookup')}
       <h3>Check the original conversation</h3>
       <p>The map can show the pattern. The person who owns the memory can also check the exact wording, who replied and what an earlier summary left out.</p>
+      ${W.directProject(c,b.who,b.mission)&&!W.legacy(proof)?'<p>Exact project lookup. This search returns only linked inputs. Enable replies to include exchanges where only the reply names it.</p>':''}
       ${W.isSweep(proof)?recallSummary(proof):proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
         <p>${proof.wholeInputs} whole · ${proof.returned-proof.wholeInputs} excerpts · ${proof.responsesIncluded} reply excerpts · ${proof.notesIncluded} earlier interpretations</p>
         ${proof.strategy?`<p>${W.policyNames[proof.strategy]} · ${num(proof.retainedCues)} of ${num(proof.cueSentences)} possible constraint sentences. Reopen originals before deciding.</p>`:''}
         <p>${proof.equippedFilters?'Skills or activities represented · '+proof.selectedFilters+' of '+proof.equippedFilters+'. ':''}${proof.equippedProjects?'Pinned projects mentioned in inputs · '+proof.selectedInputProjects+' of '+proof.equippedProjects+'. In replies only · '+proof.selectedReplyOnlyProjects+'.':''}</p>
-        <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
+        <small>${W.legacy(proof)?'Earlier search · ':''}Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
         ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
       <div class="fg-row">${btn('owner-help',icon('book')+' How to look up originals','fg-link')}
         ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}
@@ -471,6 +472,7 @@ const chakraForge=(()=>{
       <p>Add <b>--sweep</b> to compare memory limits on the same source inputs. For one lookup use <b>--balance</b> to add human wording in spare space, or <b>--protect</b> to prioritize it over replies and notes.</p>
       <p>3. Return to this build and choose <b>Read a report</b>. The report stays in this tab. The browser checks the settings and source version. No transcript is needed.</p>`}
       <p>The local reader fits the published evidence and private excerpts within one budget. It uses your build’s assignment, not the preview question.</p>
+      <p>For a specific project, use its complete title as the assignment in its primary Chakra. A longer question searches across the area. Recent first orders results by date.</p>
       <p>Long input? The local reader can open the next part by source ID and revision. Use <b>--locator --window 0 --prove</b> to verify the whole input in parts. Keep the locator on the owner’s machine.</p>
       <p>Without access, use <b>Inspect packet</b> to follow the public sources instead.</p>`)
   }

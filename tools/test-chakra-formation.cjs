@@ -66,3 +66,30 @@ test('exact cap includes a variable handoff reserve for three seats and none for
     assert(b-1-T.reserve({...t,budget:b-1})<n*3072)
   }
 });
+
+test('exact project routing is unambiguous in the primary Self, older reports never mix into a new fit',async()=>{
+  const c=await data,t=team(c,16384),p=F.plan(c,t,task);
+  const row=c.view('soul').find(x=>x.kind==='project'&&x.primary==='soul');
+  const project=row.id.slice(8),b=C.build(c,'soul');
+  let titles=0;
+  for(const s of c.selves){
+    for(const x of c.view(s.id).filter(x=>x.kind==='project'&&x.primary===s.id)){
+      assert.equal(W.directProject(c,s.id,x.name),x.id.slice(8));titles++;
+    }
+  }
+  assert(titles);
+  assert.equal(W.request(c,b,row.name).target,project);
+  assert.equal(W.request(c,b,row.id).target,project);
+  assert.equal(W.request(c,b,'Explain '+row.name).target,null);
+  assert.equal(W.request(c,C.build(c,'world'),row.id).target,null);
+  const a=await fixture(c,p.builds[0]),d=await fixture(c,p.builds[1]);
+  const previous=async(r,i)=>{
+    const {digest,...v}=r;
+    return seal({...v,recipeSHA256:await S.sha(JSON.stringify(W.ownerPlan(c,p.builds[i],1)))})
+  };
+  const old=await previous(a,0);
+  assert.equal((await F.study(c,t,task,[old,d])).result.reason,'search');
+  const study=await F.study(c,t,task,[old,await previous(d,1)]);
+  assert.equal(study.result.status,'measured');
+  assert.equal((await F.verify(c,JSON.parse(JSON.stringify(study)))).reports.every(W.legacy),true)
+});

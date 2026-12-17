@@ -39,7 +39,7 @@ function makeForgeFormation(dependencies){
   function display(v){
     const r=v.result;
     if(r.status==='unmeasured')return `<p class="fm-missing">Waiting for ${r.missing.map(x=>get(x).name).join(' and ')}. A missing run tells us nothing about what fits.</p>`;
-    if(r.status==='incompatible')return `<p class="fm-missing">${r.reason==='layers'?'Use the same source layers and selection limit for every member.':'A standard packet could not fit. Give that member more room in Craft.'}</p>`;
+    if(r.status==='incompatible')return `<p class="fm-missing">${r.reason==='search'?'Check every seat with the same search version.':r.reason==='layers'?'Use the same source layers and selection limit for every member.':'A standard packet could not fit. Give that member more room in Craft.'}</p>`;
     const fit=chosen();
     const equal=r.even;
     const selected=fit||r.least.links;
@@ -85,6 +85,7 @@ function makeForgeFormation(dependencies){
       <p>${e(task)} ${btn('fm-change','Edit task','fg-link')}</p></div>
       <label>Shared limit<select id="fm-budget">${amounts.map(n=>opt(n,fmt(n),team.budget)).join('')}</select></label></div>
       ${!measured?`<p>Find out how much of each source survives after setting aside ${fmt(result.reserve)} for handoffs. ${privateDesk.canCompare?'Check each member separately.':'Export each reference build. Load a count report from the owner’s local reader.'} No original is shared between members.</p>`:''}
+      ${reading.reports.some(W.legacy)?'<p class="fm-missing">This study includes a report from the earlier search. To compare current settings, check each member again.</p>':''}
       ${display(reading)}
       <div class="fm-members">${team.members.map(card).join('')}</div>
       <div class="fg-row">${btn('fm-save',has?'Save study':'Save setup','fg-small')+btn('fm-open-file','Reopen study','fg-link')+btn('fm-guide','How to read this','fg-link')}</div>
@@ -147,7 +148,7 @@ function makeForgeFormation(dependencies){
         const b=F.seat(c,team,task,i,r,row),name='Hapa-'+r.self+'-'+row.budget+'-'+row.strategy+'.json';
         download(name,b);
         const flags=[r.replies?'--replies':'',r.notes?'--notes':'',row.strategy==='standard'?'':'--'+row.strategy].filter(Boolean);
-        return pop('Reopen one seat',`<p>Move these settings to the owner’s configured folder. The reader checks current access again. Run the command there and compare its packet checksum with the one below.</p>
+        return pop('Reopen one seat',`<p>Move these settings to the owner’s configured folder. The reader checks current access again. ${W.legacy(r)?'The earlier ranking selected the records behind this checksum. The current search may select different records at this limit.':'Run the command there and compare its packet checksum with the one below.'}</p>
           <pre>./forge-owner --self ${r.self} --build ${name} --limit ${r.limit} ${flags.join(' ')} --prove --report</pre>
           <pre>${row.packet}</pre>${btn('fm-back','Return to party','fg-line')}`)
       }

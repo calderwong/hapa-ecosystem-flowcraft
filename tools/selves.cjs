@@ -40,20 +40,31 @@ async function run([command='catalog',...args]){
   if(command==='draft'&&args.length>=1&&args.length<=2)return D.run(c,D.request(c,'draft',args[0],Number(args[1]||8192)));
   if(command==='league'&&args.length>=1&&args.length<=2)return D.run(c,D.request(c,'league',args[0].split(','),Number(args[1]||8192)));
   if(command==='lineups'&&args.length===1)return D.run(c,input(args[0]));
+  if(command==='ranking-questions'&&!args.length){
+    const areas={};
+    for(const s of c.selves){
+      const base=W.request(c,C.build(c,s.id),undefined,1);
+      base.front.evidence=[];
+      const titles=Object.fromEntries(c.view(s.id).filter(r=>r.kind==='project'&&r.primary===s.id)
+        .map(r=>[r.id.slice(8),r.name]));
+      areas[s.id]={base,titles}
+    }
+    return {revision:c.revision,edition:c.edition.activity,areas}
+  }
   if(command==='filters'&&args.length===1)return W.filters(c,args[0]);
   if(command==='lookup'&&args.length===2)return W.lookup(c,...args);
   if(command==='match'&&args.length>=2&&args.length<=3)return D.trial(c,input(args[0]),args.slice(1).map(Number));
   if(command==='trial'&&args.length===1)return W.run(c,input(args[0]));
   if(command==='sweep'&&args.length===1)return W.sweep(c,input(args[0]),[1024,1536,2048,3072,4096,8192,16384,32768,65536]);
-  if(command==='owner-budgets'&&args.length===1){
+  if(['owner-budgets','owner-budgets-v1'].includes(command)&&args.length===1){
     const entry=W.parse(c,JSON.stringify(input(args[0])));
     S.insist(entry.kind==='build','Owner recall requires one build.');
-    return W.ownerPlan(c,entry.value)
+    return W.ownerPlan(c,entry.value,command.endsWith('-v1')?1:2)
   }
-  if(command==='owner-request'&&args.length>=1&&args.length<=2){
+  if(['owner-request','owner-request-v1'].includes(command)&&args.length>=1&&args.length<=2){
     const entry=W.parse(c,JSON.stringify(input(args[0])));
     S.insist(entry.kind==='build','Owner recall is scoped to one Self at a time.');
-    return W.request(c,entry.value,args[1])
+    return W.request(c,entry.value,args[1],command.endsWith('-v1')?1:2)
   }
   if(command==='setup'&&args.length===1)return W.parse(c,JSON.stringify(input(args[0])));
   if(command==='council'&&!args.length){

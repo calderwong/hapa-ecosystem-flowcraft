@@ -37,6 +37,7 @@ const ChakraFormation=((S,C,T,W)=>{
     const meta={budget:t.budget,reserve:T.reserve(t),seats:t.members.length};
     if(missing.length)return {...meta,status:'unmeasured',missing};
     const [first]=proofs;
+    if(proofs.some(p=>W.legacy(p)!==W.legacy(first)))return {...meta,status:'incompatible',reason:'search'};
     if(proofs.some(p=>p.limit!==first.limit||p.notes!==first.notes||p.replies!==first.replies))
       return {...meta,status:'incompatible',reason:'layers'};
     const anchor=proofs.map(p=>p.trials.find(r=>r.strategy==='standard'&&r.budget===p.budget));
