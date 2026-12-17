@@ -7,6 +7,7 @@ const crypto=require('node:crypto'),{parseArgs}=require('node:util');
 const {load,input}=require('./selves.cjs'),local=require('./forge-local.cjs');
 const S=require('./journeys/chakra-source.js'),R=require('./journeys/chakra-run.js'),F=require('./journeys/chakra-field.js');
 const {insist}=S;
+const owner=require('./forge-compare.cjs');
 const root=path.resolve(__dirname,'../Hapa-Constellations'),pageUrl='https://forge.invalid/';
 const quota=8*1024*1024,maxCalls=8,maxJobs=8,lifetime=45*60*1000;
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
@@ -80,7 +81,7 @@ function execute(signal,progress){
     })
   })
 }
-function operator(c,cfg,progress,run=local.run){
+function operator(c,cfg,progress,run=local.run,memory=null){
   const dir=privateDir(cfg.dir);
   let current=null,used=0,closed=false;
   const state=()=>({active:!!current,left:maxJobs-used,closed});
@@ -93,6 +94,13 @@ function operator(c,cfg,progress,run=local.run){
     current=token;
     token.done=(async()=>{
       try{
+        if(message?.kind==='recall'){
+          if(!memory||config(cfg.profile).pin!==cfg.pin||fs.existsSync(cfg.stop))return {error:'paused'};
+          used++;
+          const result=await owner.compare(c,memory,message,controller.signal);
+          if(controller.signal.aborted||fs.existsSync(cfg.stop))return {error:'stopped'};
+          return result
+        }
         const {normal,ask,calls,flags}=validate(c,message);
         if(space(dir)<700*1024)return {error:'space'};
         if(config(cfg.profile).pin!==cfg.pin||fs.existsSync(cfg.stop))return {error:'paused'};
@@ -126,7 +134,7 @@ function operator(c,cfg,progress,run=local.run){
 
 // Runs in the disposable browser and captures the binding secret before
 // document scripts execute. No ambient handler for messages from other sites.
-function activate({origin,secret,expires,study}){
+function activate({origin,secret,expires,study,canCompare}){
   if(window!==window.top||location.href.split('#')[0]!==origin)return;
   const send=window._forgeControl;
   let notify=()=>{};
@@ -136,7 +144,7 @@ function activate({origin,secret,expires,study}){
     if(slot)slot.textContent=message
   };
   Object.defineProperty(window,'forgeOperator',{value:Object.freeze({
-    expires,study,progress:data=>notify(data),announce,
+    expires,study,canCompare,progress:data=>notify(data),announce,
     async start(event,kind,spec,mode,progress){
       if(!restricted()||window.event!==event||!event?.isTrusted||event.type!=='click'||
         !event.target.closest('dialog[open] [data-private-run]'))return {error:'gesture'};
@@ -158,9 +166,10 @@ function activate({origin,secret,expires,study}){
   });
   window.addEventListener('pagehide',()=>void send(secret,'stop').catch(()=>{}))
 }
-async function open({profile,studyFile,headless=true,browserBin=process.env.CHROME_BIN}){
+async function open({profile,studyFile,memoryProfile,memoryPython,headless=true,browserBin=process.env.CHROME_BIN}){
   process.umask(0o077);
   const cfg=config(profile),c=await load();
+  const memory=await owner.config(c,memoryProfile,memoryPython);
   const study=studyFile?await require('./forge-history.cjs').check(studyFile,c):null;
   insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
   insist(browserBin&&path.isAbsolute(browserBin),'Set CHROME_BIN to a trusted local Chromium executable.');
@@ -193,7 +202,7 @@ async function open({profile,studyFile,headless=true,browserBin=process.env.CHRO
     const loadErrors=[];
     page.on('pageerror',err=>{if(loadErrors.length<3)loadErrors.push(err.name)});
     const show=msg=>page.evaluate(text=>window.forgeOperator?.announce(text),msg).catch(()=>{});
-    ops=operator(c,cfg,data=>void page.evaluate(s=>window.forgeOperator?.progress(s),data).catch(()=>{}));
+    ops=operator(c,cfg,data=>void page.evaluate(s=>window.forgeOperator?.progress(s),data).catch(()=>{}),local.run,memory);
     await context.route('**/*',route=>{
       const req=route.request();
       if(req.url()===pageUrl&&req.resourceType()==='document'&&req.frame()===page.mainFrame()){
@@ -217,7 +226,11 @@ async function open({profile,studyFile,headless=true,browserBin=process.env.CHRO
     await page.exposeBinding('_forgeControl',async(src,nonce,op,message)=>{
       if(src.page!==page||src.frame!==page.mainFrame()||nonce!==secret)return {error:'private'};
       if(op==='stop'){await ops.stop();return {ok:true}}
-      if(op!=='run'||!page.url().startsWith(pageUrl+'#forge/'+message?.kind)||Date.now()>=expires)return {error:'private'};
+      if(op!=='run'||Date.now()>=expires)return {error:'private'};
+      const hash=page.url().slice(pageUrl.length).split('?')[0];
+      if(message?.kind==='recall'){
+        if(!memory||!(hash==='#forge'||hash==='#forge/'+message.spec?.who))return {error:'private'}
+      }else if(hash!=='#forge/'+message?.kind)return {error:'private'};
       return ops.submit(message)
     });
     let saved=0;
@@ -235,7 +248,7 @@ async function open({profile,studyFile,headless=true,browserBin=process.env.CHRO
     });
     const expires=Date.now()+lifetime;
     expiry=setTimeout(close,lifetime);
-    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study});
+    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study,canCompare:!!memory});
     await page.goto(pageUrl+'#forge/ask',{waitUntil:'domcontentloaded',timeout:24000});
     await page.locator('#qa-task').waitFor({timeout:9000}).catch(()=>{throw Error('Desk did not load. Check the signed data blocks. '+loadErrors.join(', '))});
     insist(await page.evaluate(()=>Boolean(window.forgeOperator&&window.hapaForge)),'The Forge panel did not load.');
@@ -243,17 +256,19 @@ async function open({profile,studyFile,headless=true,browserBin=process.env.CHRO
   }catch(e){await close();throw e}
 }
 async function main(argv){
-  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},check:{type:'boolean'}}});
-  insist(v.profile,'Specify --profile PROFILE [--study REPORT] [--check].');
+  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},check:{type:'boolean'}}});
+  insist(v.profile,'Specify --profile PROFILE [--study REPORT] [--memory-profile FILE --memory-python BIN] [--check].');
+  const memoryArgs={memoryProfile:v['memory-profile'],memoryPython:v['memory-python']};
   if(v.check){
     const cfg=config(v.profile);
     insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
     fs.accessSync(process.env.CHROME_BIN,fs.constants.X_OK);
     require.resolve('playwright-core');
     if(v.study)await require('./forge-history.cjs').check(v.study);
-    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,started:false}));return
+    const memory=await owner.config(await load(),memoryArgs.memoryProfile,memoryArgs.memoryPython);
+    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,memory:!!memory,started:false}));return
   }
-  const session=await open({profile:v.profile,headless:false,studyFile:v.study});
+  const session=await open({profile:v.profile,headless:false,studyFile:v.study,...memoryArgs});
   await session.finish
 }
 module.exports={config,operator,validate,open,execute};
