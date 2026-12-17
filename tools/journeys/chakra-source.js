@@ -265,6 +265,12 @@ const ChakraSource=(()=>{
     }}
   }
   function summary(c){return {schema:c.schema,revision:c.revision,edition:c.edition,coverage:c.coverage,selves:c.selves}}
-  return {collect,summary,choose,identity,compare,bytes,sha,json,insist,totals,at}
+  function ownerPlan(c){
+    return {schema:'hapa.chakra-registration/1',revision:c.revision,edition:c.edition,
+      identities:c.selves.map(s=>({...s,projects:c.view(s.id).filter(x=>x.kind==='project'&&x.primary===s.id)
+        .map(x=>x.id.slice('project:'.length)),find:c.view(s.id).filter(x=>x.kind==='activity')
+        .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
+  }
+  return {collect,summary,choose,identity,ownerPlan,compare,bytes,sha,json,insist,totals,at}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraSource;

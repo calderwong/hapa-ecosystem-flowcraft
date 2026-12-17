@@ -126,7 +126,7 @@ function operator(c,cfg,progress,run=local.run){
 
 // Runs in the disposable browser and captures the binding secret before
 // document scripts execute. No ambient handler for messages from other sites.
-function activate({origin,secret,expires}){
+function activate({origin,secret,expires,study}){
   if(window!==window.top||location.href.split('#')[0]!==origin)return;
   const send=window._forgeControl;
   let notify=()=>{};
@@ -136,7 +136,7 @@ function activate({origin,secret,expires}){
     if(slot)slot.textContent=message
   };
   Object.defineProperty(window,'forgeOperator',{value:Object.freeze({
-    expires,progress:data=>notify(data),announce,
+    expires,study,progress:data=>notify(data),announce,
     async start(event,kind,spec,mode,progress){
       if(!restricted()||window.event!==event||!event?.isTrusted||event.type!=='click'||
         !event.target.closest('dialog[open] [data-private-run]'))return {error:'gesture'};
@@ -158,9 +158,10 @@ function activate({origin,secret,expires}){
   });
   window.addEventListener('pagehide',()=>void send(secret,'stop').catch(()=>{}))
 }
-async function open({profile,headless=true,browserBin=process.env.CHROME_BIN}){
+async function open({profile,studyFile,headless=true,browserBin=process.env.CHROME_BIN}){
   process.umask(0o077);
   const cfg=config(profile),c=await load();
+  const study=studyFile?await require('./forge-history.cjs').check(studyFile,c):null;
   insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
   insist(browserBin&&path.isAbsolute(browserBin),'Set CHROME_BIN to a trusted local Chromium executable.');
   fs.accessSync(browserBin,fs.constants.X_OK);
@@ -234,7 +235,7 @@ async function open({profile,headless=true,browserBin=process.env.CHROME_BIN}){
     });
     const expires=Date.now()+lifetime;
     expiry=setTimeout(close,lifetime);
-    await page.addInitScript(activate,{origin:pageUrl,secret,expires});
+    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study});
     await page.goto(pageUrl+'#forge/ask',{waitUntil:'domcontentloaded',timeout:24000});
     await page.locator('#qa-task').waitFor({timeout:9000}).catch(()=>{throw Error('Desk did not load. Check the signed data blocks. '+loadErrors.join(', '))});
     insist(await page.evaluate(()=>Boolean(window.forgeOperator&&window.hapaForge)),'The Forge panel did not load.');
@@ -242,16 +243,17 @@ async function open({profile,headless=true,browserBin=process.env.CHROME_BIN}){
   }catch(e){await close();throw e}
 }
 async function main(argv){
-  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},check:{type:'boolean'}}});
-  insist(v.profile,'Specify --profile PROFILE [--check].');
+  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},check:{type:'boolean'}}});
+  insist(v.profile,'Specify --profile PROFILE [--study REPORT] [--check].');
   if(v.check){
     const cfg=config(v.profile);
     insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
     fs.accessSync(process.env.CHROME_BIN,fs.constants.X_OK);
     require.resolve('playwright-core');
-    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,started:false}));return
+    if(v.study)await require('./forge-history.cjs').check(v.study);
+    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,started:false}));return
   }
-  const session=await open({profile:v.profile,headless:false});
+  const session=await open({profile:v.profile,headless:false,studyFile:v.study});
   await session.finish
 }
 module.exports={config,operator,validate,open,execute};

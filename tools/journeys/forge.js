@@ -1,5 +1,5 @@
 // One reader for the map, the workshop and the local agent contract.
-// Nothing on these routes can reach the private owner database or invoke a model.
+// No database access. The optional private host alone can run the model.
 const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
@@ -55,7 +55,7 @@ const chakraForge=(()=>{
   const kicker=t=>`<div class="fg-key">${t}</div>`;
   const scene=(id,fallback)=>art.slice(0,-1).includes(id)?id:fallback;
   const owns=r=>/^#forge(?:[/?]|$)/.test(r);
-  let c,pending,cache,root,dialog,live,who='soul',tab='craft',panel=null,serial=0,openedBy,lastMessage='';
+  let c,memory,pending,cache,root,dialog,live,who='soul',tab='craft',panel=null,serial=0,openedBy,lastMessage='';
   const builds=new Map(),prompts=new Map(),back=new Set();
   const get=id=>S.choose(c,id), rows=id=>c.view(id),record=(id,key)=>rows(id).find(r=>r.id===key);
   const current=()=>builds.get(who);
@@ -64,6 +64,12 @@ const chakraForge=(()=>{
   const init=()=>pending??=(async()=>{
     const source=await originsReader.forForge();
     c=source;
+    if(privateDesk.badge){
+      const brand=document.querySelector('body>header .brand');
+      if(brand){brand.href='#forge';brand.querySelector('span:last-child').textContent='Avatar Forge'}
+    }
+    memory=makeMemoryStudy({c,num,e,btn,icon,kicker,paint,$q,say,portrait,voice});
+    await memory.init();
     let storage;try{storage=window.localStorage}catch{}
     cache=W.shelf(c,storage);
     for(const s of c.selves)builds.set(s.id,C.build(c,s.id));
@@ -87,6 +93,7 @@ const chakraForge=(()=>{
     async run(spec){await init();return W.run(c,spec)},
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
+    async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -416,7 +423,8 @@ const chakraForge=(()=>{
         <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
         ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
       <div class="fg-row">${btn('owner-help',icon('book')+' How to look up originals','fg-link')}
-        ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}</div>
+        ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}
+        <a href="#forge/context?memory=${who}" class="fg-link">Search study ${icon('arrow')}</a></div>
       <input hidden type="file" accept=".json,application/json" id="fg-proof" aria-label="Open an owner lookup report">
       <p class="fg-alert" role="alert" id="fg-proof-error"></p></div>`
   }
@@ -493,6 +501,7 @@ const chakraForge=(()=>{
   function command(target){
     const [key,arg]=target.dataset.fg.split(':'),id=getId(target),b=current(),field=slotName(arg);
     switch(key){
+      case 'mg-import':case 'mg-time':return memory.command(key,arg);
       case 'close':return close();
       case 'flip':return flip();
       case 'edit':return edit();
@@ -545,7 +554,7 @@ const chakraForge=(()=>{
   function paint(focus){
     head(root,get(who));
     const panel=$q('.fg-screen');
-    panel.innerHTML=tab==='craft'?renderCraft():tab==='context'?fitting().render():arena().render(tab);
+    panel.innerHTML=tab==='craft'?renderCraft():tab==='context'?(memory.render()||fitting().render()):arena().render(tab);
     const form=$q('#fg-query');
     if(form)form.onsubmit=ev=>{
       ev.preventDefault();
@@ -567,7 +576,8 @@ const chakraForge=(()=>{
   function mount(route){
     const part=route.split('?')[0].split('/')[1];
     tab=tabs.some(([k])=>k===part)?part:'craft';
-    who=tab==='context'?fitting().open(new URLSearchParams(route.split('?')[1]||''),who):scene(part,who);
+    const params=new URLSearchParams(route.split('?')[1]||'');
+    who=tab==='context'?(memory.open(params)?scene(params.get('memory'),who):fitting().open(params,who)):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
     if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));
@@ -594,6 +604,7 @@ const chakraForge=(()=>{
     });
     root.addEventListener('change',ev=>{
       const t=ev.target;
+      if(t.id==='mg-input')return memory.read(t);
       if(t.id==='fg-proof')return loadOwner(t);
       if(t.id==='fg-file'&&t.files?.[0]){
         const file=t.files[0],active=root;t.value='';

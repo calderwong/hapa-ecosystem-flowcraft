@@ -1,0 +1,82 @@
+/* The local study always contrasts the costs of asking with the advantage
+   of an existing source link. No percentage, level or XP substitutes for n. */
+.fg .mg-page{--study:#87ebdf}
+.fg .mg-page .fg-row{flex-wrap:wrap}
+.fg .mg-page .fg-alert:empty{display:none}
+.fg .mg-people{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,.75vw,15px);margin-block:24px}
+.fg .mg-people a{position:relative;display:flex;align-items:end;isolation:isolate;overflow:hidden;min-height:137px;
+  color:var(--ivory);border-radius:5px;border:1px solid color-mix(in srgb,var(--tone) 42%,#03101a);background:#0b1425}
+.fg .mg-people a[aria-current]{border-color:var(--tone);box-shadow:0 0 20px color-mix(in srgb,var(--tone) 19%,transparent)}
+.fg .mg-people .mg-face{width:100%;top:0;left:0;position:absolute;aspect-ratio:2/3;z-index:-2;transition:transform .28s ease}
+.fg .mg-people a:before{position:absolute;content:"";inset:0;background:linear-gradient(transparent 8%,#060f1c66 35%,#060f1cf7 86%);z-index:-1}
+.fg .mg-people a:hover .mg-face,.fg .mg-people a:focus-visible .mg-face{transform:scale(1.06)}
+.fg .mg-people a span:last-child{display:grid;overflow-wrap:anywhere;width:100%;padding:10px 12px;border-bottom:3px solid transparent}
+.fg .mg-people a[aria-current] span:last-child{border-color:var(--tone)}
+.fg .mg-people b{font-family:var(--engrave);font-size:clamp(17px,1.44vw,25px);letter-spacing:-.02em;font-weight:500;line-height:1.2}
+.fg .mg-people small{color:var(--tone);margin-top:5px;font-size:12px;font-weight:560}
+.fg .mg-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:20px;margin-bottom:24px}
+.fg .mg-switch,.fg .mg-switch div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fg .mg-switch{font-size:13px;color:var(--fg-text);margin-bottom:18px;gap:14px}
+.fg .mg-switch button[aria-pressed=true]{color:#0d1a29;border-color:var(--gilt);background:var(--gilt)}
+.fg .mg-grid .fg-surface{padding:clamp(17px,1.9vw,32px);min-width:0}
+.fg .mg-grid h2{margin:0 0 13px}
+.fg .mg-chart p{margin-block:10px}
+.fg .mg-anchor{background:radial-gradient(circle at 90% 16%,#40888832,transparent 60%),#091929ed;border-color:#457478}
+.fg .mg-anchor p,.fg .mg-intro p{margin-block:13px}
+.fg .mg-anchor .fg-link,.fg .mg-intro .fg-link{padding-left:0}
+.fg .mg-value{padding:13px 0;color:#c6dbe2;border-block-start:1px solid #59929661}
+.fg .mg-value b{display:block;color:var(--study);font:400 clamp(26px,2vw,34px)/1.15 var(--engrave);letter-spacing:-.03em}
+.fg .mg-labels,.fg .mg-read{display:grid;align-items:center;gap:12px;grid-template-columns:116px 1fr 75px 136px 92px;
+ font-size:13px;min-height:42px;text-align:left;border-bottom:1px solid var(--fg-line);font-variant-numeric:tabular-nums}
+.fg .mg-labels small:first-child{grid-column:1/3}
+.fg .mg-read :last-child,.fg .mg-labels :last-child{text-align:end}
+.fg .mg-read [class="mg-scale"]{height:6px;background:#27354a;overflow:hidden}
+.fg .mg-scale i{display:block;height:100%;width:var(--width);background:var(--fc);transition:width .3s}
+.fg .mg-read[data-check=recent] .mg-scale i{background:var(--gilt)}
+.fg .mg-read[data-check=full] .mg-scale i{background:var(--study)}
+.fg .mg-read>span{color:#c0cada}
+.fg .mg-chart .mg-outcome{margin-top:20px;border-inline-start:2px solid var(--gilt);padding:2px 16px}
+.fg .mg-outcome b,.fg .mg-how b{color:var(--gilt)}
+.fg .mg-how{border-block-start:1px solid var(--fg-line);padding:12px 0}
+.fg .mg-how summary{font-weight:580;cursor:pointer;padding-block:7px;color:var(--ivory)}
+.fg .mg-how p{max-width:92ch;margin:9px 0}
+.fg .mg-how code{color:var(--study);overflow-wrap:anywhere;font-size:.95em}
+@media(max-width:1190px){
+ .fg .mg-grid{grid-template-columns:1fr 310px;gap:12px}
+ .fg .mg-read,.fg .mg-labels{gap:7px;grid-template-columns:93px 1fr 62px 123px 78px;font-size:12px}
+ .fg .mg-people a span:last-child{padding:8px}
+}
+@media(max-width:986px){
+ .fg .mg-grid{grid-template-columns:minmax(0,1fr)}
+ .fg .mg-people{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fg .mg-people a{min-height:108px}
+}
+@media(max-width:590px){
+ .fg .mg-people{margin-block:16px}
+ .fg .mg-people a{min-height:108px}
+ .fg .mg-people a span:last-child{padding:4px}
+ .fg .mg-people b{font-size:clamp(13px,3.8vw,17px)}
+ .fg .mg-people small{font-size:11px;margin-top:2px}
+ .fg .mg-switch .fg-btn{padding-inline:8px;font-size:12px}
+ .fg .mg-labels{display:none}
+ .fg .mg-read{grid-template-columns:100px 1fr auto;padding-block:11px;gap:6px}
+ .fg .mg-read>span:nth-child(4){grid-column:1/3}
+ .fg .mg-read>span:nth-child(4):after{content:" vs full"}
+ .fg .mg-read small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .fg .mg-people .mg-face,.fg .mg-scale i{transition:none!important;transform:none!important}
+}
+
+/* The operator session is intentionally limited to the local Forge.
+   Keep motion and sound controls without advertising unreachable routes. */
+.private-forge body>header{display:flex;align-items:center;justify-content:space-between;min-height:52px;height:auto;padding-block:5px}
+.private-forge body>header :is(nav,#atlas-github,#edit,#atlas-find){display:none!important}
+.private-forge body>header .j-head-tools{margin-left:auto}
+@media(max-width:590px){
+ .private-forge .fg .dg-bar{font-size:12px;padding:7px}
+ .private-forge body>header{min-height:44px}
+ .fg .mg-page .ar-heading .fg-row{flex-direction:row;gap:5px}
+ .fg .mg-page .ar-heading .fg-row>*{font-size:12px;padding-inline:7px}
+ .fg .mg-switch{margin-top:10px}
+}

@@ -11,12 +11,7 @@ async function load(dir=path.join(__dirname,'..','Hapa-Constellations')){
   return S.collect({sky,packet:JSON.parse(data),tree:readTree(dir),
     primer:require('./journeys/primer.json'),turnFilter})
 }
-function ownerPlan(c){
-  return {schema:'hapa.chakra-registration/1',revision:c.revision,edition:c.edition,
-    identities:c.selves.map(s=>({...s,projects:c.view(s.id).filter(x=>x.kind==='project'&&x.primary===s.id)
-      .map(x=>x.id.slice('project:'.length)),find:c.view(s.id).filter(x=>x.kind==='activity')
-      .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
-}
+const ownerPlan=S.ownerPlan;
 const C=require('./journeys/chakra-context.js');
 const T=require('./journeys/chakra-trials.js');
 const W=require('./journeys/chakra-workshop.js');

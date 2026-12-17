@@ -5,7 +5,8 @@ function forgeDesk(){
   const session=location.origin==='https://forge.invalid'&&window.forgeOperator;
   if(!session)return {badge:'',hint:'',more:'',end:'',mount(){}};
   const until=new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  const badge=`<div class="dg-bar"><span>On this computer · Qwen4</span> Offline until ${until} · Save builds before closing. Files go to the private desk folder.</div>`;
+  document.documentElement.classList.add('private-forge');
+  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
   const hint=`<div class="dg-host"></div>`;
   function mount(kind,tools,spec,read){
     const {S,c,$q,fmt,e,role,kicker}=tools;

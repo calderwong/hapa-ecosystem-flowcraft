@@ -4739,6 +4739,89 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
 .fg .dg-host select{margin-block:6px 14px}
 .fg .dg-files{margin-top:18px}
 .fg .dg-state:empty{margin:0}
+
+/* The local study always contrasts the costs of asking with the advantage
+   of an existing source link. No percentage, level or XP substitutes for n. */
+.fg .mg-page{--study:#87ebdf}
+.fg .mg-page .fg-row{flex-wrap:wrap}
+.fg .mg-page .fg-alert:empty{display:none}
+.fg .mg-people{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,.75vw,15px);margin-block:24px}
+.fg .mg-people a{position:relative;display:flex;align-items:end;isolation:isolate;overflow:hidden;min-height:137px;
+  color:var(--ivory);border-radius:5px;border:1px solid color-mix(in srgb,var(--tone) 42%,#03101a);background:#0b1425}
+.fg .mg-people a[aria-current]{border-color:var(--tone);box-shadow:0 0 20px color-mix(in srgb,var(--tone) 19%,transparent)}
+.fg .mg-people .mg-face{width:100%;top:0;left:0;position:absolute;aspect-ratio:2/3;z-index:-2;transition:transform .28s ease}
+.fg .mg-people a:before{position:absolute;content:"";inset:0;background:linear-gradient(transparent 8%,#060f1c66 35%,#060f1cf7 86%);z-index:-1}
+.fg .mg-people a:hover .mg-face,.fg .mg-people a:focus-visible .mg-face{transform:scale(1.06)}
+.fg .mg-people a span:last-child{display:grid;overflow-wrap:anywhere;width:100%;padding:10px 12px;border-bottom:3px solid transparent}
+.fg .mg-people a[aria-current] span:last-child{border-color:var(--tone)}
+.fg .mg-people b{font-family:var(--engrave);font-size:clamp(17px,1.44vw,25px);letter-spacing:-.02em;font-weight:500;line-height:1.2}
+.fg .mg-people small{color:var(--tone);margin-top:5px;font-size:12px;font-weight:560}
+.fg .mg-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:20px;margin-bottom:24px}
+.fg .mg-switch,.fg .mg-switch div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fg .mg-switch{font-size:13px;color:var(--fg-text);margin-bottom:18px;gap:14px}
+.fg .mg-switch button[aria-pressed=true]{color:#0d1a29;border-color:var(--gilt);background:var(--gilt)}
+.fg .mg-grid .fg-surface{padding:clamp(17px,1.9vw,32px);min-width:0}
+.fg .mg-grid h2{margin:0 0 13px}
+.fg .mg-chart p{margin-block:10px}
+.fg .mg-anchor{background:radial-gradient(circle at 90% 16%,#40888832,transparent 60%),#091929ed;border-color:#457478}
+.fg .mg-anchor p,.fg .mg-intro p{margin-block:13px}
+.fg .mg-anchor .fg-link,.fg .mg-intro .fg-link{padding-left:0}
+.fg .mg-value{padding:13px 0;color:#c6dbe2;border-block-start:1px solid #59929661}
+.fg .mg-value b{display:block;color:var(--study);font:400 clamp(26px,2vw,34px)/1.15 var(--engrave);letter-spacing:-.03em}
+.fg .mg-labels,.fg .mg-read{display:grid;align-items:center;gap:12px;grid-template-columns:116px 1fr 75px 136px 92px;
+ font-size:13px;min-height:42px;text-align:left;border-bottom:1px solid var(--fg-line);font-variant-numeric:tabular-nums}
+.fg .mg-labels small:first-child{grid-column:1/3}
+.fg .mg-read :last-child,.fg .mg-labels :last-child{text-align:end}
+.fg .mg-read [class="mg-scale"]{height:6px;background:#27354a;overflow:hidden}
+.fg .mg-scale i{display:block;height:100%;width:var(--width);background:var(--fc);transition:width .3s}
+.fg .mg-read[data-check=recent] .mg-scale i{background:var(--gilt)}
+.fg .mg-read[data-check=full] .mg-scale i{background:var(--study)}
+.fg .mg-read>span{color:#c0cada}
+.fg .mg-chart .mg-outcome{margin-top:20px;border-inline-start:2px solid var(--gilt);padding:2px 16px}
+.fg .mg-outcome b,.fg .mg-how b{color:var(--gilt)}
+.fg .mg-how{border-block-start:1px solid var(--fg-line);padding:12px 0}
+.fg .mg-how summary{font-weight:580;cursor:pointer;padding-block:7px;color:var(--ivory)}
+.fg .mg-how p{max-width:92ch;margin:9px 0}
+.fg .mg-how code{color:var(--study);overflow-wrap:anywhere;font-size:.95em}
+@media(max-width:1190px){
+ .fg .mg-grid{grid-template-columns:1fr 310px;gap:12px}
+ .fg .mg-read,.fg .mg-labels{gap:7px;grid-template-columns:93px 1fr 62px 123px 78px;font-size:12px}
+ .fg .mg-people a span:last-child{padding:8px}
+}
+@media(max-width:986px){
+ .fg .mg-grid{grid-template-columns:minmax(0,1fr)}
+ .fg .mg-people{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fg .mg-people a{min-height:108px}
+}
+@media(max-width:590px){
+ .fg .mg-people{margin-block:16px}
+ .fg .mg-people a{min-height:108px}
+ .fg .mg-people a span:last-child{padding:4px}
+ .fg .mg-people b{font-size:clamp(13px,3.8vw,17px)}
+ .fg .mg-people small{font-size:11px;margin-top:2px}
+ .fg .mg-switch .fg-btn{padding-inline:8px;font-size:12px}
+ .fg .mg-labels{display:none}
+ .fg .mg-read{grid-template-columns:100px 1fr auto;padding-block:11px;gap:6px}
+ .fg .mg-read>span:nth-child(4){grid-column:1/3}
+ .fg .mg-read>span:nth-child(4):after{content:" vs full"}
+ .fg .mg-read small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .fg .mg-people .mg-face,.fg .mg-scale i{transition:none!important;transform:none!important}
+}
+
+/* The operator session is intentionally limited to the local Forge.
+   Keep motion and sound controls without advertising unreachable routes. */
+.private-forge body>header{display:flex;align-items:center;justify-content:space-between;min-height:52px;height:auto;padding-block:5px}
+.private-forge body>header :is(nav,#atlas-github,#edit,#atlas-find){display:none!important}
+.private-forge body>header .j-head-tools{margin-left:auto}
+@media(max-width:590px){
+ .private-forge .fg .dg-bar{font-size:12px;padding:7px}
+ .private-forge body>header{min-height:44px}
+ .fg .mg-page .ar-heading .fg-row{flex-direction:row;gap:5px}
+ .fg .mg-page .ar-heading .fg-row>*{font-size:12px;padding-inline:7px}
+ .fg .mg-switch{margin-top:10px}
+}
 </style></head>
 <body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#forge">Forge</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -15694,9 +15777,121 @@ const ChakraSource=(()=>{
     }}
   }
   function summary(c){return {schema:c.schema,revision:c.revision,edition:c.edition,coverage:c.coverage,selves:c.selves}}
-  return {collect,summary,choose,identity,compare,bytes,sha,json,insist,totals,at}
+  function ownerPlan(c){
+    return {schema:'hapa.chakra-registration/1',revision:c.revision,edition:c.edition,
+      identities:c.selves.map(s=>({...s,projects:c.view(s.id).filter(x=>x.kind==='project'&&x.primary===s.id)
+        .map(x=>x.id.slice('project:'.length)),find:c.view(s.id).filter(x=>x.kind==='activity')
+        .map(x=>x.turn),subjects:c.view(s.id).filter(x=>x.kind==='subject').map(x=>x.id.slice('subject:'.length))}))}
+  }
+  return {collect,summary,choose,identity,ownerPlan,compare,bytes,sha,json,insist,totals,at}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraSource;
+
+// The browser, CLI and private host all verify the same aggregate-only study.
+// Pin evidence and catch drift. A local hash cannot authenticate its producer.
+const ChakraHistory=(S=>{
+  'use strict';
+  const schema='hapa.chakra-history-set/1',limit=96*1024;
+  const readers=['recent','full','16','48','96','192'],parts=['earlier','later','overall'];
+  const need=v=>S.insist(v,'The study must contain the seven matching aggregate pairs for this edition.');
+  const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<1e9;
+  const fields=(v,names)=>need(v&&typeof v==='object'&&!Array.isArray(v)&&
+    S.json(Object.keys(v).sort())===S.json((Array.isArray(names)?names:names.split(' ')).slice().sort()));
+  const total=v=>Object.values(v).reduce((x,t)=>x+t,0);
+  const count=(v,names)=>{fields(v,names);need(Object.values(v).every(integer))};
+  const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  // Match the owner's sorted-key JSON even for keys that look like integers.
+  function sorted(v){
+    if(Array.isArray(v))return '['+v.map(sorted).join(',')+']';
+    if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+sorted(v[k])).join(',')+'}';
+    return JSON.stringify(v)
+  }
+  async function verifyRow(c,s,plan,v,route){
+    fields(v,'ok revision edition planSHA256 schema self gapHours selection earlier later overall sha256'+(route?'':' cohort scope'));
+    const {ok,revision,edition,planSHA256,sha256,...payload}=v;
+    need(ok===true&&revision===c.revision&&edition===c.edition.activity&&plan===planSHA256&&v.gapHours===24&&
+      v.self===s.id&&v.schema===(route?'hapa.chakra-route-control/1':'hapa.chakra-history/1')&&
+      typeof v.selection==='string'&&/^[0-9a-f]{64}$/.test(v.selection)&&await S.sha(sorted(payload))===sha256);
+    if(route)return;
+    const t=v.scope,h=v.cohort;
+    fields(t,'total paths areaLinks humanProjectLinks replyProjectLinks namedByHuman replyOnly nonText hasPair undated interval');
+    count(t.paths,'practice context inputProject replyProject');
+    fields(h,'practice clocks archive queryPool eligible controls');
+  }
+  function coverage(s,v){
+    const {paths,...t}=v.scope,{clocks,...h}=v.cohort;
+    need(Object.values(t).every(integer)&&total(paths)===t.total&&paths.practice===s.inputs&&
+      t.areaLinks>=paths.practice+paths.context&&t.humanProjectLinks>=t.namedByHuman&&
+      t.replyProjectLinks>=t.replyOnly&&t.total>=t.namedByHuman+t.replyOnly&&t.total>=t.undated+t.interval&&
+      t.total>=t.hasPair&&t.nonText<=t.total-paths.practice&&paths.inputProject<=t.namedByHuman&&paths.replyProject<=t.replyOnly);
+    count(h,'practice archive queryPool eligible controls');
+    need(clocks&&Object.keys(clocks).every(k=>['source','undated','interval'].includes(k)&&integer(clocks[k]))&&
+      total(clocks)===h.practice&&h.practice===s.inputs&&h.archive+h.queryPool<=clocks.source&&
+      h.eligible+h.controls<=h.queryPool&&v.overall.returning===Math.min(16,h.eligible)&&
+      v.overall.controls===Math.min(8,h.controls))
+  }
+  function check(section,r){
+    fields(section,'cases returning controls earliest latest candidates methods');
+    const {cases:n,returning:m,controls:z,earliest:a,latest:b,candidates:d,methods}=section;
+    need([n,m,z,d].every(integer)&&n===m+z&&n<=24&&10*n<=d&&
+      (n?date(a)&&date(b)&&a<=b:a===null&&b===null&&d===0));
+    count(r,'returning matched controls quiet excludedByOrder');
+    need(r.returning===m&&r.controls===z&&r.matched<=m&&r.quiet<=z&&r.excludedByOrder<=d);
+    fields(methods,readers);
+    for(const k of readers){
+      const x=methods[k];
+      count(x,'first top3 top5 bytes lost gained quiet noMatch');
+      const base=methods.full.top3;
+      need(x.first<=x.top3&&x.top3<=x.top5&&x.top5<=m-x.noMatch&&x.quiet<=z&&
+        x.lost<=base&&x.gained<=m-base&&x.top3===base-x.lost+x.gained);
+      if(k==='full')need(!x.lost&&!x.gained&&x.bytes>=n&&x.bytes<=131072*n);
+      else if(k==='recent')need(!x.bytes&&!x.noMatch&&!x.quiet);
+      else need(x.bytes<=n*Number(k))
+    }
+  }
+  const reconciles=(o,a,b,omit=[])=>{
+    for(const k of Object.keys(o))if(!omit.includes(k))need(a[k]+b[k]===o[k])
+  };
+  async function verify(c,input){
+    fields(input,'schema areas');
+    need(input.schema===schema&&Array.isArray(input.areas)&&input.areas.length===c.selves.length&&
+      S.bytes(JSON.stringify(input))<=limit);
+    const plan=await S.sha(JSON.stringify(S.ownerPlan(c),null,2)+'\n'),ids=new Set();
+    for(const [i,v] of input.areas.entries()){
+      fields(v,'study route');
+      const {study:t,route:r}=v,s=c.selves[i];
+      await verifyRow(c,s,plan,t,false);await verifyRow(c,s,plan,r,true);
+      need(t.selection===r.selection&&!ids.has(t.selection));ids.add(t.selection);
+      coverage(s,t);
+      for(const p of parts)check(t[p],r[p]);
+      const {earlier:a,later:b,overall:o}=t;
+      need(o.cases>0&&o.earliest===(a.earliest||b.earliest)&&o.latest===(b.latest||a.latest)&&
+        (!a.cases||!b.cases||a.latest<b.earliest));
+      reconciles(o,a,b,['earliest','latest','methods']);
+      for(const k of readers)reconciles(o.methods[k],a.methods[k],b.methods[k]);
+      reconciles(r.overall,r.earlier,r.later)
+    }
+    return structuredClone(input)
+  }
+  function compare(data,who='all',period='overall'){
+    const list=data.areas.filter(x=>who==='all'||x.study.self===who);
+    need(list.length&&parts.includes(period));
+    const measures=list.map(x=>x.study[period]);
+    const combine=(items,keys)=>Object.fromEntries(keys.map(k=>[k,items.reduce((n,x)=>n+x[k],0)]));
+    const sum=items=>combine(items,Object.keys(items[0]));
+    const anchors=measures.filter(x=>x.cases);
+    const methods=Object.fromEntries(readers.map(k=>[k,sum(measures.map(x=>x.methods[k]))]));
+    const preserving=readers.slice(2).find(k=>!methods[k].lost&&methods[k].bytes<methods.full.bytes&&
+      methods[k].quiet>=methods.full.quiet&&methods.full.top3>0)||null;
+    return {who,period,...combine(measures,['cases','returning','controls','candidates']),
+      from:anchors.map(x=>x.earliest).sort()[0]||null,to:anchors.map(x=>x.latest).sort().at(-1)||null,
+      routes:sum(list.map(x=>x.route[period])),methods,preserving,
+      membership:sum(list.map(x=>x.study.scope.paths)),available:list.reduce((n,x)=>n+x.study.cohort.practice,0),
+      dated:list.reduce((n,x)=>n+x.study.cohort.clocks.source,0)}
+  }
+  return {verify,compare,readers,schema,limit,sorted}
+})(typeof module!=='undefined'&&module.exports?require('./chakra-source.js'):ChakraSource);
+if(typeof module!=='undefined'&&module.exports)module.exports=ChakraHistory;
 
 // Context construction shared by the static workshop and local operator tools.
 const ChakraContext=((S)=>{
@@ -17725,7 +17920,8 @@ function forgeDesk(){
   const session=location.origin==='https://forge.invalid'&&window.forgeOperator;
   if(!session)return {badge:'',hint:'',more:'',end:'',mount(){}};
   const until=new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  const badge=`<div class="dg-bar"><span>On this computer · Qwen4</span> Offline until ${until} · Save builds before closing. Files go to the private desk folder.</div>`;
+  document.documentElement.classList.add('private-forge');
+  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
   const hint=`<div class="dg-host"></div>`;
   function mount(kind,tools,spec,read){
     const {S,c,$q,fmt,e,role,kicker}=tools;
@@ -17809,6 +18005,141 @@ function forgeDesk(){
   return {badge,hint,mount,more:'<details class="dg-files"><summary>Use files or the batch command instead</summary>',end:'</details>'}
 }
 const privateDesk=forgeDesk();
+
+// No prompt or private reference belongs in this view. Its only permitted
+// inputs are a verified aggregate bundle and the public Chakra definitions.
+function makeMemoryStudy(tools){
+  'use strict';
+  const {c,num,e,btn,icon,kicker,paint,$q,say,portrait,voice}=tools;
+  const H=ChakraHistory;
+  const local=location.protocol==='file:'||!!privateDesk.badge;
+  let data=null,area='all',section='overall',active=false,serial=0,warning='';
+  async function init(){
+    if(!privateDesk.badge||!window.forgeOperator?.study)return;
+    try{data=await H.verify(c,window.forgeOperator.study)}catch{warning='The supplied study could not be matched to this edition.'}
+  }
+  function open(params){
+    active=params.has('memory');
+    const id=params.get('memory');
+    if(active)area=c.selves.some(s=>s.id===id)?id:'all';
+    return active
+  }
+  const field=()=>`<input hidden id="mg-input" type="file" accept="application/json,.json" aria-label="Local search study">
+    <span class="fg-alert" role="alert">${e(warning)}</span>`;
+  const toolbar=()=>`<div class="fg-row">
+    ${local?btn('mg-import',icon('open')+(data?' Open another study':' Open a local study'),'fg-line'):''}
+    <a href="#forge/context" class="fg-link">Compare records ${icon('arrow')}</a></div>`;
+  const heading=()=>`<div class="ar-heading"><div>${kicker('Second Brain &nbsp; / &nbsp; '+(data?'Private results':'Memory retrieval'))}
+    <h1>Find the earlier conversation</h1><p>Can a later request find a message from the same conversation? Only human inputs at least a day older can match.</p></div>${toolbar()}</div>${field()}`;
+  const report=(who=area)=>data?H.compare(data,who,section):null;
+  function portraits(){
+    return `<nav aria-label="Study by Chakra" class="mg-people">${[{id:'all',name:'All seven',color:'var(--gilt)'},...c.selves].map(s=>{
+      const a=report(s.id);
+      return `<a style="--tone:${s.color}" href="#forge/context?memory=${s.id}" ${area===s.id?'aria-current="true"':''}>
+      ${portrait(s.id==='all'?'court':s.id,'mg-face')}<span><b>${e(s.name)}</b>
+      <small>${a?num(a.cases)+' inputs':s.id==='all'?'All areas':e(s.title)}</small></span></a>`
+    }).join('')}</nav>`
+  }
+  const label=k=>k==='recent'?'Newest first':k==='full'?'Full wording':k+' B limit';
+  const part=(a,b)=>b?num(a)+' / '+num(b):'No cases';
+  const guide=()=>`<details class="mg-how" ${data?'':'open'}><summary>How to produce the study</summary>
+    <p>Use the owner’s local reader for all seven registered Avatars. It samples earlier and later human activity, checks each original and searches only older human wording. The comparison file contains counts and checksums. Keep it with the owner.</p>
+    <p>Run <code>forge-owner --self ${area==='all'?'soul':area} --past</code> for the search and <code>--route-test</code> for exact references. Assemble the seven matching pairs with <code>forge-history.cjs join</code>.</p>
+    <p>${local?'Choose Open a local study in this tab.':'Use the downloaded map or the private operator session to view results.'} No original turns, replies or source IDs are required here. A matching checksum checks consistency. It cannot identify who made the report.</p>
+    ${!privateDesk.badge?'<a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/design/constellations-illuminated/docs/CHAKRA_OWNER.md" target="_blank" rel="noopener noreferrer">Owner guide ↗</a>':''}</details>`;
+  function intro(){
+    const x=c.selves.find(s=>s.id===area);
+    return `<section class="mg-grid"><div class="fg-surface mg-intro">${kicker(x?e(x.name)+' · Practice inputs':'What counts as a match')}
+      <h2>${x?num(x.inputs)+' tagged inputs':'Two ways back'}</h2>
+      <p>${x?e(x.purpose)+' These published counts describe the area. The local study measures a dated sample of that activity.':'A memory search has the words of a new question. An exact lookup also has a source reference that identifies the conversation. Knowing which you have changes what you can rely on.'}</p>
+      <h3>When you have the turn ID</h3><p>Look up earlier inputs from that conversation. If it has no eligible history, leave the context empty.</p>
+      <h3>When you have only a description</h3><p>Compare recent inputs with a search using the full request or a handful of its words. Check the source before relying on any match.</p>
+      <a class="fg-link" href="#forge/${x?.id||'soul'}">Inspect ${e(x?.name||'Soul')} ${icon('arrow')}</a></div>
+      <div class="fg-surface mg-intro">${kicker('Owner access')}<h2>Measure it locally</h2>${guide()}</div></section>`
+  }
+  function method(k,a){
+    const r=a.methods[k],b=a.returning;
+    return `<div class="mg-read" data-check="${k}"><b>${label(k)}</b>
+      <span class="mg-scale"><i style="--width:${b?100*r.top3/b:0}%"></i></span>
+      <strong>${part(r.top3,b)}</strong>
+      <span>${k==='full'?'Baseline':`${r.lost} lost · ${r.gained} gained`}</span>
+      <small>${k==='recent'?'No wording':num(r.bytes)+' B'}</small></div>`
+  }
+  function results(a){
+    const b=a.routes,f=a.methods.full,min=a.preserving;
+    const versions=[['overall','Whole sample'],['earlier','Earlier inputs'],['later','Later inputs']];
+    const sum=Object.values(a.membership).reduce((a,b)=>a+b,0);
+    const order=H.readers.slice().sort((x,y)=>a.methods[y].top3-a.methods[x].top3);
+    const best=order.filter(k=>a.methods[k].top3===a.methods[order[0]].top3);
+    const empty=H.readers.every(k=>!a.methods[k].quiet);
+    const labelCount=area==='all'?'memberships across the seven areas':'linked inputs';
+    return `<div class="mg-switch"><div role="group" aria-label="Period">${versions.map(([k,title])=>
+      btn('mg-time:'+k,title,'fg-line','aria-pressed="'+(section===k)+'"')).join('')}</div>
+      <span>${a.cases?e(a.from)+' → '+e(a.to):'No dated questions in this period'} &nbsp; · &nbsp;
+      ${num(a.returning)} returning &nbsp; · &nbsp; ${num(a.controls)} first turns</span></div>
+      <div class="mg-grid">
+        <section class="fg-surface mg-chart">
+          ${kicker('Without a turn ID &nbsp; / &nbsp; Search results')}
+          <h2>${!a.returning?'No returning cases':best.length>1?'Several settings tied':best[0]==='recent'?'Recent messages led the search':label(best[0])+' found the most'}</h2>
+          <p>How often did the same conversation appear among the first three results?</p>
+          <div class="mg-labels"><small>Search</small><small>Found</small><small>vs full wording</small><small>Query bytes</small></div>
+          ${H.readers.map(k=>method(k,a)).join('')}
+          <p class="mg-outcome">${min?`<b>${min} bytes</b> was the smallest tested cap that kept every top-three hit from full wording without returning candidates on more first turns. It used ${num(a.methods[min].bytes)} of ${num(f.bytes)} search bytes.`:
+          f.top3?'Every smaller tested query lost at least one match, used no fewer bytes or returned candidates on more first turns.':'Full wording found no returning cases in the top three. There is no successful baseline to preserve.'}</p>
+          <p class="fg-muted">A gain can hide a different miss. The byte counts cover search wording for this sample. Retrieved messages and model instructions would cost extra.</p>
+        </section>
+        <aside class="fg-surface mg-anchor">
+          ${kicker('With a verified turn ID')}
+          <h2>Resume the thread</h2>
+          <p>The reference supplies the conversation. An owner check limits results to earlier activity in that thread and area.</p>
+          <div class="mg-value"><b>${part(b.matched,b.returning)}</b> returning threads found</div>
+          <div class="mg-value"><b>${part(b.quiet,b.controls)}</b> first turns left empty</div>
+          <p>${!a.controls?'There are no first-turn controls in this selection.':empty?'Every search above offered unrelated results on every first turn. A new thread has no earlier turn to offer.':'See the first-turn counts below for each search.'}</p>
+          <p class="fg-muted">These are checks of source links. Only reading the passage can tell you if it helps.</p>
+          <a class="fg-link" href="#forge/${area==='all'?'soul':area}">Inspect an Avatar ${icon('arrow')}</a>
+        </aside>
+      </div>
+      <details class="mg-how"><summary>See first, top five and no-match counts</summary>
+        <p>For returning conversations, the first two counts credit searches that found an earlier turn. For first turns, an empty result is correct.</p>
+        ${H.readers.map(k=>{const m=a.methods[k];return `<p><b>${label(k)}</b> · first ${part(m.first,a.returning)} · top five ${part(m.top5,a.returning)} · empty on first turns ${part(m.quiet,a.controls)}</p>`}).join('')}
+      </details>
+      <details class="mg-how"><summary>Which inputs could enter the study?</summary>
+        <p>The full source edition has ${num(sum)} ${labelCount}. ${area==='all'?'One input may belong to several Chakras. ':''}Each area counts each input once, using its strongest link.</p>
+        <p>${num(a.membership.practice)} practice · ${num(a.membership.context)} other tags · ${num(a.membership.inputProject)} input project only · ${num(a.membership.replyProject)} reply project only.</p>
+        <p>${num(a.dated)} of ${num(a.available)} practice inputs have exact source times. The rest have estimated or missing times. Each query uses a separate set of earlier inputs. Only the human wording drives search. The area labels come from the current classification.</p>
+        <p>Earlier and later split each area’s sample by date. Time spans can overlap across areas. The sample includes up to 16 returning and eight first turns per area. It is too small to establish a general success rate.</p>
+      </details>${guide()}`
+  }
+  function render(){
+    if(!active)return '';
+    return `<section class="ar-page mg-page">${heading()}${portraits()}${data?results(report()):intro()}</section>`
+  }
+  function command(key,arg){
+    if(key==='mg-import'&&local)return $q('#mg-input').click();
+    if(key==='mg-time'){
+      section=arg;paint('[data-fg="mg-time:'+arg+'"]');
+      say(num(report().cases)+' inputs selected.')
+    }
+  }
+  async function read(input){
+    const file=input.files?.[0],n=++serial;
+    input.value='';
+    if(!file||!local)return;
+    try{
+      if(file.size>H.limit)throw Error();
+      const next=await H.verify(c,JSON.parse(await file.text()));
+      if(!input.isConnected||n!==serial)return;
+      data=next;warning='';section='overall';paint('[data-fg="mg-time:overall"]');voice();
+      say('The seven result pairs match this source edition.')
+    }catch{
+      if(input.isConnected&&n===serial){
+        warning='Use the aggregate study from all seven areas for this edition. No results changed.';
+        $q('.mg-page .fg-alert').textContent=warning
+      }
+    }
+  }
+  return {init,render,open,command,read}
+}
 
 // Answer a question which does not have an answer key. Import is data only.
 function makeForgeField(tools){
@@ -18865,7 +19196,8 @@ function makeForgeFit(deps){
       <div class="ar-heading"><div>${kicker('Context &nbsp; / &nbsp; '+num(catalog.length)+' source records')}
         <h1>What survives compression?</h1>
         <p>Compare the original record with the shorter text an Avatar receives for the same question.</p></div>
-        <a class="fg-link" href="#forge/${entry.who}">Back to Craft ${icon('arrow')}</a></div>
+        <div class="fg-row"><a class="fg-link" href="#forge/context?memory=all">Memory study ${icon('arrow')}</a>
+        <a class="fg-link" href="#forge/${entry.who}">Back to Craft ${icon('arrow')}</a></div></div>
         ${choices()}
         <div class="fc-board">${source(ref,get(entry.who))}
           <section class="fg-surface fc-fit">
@@ -19230,7 +19562,7 @@ function makeForgeDraft(deps,actions){
 }
 
 // One reader for the map, the workshop and the local agent contract.
-// Nothing on these routes can reach the private owner database or invoke a model.
+// No database access. The optional private host alone can run the model.
 const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
@@ -19286,7 +19618,7 @@ const chakraForge=(()=>{
   const kicker=t=>`<div class="fg-key">${t}</div>`;
   const scene=(id,fallback)=>art.slice(0,-1).includes(id)?id:fallback;
   const owns=r=>/^#forge(?:[/?]|$)/.test(r);
-  let c,pending,cache,root,dialog,live,who='soul',tab='craft',panel=null,serial=0,openedBy,lastMessage='';
+  let c,memory,pending,cache,root,dialog,live,who='soul',tab='craft',panel=null,serial=0,openedBy,lastMessage='';
   const builds=new Map(),prompts=new Map(),back=new Set();
   const get=id=>S.choose(c,id), rows=id=>c.view(id),record=(id,key)=>rows(id).find(r=>r.id===key);
   const current=()=>builds.get(who);
@@ -19295,6 +19627,12 @@ const chakraForge=(()=>{
   const init=()=>pending??=(async()=>{
     const source=await originsReader.forForge();
     c=source;
+    if(privateDesk.badge){
+      const brand=document.querySelector('body>header .brand');
+      if(brand){brand.href='#forge';brand.querySelector('span:last-child').textContent='Avatar Forge'}
+    }
+    memory=makeMemoryStudy({c,num,e,btn,icon,kicker,paint,$q,say,portrait,voice});
+    await memory.init();
     let storage;try{storage=window.localStorage}catch{}
     cache=W.shelf(c,storage);
     for(const s of c.selves)builds.set(s.id,C.build(c,s.id));
@@ -19318,6 +19656,7 @@ const chakraForge=(()=>{
     async run(spec){await init();return W.run(c,spec)},
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
+    async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -19647,7 +19986,8 @@ const chakraForge=(()=>{
         <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
         ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
       <div class="fg-row">${btn('owner-help',icon('book')+' How to look up originals','fg-link')}
-        ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}</div>
+        ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}
+        <a href="#forge/context?memory=${who}" class="fg-link">Search study ${icon('arrow')}</a></div>
       <input hidden type="file" accept=".json,application/json" id="fg-proof" aria-label="Open an owner lookup report">
       <p class="fg-alert" role="alert" id="fg-proof-error"></p></div>`
   }
@@ -19724,6 +20064,7 @@ const chakraForge=(()=>{
   function command(target){
     const [key,arg]=target.dataset.fg.split(':'),id=getId(target),b=current(),field=slotName(arg);
     switch(key){
+      case 'mg-import':case 'mg-time':return memory.command(key,arg);
       case 'close':return close();
       case 'flip':return flip();
       case 'edit':return edit();
@@ -19776,7 +20117,7 @@ const chakraForge=(()=>{
   function paint(focus){
     head(root,get(who));
     const panel=$q('.fg-screen');
-    panel.innerHTML=tab==='craft'?renderCraft():tab==='context'?fitting().render():arena().render(tab);
+    panel.innerHTML=tab==='craft'?renderCraft():tab==='context'?(memory.render()||fitting().render()):arena().render(tab);
     const form=$q('#fg-query');
     if(form)form.onsubmit=ev=>{
       ev.preventDefault();
@@ -19798,7 +20139,8 @@ const chakraForge=(()=>{
   function mount(route){
     const part=route.split('?')[0].split('/')[1];
     tab=tabs.some(([k])=>k===part)?part:'craft';
-    who=tab==='context'?fitting().open(new URLSearchParams(route.split('?')[1]||''),who):scene(part,who);
+    const params=new URLSearchParams(route.split('?')[1]||'');
+    who=tab==='context'?(memory.open(params)?scene(params.get('memory'),who):fitting().open(params,who)):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
     if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));
@@ -19825,6 +20167,7 @@ const chakraForge=(()=>{
     });
     root.addEventListener('change',ev=>{
       const t=ev.target;
+      if(t.id==='mg-input')return memory.read(t);
       if(t.id==='fg-proof')return loadOwner(t);
       if(t.id==='fg-file'&&t.files?.[0]){
         const file=t.files[0],active=root;t.value='';

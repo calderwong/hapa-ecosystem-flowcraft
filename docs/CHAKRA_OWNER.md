@@ -95,8 +95,36 @@ The first command tests whether a later human request finds a previous input **f
 
 - Start with the frozen human activity classifications for this Self. The exercise is retrospective. Its source links reflect that edition, even if classification happened after the turn. Include only exact source timestamps. Each query can use archive inputs at least 24 hours older. Identical human text always stays in one partition, based on its content digest. Two thirds of digest buckets supply potential history. The remaining bucket supplies possible questions with 5–160 words. Use the earliest dated occurrence per text, assigned to just one of its practice areas by a stable hash.
 - Require at least ten archive candidates. Select at most one returning question per thread and area with a previous matching conversation. Controls come from first inputs with no such match. Prefer a returning case when a thread supplies both. Sample up to 16 returns and eight controls per Self at evenly spaced positions in chronological order. The halves shown in the comparison are earlier and later within each area. They are descriptive slices. Shortfalls stay visible.
-- Use the owner’s exact original input. Compute inverse document frequency on eligible earlier human inputs only. A word contributes one plus the natural log of (archive size + 1) divided by (earlier document frequency + 1) inside the log. For compact search, take matching whole terms in descending weight per UTF-8 byte including a separator. Score records by the sum of weights of matching terms, breaking ties by recency. Recent-first needs no query text. The full setting charges the whole human request. The smaller settings charge only the actual query string. These bytes exclude the fetched results and model prompt.
+- Use the owner’s exact original input. Compute inverse document frequency on eligible earlier human inputs only. Each matching term contributes `1 + ln((archive size + 1) / (earlier document frequency + 1))`. For compact search, take matching whole terms in descending weight per UTF-8 byte including a separator. Score records by the sum of weights of matching terms, breaking ties by recency. Recent-first needs no query text. The full setting charges the whole human request. The smaller settings charge only the actual query string. These bytes exclude the fetched results and model prompt.
 - Check first, top-three and top-five hits. Compare top-three gains **and losses on the same questions**. Report how often the lookup returned nothing on a first turn. All other results on those controls are unrelated to the same-thread task, even when individually useful for another purpose. A prior turn from the same thread may still fail to answer a question. The exercise cannot establish factual correctness, general recall or lossless compression.
+
+## Read the private study in the Forge
+
+Set `receipts` to a new private directory (mode 0700). Use the configured local helper directory as your working directory and set `repo` to the path of this checkout. Run one pair at a time. Reuse existing verified pairs on a resumed run. A changed edition requires a new directory. Inspect an incomplete file before using it.
+
+```sh
+umask 077
+set -C
+for area in soul mind voice execution self creation world
+do
+  study="$receipts/study-$area.private.json"
+  route="$receipts/route-$area.private.json"
+  if ! test -e "$study"
+  then ./forge-owner --self "$area" --past > "$study" || break
+  fi
+  if ! test -e "$route"
+  then ./forge-owner --self "$area" --route-test > "$route" || break
+  fi
+done
+report="$receipts/Avatar-Memory.study.json"
+node "$repo/tools/forge-history.cjs" join "$receipts" "$report"
+node "$repo/tools/forge-history.cjs" compare "$report" all overall
+node "$repo/tools/forge-history.cjs" compare "$report" soul later
+```
+
+Choose **Context → Memory study** in the local map. Open only the combined report. The browser validates the exact registration plan, source edition, seven pairings, thresholds, date boundaries and counts. Choose an area or compare periods. The smallest highlighted limit must preserve all successful top-three lookups from full wording, use fewer query bytes and avoid additional first-turn false results in total. It is a result for this selection only. It can change across time and tasks. A report checksum cannot identify the operator or authenticate the original source.
+
+A trusted operator can preload this aggregate with `node tools/forge-desk.cjs --profile "$profile" --study "$report"` in the [private session](CHAKRA_EXPERIMENTS.md#run-inside-the-private-desktop-session). A local agent can use `await hapaForge.history(report, 'soul', 'later')` or the `compare` command above. Keep the aggregate private. No count doubles as an assessment of a person.
 
 ## How much context do I need?
 

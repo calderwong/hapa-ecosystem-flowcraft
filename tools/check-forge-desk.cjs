@@ -5,8 +5,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('./forge-desk.cjs'),{parseArgs}=require('node:util');
 async function check(){
-  const {values:v}=parseArgs({options:{profile:{type:'string'},measure:{type:'boolean'},preview:{type:'string'}}});
-  const cfg=D.config(v.profile),session=await D.open({profile:v.profile});
+  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},preview:{type:'string'}}});
+  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study});
   const errors=[],p=session.page;
   p.setDefaultTimeout(9000);
   const first=s=>p.locator(s).first(),hit=k=>first('[data-fg="'+k+'"]').click();
@@ -53,6 +53,40 @@ async function check(){
       assert(!session.state().active);
       assert(fs.readdirSync(cfg.dir).every(n=>!(fs.statSync(path.join(cfg.dir,n)).mode&0o077)));
       console.log(JSON.stringify({question:true,shared:/1 reused/i.test(note),replay:true,trial:true,stopped:true}))
+    }
+    if(v.study){
+      if(await first('dialog').isVisible())await p.keyboard.press('Escape');
+      const H=require('./journeys/chakra-history.js'),data=await require('./forge-history.cjs').check(v.study);
+      const checked=async(who,period='overall')=>{
+        await first('.mg-chart').waitFor();
+        const expected=H.compare(data,who,period);
+        const api=await p.evaluate(async({data,who,period})=>window.hapaForge.history(data,who,period),{data,who,period});
+        assert.deepEqual(api,expected);
+        for(const k of H.readers){
+          const n=await first('[data-check="'+k+'"] strong').innerText();
+          assert.equal(n,expected.returning?expected.methods[k].top3+' / '+expected.returning:'No cases')
+        }
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.mg-page a,.mg-page button,.mg-read')].every(x=>!x.clientWidth||x.getBoundingClientRect().right<=innerWidth+1)));
+      };
+      const preview=async(name)=>{
+        if(!v.preview)return;
+        const jpg=await p.screenshot({type:'jpeg',quality:80});
+        assert(jpg.length<=500*1024);
+        fs.writeFileSync(v.preview+'.'+name+'.jpg',jpg,{flag:'wx',mode:0o600})
+      };
+      await first('.dg-bar a').click();
+      await checked('all');
+      await preview('wide');
+      for(const id of data.areas.map(x=>x.study.self)){
+        await first('.mg-people a[href$="='+id+'"]').click();
+        await first('.mg-people a[aria-current][href$="='+id+'"]').waitFor();
+        await checked(id)
+      }
+      await first('[data-fg="mg-time:later"]').press('Space');await checked('world','later');
+      await p.setViewportSize({width:360,height:790});
+      await first('.mg-people a[href$="=all"]').click();await first('.mg-people a[aria-current][href$="=all"]').waitFor();
+      await checked('all','later');await preview('small');
+      console.log('Seven areas and aggregate in the private UI match the agent API and CLI. Desktop and phone widths.')
     }
     assert.deepEqual(errors,[]);
     assert.equal(p.context().pages().length,1)
