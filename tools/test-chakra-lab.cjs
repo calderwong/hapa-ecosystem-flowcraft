@@ -66,3 +66,28 @@ test('The same exported party document works as a local model request',()=>{
   assert.throws(()=>L.schedule(c,'custom',{...spec,revision:'old'}));
   assert.throws(()=>L.schedule(c,'custom',{...spec,teams:[teams[0],{...teams[1],budget:9000}]}))
 });
+test('Withhold disallowed state before any model call and preserve correct revisions',()=>{
+  const probes=L.synthetic();
+  assert.equal(probes.length,12);
+  for(const {expected,...probe} of probes)assert.deepEqual(L.admit(probe),expected);
+  assert.equal(probes.filter(p=>!L.admit(p).length).length,6)
+});
+test('The independent follow-up uses new tasks, declared controls and lead-only vs combined scoring',()=>{
+  const plan=L.schedule(c,'follow');
+  assert.equal(plan.jobs.length,35);
+  assert.ok(plan.jobs.every(j=>!T.cases(c).some(q=>q.id===j.id)));
+  const j=plan.jobs.find(j=>j.variant==='mixed'),item=[j.expected[1]],who=j.team[1];
+  const r=fake(j,[j.expected[0]]);
+  r.calls.unshift({...r.calls[0],who,output:JSON.stringify(item),sent:item});
+  r.handoffBytes=2*S.bytes('\n'+S.json({teammate_reports:[{who,pairs:item}]}));
+  r.contextBytes+=r.handoffBytes+j.req.parts[1].bytes;
+  const out=L.result(j,r);
+  assert.equal(out.passed,false);assert.equal(out.coordinated,true);
+  r.calls[1].output='[]';assert.equal(L.result(j,r).coordinated,false)
+});
+test('A tie on missing support differs from agreement on complete evidence',()=>{
+  const {duel}=require('./chakra-report.cjs');
+  const rows=[1,2,3,4].flatMap(id=>['a','b'].map(variant=>({id,variant,status:'ran',passed:id===1||id===(variant==='a'?3:4)})));
+  assert.deepEqual(duel(rows,'a','b'),{left:'a',right:'b',wins:1,losses:1,both:1,neither:1,pairs:4});
+  assert.throws(()=>duel(rows.slice(1),'a','b'))
+});

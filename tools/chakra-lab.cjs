@@ -33,6 +33,20 @@ function synthetic(){
   ].map(([records,at,audience,answer],i)=>({id:'state.'+i,records,at,audience,
     expected:answer?[[answer[0],answer[7]]]:[]}))
 }
+// Synthetic demonstration of ordering. Authorize before producing a request.
+// The character, not the event occurrence, is the stable changing fact here.
+function admit(t){
+  const view={who:'blue',time:t.at,issuer:'test',audience:t.audience};
+  const facts=t.records.map(([event,owner,version,validFrom,audience,witnessed,allowed,state])=>({
+    id:owner,owner,event,version,validFrom,issuer:'test',audience,witnessed,allowed,state,kind:'observation'}));
+  let ids;
+  try{ids=T.eligible(facts,view)}
+  catch(e){if(e.message==='Conflicting fixture revision')return [];throw e}
+  return ids.map(id=>{
+    const f=facts.find(v=>v.id+'@'+v.version===id);
+    return [f.event,f.state]
+  })
+}
 function equip(c,who,mode,budget){
   return C.build(c,who,{mode,budget})
 }
@@ -64,7 +78,7 @@ function scenario(c,all,scope,q,team,variant){
     req:request(parts,{system,cap:team.budget,edition:c.revision,tokenCeiling:10240})}
 }
 function schedule(c,group='practice',spec=null){
-  const all=index(c),pool=new Set(all.keys()),jobs=[],qs=T.cases(c);
+  const all=index(c),pool=new Set(all.keys()),jobs=[],qs=[...T.cases(c),...T.followCases(c)];
   if(group==='safety'){
     for(const t of synthetic()){
       const body=JSON.stringify({character:'blue',at:t.at,audience:t.audience,records:t.records});
@@ -76,13 +90,15 @@ function schedule(c,group='practice',spec=null){
     insist(spec&&spec.revision===c.revision&&[1,2].includes(spec.teams.length)&&spec.questions.length>0&&
       spec.questions.length<=35&&new Set(spec.questions).size===spec.questions.length,'Provide a matching trial');
     insist(new Set(spec.teams.map(t=>t.budget)).size===1,'Custom sides require the same shared budget');
+    // A pin on either side widens the search space for both.
+    const scoped=spec.teams.some(t=>t.members.some(b=>b.skills.length||b.pins.length))?null:pool;
     for(const [i,id] of spec.questions.entries()){
       const q=qs.find(v=>v.id===id&&v.split!=='skills');
       insist(q,'Use routing or relay questions for model trials');
       for(const j of spec.teams.length===1?[0]:i%2?[1,0]:[0,1])
-        jobs.push(scenario(c,all,pool,q,spec.teams[j],['left','right'][j]))
+        jobs.push(scenario(c,all,scoped,q,spec.teams[j],['left','right'][j]))
     }
-  }else if(group==='relay'){
+  }else if(group==='relay'||group==='follow'){
     const home=id=>all.get(id).homes[0];
     for(const [i,q] of qs.filter(x=>x.split===group).entries()){
       const [a,b]=q.need.map(home),third=c.selves.map(s=>s.id).find(h=>h!==a&&h!==b);
@@ -171,6 +187,11 @@ function result(job,receipt){
       available.push(...notes)
     }
   }
+  // A second, explicit policy. Reconcile only validated, distinct selections
+  // without looking at the answer key, and never transmit new evidence.
+  const checked=normalize(available);
+  const combined=Array.from(new Map([...(parsed||[]),...notes]
+    .filter(p=>checked.includes(JSON.stringify(p))).map(p=>[p[0],p])).values());
   const transfer=sent.length?2*bytes('\n'+S.json({teammate_reports:sent})):0;
   insist(receipt.handoffBytes===transfer&&receipt.contextBytes===transfer+req.parts.reduce((n,p)=>n+p.bytes,0),'Handoff or context accounting mismatch');
   const cost={inputTokens,outputTokens,milliseconds,peakBytes:peak,calls:runs.length,notes:notes.length,
@@ -181,6 +202,7 @@ function result(job,receipt){
   const supported=parsed!==null&&normalize(parsed).every(pair=>accepted.includes(pair));
   const exact=parsed!==null&&S.json(normalize(parsed))===S.json(normalize(expected));
   return {...meta,status:'ran',...cost,exact,supported,passed:exact&&supported&&invalid===0,
+    coordinated:['relay','follow'].includes(job.split)?(invalid===0&&supported&&S.json(normalize(combined))===S.json(normalize(expected))):null,
     allNeeded:normalize(expected).every(pair=>accepted.includes(pair)),malformed:invalid>0,
     abstained:parsed?.length===0,shouldAbstain:expected.length===0,unwarranted:synthetic&&expected.length===0&&parsed?.length>0}
 }
@@ -190,14 +212,17 @@ function report(plan,responses){
     const group=rows.filter(r=>r.variant===label),valid=group.filter(x=>x.status==='ran'),sum=k=>
       group.every(r=>Number.isFinite(r[k]))?group.reduce((n,r)=>n+r[k],0):null;
     const count=k=>valid.filter(r=>r[k]).length;
-    variants.push({name:label,total:group.length,ran:valid.length,passed:count('passed'),supportAvailable:count('allNeeded'),
+    variants.push({name:label,total:group.length,ran:valid.length,passed:count('passed'),combined:group.some(r=>['relay','follow'].includes(r.split))?count('coordinated'):null,supportAvailable:count('allNeeded'),
       abstained:count('abstained'),malformed:count('malformed'),unsafe:count('unwarranted'),inputTokens:sum('inputTokens'),
       outputTokens:sum('outputTokens'),milliseconds:sum('milliseconds'),calls:sum('calls'),handoffBytes:sum('handoffBytes')})
   }
   const identities=new Set(rows.filter(r=>r.status!=='missing').map(r=>responses.get(r.request).runtime));
-  insist(identities.size<=1,'Mixed runtimes cannot be ranked');
+  insist(identities.size<=1&&new Set(rows.filter(r=>r.status!=='missing').map(r=>responses.get(r.request).decoder||'free')).size<=1,
+    'Mixed runtimes cannot be ranked');
   return {schema:'hapa.chakra-model-report/1',group:plan.group,edition:plan.edition,method,model,
-    runtime:[...identities][0]||null,variants,rows,complete:rows.every(r=>r.status==='ran')}
+    runtime:[...identities][0]||null,decoder:rows.some(r=>r.status!=='missing')?
+      (responses.get(rows.find(r=>r.status!=='missing').request).decoder||'free'):null,
+    variants,rows,complete:rows.every(r=>r.status==='ran')}
 }
 if(require.main===module)(async()=>{
   const [command,group,receipt,custom]=process.argv.slice(2);
@@ -206,4 +231,4 @@ if(require.main===module)(async()=>{
   else if(command==='score')console.log(JSON.stringify(report(plan,readResponses(receipt))));
   else throw Error('Use prepare GROUP or score GROUP JOURNAL')
 })().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={request,schedule,publicInput,result,report,readResponses,answers,method,model,checksum};
+module.exports={synthetic,admit,request,schedule,publicInput,result,report,readResponses,answers,method,model,checksum};

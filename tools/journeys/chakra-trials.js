@@ -36,6 +36,16 @@ const ChakraTrials=((S,C)=>{
     ['proof','Which two tools turn practiced expressions into Cards in a learning world and check the Cards for information other apps need?','language','anvil-node'],
     ['operate','Which two tools reconstruct an earlier game world and collect status reports from running tools?','janus-world-node','telemetry-node']
   ];
+  // Separate pairings for testing a new team policy after seeing the first relays.
+  const follow=[
+    ['archive','Which two tools turn recorded speech into a local text transcript and check a portable memory backup before recovery?','transcribe','memvid-node'],
+    ['dossier','Which two tools present a professional profile grounded in work and identify project boards that need attention?','character-sheet','quest-keeper'],
+    ['workshop','Which two tools choose saved instructions for a character and host a discussion among people and AI assistants?','avatar-skill-cms','chat-app'],
+    ['perform','Which two tools sort batches of character stills and clips and animate a drawing from its individual parts?','neon-avatar-sorter','mesh-avatar'],
+    ['record','Which two tools record and transcribe a line together in one workspace and associate each musical recording with its lyrics and timing?','voicestudio','song-registry'],
+    ['display','Which two tools draw a diagram with steps that open for detail and assemble reusable expressions from emoji?','flowcraft','emoji-keyboard'],
+    ['tale','Which two tools let a visitor bookmark a story in a harbor shop and apply a storytelling principle to a line of prose?','harbor-storefront','wisdom-studio']
+  ];
   const craft=[
     ['soul','knowledge.research','Which skill records research into reference knowledge?'],
     ['mind','math.explain','Which skill deals with explaining mathematics and logic?'],
@@ -57,6 +67,11 @@ const ChakraTrials=((S,C)=>{
       }
     }
     return results
+  }
+  function followCases(c){
+    const qs=follow.map(([code,q,...ids])=>({id:'follow.'+code,home:null,split:'follow',q,need:ids.map(id=>'node:'+id)}));
+    for(const q of qs)insist(q.need.every(id=>c.selves.some(s=>c.view(s.id).some(v=>v.id===id))),'Missing follow-up record');
+    return qs
   }
   // These are tests of the admission rule. They do not measure model reasoning.
   function eligible(facts,ctx){
@@ -207,6 +222,6 @@ const ChakraTrials=((S,C)=>{
     return typeof t.id==='string'&&t.id.length>0&&t.id.length<160&&typeof t.q==='string'&&t.q.length>0&&t.q.length<=2400&&
       Array.isArray(t.need)&&t.need.length>0&&t.need.length<=7&&new Set(t.need).size===t.need.length
   }
-  return {schema,cases,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,grade,summarize,compareRows,run}
+  return {schema,cases,followCases,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,grade,summarize,compareRows,run}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js')]:[ChakraSource,ChakraContext]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraTrials;

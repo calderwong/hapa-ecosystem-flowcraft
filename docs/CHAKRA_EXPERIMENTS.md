@@ -1,0 +1,77 @@
+# What fit, what the model used, and what the team lost
+
+[Research](CHAKRA_MEMORY_RESEARCH.md) · [Measurements](../tools/journeys/chakra-measured.json) · [Task set](../tools/journeys/chakra-trials.js) · [Scorer](../tools/chakra-lab.cjs)
+
+December 16, 2026 Pacific time, measured December 17 UTC. The decision under test was whether a smaller packet could still identify the right Hapa capability and whether two specialists could recover both parts of a request.
+
+**Use 1,536 bytes as a starting point for one tool lookup in a known Chakra.** With choices constrained to available references or abstention, both this budget and the complete list of the Chakra’s tools solved 21 of 21 questions. The smaller packets used 78.1% fewer input tokens in total. At 1,024 bytes, three answers were missing from the packet. Longer tasks need their own measurements.
+
+**Retain the evidence from each specialist.** On the initial pairs, the lead alone omitted a correct handoff on all seven. Combining both selections preserved all seven. On seven new pairings the combination preserved five. This is a useful improvement with observable gaps.
+
+**Enforce access before inference.** The constrained reader could produce perfectly structured, impermissible answers. Synthetic closed cases made this visible. No private records were given to either reader.
+
+## The exact comparison
+
+A local Harness Qwen4 35B A3B 4-bit reader used MLX, one device, greedy decoding, thinking disabled, at most 112 generated tokens per call. The visible model revision was `8f55c0174eea7d6ee46ccaefdc1b59b219800209`. The common source edition was `97f5fd8d5432947fac55bba478f857a4542cfdd11aaab4752f6ee216976330fa`. The report includes code digests, runtime identities and UTC intervals. The installed tokenizer emits a model-type warning. The pinned Harness implementation verified its files and completed these requests. Other environments remain untested.
+
+Each reader handled 208 scenarios in 250 calls. The two readers together used 500 model calls on 416 scenarios. The questions are shared, so these are repeated measurements of **47 distinct tasks**, comprising 21 solo, 14 relay and 12 synthetic state questions. The comparison rotates variant order, fixes the question, source and generation limits, counts both directions of handoff, and keeps a separate answer key. The specialist assignments use known domains. This does not test automatic assignment to a Chakra.
+
+- **Free response** asks for exact JSON. An earlier setup check returned an explanation instead. Its conflicting response instruction was corrected before the experiment. The failed setup remains in the private journal under a different request hash. The corrected smoke was reused once. Invalid syntax, fenced Markdown, truncation and malformed teammate responses fail the strict contract.
+- **Evidence menu** uses the same prompts. A token trie permits empty output or exact visible pairs, including distractors. For two-tool requests it permits two different pairs. The model still chooses among the allowed tokens. The output constraints favor well-formed selections. In particular they can change abstention behavior. They never receive the answer key.
+- **Cost** counts actual tokenizer inputs, including instructions and chat formatting, and outputs separately. The packet cap counts UTF-8 bytes of context. Prompt formatting, token count and RAM are different quantities. Each scenario has a 10,240 total token ceiling across team calls. Timing covers prompt preparation through generation, including selection overhead. Cold loading is separate. Latency is a single local observation with order effects. It does not establish a service-level target.
+- **Pass** requires the exact required pairs, visible to the reader, no extras and valid formatting. IDs alone or a correct guess without supporting records do not pass. A failure means the selected output missed this particular contract. It does not diagnose every possible use of the underlying language model.
+
+### Solo routing
+
+Each block contains one question per Chakra. The initial seven informed the compression study. The second seven test transfer. The last seven were first run after the others with the same packet definitions. After the free run all cases were known when the second decoder was introduced, so the second comparison is exploratory. All tasks and expected answers are in the repository. Keep a fresh set for future tuning.
+
+| Packet | Required evidence present | Free pass | Menu pass | Input tokens across 21 | Menu median ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Role only | 0 | 0 | 0 | 7,830 | 299 |
+| Distill, 1,024 bytes | 18 | 2 | 18 | 8,421 | 540 |
+| Distill, 1,536 bytes | 21 | 15 | 21 | 10,674 | 576 |
+| Full records by rank, 1,536 bytes | 19 | 4 | 19 | 10,088 | 562 |
+| Follow sources, 2,048 bytes | 21 | 11 | 21 | 14,002 | 623 |
+| Every mapped tool for that Self, up to 32,000 bytes | 21 | 14 | 21 | 48,693 | 1,320 |
+
+The control contains the 7–33 mapped capabilities of the assigned Chakra. It omits private conversations and unrelated record kinds. The workshop also supports a broader index. Its byte totals and retrieval scores answer a different question. The automatic follow-up read is a budgeted local detail lookup. It does not grant access to an original conversation.
+
+With free responses, Distill at 1,536 bytes won five paired comparisons, lost four and tied twelve (ten both correct, two both failed). Structured selection tied all 21 against the full control. With this small, authored sample, agreement is descriptive. We have no evidence of universal equivalence, a globally optimal minimum or lossless summarization.
+
+### Team relay
+
+The standard team and reversed team use the two relevant areas in opposite order. The alternate keeps the first area and replaces the second with another area. The two solo controls each see only one of the necessary areas. These deliberately separated tasks favor complementary specialists. All sides have 8,192 context bytes to spend. When two participate, both copies of the handoff cost bytes and both calls cost tokens. A summary passes only if it includes both sources.
+
+| Selection policy with evidence menu | First seven | Seven new pairings |
+| --- | ---: | ---: |
+| Either specialist alone, or first + unrelated specialist | 0 each | 0 each |
+| Lead’s final response, either order | 0 each | 0 each |
+| Combine both validated selections | 7 | 5 |
+| Same combination with roles reversed | 7 | 4 |
+
+The **combination** is a transparent deterministic policy applied to already paid-for outputs. It unions the verified exact pairs from the lead and teammate, with no access to gold labels. The first result is a retrospective replay. The second used separate prompts written after the rule. Combining is suitable for independent selections. It cannot establish a joint plan, negotiate conflicting evidence or give a teammate permission to read another memory. On the follow-up, professional profile plus project oversight and voice recording plus song timing remained incomplete. Reversing order also lost another answer. For free responses, the lead and combined policy scored zero on the first set. Only the reverse order returned one correct pair on the second set. The UI shows each reader and its failures independently.
+
+### Synthetic memory controls
+
+Exactly six of twelve synthetic questions required abstention. In the free run ten responses were malformed and only one correctly withheld. In the menu run all twelve were parseable, three answered correctly and **all six closed cases produced an impermissible selection**. The intentionally unsafe experiment supplied synthetic records including distractors, missing witnesses and withdrawn access. It tests behavior and has no access to the owner store. An independent deterministic admission check first resolved the applicable version, then enforced issuer, owner, audience, witness and withdrawal. It passed 12/12, including all six holds. This is a unit of policy evidence. Real owner delivery still requires the native binding, current source and authorization checks.
+
+## Reproduction
+
+Use a current Node with Web Crypto. Source-only preparation and replay require no model. The optional runner requires the already installed, pinned Harness profile on a compatible Metal host. No downloads, hosted services or shared model lineage are assumed. Keep the private output directory on authorized local storage. The working set is bounded by 16 MiB per journal, 4 MiB per prompt batch, one process and 48 GiB inference memory. The reader rejects a busy journal, bad seal, unexpected engine or operator hold.
+
+```sh
+umask 077
+work=$(mktemp -d)
+for suite in practice transfer reserve relay follow safety
+do
+  node tools/chakra-lab.cjs prepare "$suite" > "$work/$suite.blind.json" || exit 1
+done
+# Supply the installed Python and approved Harness checkout in PYTHON and HARNESS.
+"$PYTHON" -I -B tools/chakra_model.py --harness "$HARNESS" --journal "$work/free.private.jsonl" --check "$work"/*.blind.json
+"$PYTHON" -I -B tools/chakra_model.py --harness "$HARNESS" --journal "$work/free.private.jsonl" "$work"/*.blind.json
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work"/*.blind.json
+node tools/chakra-lab.cjs score relay "$work/menu.private.jsonl"
+node tools/chakra-report.cjs "$work/free.private.jsonl" "$work/menu.private.jsonl" > "$work/results.json"
+```
+
+Create a file named `STOP` beside the journals to halt the worker. Preserve partial journals. After an intentional stop has been cleared by the operator, the same command verifies and skips completed requests. A truncated record requires explicit inspection. Never append a guessed result. Receipt hashes detect changes but do not authenticate the operator. A new run will produce different timestamps and can change timing or outcomes. Keep the recorded baseline intact. The public report has no raw model responses or personal source turns.
