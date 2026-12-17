@@ -4,6 +4,7 @@ function makeChakraArena(dependencies){
   const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
+  const decisions=makeDecisionStudy(dependencies);
   const presets=[
     ['Memory keepers',['execution','soul'],'relay.remember','Pair the tool that runs an Avatar turn with the one that keeps the memory.'],
     ['Character makers',['mind','self'],'relay.depict','Design a character, then limit what it can do in a game.'],
@@ -444,7 +445,7 @@ function makeChakraArena(dependencies){
       <h1>Model lab</h1><p>Explore 47 tasks from the first study. Then see how teams handle a larger search across the whole index. Each answer came from a local Qwen4 model.</p></div>
       ${btn('measurements',icon('open')+' Get the data','fg-line')}</div>
       ${measured.edition===c.revision?'':'<p class="fg-refusal">The source has changed since this run. This report describes an earlier edition.</p>'}
-      <p class="fc-jump">Looking for activity and project counts? <a class="fg-link" href="#forge/context">Compare the recorded answers ${icon('arrow')}</a></p>
+      <p class="fc-jump"><a class="fg-link" href="#forge/lab?decision=soul.middle">Follow a correction through memory ${icon('arrow')}</a> &nbsp; Looking for activity and project counts? <a class="fg-link" href="#forge/context">Compare the recorded answers ${icon('arrow')}</a></p>
       <div class="ar-tools ar-labmenu">
         <label>Question set<select data-arena="labset" id="labset">${[['route','Choose a tool · 21'],['relay','Pair two tools · 7'],['follow','New pairings · 7'],['safety','Synthetic memory · 12']].map(([k,t])=>opt(k,t,labSet)).join('')}</select></label>
         <label>Answer format<select data-arena="reader" id="reader">${opt('menu','Choose visible evidence',reader)}${opt('free','Free response',reader)}</select></label>
@@ -476,7 +477,7 @@ function makeChakraArena(dependencies){
   function render(tab){
     if(tab==='team')return teamView();
     if(tab==='trials')return trials();
-    if(tab==='lab')return lab();
+    if(tab==='lab')return decisions.render()||lab();
     throw Error('Unknown workshop tab.')
   }
   function syncName(){
@@ -492,6 +493,7 @@ function makeChakraArena(dependencies){
     if(key==='fd-undo'&&undo){
       ({draft,preset,task}=undo);undo=null;paint('#fg-team-name');return say('Previous party restored.')
     }
+    if(key.startsWith('dc-'))return decisions.action(key,arg);
     if(key.startsWith('fd-'))return auto.action(key,arg,target);
     switch(key){
       case 'recruit':return pop('Choose a specialist',`<p>Choose a working build or one of your saved versions. Each Chakra can take one seat.</p>
@@ -562,11 +564,13 @@ function makeChakraArena(dependencies){
         focus='[data-arena="'+k+'"][data-side="'+side+'"][data-pos="'+i+'"]';
         break
       }
+      case 'dc-method':return decisions.action('dc-select',t.value);
+      case 'decide':return decisions.pick(t.value);
       case 'labset':labSet=t.value;return paint(focus);
       case 'reader':reader=t.value;return paint(focus);
       case 'combined':combine=!!+t.value;return paint(focus)
     }
     blankResult();paint(focus)
   }
-  return {render,solo,join,restore,command,change,openReplay:measuredRun.openReplay}
+  return {render,solo,join,restore,command,change,openLab:decisions.open,openReplay:measuredRun.openReplay}
 }

@@ -32,6 +32,15 @@ function input(pathname){
 async function run([command='catalog',...args]){
   const c=await load();
   if(command==='cases'&&!args.length)return {revision:c.revision,questions:T.all(c)};
+  if(command==='decisions'&&!args.length){
+    const data={first:require('./journeys/chakra-decisions.json'),repeat:require('./journeys/chakra-settings-repeat.json'),
+      transfer:require('./journeys/chakra-settings-transfer.json')};
+    return {current:Object.values(data).every(v=>v.edition===c.revision),data}
+  }
+  if(['setting','setting-source'].includes(command)&&args.length===1){
+    const v=input(args[0]),state=require('./journeys/chakra-state.js');
+    return command==='setting'?state.settings(v.rows,v.query,v.cap):state.reopen(v.rows,v.packet)
+  }
   if(command==='controls'&&!args.length)return {kind:'synthetic policy probes',checks:T.policyTests()};
   if(command==='draft'&&args.length>=1&&args.length<=2)return D.run(c,D.request(c,'draft',args[0],Number(args[1]||8192)));
   if(command==='league'&&args.length>=1&&args.length<=2)return D.run(c,D.request(c,'league',args[0].split(','),Number(args[1]||8192)));

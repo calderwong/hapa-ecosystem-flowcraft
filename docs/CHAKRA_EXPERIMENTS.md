@@ -249,3 +249,53 @@ python3 -B tools/test_forge_decisions.py
 ```
 
 [Recorded answers, exact source fragments and costs](../tools/journeys/chakra-decisions.json). The generator takes the public registration plan on standard input and rejects a different digest. No real owner lookup is required.
+
+### Follow-up on the same 70 questions
+
+[Open the decision study](../Hapa-Constellations/index.html#forge/lab?decision=soul.middle) and compare **One excerpt** with **Name before ID**. Use **Compare paired case** to change the decisive entry. In each long pair, both original excerpts are identical. The two answers should differ.
+
+| Read and answer method | Right | Correct no-choice cases | Wrong selections | Unnecessary holds | Input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original whole log, numbered preset or empty list | 27/70 | 0/14 | 43 | 0 | 34,479 |
+| Same log, explicit Pending option and instructions | 40/70 | 14/14 | 16 | 14 | 36,229 |
+| Pending available, last line naming that format | 47/70 | 14/14 | 18 | 5 | 18,929 |
+| Same line and options, name before numeric ID | 69/70 | 14/14 | 0 | 1 | 18,929 |
+
+Giving the model a named way to decline helped, yet it also declined 14 supported settings in that first follow-up. Reordering the answer fields changed accuracy even at the same total input-token cost. This outcome depends on the model, tokenizer, prompt and constrained menu. It is not a measure of changes in its underlying knowledge.
+
+**The shortening step is specific to these logs.** The source is already available to the selector, records are chronological, each applicable entry fits on one line and each format has an unambiguous name. Selection reads the source even when the model sees a single line. A later passage in a real conversation could quote an obsolete fact. The [one remaining miss](../Hapa-Constellations/index.html#forge/lab?decision=mind.restored&read=names) came from declining a valid setting. This is a retrospective comparison. All 196 distinct responses are bound to the exact prompts and the same study edition.
+
+### New test for versioned memory
+
+[Inspect a case where a value expired](../Hapa-Constellations/index.html#forge/lab?decision=soul.expired&test=fields). The second collection has 56 new synthetic routing decisions and a separate authored key. Each specialist sees a mix of revisions delivered out of order, numeric thresholds, expiry, later observations, withdrawal, other scopes, conflicts and missing ranges.
+
+| Method | Right | Correct holds | Choices made despite a hold | Input tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Ask the model with all versions | 12/56 | 0/28 | 28 | 36,857 |
+| First isolate the matching revision, then ask the model | 44/56 | 16/28 | 12 | 20,087 |
+| Compute from typed fields | 56/56 | 28/28 | 0 | No model |
+
+Selecting the applicable records fixed all 28 answerable cases. The model still selected expired settings seven times and missed three conflicts and two range gaps. The third row is a deterministic software test. It uses all supplied structured records. It has no language comprehension score. Across these 56 cases the compact context packets, including references, took 17,502 bytes versus 54,686 bytes for the source arrays. The full history remains available. Checking a packet against the history verifies consistency, never the authority or completeness of the supplied data.
+
+For versioned records use the direct computation. Keep the exact record for the agent to explain. For unstructured conversation, a literal match can lead to a passage. Neither position nor a model choice makes the passage authoritative. Take unresolved conflicts back to the source.
+
+#### Reproduce or use the setting reader
+
+```sh
+# Use the same private directory and approved interpreter described above.
+# Choose repeat for the 70 logs or transfer for the 56 versioned tests.
+suite=transfer
+node tools/forge-state.cjs prepare "$suite" > "$work/$suite-settings.blind.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/$suite-settings.blind.json"
+node tools/forge-state.cjs score "$suite" "$work/menu.private.jsonl" > "$work/$suite-settings.json"
+node tools/forge-state.cjs inspect transfer world.conflict
+node --test tools/test-chakra-state.cjs
+```
+
+Use **Model lab → Follow a correction → Versioned fields → Get setting** for a complete example. Supply a single already authorized collection. Each event needs a stable ID, subject, field, scope, positive integer version, UTC time known, effective time, optional exclusive end time as `until` or null, state and values. Use `YYYY-MM-DDTHH:mm:ssZ`. The query supplies subject, field, scope, target time `at`, observation cutoff `asOf` and a nonnegative integer `input`. Only the latest matching revision known and effective by those times can supply a value. An exact duplicate delivery is idempotent. A changed event under the same ID fails. Two different IDs at the latest version conflict. Only a `set` record with exactly one matching interval supplies a value. Intervals include `from` and exclude `until`. Null means no upper bound. States `pending` and `withdrawn` have empty value lists.
+
+- `node tools/selves.cjs setting Hapa-setting.json` or `await hapaForge.setting(rows, query, cap)` returns a digest-bound packet or the exact minimum required byte count. The cap defaults to 2,048 bytes.
+- `node tools/selves.cjs setting-source FILE` takes a JSON object with the original `rows` and the exact returned `packet`. The equivalent is `await hapaForge.settingSource(rows, packet)`. This verifies the supplied history and returns the governing records. A digest is neither a signature nor a freshness check against an external owner. Recheck current access on every read.
+- `node tools/selves.cjs decisions` and `await hapaForge.decisions()` expose all three studies. Downloading the results from the workshop uses the same records.
+
+[Written-log follow-up](../tools/journeys/chakra-settings-repeat.json) · [Versioned settings](../tools/journeys/chakra-settings-transfer.json) · [Source reader](../tools/journeys/chakra-state.js)

@@ -21,6 +21,7 @@ const chakraForge=(()=>{
   const roles={soul:'Memory',mind:'Identity',voice:'Communication',execution:'Orchestration',
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
+  const decisions={first:/* DECISION_FIRST */null,repeat:/* DECISION_REPEAT */null,transfer:/* DECISION_TRANSFER */null};
   const observations=/* CHAKRA_FACT_RESULTS */null;
   const scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
   const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
@@ -98,6 +99,8 @@ const chakraForge=(()=>{
     async countStudy(){await init();return {current:observations.edition===c.revision,data:structuredClone(observations)}},
     async partyStudy(){await init();return {current:scouting.report.edition===c.revision,...structuredClone(scouting)}},
     async handoffs(){await init();return {current:Object.values(studies).every(s=>s.edition===c.revision),data:structuredClone(studies)}},
+    async decisions(){await init();return {current:Object.values(decisions).every(v=>v.edition===c.revision),data:structuredClone(decisions)}},
+    setting:ChakraState.settings,settingSource:ChakraState.reopen,
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
   Object.defineProperty(window,'hapaForge',{value:service});
@@ -518,7 +521,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
@@ -528,6 +531,7 @@ const chakraForge=(()=>{
     who=tab==='context'?fitting().open(new URLSearchParams(route.split('?')[1]||''),who):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
+    if(tab==='lab')arena().openLab(new URLSearchParams(route.split('?')[1]||''));
     app.innerHTML=`<article class="fg" data-tab="${tab}" aria-label="Avatar Forge">
       <div class="fg-bar"><div class="fg-width">
         <a class="fg-home" href="#forge">${icon('root')} Avatar Forge</a>
@@ -536,6 +540,7 @@ const chakraForge=(()=>{
         ${btn('library',icon('book')+' Saved <span class="fg-count"></span>','fg-library')}
       </div></div>
       <div class="fg-screen fg-width"></div>
+      ${tab==='lab'?'<span class="dc-announce" role="status"></span>':''}
       <div class="fg-toast" role="status" aria-live="polite"></div>
       <dialog class="fg-window" aria-labelledby="fg-dialog-title"></dialog></article>`;
     root=app.querySelector('.fg');dialog=$q('dialog');live=$q('.fg-toast');

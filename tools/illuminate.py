@@ -53,10 +53,12 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css','forge-draft.css'])
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css','forge-draft.css','forge-decisions.css'])
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
-        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-draft.js','chakra-run.js','chakra-questions.js','chakra-fit.js','forge-reader.js','forge-fit.js','forge-draft.js','forge.js','forge-arena.js'])
+        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-draft.js','chakra-run.js','chakra-questions.js','chakra-fit.js','chakra-state.js','forge-decisions.js','forge-reader.js','forge-fit.js','forge-draft.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
+                             ('chakra-decisions.json','DECISION_FIRST'), ('chakra-settings-repeat.json','DECISION_REPEAT'),
+                             ('chakra-settings-transfer.json','DECISION_TRANSFER'),
                              ('chakra-scout.json','PARTY_REQUESTS'), ('chakra-scout-results.json','PARTY_REPORT'),
                              ('chakra-facts.json','CHAKRA_FACT_RESULTS'), ('chakra-handoff.json','CHAKRA_HANDOFF'), ('chakra-held.json','CHAKRA_HELD'),
                              ('chakra-pair-original.json','CHAKRA_PAIR_INITIAL'), ('chakra-pair-new.json','CHAKRA_PAIR_FRESH'),
