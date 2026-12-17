@@ -4,7 +4,7 @@ const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
   const fieldSamples=/* FIELD_EXAMPLES */null;
-  const fieldRuns={initial:/* FIELD_INITIAL */null,short:/* FIELD_SHORT */null,cited:fieldSamples};
+  const fieldRuns={initial:/* FIELD_INITIAL */null,short:/* FIELD_SHORT */null,cited:fieldSamples,relay:[.../* FIELD_RELAY */null,.../* FIELD_ROUNDS */null]};
   const measured=/* CHAKRA_MEASURED */null;
   const e=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
   const num=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'Unknown',fmt=n=>num(n)+' B';
@@ -100,6 +100,7 @@ const chakraForge=(()=>{
     async masked(spec,raw,bit){await init();return ChakraField.blind(c,spec,raw,bit)},
     async assess(spec,raw,bit,marks){await init();return ChakraField.assess(c,spec,raw,bit,marks)},
     async confirm(spec,raw,choice){await init();return ChakraField.checkVote(c,spec,raw,choice)},
+    async reviews(files){await init();return ChakraReviews.compare(c,files)},
     async fieldSample(id,version='cited'){
       await init();
       const v=Object.hasOwn(fieldRuns,version)&&fieldRuns[version].find(x=>x.id===id);

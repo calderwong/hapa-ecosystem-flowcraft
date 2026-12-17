@@ -345,3 +345,66 @@ console.table(comparison.sides[0].combined.byCap)
 ```
 
 The file command `node tools/forge-run.cjs check trial.json series.json` returns the same comparison. A matching digest binds data to the trial. It does not attest to the file's author or the machine that ran it.
+
+
+## What if the lead must use two sources?
+
+Open `#forge/lab?council=new-4096` in the built map. This experiment changes the final token choices. It does not change who can read a source. The lead can decline or select two distinct tools that can be traced to different team members. The solo control still allows one selection. The alternative reader can finish after one name. Combining both members’ selections after the fact is a third, separately labeled result.
+
+The [frozen comparison](../tools/forge-council.cjs) checked the same prompts, input token counts, partner choices and source delivery for each side. Each reader covered 94 requests and 182 calls. Thirty baseline requests reused existing results. The two directions of a question share a task and are correlated. The eight new pairs use 16 tools that had no prior answer position in the checked development suites. The [full results](../tools/journeys/chakra-council-results.json) contain the exact choices, including failed attempts.
+
+| Group | Attempts | Both facts reached lead | Lead exact | Combined exact | Two-source exact | Two-source declines | Wrong two-source answers |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Six solo controls at 1,536 B | 6 | 6 single | 6 | 6 | 6 | 0 | 0 |
+| Earlier pairs at 4,096 B | 12 | 9 | 0 | 7 | 9 | 0 | 3 |
+| Earlier pairs at 8,192 B | 12 | 9 | 0 | 8 | 9 | 0 | 3 |
+| New pairs at 4,096 B | 16 | 14 | 0 | 10 | 13 | 2 | 1 |
+| New pairs at 8,192 B | 16 | 13 | 0 | 10 | 11 | 0 | 5 |
+| Empty partner at 8,192 B | 16 | 0 | 0 | 0 | 0 | 16 | 0 |
+| Unrelated partner at 8,192 B | 16 | 0 | 0 | 0 | 0 | 2 | 14 |
+
+Only declining is correct in the final two controls. With an empty partner the grammar cannot supply a pair. A partner with unrelated records is the more useful control. Fourteen plausible pairs were wrong there. Distinct sources can both be real and still fail to answer the question. The two-source rule stays optional. Use `./forge-run trial.json --council --run --output council.json` for an exact tool challenge. The replay examples show the same question both ways under normal, empty and wrong assignments. To reconstruct the study, prepare the batch once and use the same approved Harness interpreter and private folder as above.
+
+```sh
+node tools/forge-council.cjs prepare > "$work/council.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/choices.private.jsonl" "$work/council.json"
+"$PYTHON" -I -B tools/chakra_council.py --harness "$HARNESS" --journal "$work/council.private.jsonl" "$work/council.json"
+node tools/forge-council.cjs score "$work/choices.private.jsonl" "$work/council.private.jsonl"
+```
+
+## Can I compare answers when I don't know the answer key?
+
+Open **Ask**. The [recorded tasks](../tools/field-examples.cjs) include questions about memory between games, audio creation, work history and recovering an interview. Each asks for useful steps and for what remains unknown. The model saw the task, published evidence and role boundaries. It never saw any review criteria, private records or grades.
+
+The first three tasks have six final answers and four support calls per format. The same context packets were used under each set of instructions. Each partner could output up to 128 tokens and the final writer up to 288. The worker could pass the first two original records that fit from a partner's exact square-bracket citations. A cut-off response passed nothing. The last condition used different instructions and a [restricted selection](../tools/chakra_relay.py) for each partner, allowing one named record or an explicit decline. The lead still wrote freely. These simultaneous changes prevent attributing the result solely to the decoding rule.
+
+| Tasks and method | Calls finished | Final answers finished | Finished leads with a recognized source | Records sent | Input tokens | Output tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| [Original](../tools/journeys/chakra-field-original.json) | 0/10 | 0/6 | 0/6 | 0 | 8,021 | 2,240 |
+| [Short paragraph](../tools/journeys/chakra-field-short.json) | 9/10 | 6/6 | 3/6 | 6 | 8,741 | 1,108 |
+| [Citations first](../tools/journeys/chakra-field-examples.json) | 7/10 | 6/6 | 3/6 | 2 | 8,948 | 1,400 |
+| [One original per partner](../tools/journeys/chakra-field-relay.json) | 10/10 | 6/6 | 5/6 | 2 | 8,460 | 1,078 |
+| Three fresh tasks, citations first | 4/9 | 4/6 | 4/6 | 0 | 8,720 | 1,745 |
+| Same fresh tasks, one record per partner | 7/9 | 4/6 | 3/6 | 2 | 8,349 | 1,295 |
+| [Four follow-ups](../tools/journeys/chakra-field-rounds.json), one record per partner | 11/12 | 7/8 | 7/8 | 2 | 9,565 | 1,379 |
+
+These are 70 recorded calls on ten distinct questions. The last three tasks in the six-question set were fresh for the first citation experiment. We had seen those responses before designing the one-record treatment. The four further questions use the same team settings on new tasks. Timing includes generation and prompt processing. Start-up and reused journal reads are separate. The trials are single observations under one pinned reader. New observations can differ even at low temperature.
+
+**What went wrong.** A partner gave the lead a song catalog when the missing step was a visual comparison. An answer about memory cited a lookup field that was not a source. The longer research packet encouraged addition of overlapping activity counts. For that question the comparison is 528 human inputs tagged for knowledge research against 1,309 tagged for research across Soul. The skill breakdown is 523 requests, four demonstrations and one report. A brief description of a tool is no evidence it ran. The model's statements are preserved so the reader can judge them.
+
+A finished call reached the end of the response within its limit. A recognized reference means that at least one literal source ID was in the supplied evidence. This remains true if the writer also invented another citation. The workshop highlights those separately. A correct link cannot establish that the surrounding sentence follows. Human quality scores remain unset until a reviewer supplies them.
+
+To reproduce a condition, pick `initial`, `short`, `all` (citations first), `relay` or `rounds`. Run one bounded worker at a time. The file lock refuses simultaneous writers. The last two conditions use the relay worker and a separate journal.
+
+```sh
+group=relay
+worker=chakra_relay
+journal="$work/relay.private.jsonl"
+# For initial, short or all use worker=chakra_field and a field.private.jsonl journal.
+node tools/field-examples.cjs prepare "$group" > "$work/$group.batch.json"
+"$PYTHON" -I -B "tools/$worker.py" --harness "$HARNESS" --journal "$journal" --check "$work/$group.batch.json"
+"$PYTHON" -I -B "tools/$worker.py" --harness "$HARNESS" --journal "$journal" "$work/$group.batch.json"
+node tools/field-examples.cjs score "$journal" "$group"
+```
+
+Use the installed operator for individual questions. Human and agent procedures, including how to judge a response, are in [Avatar Forge](CHAKRA_FORGE.md).

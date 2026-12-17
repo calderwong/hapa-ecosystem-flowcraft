@@ -36,13 +36,14 @@ async function run(argv){
     Object.keys(cfg).length===3,'Use a trusted profile with python, harness and working paths.');
   const base=cfg.working,stop=path.join(base,'STOP');
   privateStat(base,true);
-  const pathToWorker=path.resolve(__dirname,v.answer?'chakra_field.py':v.council?'chakra_council.py':v.free?'chakra_model.py':'chakra_choices.py');
-  const journal=path.join(base,v.answer?'field.private.jsonl':v.council?'council.private.jsonl':v.free?'model.private.jsonl':'choices.private.jsonl');
-  const decoder=v.answer?F.method:v.council?'paired-origin/1':v.free?'free':'evidence-menu/1',guide=v.council?'names':v.nodes?'nodes':v.names?'names':v.paired?'paired':v.tools?'tools':'open';
   const source=path.resolve(p[0]),dest=v.run?path.resolve(v.output):null;
+  const spec=input(source),isRelay=v.answer&&spec.schema===F.routed;
+  const pathToWorker=path.resolve(__dirname,isRelay?'chakra_relay.py':v.answer?'chakra_field.py':v.council?'chakra_council.py':v.free?'chakra_model.py':'chakra_choices.py');
+  const journal=path.join(base,isRelay?'relay.private.jsonl':v.answer?'field.private.jsonl':v.council?'council.private.jsonl':v.free?'model.private.jsonl':'choices.private.jsonl');
+  const decoder=isRelay?'pass-one/1':v.answer?F.method:v.council?'paired-origin/1':v.free?'free':'evidence-menu/1',guide=v.council?'names':v.nodes?'nodes':v.names?'names':v.paired?'paired':v.tools?'tools':'open';
   if(dest)insist(dest.endsWith('.json')&&!fs.existsSync(dest)&&fs.statSync(path.dirname(dest)).isDirectory(),
     'Choose a fresh .json output in a local directory.');
-  const c=await load(),spec=input(source),limits=v.limits?.split(',').map(x=>/^[1-9][0-9]*$/.test(x)?Number(x):NaN);
+  const c=await load(),limits=v.limits?.split(',').map(x=>/^[1-9][0-9]*$/.test(x)?Number(x):NaN);
   const plan=v.answer?await F.prepare(c,spec):limits?await G.prepare(c,spec,limits,decoder,guide):await R.prepare(c,spec,decoder,guide);
   const estimate=plan.batch.requests.reduce((n,r)=>n+r.parts.length,0);
   console.error(JSON.stringify({trial:plan.trial,decoder,guide,tasks:plan.questions.length,sides:spec.teams.length,

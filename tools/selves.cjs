@@ -21,11 +21,11 @@ const C=require('./journeys/chakra-context.js');
 const T=require('./journeys/chakra-trials.js');
 const W=require('./journeys/chakra-workshop.js');
 const D=require('./journeys/chakra-draft.js');
-function input(pathname){
+function input(pathname,limit=1024*1024){
   const f=fs.openSync(pathname,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
   try{
     const st=fs.fstatSync(f);
-    S.insist(st.isFile()&&st.size<=1024*1024,'Provide a regular, bounded configuration');
+    S.insist(st.isFile()&&st.size<=limit,'Provide a regular, bounded configuration');
     return JSON.parse(fs.readFileSync(f,'utf8'))
   }finally{fs.closeSync(f)}
 }

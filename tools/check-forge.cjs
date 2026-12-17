@@ -282,9 +282,14 @@ assert.deepEqual(vote.verdict,await p.evaluate(x=>hapaForge.confirm(x.spec,x.ans
 assert.equal(vote.verdict.finding,'tie');
 await select('.qa-diffs a').click();await select('.qa-warn').waitFor();
 await hit('qa-skip');await select('.qa-cost').waitFor();
-assert.match(await select('#qa-heading').textContent(),/No complete score/);
+assert.match(await select('#qa-heading').textContent(),/Who answered/);
 await hit('qa-new');await qfile(vote);await select('.qa-cost').waitFor();
 assert.equal(await select('#qa-heading').textContent(),'Your scores tied');
+await hit('qa-add');await select('.qa-board').waitFor();await checkWidth();
+const savedBook=await exported('qa-book');
+assert.equal(savedBook.reviews.length,1);
+assert.deepEqual(await p.evaluate(x=>hapaForge.reviews([x]),savedBook),await require('./journeys/chakra-reviews.js').compare(trialCheck,[savedBook]));
+await hit('qa-review:0');await select('.qa-cost').waitFor();
 await hit('qa-copy');await select('#qa-task').waitFor();
 assert.equal(await select('#qa-task').inputValue(),vote.spec.task);
 await select('#qa-task').fill('A different question?');await qfile(vote.answer);
@@ -305,6 +310,27 @@ assert.equal((await exported('qa-out')).teams.length,1);
 await p.keyboard.press('Escape');
 await nav('#forge/soul');await hit('qa-solo');await select('#qa-task').waitFor();
 assert.equal(await p.locator('.qa-faces .fg-mini').count(),1);
+// Mechanical marks only. Exercise real data and bounds, never save test votes as results.
+await nav('#forge/ask?question=progress&format=relay');
+for(const id of ['progress','reopen','report']){
+  if(id!=='progress')await select('.qa-board .qa-continue a[href*="question='+id+'&"]').click();
+  await select('.qa-answer').waitFor();
+  for(const box of await p.locator('select[data-ask=mark]').all())await box.selectOption('partial');
+  await hit('qa-grade');await select('.qa-cost').waitFor();await hit('qa-add');await select('.qa-board').waitFor();
+  await checkWidth()
+}
+const sBook=await exported('qa-book');
+const qReader=require('./journeys/chakra-reviews.js'),sReport=await qReader.compare(trialCheck,[sBook]);
+assert.deepEqual(await p.evaluate(x=>hapaForge.reviews([x]),sBook),sReport);
+assert.equal(sReport.groups.find(x=>x.distinct===3).compared,3);
+await p.reload();await select('.qa-first').waitFor();
+await p.locator('#qa-files').setInputFiles({name:'my-set.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sBook))});
+await select('.qa-board').waitFor();
+assert.equal(await p.locator('.qa-topic').count(),sReport.distinct);
+await hit('qa-forget:0');await tick(200);assert.equal(await p.locator('.qa-topic').count(),sReport.distinct-1);
+await hit('qa-reuse:0');await select('#qa-task').waitFor();
+assert.equal(await select('#qa-task').inputValue(),'');
+assert.equal(await p.locator('.qa-crew').count(),2);
 await start({viewport:{width:360,height:780},hasTouch:true,isMobile:true});
 await p.goto(local+'#forge/world');await select('.fg-stage').waitFor();await checkWidth();
 await act('flip').tap();await act('save').tap();await act('join').tap();await select('.ar-bench').waitFor();await checkWidth();

@@ -47,6 +47,26 @@ function transfer(c){
 }
 function cases(c,group){
   if(group==='initial'||group==='short')return scenarios(c).map(x=>({...x,spec:{...x.spec,schema:group==='short'?F.short:F.original}}));
+  if(group==='relay')return [...scenarios(c),...transfer(c)].map(x=>({...x,spec:{...x.spec,schema:F.routed}}));
+  if(group==='rounds'){
+    const {memory,progress}=Object.fromEntries(cases(c,'relay').map(({id,spec})=>[id,spec.teams]));
+    const x=(teams,id,title,task,criteria)=>({id,title,desc:teams===memory?'Memory · solo or party':'Project boards · two limits',
+      spec:{...F.design(c,task,teams,criteria),schema:F.routed}});
+    return [
+      x(memory,'change','Change the model',
+        'If I change the language model that runs a recurring character, what should stay the same? Does changing the model entitle it to read more history?',
+        ['Distinguishes the character from the model','Keeps the memory boundary intact','Gives a way to check continuity']),
+      x(memory,'portrait','Revise a portrait',
+        'Where could I edit a character’s appearance and skills? Would editing the portrait by itself make the character remember a new event? Explain how to check what was saved.',
+        ['Identifies the authoring tool','Distinguishes visual edits from remembered events','Says where to verify the memory']),
+      x(progress,'reopen','Investigate a reopened task',
+        'A task is back in a backlog. Where could I look for when its status changed? Can I infer the reason from the current column alone?',
+        ['Names the history source','Explains what to look for','Does not infer an undocumented reason']),
+      x(progress,'report','Read an old status report',
+        'Which part of the system records service status? How would I tell an old status report from evidence that a tool is available for a new task?',
+        ['Identifies the reporting tool','Explains why recency matters','Requires evidence before claiming availability'])
+    ]
+  }
   if(group==='transfer')return transfer(c);
   if(group==='development')return scenarios(c);
   S.insist(group==='all','Unknown example set');

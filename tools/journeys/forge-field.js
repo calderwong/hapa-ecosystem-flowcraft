@@ -4,7 +4,13 @@ function makeForgeField(tools){
   const {c,S,C,T,W,num,e,fmt,icon,btn,kicker,portrait,opt,budgetOptions,cache,builds,current,
     get,role,record,pop,close,say,paint,voice,$q,val,fieldSamples,fieldRuns,visible,jump}=tools;
   const F=ChakraField;
-  let work=null,opened=null,sequence=0;
+  let work=null,opened=null,sequence=0,returning=null;
+  const formatNames={[F.original]:'Original',[F.short]:'Short paragraph',[F.schema]:'Citations first',[F.routed]:'One record per partner'};
+  const shelf=makeReviewShelf({...tools,format:k=>formatNames[k],
+    open:v=>{returning=v;jump('#forge/ask')},
+    again:(teams,version)=>{start(teams,'',defaults(),version);jump('#forge/ask')}
+  });
+  const assessment=()=>({schema:'hapa.chakra-review/1',spec:opened.spec,answer:opened.answer,verdict:opened.verdict});
   const lineup=members=>members.map(x=>role(x.who)).join(' + ');
   const asParty=(item,cap)=>T.party(c,item.kind==='build'?[item.value]:item.value.members,cap);
   const defaults=()=>F.design(c,'What can these tools help me do?', [T.party(c,[current()],8192)]).criteria;
@@ -65,10 +71,16 @@ function makeForgeField(tools){
       <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
         <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
         <p>Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.</p></div>
-        ${btn('qa-import',icon('open')+' Open file','fg-line')}</div>
+        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
+          ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
       <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
       <details class="qa-more"><summary>Three more comparisons · games, project boards and interviews</summary>
         <div class="qa-samples">${fieldSamples.slice(3).map((x,i)=>selection(x,i+3)).join('')}</div></details>
+      <details class="qa-more"><summary>Compare the same builds across three questions</summary>
+        <p>Rate the three questions in either set. Add each assessment to <b>Comparisons</b> to see where an extra teammate or a larger context helped. Each supporting Avatar selects one record or declines.</p>
+        <div class="qa-rounds">${[['A solo operator or three specialists',['memory','change','portrait']],['Two limits for one operator',['progress','reopen','report']]].map(([title,ids])=>`<section class="fg-surface"><h2>${title}</h2>
+          ${ids.map((id,j)=>`<a href="#forge/ask?question=${id}&format=relay" class="fg-link">${j+1} · ${e(fieldRuns.relay.find(x=>x.id===id).title)} ${icon('arrow')}</a>`).join('')}</section>`).join('')}</div>
+      </details>
       <div class="qa-setup">
         <section class="fg-surface">
           ${kicker('01 &nbsp; / &nbsp; Your question')}
@@ -80,7 +92,7 @@ function makeForgeField(tools){
           <label for="qa-budget">Context budget for each side</label>
           <select id="qa-budget" data-ask="budget">${budgetOptions(work.budget)}</select>
           <label for="qa-format">Answer instructions</label>
-          <select id="qa-format" data-ask="style">${[[F.schema,'Citations first'],[F.short,'Short paragraph'],[F.original,'Original · often cuts off']].map(x=>opt(...x,work.schema)).join('')}</select>
+          <select id="qa-format" data-ask="style">${[[F.schema,'Citations first'],[F.routed,'One record per partner'],[F.short,'Short paragraph'],[F.original,'Original · often cuts off']].map(x=>opt(...x,work.schema)).join('')}</select>
         </section>
         <section class="fg-surface">
           ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
@@ -94,7 +106,7 @@ function makeForgeField(tools){
   }
   function explain(){
     const input=request(),sides=F.parts(c,input);
-    pop('Run an open question',`<p>Each member reads its own records. The lead gets the first two cited records that fit from each partner with a complete answer. The lead writes the final answer.</p>
+    pop('Run an open question',`<p>Each member reads its own records. ${work.schema===F.routed?'Partners can pass one matching original record that fits, or decline.':'The lead gets up to two cited records that fit from each partner with a complete answer.'} The lead writes the final answer.</p>
       ${sides.map((side,i)=>`<div class="fg-inset">${kicker((i?'B':'A')+' · '+e(lineup(input.teams[i].members)))}
         <p>${side.length} model ${side.length===1?'call':'calls'} · ${fmt(side.reduce((n,p)=>n+p.bytes,0))} in context · ${fmt(T.reserve(input.teams[i]))} reserved for handoffs</p>
         <details><summary>What each member will read</summary>${side.map(p=>`<h3>${role(p.who)}</h3><pre>${e(JSON.stringify(p.body.split('\n').map(t=>JSON.parse(t)),null,2))}</pre>`).join('')}</details></div>`).join('')}
@@ -145,13 +157,20 @@ function makeForgeField(tools){
       <p>This is the text the model could read. Check whether it supports what the answer says.</p>
       <details><summary>Read the exact response</summary><p class="qa-plain">${e(v.text)}</p></details>`)
   }
-  const captions={initial:'Original',short:'Short paragraph',cited:'Citations first'};
+  const captions={initial:'Original',short:'Short paragraph',cited:'Citations first',relay:'Select a record'};
+  function seriesLink(sample,version){
+    if(version!=='relay')return '';
+    const group=[['memory','change','portrait'],['progress','reopen','report']].find(t=>t.includes(sample));
+    if(!group)return '';
+    return `<p class="qa-continue">Same builds · ${group.filter(x=>x!==sample).map(id=>`<a href="#forge/ask?question=${id}&format=relay" class="fg-link">${e(fieldRuns.relay.find(x=>x.id===id).title)} ${icon('arrow')}</a>`).join('')}</p>`
+  }
   function variations(){
     const {sample,version}=opened;
-    return !sample||!fieldRuns.initial.some(x=>x.id===sample)?'':`<section class="qa-versions fg-surface">
+    const runs=Object.entries(fieldRuns).filter(([,items])=>items.some(x=>x.id===sample));
+    return !sample||runs.length<2?'':`<section class="qa-versions fg-surface">
       <div>${kicker('Same question, different instructions')}<h2>What fits in one answer?</h2>
-      <p>Both lineups kept their original context and token limits. Changing the instructions can change which records reach the lead. Open another run to judge it separately.</p></div>
-      <div class="qa-diffs">${Object.entries(fieldRuns).map(([mode,values])=>{
+      <p>Both lineups kept their original context and token limits. The first three formats change the instructions. Select a record also restricts each partner’s reply. Open another run to judge it separately.</p></div>
+      <div class="qa-diffs">${runs.map(([mode,values])=>{
         const {answer}=values.find(x=>x.id===sample);
         const calls=answer.runs.flatMap(r=>r.calls),finished=calls.filter(x=>!x.truncated&&x.text.trim()).length;
         const n=calls.reduce((s,r)=>s+r.output,0);
@@ -201,6 +220,8 @@ function makeForgeField(tools){
           const profile=t.members.find(b=>b.who===x.who);
           return `<details><summary>${role(x.who)} · ${x.lead?'Final sources':'Partner’s handoff'}</summary>
             <p>${e(profile.name)} · ${e(C.labels[profile.mode])} · ${x.available} records in view</p>
+            ${x.truncated?'<p>Reached the output limit.</p>':''}
+            ${!x.lead&&spec.schema===F.routed?`<p>${x.text==='No match'?'Declined.':x.sent.length?'Selected one record.':'The selection did not fit.'}</p>`:''}
             ${x.lead?'':`<p class="qa-plain">${e(x.text)}</p>`}
             ${x.citations.map(({record:r,who})=>`<div>${btn('item',e(r[1])+' '+icon('exit'),'fg-link',`data-context="trial" data-member="${who}" data-id="${e(r[0])}"`)}
               <small>${x.lead?'From '+role(who):x.sent.includes(r[0])?'Sent to lead':'Not sent'}</small></div>`).join('')}
@@ -210,24 +231,25 @@ function makeForgeField(tools){
     </section>`
   }
   function render(){
+    if(shelf.visible())return shelf.render();
     if(!opened)return home();
     const {blind:b,verdict:v,sample}=opened;
-    const verdictText=v&&({first:'You favored the first answer',second:'You favored the second answer',tie:'Your scores tied',
-      incomplete:'No complete score',reviewed:'Your assessment', 'same input':'Both sides sent the same request'})[v.finding];
+    const verdictText=v&&(!v.reviews.some(x=>x.assessed)?'Who answered and what it cost':({first:'You favored the first answer',second:'You favored the second answer',tie:'Your scores tied',
+      incomplete:'No complete score',reviewed:'Your assessment', 'same input':'Both sides sent the same request'})[v.finding]);
     return `<section class="ar-page qa-page">
       <div class="ar-heading"><div>${kicker((sample?'Recorded locally':'Imported · origin unverified')+' &nbsp; / &nbsp; Qwen4 · 4-bit')}
         <h1 tabindex="-1" id="qa-heading">${v?verdictText:b.answers.length>1?'Which answer helps more?':'Does this answer help?'}</h1></div>
         ${btn('qa-new','← Questions','fg-line')}</div>
       <p class="ar-quote">${e(b.task)}</p>
-      <p>${v?'Your assessment applies to this question and these exact responses. Scores are personal judgments.':
+      <p>${v&&!v.reviews.some(x=>x.assessed)?'You revealed the lineups without scoring. The evidence and cost are below.':v?'Your assessment applies to this question and these exact responses. Scores are personal judgments.':
         'Check every criterion or select Unsure. The lineup and cost stay hidden until you reveal them. The writing may hint at the author.'}</p>
       <div class="qa-answers">${b.answers.map(view).join('')}</div>
-      <div class="fg-row">${v?btn('qa-record',icon('open')+' Save assessment','fg-solid')+btn('qa-copy','Edit question and teams','fg-line'):
+      <div class="fg-row">${v?(v.reviews.some(x=>x.assessed)?btn('qa-add','Add to comparisons '+icon('arrow'),'fg-solid'): '')+btn('qa-record',icon('open')+' Save assessment','fg-line')+btn('qa-copy','Edit question and teams','fg-line')+`<a class="fg-link" href="#forge/ask?reviews=1">Comparisons</a>`:
         btn('qa-grade','Review & reveal '+icon('arrow'),'fg-solid')+btn('qa-skip','Reveal without grading','fg-line')}
         ${btn('qa-out','Export question','fg-link')}</div>
       <p class="fg-muted">Yes earns two points, In part earns one and No earns zero. Unsure stays unscored. A missing grade or cut-off answer prevents an overall comparison. A reference confirms a record was available, not that it proves the claim.</p>
-      ${v?`<details><summary>Run and review details</summary>
-        <p>${opened.checked.calls} calls · ${opened.checked.requests} distinct requests. The same request can reuse an observation. Time is the sum of individual calls without model start-up.</p>
+      ${v?`${seriesLink(sample,opened.version)}<details><summary>Run and review details</summary>
+        <p>${formatNames[opened.spec.schema]} · ${opened.checked.calls} calls · ${opened.checked.requests} distinct requests. The same request can reuse an observation. Time is the sum of individual calls without model start-up.</p>
         <p>Decisions belong to the reviewer. An imported file may have been authored elsewhere. This check cannot authenticate a reviewer or the model operator.</p>
         <code>Question ${v.trial}</code><code>Answer ${v.answer}</code><code>Review ${v.digest}</code></details>${variations()}`:''}
     </section>`
@@ -244,9 +266,9 @@ function makeForgeField(tools){
         ({spec,answer}=pick)
       }else{
         S.insist(file.size<=260*1024,'Choose a question, answer or review under 260 KiB.');
-        const input=JSON.parse(await file.text());
+        const input=file.data||JSON.parse(await file.text());
         if(!active(epoch))return;
-        if([F.schema,F.original,F.short].includes(input.schema)){
+        if([F.schema,F.original,F.short,F.routed].includes(input.schema)){
           const x=F.normalize(c,input);close();start(x.teams,x.task,x.criteria,x.schema);
           resetFocus();say('Question restored. Open its answer file next.');return
         }
@@ -294,7 +316,9 @@ function makeForgeField(tools){
     }
     if(key==='qa-remove'){work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
     if(key==='qa-grade'||key==='qa-skip')return grade(key==='qa-skip');
-    if(key==='qa-record')return download('assessment.json',{schema:'hapa.chakra-review/1',spec:opened.spec,answer:opened.answer,verdict:opened.verdict});
+    if(key==='qa-record')return download('assessment.json',assessment());
+    if(key==='qa-add')return shelf.add(assessment());
+    if(shelf.visible())return shelf.action(key,+arg);
     if(key==='qa-copy'||key==='qa-try'){
       const {spec,order}=opened;
       start(key==='qa-copy'?spec.teams:[spec.teams[order[+arg]]],spec.task,spec.criteria)
@@ -307,6 +331,7 @@ function makeForgeField(tools){
   }
   function change(t){
     const k=t.dataset.ask;
+    if(k==='reviews'){const files=[...t.files];t.value='';return shelf.read(files)}
     if(k==='file'&&t.files[0]){const f=t.files[0];t.value='';return read('',f)}
     if(k==='mark')opened.marks[+t.dataset.v][+t.dataset.m]=t.value;
     if(!opened)remember();
@@ -319,8 +344,9 @@ function makeForgeField(tools){
   }
   function route(params){
     sequence++;
-    const id=params.get('question');
-    if(!id&&opened?.sample)opened=null
+    shelf.route(params);
+    if(shelf.visible()||!params.has('question')&&opened?.sample)opened=null;
+    if(returning){const data=returning;returning=null;queueMicrotask(()=>read('',{size:0,data}))}
   }
   return {route,render,read,action,take,change}
 }
