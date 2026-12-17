@@ -12,6 +12,7 @@ const chakraForge=(()=>{
     exchange:'Connection',media:'Clip',decision:'Decision',milestone:'Milestone',reading:'Reading',archive:'Earlier catalog',
     group:'Group',role:'Role',subject:'Subject',chakra:'Chakra'};
   const tips={fold:'Keep short extracts, source IDs and the limits on this role.',
+    facts:'Keep the counts, roles and source ID for a named project, skill or activity. Other tasks use Distill.',
     rank:'Fit whole records in order of relevance, including their source links.',
     full:'Include every indexed record this Self can see. The entire index must fit.',
     recent:'Place records with recent dates first. Undated items come last.',
@@ -20,11 +21,13 @@ const chakraForge=(()=>{
   const roles={soul:'Memory',mind:'Identity',voice:'Communication',execution:'Orchestration',
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
+  const observations=/* CHAKRA_FACT_RESULTS */null;
   const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null};
-  const tabs=[['craft','Craft'],['team','Party'],['trials','Trials'],['lab','Model lab']];
+  const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['trials','Trials'],['lab','Model lab']];
   const shapes={
     book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
     plus:'M5 12H19M12 5V19', root:'M12 2L21 12L12 22L3 12ZM12 2L16 12L12 22L8 12ZM3 12H21',
+    context:'M3 3H21V21H3ZM6 8H18M6 12H12M6 16H15M17 12V17M15 15L17 17L20 14',
     tune:'M3 7H9M15 7H21M3 17H4M10 17H21M9 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
     craft:'M2 17L7 12L5 10L14 2L22 10L13 18L11 16L6 21ZM8 11L13 6M12 15L17 10',
     team:'M2 16V14L6 11L10 14M14 14L18 11L22 14V16M6 20V17L12 13L18 17V20ZM9 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M18 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
@@ -77,6 +80,14 @@ const chakraForge=(()=>{
       await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
       return {trial:x.trial,requests:x.batch.requests.length,calls:x.batch.requests.reduce((n,r)=>n+r.parts.length,0)}
     },
+    async countQuestions(split){await init();return ChakraFit.cases(c,split)},
+    async tune(questionId,b,limits){
+      await init();
+      const q=['initial','next','all'].flatMap(key=>ChakraFit.cases(c,key)).find(x=>x.id===questionId);
+      S.insist(q,'Unknown question.');
+      return ChakraFit.tune(c,q,b||C.build(c,q.who),limits)
+    },
+    async countStudy(){await init();return {current:observations.edition===c.revision,data:structuredClone(observations)}},
     async handoffs(){await init();return {current:Object.values(studies).every(s=>s.edition===c.revision),data:structuredClone(studies)}},
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
@@ -234,7 +245,7 @@ const chakraForge=(()=>{
         <i style="width:${p.initialBytes*100/p.budget}%"></i><i style="width:${p.expansionBytes*100/p.budget}%"></i></div>
       <div class="fg-budgetline"><small>${p.expansionBytes?fmt(p.expansionBytes)+' second read · ':''}${pct}% of budget</small>
         ${btn('packet','Inspect packet '+icon('arrow'),'fg-link')}</div>
-      <div class="fg-compare">${p.saving>.0001?e(saving)+'% smaller than the '+money(p.fullBytes)+' index.':'Full record cost '+money(p.fullBytes)+'.'} Check what survived in Trials.</div>`
+      <div class="fg-compare">${p.saving>.0001?e(saving)+'% smaller than the '+money(p.fullBytes)+' index.':'Full record cost '+money(p.fullBytes)+'.'} <a class="fg-link" href="#forge/context">Check the details ${icon('arrow')}</a></div>`
   }
   function engraving(){
     const corner=`<path d="M-157 -151V-227L-138 -246H-75M-151 -174V-222L-132 -240H-91 M-157 -170Q-120 -228 -100 -246M-152 -234L-144 -240L-138 -234L-144 -226ZM-139 -216Q-141 -235 -117 -230Q-132 -228 -139 -216Z" />
@@ -418,13 +429,17 @@ const chakraForge=(()=>{
       case 'more':return;
       case 'test':return arena().solo(b);
       case 'join':return arena().join(b);
-      default:return arena().command(key,arg,target)
+      default:return key.startsWith('fit-')?fitting().command(key,arg):arena().command(key,arg,target)
     }
+  }
+  let fitPage=null;
+  function fitting(){
+    return fitPage??=makeForgeFit({c,C,S,get,record,builds,prompts,e,num,fmt,icon,portrait,glyph,kicker,btn,opt,paint,jump,say,voice,pop,$q,observations})
   }
   function paint(focus){
     head(root,get(who));
     const panel=$q('.fg-screen');
-    panel.innerHTML=tab==='craft'?renderCraft():arena().render(tab);
+    panel.innerHTML=tab==='craft'?renderCraft():tab==='context'?fitting().render():arena().render(tab);
     const form=$q('#fg-query');
     if(form)form.onsubmit=ev=>{
       ev.preventDefault();
@@ -446,7 +461,7 @@ const chakraForge=(()=>{
   function mount(route){
     const part=route.split('?')[0].split('/')[1];
     tab=tabs.some(([k])=>k===part)?part:'craft';
-    who=scene(part,who);
+    who=tab==='context'?fitting().open(new URLSearchParams(route.split('?')[1]||''),who):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
     app.innerHTML=`<article class="fg" data-tab="${tab}" aria-label="Avatar Forge">
@@ -480,6 +495,7 @@ const chakraForge=(()=>{
           .catch(()=>say('The file could not be read.'));return
       }
       guard(()=>{
+        if(t.hasAttribute('data-fit'))return fitting().change(t);
         if(t.id==='fg-mode')return update({mode:t.value},'#fg-mode');
         if(t.id==='fg-budget')return update({budget:+t.value},'#fg-budget');
         if(t.dataset.arena||['rc-trial','rc-result'].includes(t.id))arena().change(t)

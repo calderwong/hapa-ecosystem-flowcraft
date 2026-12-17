@@ -3,10 +3,10 @@ const ChakraContext=((S)=>{
   'use strict';
   const {insist,compare,choose,bytes}=S;
   const schema='hapa.chakra-build/1',maxBytes=32*1024*1024;
-  const modes=['fold','retrieve','rank','full','recent','bare'];
+  const modes=['fold','facts','retrieve','rank','full','recent','bare'];
   const styles={trace:'Explain the result with evidence.',plan:'Give a short plan and state the next check.',
     compare:'Compare the options and identify what would change the decision.'};
-  const labels={fold:'Distill',retrieve:'Follow sources',rank:'Keep details',full:'Full index',recent:'Recent first',bare:'Role only'};
+  const labels={fold:'Distill',facts:'Keep counts',retrieve:'Follow sources',rank:'Keep details',full:'Full index',recent:'Recent first',bare:'Role only'};
   const strings=(v,n)=>typeof v==='string'&&v.trim()===v&&v.length<=n&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v);
   const defaults=(c,who)=>{const s=choose(c,who);return {schema,revision:c.revision,who,name:s.name+' · '+s.title,
     mission:s.purpose,style:'trace',mode:'fold',budget:4096,skills:[],pins:[]}};
@@ -132,6 +132,47 @@ const ChakraContext=((S)=>{
     ranked.sort((a,b)=>b.score-a.score||compare(a.row.id,b.row.id));
     return ranked.slice(0,limit)
   }
+  // Decide what a question asks for from its wording alone. An exact name
+  // match can stop retrieval early. Ambiguous queries keep ranked alternatives.
+  // Keep the actor and both counts together. Never manufacture a zero.
+  const factKind=q=>{
+    const count=/\b(?:counts?|matches|mentions?|inputs?|messages?|times|conversations?|requests?|how (?:many|often)|demonstrations?|demonstrated|asked|replies|responses?|tagged|numbers?|recorded|total)\b/i.test(q);
+    if(!count)return '';
+    const project=/\bprojects?\b/i.test(q),skill=/\bskills?\b/i.test(q);
+    // A name can itself contain “skill”. A question about mentions
+    // versus replies is a project attribution question even in that case.
+    if(project&&/\b(?:replies|responses?|reply.only|response.only)\b/i.test(q))return 'project';
+    if(project&&skill)return /\b(shared|together|overlap|both|joint)\b/i.test(q)?'practice':'';
+    if(project||/\b(?:response.only|reply.only|mentions?|named|naming)\b/i.test(q))return 'project';
+    if(skill)return 'skill';
+    if(/\b(activity|activities|chakra|area)\b/i.test(q))return 'activity';
+    return ''
+  };
+  const normalized=text=>' '+(text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])
+    .filter(t=>!['the','in','for','of','a','an','and','on'].includes(t)).join(' ')+' ';
+  const factNames=new WeakMap();
+  function factSearch(rows,b,q,kind){
+    if(!kind)return null;
+    const pool=rows.filter(r=>r.kind===kind),nq=normalized(q);
+    const matches=[],keys=new Set(q.toLowerCase().match(/[\w:.-]+/g)||[]);
+    for(const row of pool){
+      if(!factNames.has(row))factNames.set(row,normalized(row.name));
+      const name=factNames.get(row),key=row.id.toLowerCase();
+      if(keys.has(key))return [{row}];
+      if(kind==='activity'){
+        const action=name.trim().split(' ').at(-1);
+        if(nq.includes(' '+action+' '))matches.push({row,name})
+      }else if(name.trim()&&nq.includes(name))matches.push({row,name})
+    }
+    if(matches.length)return matches.filter(x=>!matches.some(other=>other.name!==x.name&&other.name.includes(x.name)));
+    return search(rows,q,4,{kind,skills:b.skills})
+  }
+  function focusRow(row,kind){
+    // Per-project activity lives in a separate field from the description.
+    // Preserve the exact wording, including response-only attribution and date.
+    if(kind==='project'&&row.kind==='project'&&row.detail)return {...row,line:row.detail};
+    return row
+  }
   function wireRow(r,compact=false){
     // A folded record is an extract, never a prefix of a sentence.
     return compact?[r.id,r.name,r.line]:[r.id,r.name,r.line,r.detail||null,r.refs.map(p=>[p.doc,p.pointer]),r.turn||null]
@@ -229,9 +270,11 @@ const ChakraContext=((S)=>{
   function pack(c,config,query=config.mission,options={}){
     const b=validate(c,config);
     insist(strings(query,2400)&&query.length,'Give the Self a specific task');
-    const {rows,base,full,obj,pinned}=projection(c,b,query,options.scope);
+    const {rows,base,full,obj,pinned:pins}=projection(c,b,query,options.scope);
+    const kind=b.mode==='facts'?factKind(query):'';
+    const pinned=kind?pins.map(r=>focusRow(r,kind)):pins;
     const self=choose(c,b.who);
-    const compact=['fold','retrieve'].includes(b.mode),budget=b.budget;
+    const compact=['fold','retrieve','facts'].includes(b.mode),budget=b.budget;
     const floor=base+sizeOf(pinned,compact);
     const info={schema:'hapa.context-receipt/1',revision:c.revision,who:b.who,mode:b.mode,budget,unit:'UTF-8 bytes',
       fullBytes:full,floorBytes:floor,pool:rows.length};
@@ -240,7 +283,10 @@ const ChakraContext=((S)=>{
     if(b.mode==='bare'&&pinned.length)return refused('Role-only control requires empty slots.',base);
     if(floor>budget)return refused('The role, task, limits and equipment must fit together.',floor);
     let ranked;
-    if(b.mode==='bare')ranked=[];
+    if(kind){
+      ranked=factSearch(rows,b,query,kind).map(x=>({row:focusRow(x.row,kind)}));
+      info.focus=kind
+    }else if(b.mode==='bare')ranked=[];
     else if(b.mode==='full')ranked=rows.map(row=>({row}));
     else if(b.mode==='recent')ranked=rows.map((row,i)=>({row,i,date:row.detail?.match(/\d{4}-\d{2}-\d{2}/g)?.at(-1)||''}))
       .sort((x,y)=>compare(y.date,x.date)||x.i-y.i);

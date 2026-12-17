@@ -412,6 +412,7 @@ function makeChakraArena(dependencies){
       <h1>Model lab</h1><p>Explore 47 tasks from the first study. Then see how teams handle a larger search across the whole index. Each answer came from a local Qwen4 model.</p></div>
       ${btn('measurements',icon('open')+' Get the data','fg-line')}</div>
       ${measured.edition===c.revision?'':'<p class="fg-refusal">The source has changed since this run. This report describes an earlier edition.</p>'}
+      <p class="fc-jump">Looking for activity and project counts? <a class="fg-link" href="#forge/context">Compare the recorded answers ${icon('arrow')}</a></p>
       <div class="ar-tools ar-labmenu">
         <label>Question set<select data-arena="labset" id="labset">${[['route','Choose a tool · 21'],['relay','Pair two tools · 7'],['follow','New pairings · 7'],['safety','Synthetic memory · 12']].map(([k,t])=>opt(k,t,labSet)).join('')}</select></label>
         <label>Answer format<select data-arena="reader" id="reader">${opt('menu','Choose visible evidence',reader)}${opt('free','Free response',reader)}</select></label>

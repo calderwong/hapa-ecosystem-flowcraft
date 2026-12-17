@@ -53,11 +53,11 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css'])
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css'])
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
-        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-run.js','forge-reader.js','forge.js','forge-arena.js'])
+        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-run.js','chakra-questions.js','chakra-fit.js','forge-reader.js','forge-fit.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
-                             ('chakra-handoff.json','CHAKRA_HANDOFF'), ('chakra-held.json','CHAKRA_HELD'),
+                             ('chakra-facts.json','CHAKRA_FACT_RESULTS'), ('chakra-handoff.json','CHAKRA_HANDOFF'), ('chakra-held.json','CHAKRA_HELD'),
                              ('chakra-runs.json','CHAKRA_RUNS'), ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())

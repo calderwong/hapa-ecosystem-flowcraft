@@ -43,7 +43,7 @@ def intent(api, index, s, request):
          and request["who"] == s["id"] and request["revision"] == s["revision"]
          and request["avatar"] == s["avatar"], "wrong_build_or_edition")
     need(type(request["budget"]) is int and 1 <= request["budget"] <= 128 * 1024
-         and request["mode"] in ("rank", "fold", "recent", "retrieve"), "invalid_recall_settings")
+         and request["mode"] in ("rank", "fold", "recent", "retrieve", "facts"), "invalid_recall_settings")
     need(unique(request["terms"], 6, 120) and unique(request["projects"], 64)
          and set(request["projects"]) <= set(s["projects"])
          and unique(request["lookups"], 6), "outside_project_or_bad_terms")

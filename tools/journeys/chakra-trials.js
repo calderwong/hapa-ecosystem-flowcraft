@@ -149,7 +149,9 @@ const ChakraTrials=((S,C)=>{
     for(let i=1;i<packets.length;i++){
       const p=packets[i],seen=new Set(p.ids);
       // Only pass extracts already visible to this member. No owner payloads.
-      const available=c.view(p.who).filter(r=>seen.has(r.id));
+      const extracts=new Map(evidence(p).map(row=>[row[0],row[2]]));
+      const available=c.view(p.who).filter(r=>seen.has(r.id))
+        .map(r=>p.mode==='facts'?{...r,line:extracts.get(r.id)}:r);
       const items=C.search(available,q,24),limit=Math.floor((team.budget-used)/(2*(packets.length-1)));
       const note={from:p.who,to:packets[0].who,revision:c.revision,records:[]};
       for(const {row} of items){

@@ -118,3 +118,49 @@ node --test tools/test-chakra-run.cjs
 ```
 
 The example pack also requires the separate solo and control runs. The checked-in [replays](../tools/journeys/chakra-runs.json) need no operator installation.
+
+## Can a shorter packet preserve the answer?
+
+Open [Context](../Hapa-Constellations/index.html#forge/context?case=initial.self.project). Hapa NPC appeared in 10 exchanges only in replies, with no matching human inputs by name. The short description explains what the project does. It contains neither count. A test that merely finds the project ID would call this a success.
+
+**Keep counts** recognizes a question about a project, skill or activity. It can stop when it finds a named record and keeps the whole sentence with both counts and their roles. Ambiguous searches retain ranked alternatives. Each record includes its ID. The packet keeps the role, task, restrictions and instructions for reopening the source. Pinned records still count toward the limit. Other questions fall back to Distill. Use [the compiler](../tools/journeys/chakra-context.js) for selection and [the evaluator](../tools/journeys/chakra-fit.js) for grading. The evaluator follows references back to the original published activity fields and checks the actual serialized words.
+
+A full coverage check used a name-based question for each of 668 skills, 204 projects and 84 Chakra activity groups. The first pass missed two projects with the word “skill” in their name. We made the caller's question about mentions and replies take precedence over that word. Both blinded model batches stayed byte-identical after this change. Coverage below describes the corrected compiler. This is an implementation test over known names and templates.
+
+| Strategy and limit | Right source present | Both counts present | Total packet bytes |
+| --- | ---: | ---: | ---: |
+| Distill · 1,536 B | 956 | 752 | 1,445,270 |
+| Keep details · 1,536 B | 919 | 919 | 1,429,271 |
+| Keep details · 4,096 B | 956 | 956 | 3,863,667 |
+| Keep counts · 1,536 B | 956 | 956 | 969,056 |
+
+### A separate model test
+
+Two sets of 21 questions use different records. Each set asks all seven specialists for one project's human mentions and response-only matches, one skill's inputs and conversations, and one activity's requests and demonstrations. The second set also rephrases the questions. [The frozen set](../tools/journeys/chakra-questions.js) and edition hash to `08256dd6951724119c366104bb7bcd21e61f26fe67d7edaf7081858ab35bd9bd`. They were defined before implementation. The second set is a check on new records using a known question family. It is not a sequestered external exam.
+
+Both readers saw identical prompts. A correct response requires the expected record ID and both integer values in order, supported by the packet. A correct guess without the evidence fails. The model could return an empty array. A refusal still counts as unanswered, with a separate count for cases where withholding was appropriate.
+
+| Strategy and limit | Facts present out of 42 | Free JSON correct | With source menu, first + new | Input tokens per reader, all 42 |
+| --- | ---: | ---: | ---: | ---: |
+| Distill · 1,536 B | 28 | 0 | 14 + 14 | 20,388 |
+| Keep details · 1,536 B | 32 | 0 | 15 + 13 | 22,262 |
+| Keep details · 4,096 B | 42 | 2 | 20 + 21 | 62,502 |
+| Keep counts · 1,536 B | 42 | 0 | 21 + 21 | 15,420 |
+
+The numerical reader used **75.3% fewer input tokens** with Keep counts than with the larger Keep details control. There were 41 joint successes, one win for Keep counts and no losses. The larger control declined the World review question despite having the evidence. These results support using the small setting for this task family. One discordant pair cannot establish superiority. The tasks share templates and seven areas, so there are fewer independent observations than trials.
+
+**Why the output contract matters.** The free reader failed strict formatting on 159 of 168 calls including truncations. Five answers were empty and two cited the wrong record. We kept those failures. For the second 168 calls we added [a constrained reader](../tools/chakra_numbers.py). It can return an empty answer or choose an ID from those visible and type two nonnegative integers up to 12 digits each. The allowed integers do not depend on the correct values. This treatment changes both format and the set of possible IDs. It does not isolate formatting alone. It made 139 correct selections, cited the wrong record 14 times, made five unsupported attempts and left ten questions unanswered. No hidden text or original conversation entered these trials.
+
+[Recorded data](../tools/journeys/chakra-facts.json) includes both sets, source edition, runtime pins, timing, input and output tokens, packet costs and outcome types. The UI shows **live** evidence for the selected build and **recorded** performance for the original builds without user equipment. The smallest observed packet that carries both numbers is not necessarily the smallest one a model can use. Smaller budgets in the live view have not all been run through the model.
+
+```sh
+node tools/forge-facts.cjs question initial.self.project
+node tools/forge-facts.cjs evidence all
+node tools/forge-facts.cjs prepare initial > "$work/first.json"
+node tools/forge-facts.cjs prepare next > "$work/new.json"
+"$PYTHON" -I -B tools/chakra_model.py --harness "$HARNESS" --journal "$work/free.private.jsonl" "$work/first.json" "$work/new.json"
+"$PYTHON" -I -B tools/chakra_numbers.py --harness "$HARNESS" --journal "$work/numbers.private.jsonl" "$work/first.json" "$work/new.json"
+node tools/forge-results.cjs "$work/free.private.jsonl" "$work/numbers.private.jsonl" > "$work/count-study.json"
+```
+
+To replay the comparison on this edition without inference, run `node --test tools/test-chakra-fit.cjs`. The test reconstructs both prompt batches and checks their digests and totals. It cannot attest a remote user's local model or prove that unseen questions will behave the same way.

@@ -88,7 +88,7 @@ const ChakraWorkshop=((S,C,T)=>{
   // inert. Only the owner can authenticate, find a turn or open its original.
   function request(c,build,q){
     const b=C.validate(c,build),s=S.choose(c,b.who),task=q||b.mission;
-    insist(['fold','rank','retrieve','recent'].includes(b.mode),'For owner recall, choose a strategy with room for evidence.');
+    insist(['fold','rank','retrieve','recent','facts'].includes(b.mode),'For owner recall, choose a strategy with room for evidence.');
     insist(b.budget<=128*1024,'Owner recall has a 128 KiB packet limit.');
     const smallest=C.pack(c,{...b,budget:1},task).floorBytes;
     const local=Math.max(smallest,Math.floor(b.budget*.4));
