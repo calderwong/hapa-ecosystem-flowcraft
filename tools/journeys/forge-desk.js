@@ -57,6 +57,7 @@ function forgeDesk(){
     const memory=kind==='recall',ask=kind==='ask';
     const get=sel=>host.querySelector(sel),start=get('[data-private-run]'),stop=get('[data-private-stop]'),
       state=get('.dg-state'),select=get('select'),meter=get('.dg-meter');
+    const back=dialog.querySelector('[data-fg="fm-back"]');
     let active=false,stopping=false;
     const fresh=()=>dialog.open&&host.isConnected;
     const cancel=()=>{
@@ -76,6 +77,7 @@ function forgeDesk(){
     start.addEventListener('click',async event=>{
       if(!event.isTrusted||active||!fresh())return;
       active=true;stopping=false;start.disabled=true;stop.hidden=false;stop.disabled=false;
+      if(back)back.disabled=true;
       if(select)select.disabled=true;
       meter.hidden=false;
       dialog.addEventListener('close',cancel);
@@ -107,6 +109,7 @@ function forgeDesk(){
         window.removeEventListener('hashchange',cancel);
         if(fresh()){
           start.disabled=false;stop.hidden=true;meter.hidden=true;
+          if(back)back.disabled=false;
           if(select)select.disabled=false
         }
       }

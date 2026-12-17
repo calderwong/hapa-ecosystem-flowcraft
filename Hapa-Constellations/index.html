@@ -4189,6 +4189,37 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
 .fg-proof-window .fg-windowbar{flex:none}
 .fg-proof-window .fg-dialog-body{flex:1 1 auto;min-height:0}
 
+/* A costed split uses the same portraits and colors as the seats it will serve. */
+.fm-box{display:grid;gap:15px;overflow-wrap:anywhere}
+.fg .fm-box p{font-size:14px;line-height:1.5;margin:0}
+.fm-set{display:grid;grid-template-columns:minmax(0,1fr) 165px;gap:20px;align-items:center}
+.fg .fm-set p{font-size:16px;color:var(--ivory);margin-top:7px}
+.fm-set .fg-link{margin-inline:6px}
+.fm-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px}
+.fm-member{padding:13px;border:1px solid var(--fg-line);border-top:2px solid var(--tone);background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 8%,#0c1624),#0c1624 80%);display:grid;gap:9px;align-content:start}
+.fm-member>div:first-child{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.fm-member .fg-key,.fm-member b{color:var(--tone)}
+.fg .fm-member h3{font-size:19px;margin:6px 0 2px}
+.fg .fm-member .fg-row{gap:2px 14px}
+.fg .fm-member p{font-size:13px}
+.fm-compare{display:grid;gap:6px;padding:15px;background:#0c192b;border-block:1px solid var(--brass-line)}
+.fm-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:5px 0}
+.fg .fm-choices .fg-btn{display:grid;padding:10px 5px;font-size:12px}
+.fg .fm-choices b{font-size:16px;line-height:1.35}
+.fg .fm-choices .fg-btn:disabled{opacity:.7}
+.fg .fm-choices .fg-btn[aria-pressed=true]{background:#123246;color:var(--aqua);border-color:currentColor}
+.fg .fm-compare h3{font-size:20px;margin:6px 0 2px}
+.fm-gauge{display:flex;gap:2px;height:7px;background:#060d19;margin:4px 0 7px}
+.fm-gauge i{background:repeating-linear-gradient(135deg,#947950,#947950 3px,#c9ad80 3px,#c9ad80 5px);animation:fg-grow .5s var(--hapa-ease-out) both;transform-origin:left}
+.fm-missing{border-left:2px solid var(--gilt);padding:5px 10px;color:var(--ivory)}
+@media(max-width:640px){
+ .fm-choices{grid-template-columns:1fr 1fr}
+ .fm-set{grid-template-columns:1fr;gap:8px}
+ .fm-compare{padding:9px}
+ .fg .fm-box p,.fg .fm-compare .fg-muted{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.fm-gauge i{animation:none}}
+
 /* The party finder shares the court portraits, typography and surface tokens. */
 .ar-heading .fd-launch{display:flex;align-items:end;flex-wrap:wrap;gap:15px;flex:none;max-width:min(100%,451px)}
 .fd-launch label{flex:1 1 179px}
@@ -16807,6 +16838,126 @@ const ChakraWorkshop=((S,C,T)=>{
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;
 
+// Source retention under a shared byte limit. This planner cannot read a
+// private record, execute a model, spend a grant or move a quote between seats.
+const ChakraFormation=((S,C,T,W)=>{
+  'use strict';
+  const {insist,json}=S;
+  const schema='hapa.chakra-formation/2';
+  const goals=['links','cues','whole'];
+  function plan(c,team,task){
+    const t=W.party(c,team);
+    const builds=t.members.map(b=>C.build(c,b.who,{...b,mission:task}));
+    for(const b of builds)W.request(c,b);
+    return {team:t,task,builds}
+  }
+  function minimum(t,total){
+    // The reserve itself depends on the shared cap. Find the first integer
+    // cap which still leaves all selected seat limits available.
+    let lo=total,hi=total+2000*(t.members.length-1);
+    while(lo<hi){
+      const mid=Math.floor((lo+hi)/2);
+      if(mid-T.reserve({...t,budget:mid})>=total)hi=mid;
+      else lo=mid+1
+    }
+    return lo
+  }
+  const sum=(rows,k)=>rows.reduce((n,r)=>n+r[k],0);
+  function summary(t,studies,rows){
+    const reserved=sum(rows,'budget'),used=sum(rows,'bytes'),cost=minimum(t,reserved);
+    return {minimum:cost,reserved,used,reserveAtMinimum:cost-reserved,fits:t.budget>=cost,
+      whole:sum(rows,'wholeInputs'),cues:sum(rows,'retainedCues'),quoted:sum(rows,'quotedInputBytes'),
+      replies:sum(rows,'responsesIncluded'),notes:sum(rows,'notesIncluded'),
+      seats:rows.map((r,i)=>({who:t.members[i].who,savedShare:T.workLimit(t,i),aboveSaved:r.budget>t.members[i].budget,
+        proof:studies[i].digest,budget:r.budget,used:r.bytes,strategy:r.strategy,packet:r.packetSHA256,
+        inputs:r.returned,cues:r.retainedCues,whole:r.wholeInputs,replies:r.responsesIncluded,notes:r.notesIncluded}))}
+  }
+  function evaluate(t,proofs){
+    const missing=t.members.filter((_,i)=>!proofs[i]).map(m=>m.who);
+    const meta={budget:t.budget,reserve:T.reserve(t),seats:t.members.length};
+    if(missing.length)return {...meta,status:'unmeasured',missing};
+    const [first]=proofs;
+    if(proofs.some(p=>p.limit!==first.limit||p.notes!==first.notes||p.replies!==first.replies))
+      return {...meta,status:'incompatible',reason:'layers'};
+    const anchor=proofs.map(p=>p.trials.find(r=>r.strategy==='standard'&&r.budget===p.budget));
+    if(anchor.some(r=>r?.status!=='packed'))return {...meta,status:'incompatible',reason:'anchor'};
+    const grids=proofs.map((p,i)=>p.trials.filter(r=>r.status==='packed'&&r.returned===p.verified&&
+      r.responsesIncluded>=anchor[i].responsesIncluded&&r.notesIncluded>=anchor[i].notesIncluded));
+    const selected=sum(proofs,'verified'),cues=sum(proofs,'cueSentences');
+    // Each record counts once per reader. Never infer cross-scope uniqueness.
+    // Both alternatives may raise individual saved limits. Give the even
+    // split the very same headroom and policies, including the lead's remainder.
+    const free={...t,members:t.members.map(m=>({...m,budget:t.budget}))};
+    const shares=t.members.map((_,i)=>T.workLimit(free,i));
+    const equal=grids.map((rows,i)=>rows.filter(r=>r.strategy==='standard'&&r.budget<=shares[i]).at(-1));
+    const baseline=equal.every(Boolean)?summary(t,proofs,equal):null;
+    let combinations=0,fits=0,best=null,even=null;
+    const least={links:null,cues:null,whole:null};
+    function visit(rows){
+      if(rows.length<grids.length){
+        for(const item of grids[rows.length])visit([...rows,item]);
+        return
+      }
+      combinations++;
+      const total=sum(rows,'budget'),used=sum(rows,'bytes');
+      const whole=sum(rows,'wholeInputs'),retained=sum(rows,'retainedCues');
+      for(const goal of goals){
+        if((goal==='cues'&&retained!==cues)||(goal==='whole'&&whole!==selected))continue;
+        const last=least[goal];
+        if(!last||total<last.reserved||(total===last.reserved&&used<last.used))least[goal]=summary(t,proofs,rows)
+      }
+      if(total>meta.budget-meta.reserve)return;
+      fits++;
+      // Do not spend every byte on the longest record. Protect the least
+      // represented member first. If no cue was marked the condition is vacuous.
+      const floor=Math.min(...rows.map((r,i)=>proofs[i].cueSentences?r.retainedCues/proofs[i].cueSentences:1));
+      const score=[floor,whole,retained,sum(rows,'quotedInputBytes'),-total,-used];
+      const prefer=last=>{
+        if(!last)return {rows,score};
+        const index=score.findIndex((v,i)=>v!==last.score[i]);
+        return index>=0&&score[index]>last.score[index]?{rows,score}:last
+      };
+      if(rows.every((r,i)=>r.budget<=shares[i]))even=prefer(even);
+      best=prefer(best)
+    }
+    visit([]);
+    return {...meta,status:'measured',selected,cues,combinations,fits,baseline,least,
+      shares,even:even?summary(t,proofs,even.rows):null,
+      best:best?summary(t,proofs,best.rows):null,
+      replies:sum(anchor,'responsesIncluded'),notes:sum(anchor,'notesIncluded')}
+  }
+  async function study(c,t,task,reports){
+    const {team,builds}=plan(c,t,task);
+    insist(Array.isArray(reports)&&reports.length===builds.length,'Supply a count report or null for each member.');
+    const aligned=[];
+    for(const [i,b] of builds.entries()){
+      const raw=reports[i];
+      insist(raw===null||W.isSweep(raw),'Use a comparison from this assignment.');
+      aligned.push(raw===null?null:await W.ownerProof(c,b,raw))
+    }
+    const report={schema,revision:c.revision,team,task,reports:aligned,result:evaluate(team,aligned)};
+    return {...report,digest:await S.sha(json(report))}
+  }
+  async function verify(c,v){
+    insist(v?.schema===schema&&v.revision===c.revision,'Choose a current party comparison.');
+    const rebuilt=await study(c,v.team,v.task,v.reports);
+    insist(json(rebuilt)===json(v),'The measurements or recommendation changed.');
+    return rebuilt
+  }
+  function seat(c,team,task,i,report,choice){
+    const b=plan(c,team,task).builds[i];
+    insist(b,'Choose a seat.');
+    if(!choice)return b;
+    const row=report?.trials.find(r=>r.status==='packed'&&r.budget===choice.budget&&
+      r.strategy===choice.strategy&&r.packetSHA256===choice.packet);
+    insist(b.who===choice.who&&report.digest===choice.proof&&row,'That setting is outside this study.');
+    return C.build(c,b.who,{...b,budget:choice.budget})
+  }
+  return {schema,goals,plan,study,verify,seat}
+})(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
+  require('./chakra-trials.js'),require('./chakra-workshop.js')]:[ChakraSource,ChakraContext,ChakraTrials,ChakraWorkshop]));
+if(typeof module!=='undefined'&&module.exports)module.exports=ChakraFormation;
+
 // A draft sees a goal, never a target list. A league sees the key only after delivery.
 // Both use the same packet compiler and byte accounting as single trials.
 const ChakraDraft=((S,C,T,W)=>{
@@ -17976,6 +18127,7 @@ function forgeDesk(){
     const memory=kind==='recall',ask=kind==='ask';
     const get=sel=>host.querySelector(sel),start=get('[data-private-run]'),stop=get('[data-private-stop]'),
       state=get('.dg-state'),select=get('select'),meter=get('.dg-meter');
+    const back=dialog.querySelector('[data-fg="fm-back"]');
     let active=false,stopping=false;
     const fresh=()=>dialog.open&&host.isConnected;
     const cancel=()=>{
@@ -17995,6 +18147,7 @@ function forgeDesk(){
     start.addEventListener('click',async event=>{
       if(!event.isTrusted||active||!fresh())return;
       active=true;stopping=false;start.disabled=true;stop.hidden=false;stop.disabled=false;
+      if(back)back.disabled=true;
       if(select)select.disabled=true;
       meter.hidden=false;
       dialog.addEventListener('close',cancel);
@@ -18026,6 +18179,7 @@ function forgeDesk(){
         window.removeEventListener('hashchange',cancel);
         if(fresh()){
           start.disabled=false;stop.hidden=true;meter.hidden=true;
+          if(back)back.disabled=false;
           if(select)select.disabled=false
         }
       }
@@ -19590,6 +19744,170 @@ function makeForgeDraft(deps,actions){
   return {study,action}
 }
 
+// A party comparison can be resumed from counts without copying memories.
+function makeForgeFormation(dependencies){
+  'use strict';
+  const {c,S,W,get,e,num,fmt,opt,btn,portrait,kicker,pop,voice,
+    $q,val,ownerReports,retainOwner}=dependencies;
+  const F=ChakraFormation;
+  let reading,version=0,choice='best';
+  const headings={best:'Protect each member',links:'Keep each source',cues:'Keep possible conditions',whole:'Keep whole inputs'};
+  const status=v=>v.notes?'Inputs, replies and notes':v.replies?'Inputs and replies':'Inputs only';
+  const presets=[8192,12288,16384,24576,32768,49152,65536,98304,131072,262144,409600];
+  function open(team,task){
+    const builds=F.plan(c,team,task).builds;
+    const reports=builds.map(b=>ownerReports.get(S.json(b))).map(v=>W.isSweep(v)?v:null);
+    choice='best';
+    pop('Fit original memories','<p class="fm-wait" role="status">Checking these settings…</p>','','fg-proof-window');
+    void refresh(F.study(c,team,task,reports))
+  }
+  function failure(message){
+    const warning=$q('dialog[open] .fg-alert');
+    if(warning){warning.textContent=message;warning.scrollIntoView({block:'nearest'})}
+  }
+  async function refresh(pending){
+    const id=++version,d=$q('dialog');
+    const fresh=()=>d.isConnected&&d.open&&id===version;
+    try{
+      const result=await pending;
+      if(!fresh())return;
+      reading=result;
+      const {builds}=F.plan(c,result.team,result.task);
+      result.reports.forEach((r,i)=>{if(r)retainOwner(builds[i],r)});
+      if(!(chosen()||choice==='best'))choice='best';
+      show()
+    }catch(err){if(fresh())failure(err.message||'Could not verify those settings.')}
+  }
+  function chosen(){
+    const r=reading.result;
+    return choice==='best'?r.best:r.least?.[choice]
+  }
+  function display(v){
+    const r=v.result;
+    if(r.status==='unmeasured')return `<p class="fm-missing">Waiting for ${r.missing.map(x=>get(x).name).join(' and ')}. A missing run tells us nothing about what fits.</p>`;
+    if(r.status==='incompatible')return `<p class="fm-missing">${r.reason==='layers'?'Use the same source layers and selection limit for every member.':'A standard packet could not fit. Give that member more room in Craft.'}</p>`;
+    const fit=chosen();
+    const equal=r.even;
+    const selected=fit||r.least.links;
+    const counts=m=>`${m.whole}/${r.selected} whole inputs · ${num(m.cues)}/${num(r.cues)} cue sentences`;
+    return `<div class="fm-compare">
+      ${kicker('Source retention &nbsp; / &nbsp; '+num(r.fits)+' of '+num(r.combinations)+' combinations fit')}
+      <div class="fm-choices">${Object.entries(headings).map(([id,name])=>{
+        const plan=id==='best'?r.best:r.least[id];
+        return btn('fm-policy:'+id,'<span>'+e(name)+'</span><b>'+(plan?fmt(plan.minimum):id==='best'?'Too small':'No fit')+'</b>',
+          'fg-line','aria-pressed="'+(id===choice)+'"'+(plan?'':' disabled'))
+      }).join('')}</div>
+      <p class="fg-muted">${fit&&choice==='best'?'Protect the lowest share of cue sentences kept by any member, then favor whole inputs.':'The smallest combined limit includes overhead for handoffs.'} Each plan keeps all selected source links and at least the original counts of replies and notes for each member.</p>
+      ${selected?`<h3>${fit?e(headings[choice]):'Increase the shared limit'} · ${fmt(selected.minimum)} minimum</h3>
+      ${!selected.fits?`<p>Add ${fmt(selected.minimum-r.budget)} to try this split. ${btn('fm-raise','Preview that limit','fg-link')}</p>`:''}
+      <div class="fm-gauge" aria-hidden="true">${selected.seats.map(s=>`<i style="background:${get(s.who).color};width:${100*s.budget/selected.minimum}%"></i>`).join('')}<i style="width:${100*selected.reserveAtMinimum/selected.minimum}%"></i></div>
+      <p><b>Suggested split</b> &nbsp; ${counts(selected)}.</p>
+      ${selected.fits?`<p><b>Even split</b> &nbsp; ${equal?counts(equal)+'.':'No qualifying settings within equal shares.'}</p>
+      <p class="fg-muted">Both can change saved limits. The even split caps each member at ${fmt(Math.min(...r.shares))}${r.shares[0]>r.shares.at(-1)?' plus any remainder for the lead':''}. Both can use all three strategies.</p>`:''}
+      <p class="fg-muted">${fmt(selected.used)} packed across ${fmt(selected.reserved)} of seat limits. Reserve ${fmt(selected.reserveAtMinimum)} at the suggested minimum.</p>`:
+        '<p>No tested combination preserves every source and the reply and note counts. Open the original inputs separately or revise the assignment.</p>'}
+      </div>`
+  }
+  function card(b,i){
+    const r=reading.reports[i],who=b.who;
+    const s=get(who),chosenRow=(chosen()||reading.result.least?.links)?.seats[i];
+    return `<article class="fm-member" style="--tone:${s.color}">
+      <div>${portrait(who,'fg-mini')}<div>${kicker((i===0?'Lead':'Seat '+(i+1))+' · '+s.name)}
+      <h3>${e(b.name)}</h3>
+      <p>${r?num(r.verified)+' inputs · '+status(r):'No measurement'} · ${fmt(b.budget)} reference</p></div></div>
+      ${chosenRow?`<p><b>${fmt(chosenRow.budget)} · ${W.policyNames[chosenRow.strategy]}</b>${chosenRow.aboveSaved?' · above saved limit':''}</p>
+        <p>${num(chosenRow.whole)}/${r.verified} whole · ${num(chosenRow.cues)}/${num(r.cueSentences)} cues · ${chosenRow.replies} replies · ${chosenRow.notes} notes</p>`:''}
+      <div class="fg-row">${privateDesk.canCompare?btn('fm-read:'+i,r?'Check again':'Check originals','fg-small'):''}
+        ${btn('fm-import:'+i,'Load report','fg-link')}${btn('fm-build:'+i,'Reference build','fg-link')}
+        ${chosenRow?btn('fm-fit:'+i,'Get this setting','fg-link'):''}${r?btn('fm-remove:'+i,'Clear report','fg-link'):''}</div>
+      <input id="fm-file-${i}" type="file" hidden accept=".json,application/json" aria-label="Open count report for ${s.name}"></article>`
+  }
+  function show(){
+    const {team,task,result}=reading;
+    const has=reading.reports.some(Boolean),measured=result.status==='measured';
+    const amounts=[...new Set([...presets,team.budget,result.least?.links?.minimum].filter(Boolean))].sort((a,b)=>a-b);
+    pop('Fit original memories',`<div class="fm-box">
+      <div class="fm-set"><div>${kicker('Second Brain &nbsp; / &nbsp; Same task for each member')}
+      <p>${e(task)} ${btn('fm-change','Edit task','fg-link')}</p></div>
+      <label>Shared limit<select id="fm-budget">${amounts.map(n=>opt(n,fmt(n),team.budget)).join('')}</select></label></div>
+      ${!measured?`<p>Find out how much of each source survives after setting aside ${fmt(result.reserve)} for handoffs. ${privateDesk.canCompare?'Check each member separately.':'Export each reference build. Load a count report from the owner’s local reader.'} No original is shared between members.</p>`:''}
+      ${display(reading)}
+      <div class="fm-members">${team.members.map(card).join('')}</div>
+      <div class="fg-row">${btn('fm-save',has?'Save study':'Save setup','fg-small')+btn('fm-open-file','Reopen study','fg-link')+btn('fm-guide','How to read this','fg-link')}</div>
+      <input id="fm-open" type="file" hidden accept=".json,application/json" aria-label="Open a party study">
+      <p class="fg-muted">This is a separate memory plan. It leaves the party and its model trials unchanged. A cue is a sentence that may set a condition. Counts measure wording retained per member. They cannot tell us if the answer will be right.</p>
+      </div>`,'','fg-proof-window');
+    $q('#fm-budget').onchange=ev=>resize(+ev.target.value);
+    $q('#fm-open').onchange=ev=>void readFile(ev.target);
+    team.members.forEach((_,i)=>{$q('#fm-file-'+i).onchange=ev=>void readFile(ev.target,i)})
+  }
+  async function readFile(el,i){
+    const file=el.files[0];el.value='';if(!file)return;
+    try{
+      S.insist(file.size<=(i===undefined?131072:32768),'Use a count report or a saved study.');
+      const data=JSON.parse(await file.text());
+      if(!el.isConnected||!el.closest('dialog')?.open)return;
+      if(i===undefined)return refresh(F.verify(c,data));
+      S.insist(W.isSweep(data),'Choose a count comparison from this assignment.');
+      return update(i,data)
+    }catch{if(el.isConnected)failure('Choose a Forge count report or a saved study.')}
+  }
+  function resize(budget){
+    const {team,task,reports}=reading;
+    void refresh(F.study(c,{...team,budget},task,reports))
+  }
+  function update(i,report){
+    const {team,task,reports}=reading;
+    const list=reports.slice();list[i]=report;
+    if(!report)ownerReports.delete(S.json(F.seat(c,team,task,i)));
+    return refresh(F.study(c,team,task,list))
+  }
+  function command(key,arg){
+    const {team,task,reports,result,digest}=reading,i=+arg;
+    const spec=()=>F.seat(c,team,task,i);
+    const saveBuild=b=>download('Hapa-'+b.who+'-reference.json',b);
+    switch(key){
+      case 'fm-back':return show();
+      case 'fm-change':return pop('Shared assignment',`<label>Task for every member<textarea id="fm-task" maxlength="600" rows="4">${e(task)}</textarea></label>
+        <p>Each member keeps their own skills and sources. A different task requires matching reports.</p>${btn('fm-apply','Use this task','fg-solid')}${btn('fm-back','Cancel','fg-link')}`,'#fm-task');
+      case 'fm-apply':return open(team,val('#fm-task'));
+      case 'fm-policy':choice=arg;show();return $q('[data-fg="fm-policy:'+arg+'"]')?.focus({preventScroll:true});
+      case 'fm-raise':return resize((chosen()||result.least.links).minimum);
+      case 'fm-open-file':return $q('#fm-open').click();
+      case 'fm-import':return $q('#fm-file-'+i).click();
+      case 'fm-remove':return void update(i,null);
+      case 'fm-build':return saveBuild(spec());
+      case 'fm-save':return download('Hapa-memory-party-'+digest.slice(0,8)+'.json',reading);
+      case 'fm-read':{
+        if(!privateDesk.canCompare)return;
+        pop(get(spec().who).name+' · Check the source',privateDesk.hint+btn('fm-back','Return to party','fg-link'));
+        const host=$q('.dg-host');
+        privateDesk.recall({c,W,S,$q,e,num,fmt,kicker},spec,async report=>{
+          if(!host.isConnected||!host.closest('dialog')?.open)return;
+          await update(i,report);voice()
+        });
+        return
+      }
+      case 'fm-fit':{
+        const row=(chosen()||result.least.links).seats[i],r=reports[i];
+        const b=F.seat(c,team,task,i,r,row),name='Hapa-'+r.self+'-'+row.budget+'-'+row.strategy+'.json';
+        download(name,b);
+        const flags=[r.replies?'--replies':'',r.notes?'--notes':'',row.strategy==='standard'?'':'--'+row.strategy].filter(Boolean);
+        return pop('Reopen one seat',`<p>Move these settings to the owner’s configured folder. The reader checks current access again. Run the command there and compare its packet checksum with the one below.</p>
+          <pre>./forge-owner --self ${r.self} --build ${name} --limit ${r.limit} ${flags.join(' ')} --prove --report</pre>
+          <pre>${row.packet}</pre>${btn('fm-back','Return to party','fg-line')}`)
+      }
+      case 'fm-guide':return pop('What survives?',`<p>The reference build uses the same task for every seat. In the owner’s folder, run this once per seat, changing the Self and filenames for each.</p>
+        <pre>./forge-owner --self ${team.members[0].who} --build Hapa-${team.members[0].who}-reference.json --limit 3 --sweep --prove --report &gt; counts.json</pre>
+        <p>To include replies, add <b>--replies</b>. To include earlier interpretations too, add <b>--notes</b> as well. Match these choices across the party.</p>
+        <p>Compare the original setting to two alternatives. Balanced spends remaining space on more exact wording. Originals first gives human inputs room before replies and notes. The selected source IDs stay fixed for each member.</p>
+        <p>Each total counts inputs once per reader, so a source used by two members counts twice. A preserved count does not guarantee the same excerpts. The browser checks consistency. It cannot authenticate a saved report or renew access. A saved study includes your task, roster, count reports and checksums. Keep it private.</p>
+        ${btn('fm-back','Back to the study','fg-line')}`)
+    }
+  }
+  return {open,command}
+}
+
 // One reader for the map, the workshop and the local agent contract.
 // No database access. The optional private host alone can run the model.
 const chakraForge=(()=>{
@@ -19686,6 +20004,8 @@ const chakraForge=(()=>{
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
     async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
+    async sourceStudy(team,task,reports){await init();return ChakraFormation.study(c,team,task,reports)},
+    async readStudy(report){await init();return ChakraFormation.verify(c,report)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -20189,7 +20509,7 @@ const chakraForge=(()=>{
   function arena(){
     return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,council,sweeps,fieldSamples,fieldRuns,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
-      current,$q,guard})
+      current,$q,guard,ownerReports,retainOwner})
   }
   function mount(route){
     const part=route.split('?')[0].split('/')[1];
@@ -20297,6 +20617,7 @@ function makeChakraArena(dependencies){
   const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
+  const formation=makeForgeFormation(dependencies);
   const field=makeForgeField({...dependencies,visible:()=>currentView()==='ask'});
   const decisions=makeDecisionStudy(dependencies),council=makeForgeCouncil(dependencies);
   const presets=[
@@ -20443,6 +20764,7 @@ function makeChakraArena(dependencies){
         <div class="fg-between">${btn('team-save',icon('save')+' Save party','fg-link',!t?'disabled':'')}
           ${btn('qa-party',icon('ask')+' Ask party','fg-link',!t?'disabled':'')}
           ${btn('team-out',icon('open')+' Export','fg-link',!t?'disabled':'')}</div>
+        ${btn('fm-open',icon('book')+' Fit original memories','fg-line',!t?'disabled':'')}
       </section></div>
       ${undo?btn('fd-undo','Restore previous party','fg-link'):''}
       <div class="ar-party-tip">${icon('root')}<p>Trying a new combination? Compare it with the same lead alone, then change the opponent to another saved party. Both sides get the same overall budget.</p></div></section>`
@@ -20788,6 +21110,11 @@ function makeChakraArena(dependencies){
   }
   function command(key,arg,target){
     const n=Number(arg),id=target.dataset.choice;
+    if(key==='fm-open'){
+      syncName();
+      return formation.open(toTeam(draft),draft.goal||(preset>=0?presets[preset][3]:draft.members[0].mission))
+    }
+    if(key.startsWith('fm-'))return formation.command(key,arg);
     if(key==='fd-undo'&&undo){
       ({draft,preset,task}=undo);undo=null;paint('#fg-team-name');return say('Previous party restored.')
     }

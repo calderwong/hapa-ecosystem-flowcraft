@@ -94,6 +94,8 @@ const chakraForge=(()=>{
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
     async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
+    async sourceStudy(team,task,reports){await init();return ChakraFormation.study(c,team,task,reports)},
+    async readStudy(report){await init();return ChakraFormation.verify(c,report)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -597,7 +599,7 @@ const chakraForge=(()=>{
   function arena(){
     return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,council,sweeps,fieldSamples,fieldRuns,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
-      current,$q,guard})
+      current,$q,guard,ownerReports,retainOwner})
   }
   function mount(route){
     const part=route.split('?')[0].split('/')[1];

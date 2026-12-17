@@ -5,8 +5,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('./forge-desk.cjs'),{parseArgs}=require('node:util');
 async function check(){
-  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},compare:{type:'boolean'},'memory-profile':{type:'string'},'memory-python':{type:'string'},preview:{type:'string'}}});
-  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study,...(v.compare?
+  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},compare:{type:'boolean'},party:{type:'boolean'},'from-party':{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},preview:{type:'string'}}});
+  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study,...(v.compare||v.party?
     {memoryProfile:v['memory-profile'],memoryPython:v['memory-python']}: {})});
   const errors=[],p=session.page;
   p.setDefaultTimeout(9000);
@@ -98,6 +98,49 @@ async function check(){
       await first('#fg-budget').selectOption('4096');
       assert(!await p.locator('[data-fg=owner-table]').count());
       console.log(JSON.stringify({edited:true,stopped:true,imported:true,verified:report.verified,comparisons:report.trials.length,digest:report.digest}))
+    }
+    if(v.party||v['from-party']){
+      if(await first('dialog').isVisible())await p.keyboard.press('Escape');
+      await first('a[href="#forge/team"]').click();await hit('fm-open');
+      await first('.fm-missing').waitFor();
+      if(v['from-party']){
+        await first('#fm-open').setInputFiles(v['from-party']);await first('.fm-compare').waitFor()
+      }else for(const i of [0,1]){
+        await hit('fm-read:'+i);await run.waitFor();
+        await first('.dg-host select').selectOption('notes');await press();
+        await wait('.fm-members');assert.equal(await p.locator('.fm-member').count(),2)
+      }
+      const file=p.waitForEvent('download');
+      await hit('fm-save');
+      const data=JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));
+      assert.equal(data.result.status,'measured');
+      const check=await p.evaluate(v=>window.hapaForge.readStudy(v),data);
+      assert.deepEqual(check,data);
+      const c=await require('./selves.cjs').load(),cli=require('./forge-formation.cjs');
+      assert.deepEqual(await cli.run(c,['result',await (await file).path()]),{digest:data.digest,...data.result});
+      const capture=async label=>{
+        assert(await p.evaluate(()=>document.querySelector('.fm-box').clientWidth>=document.querySelector('.fm-box').scrollWidth-1));
+        if(!v.preview)return;
+        const jpg=await p.screenshot({type:'jpeg',quality:83});
+        assert(jpg.length<524288);fs.writeFileSync(v.preview+'.'+label+'.jpg',jpg,{flag:'wx',mode:0o600})
+      };
+      console.log(JSON.stringify({party:data.digest,seats:data.reports.map(x=>x.verified),min:data.result.least.links?.minimum,
+        valid:data.result.combinations,active:data.result.fits,base:data.result.baseline?.cues,retained:data.result.best?.cues}));
+      await first('.fg-dialog-body').evaluate(el=>el.scrollTop=0);
+      await capture('fit');
+      await first('#fm-budget').selectOption('32768');
+      await first('#fm-budget').waitFor();
+      await first('[data-fg="fm-policy:best"]:enabled').waitFor();
+      await first('#fm-budget').focus();await first('.fg-dialog-body').evaluate(el=>el.scrollTop=0);
+      await capture('split');
+      await p.setViewportSize({width:360,height:790});
+      await capture('mobile');
+      await hit('fm-change');await first('#fm-task').fill('Check a different memory.');await hit('fm-apply');
+      await first('.fm-missing').waitFor();
+      await first('#fm-open').setInputFiles({name:'party.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+      await first('.fm-compare').waitFor();
+      assert.equal(await first('#fm-budget').inputValue(),String(data.result.budget));
+      console.log('Party reopened after changing assignment. API and CLI equal.')
     }
     if(v.study){
       if(await first('dialog').isVisible())await p.keyboard.press('Escape');

@@ -4,6 +4,7 @@ function makeChakraArena(dependencies){
   const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
+  const formation=makeForgeFormation(dependencies);
   const field=makeForgeField({...dependencies,visible:()=>currentView()==='ask'});
   const decisions=makeDecisionStudy(dependencies),council=makeForgeCouncil(dependencies);
   const presets=[
@@ -150,6 +151,7 @@ function makeChakraArena(dependencies){
         <div class="fg-between">${btn('team-save',icon('save')+' Save party','fg-link',!t?'disabled':'')}
           ${btn('qa-party',icon('ask')+' Ask party','fg-link',!t?'disabled':'')}
           ${btn('team-out',icon('open')+' Export','fg-link',!t?'disabled':'')}</div>
+        ${btn('fm-open',icon('book')+' Fit original memories','fg-line',!t?'disabled':'')}
       </section></div>
       ${undo?btn('fd-undo','Restore previous party','fg-link'):''}
       <div class="ar-party-tip">${icon('root')}<p>Trying a new combination? Compare it with the same lead alone, then change the opponent to another saved party. Both sides get the same overall budget.</p></div></section>`
@@ -495,6 +497,11 @@ function makeChakraArena(dependencies){
   }
   function command(key,arg,target){
     const n=Number(arg),id=target.dataset.choice;
+    if(key==='fm-open'){
+      syncName();
+      return formation.open(toTeam(draft),draft.goal||(preset>=0?presets[preset][3]:draft.members[0].mission))
+    }
+    if(key.startsWith('fm-'))return formation.command(key,arg);
     if(key==='fd-undo'&&undo){
       ({draft,preset,task}=undo);undo=null;paint('#fg-team-name');return say('Previous party restored.')
     }

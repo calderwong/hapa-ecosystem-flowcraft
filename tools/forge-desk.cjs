@@ -229,7 +229,7 @@ async function open({profile,studyFile,memoryProfile,memoryPython,headless=true,
       if(op!=='run'||Date.now()>=expires)return {error:'private'};
       const hash=page.url().slice(pageUrl.length).split('?')[0];
       if(message?.kind==='recall'){
-        if(!memory||!(hash==='#forge'||hash==='#forge/'+message.spec?.who))return {error:'private'}
+        if(!memory||!(hash==='#forge'||hash==='#forge/team'||hash==='#forge/'+message.spec?.who))return {error:'private'}
       }else if(hash!=='#forge/'+message?.kind)return {error:'private'};
       return ops.submit(message)
     });
