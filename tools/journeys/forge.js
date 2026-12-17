@@ -3,6 +3,7 @@
 const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
+  const fieldSamples=/* FIELD_EXAMPLES */null;
   const measured=/* CHAKRA_MEASURED */null;
   const e=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
   const num=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'Unknown',fmt=n=>num(n)+' B';
@@ -25,12 +26,13 @@ const chakraForge=(()=>{
   const observations=/* CHAKRA_FACT_RESULTS */null;
   const scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
   const answerStudy={questions:/* TOOL_TASKS */null,report:/* TOOL_STUDY */null};
+  const council={questions:/* COUNCIL_CASES */null,report:/* COUNCIL_STUDY */null};
   const sweeps=/* CHAKRA_SWEEPS */null;
   const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
     pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
-  const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['trials','Trials'],['lab','Model lab']];
+  const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['ask','Ask'],['trials','Trials'],['lab','Model lab']];
   const shapes={
-    book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
+    ask:'M21 4H3V18H7V22L12 18H21ZM7 9H17M7 13H13',book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
     plus:'M5 12H19M12 5V19', root:'M12 2L21 12L12 22L3 12ZM12 2L16 12L12 22L8 12ZM3 12H21',
     context:'M3 3H21V21H3ZM6 8H18M6 12H12M6 16H15M17 12V17M15 15L17 17L20 14',
     tune:'M3 7H9M15 7H21M3 17H4M10 17H21M9 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
@@ -87,6 +89,21 @@ const chakraForge=(()=>{
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
+    },
+    async council(){
+      await init();
+      return {current:council.report.edition===c.revision,questions:structuredClone([...council.questions,...answerStudy.questions]),report:structuredClone(council.report)}
+    },
+    async question(task,teams,criteria){await init();return ChakraField.design(c,task,teams,criteria)},
+    async answers(spec,raw){await init();return ChakraField.verify(c,spec,raw)},
+    async masked(spec,raw,bit){await init();return ChakraField.blind(c,spec,raw,bit)},
+    async assess(spec,raw,bit,marks){await init();return ChakraField.assess(c,spec,raw,bit,marks)},
+    async confirm(spec,raw,choice){await init();return ChakraField.checkVote(c,spec,raw,choice)},
+    async fieldSample(id){
+      await init();
+      const v=fieldSamples.find(x=>x.id===id);
+      S.insist(v,'Choose memory, music or practice.');
+      return structuredClone(v)
     },
     async toolStudy(){await init();return {current:answerStudy.report.edition===c.revision,...structuredClone(answerStudy)}},
     async series(spec,receipt){await init();return ChakraSweep.verify(c,spec,receipt)},
@@ -330,7 +347,7 @@ const chakraForge=(()=>{
       <p class="fg-tip">${e(tips[b.mode])}</p>
       <div class="fg-stats">${rowsOf(p)}</div>
       <div class="fg-actions">${btn('save',icon('save')+' Save build','fg-solid')}${btn('test','Try in Trials '+icon('arrow'),'fg-line',p.status==='packed'?'':'disabled')}</div>
-      <div class="fg-row fg-foot-actions">${btn('join',icon('team')+' Add to party','fg-link')}${btn('settings',icon('open')+' Export','fg-link')}${btn('reset','Reset','fg-link')}</div>
+      <div class="fg-row fg-foot-actions">${btn('join',icon('team')+' Add to party','fg-link')}${btn('qa-solo',icon('ask')+' Ask','fg-link')}${btn('settings',icon('open')+' Export','fg-link')}${btn('reset','Reset','fg-link')}</div>
     </div>`
   }
   const ownerReports=new Map();
@@ -541,7 +558,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,sweeps,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,council,sweeps,fieldSamples,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
@@ -551,6 +568,7 @@ const chakraForge=(()=>{
     who=tab==='context'?fitting().open(new URLSearchParams(route.split('?')[1]||''),who):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
+    if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));
     if(tab==='lab')arena().openLab(new URLSearchParams(route.split('?')[1]||''));
     app.innerHTML=`<article class="fg" data-tab="${tab}" aria-label="Avatar Forge">
       <div class="fg-bar"><div class="fg-width">
@@ -587,6 +605,7 @@ const chakraForge=(()=>{
         if(t.hasAttribute('data-fit'))return fitting().change(t);
         if(t.id==='fg-mode')return update({mode:t.value},'#fg-mode');
         if(t.id==='fg-budget')return update({budget:+t.value},'#fg-budget');
+        if(t.dataset.ask)return arena().field.change(t);
         if(t.dataset.arena||['rc-trial','rc-result'].includes(t.id))arena().change(t)
       })
     });
@@ -607,6 +626,10 @@ const chakraForge=(()=>{
       if(target===heading)target.tabIndex=-1;target.focus({preventScroll:true})
     }
     if(tab==='craft'&&step===who&&route.includes('/'))voice();
+    if(tab==='ask'){
+      const sample=new URLSearchParams(route.split('?')[1]||'').get('question');
+      if(sample)arena().field.read(sample)
+    }
     if(tab==='trials'){
       const replay=new URLSearchParams(route.split('?')[1]||'').get('replay');
       if(replay)arena().openReplay(replay)

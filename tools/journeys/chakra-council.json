@@ -1,0 +1,122 @@
+[
+  {
+    "members": [
+      "soul",
+      "execution"
+    ],
+    "task": {
+      "id": "custom.cardtrail",
+      "q": "Which two tools track revisions and delivery of shared Cards, then sign and encrypt files for exchange?",
+      "need": [
+        "node:overwind-node",
+        "node:crypto-node"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "soul",
+      "world"
+    ],
+    "task": {
+      "id": "custom.passagegame",
+      "q": "Which two tools locate related passages despite different wording and turn a written game idea into a first scene?",
+      "need": [
+        "node:lance-node",
+        "node:role-gamegen"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "mind",
+      "creation"
+    ],
+    "task": {
+      "id": "custom.draftscene",
+      "q": "Which two tools show a local writing model's draft as it writes, then animate a video brief using code?",
+      "need": [
+        "node:qwen-creative-writer-agent",
+        "node:code2video-studio"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "mind",
+      "execution"
+    ],
+    "task": {
+      "id": "custom.observe",
+      "q": "Which two tools compare evidence behind an advisory decision as observations arrive and show accumulated effort across a project?",
+      "need": [
+        "node:ref-985f9c33f481d148",
+        "node:productivity-metrics-dashboard"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "creation",
+      "voice"
+    ],
+    "task": {
+      "id": "custom.performer",
+      "q": "Which two tools prepare an existing 3D model for movement and let its face follow expressions in real time?",
+      "need": [
+        "node:mesh2motion",
+        "node:facerig"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "voice",
+      "creation"
+    ],
+    "task": {
+      "id": "custom.soundstage",
+      "q": "Which two tools let me explore the individual stems of a song in a 3D room and create sound effects for a scene?",
+      "need": [
+        "node:luminastem-station",
+        "node:audio"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "execution",
+      "world"
+    ],
+    "task": {
+      "id": "custom.fleetbook",
+      "q": "Which two tools trace a skill from requests to a project and represent software projects as ships in a fleet?",
+      "need": [
+        "node:living-resume",
+        "node:space"
+      ],
+      "split": "custom"
+    }
+  },
+  {
+    "members": [
+      "world",
+      "voice"
+    ],
+    "task": {
+      "id": "custom.directplay",
+      "q": "Which two tools let a player test fleet orders against round scores in a browser and explore direct device connections between people?",
+      "need": [
+        "node:arena-browser-lab",
+        "node:p2p-poc-web-react"
+      ],
+      "split": "custom"
+    }
+  }
+]

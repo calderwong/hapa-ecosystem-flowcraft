@@ -5,6 +5,7 @@ const ChakraRun=((S,C,T,W)=>{
   'use strict';
   const {insist,bytes,json,sha}=S,model='qwen4-35b-a3b-4bit',method='hapa.chakra-inference/1';
   const schema='hapa.chakra-run/1',runtimes={
+    'paired-origin/1':'29719c3c30bee47b1f6c6f181a93dcb25d4e896f6aff80e4211cccd0b5a92845',
     free:'df34f4e236ab4ba20e7816cf48a0a9f328fe83ebd26adbc7e3066540b485e560',
     'evidence-menu/1':'30be2299328fd0601b751dd009001f03cf222d2ea7d15d093064e0863bc50152'
   };
@@ -68,7 +69,8 @@ const ChakraRun=((S,C,T,W)=>{
     insist(Object.hasOwn(taskGuide,focus),'Choose an answer type.');
     insist(Object.hasOwn(runtimes,decoder),'Unknown model reader.');
     const {spec,questions}=check(c,input);
-    insist(!byType(focus)||decoder==='evidence-menu/1','Use the evidence menu for a tool-only selection.');
+    insist(decoder!=='paired-origin/1'||byType(focus),'Use a tool menu with the two-source rule.');
+    insist(!byType(focus)||decoder!=='free','Use the evidence menu for a tool-only selection.');
     insist(focus!=='paired'||questions.every(q=>q.need.length===2),'Use the paired example for two-tool questions.');
     insist(focus==='open'||questions.every(q=>q.need.every(k=>k.startsWith('node:'))),'Only use tool instructions with tasks about tools.');
     const jobs=[],unique=new Map();
@@ -95,7 +97,7 @@ const ChakraRun=((S,C,T,W)=>{
           insist(bytes(body)<=Math.min(64000,p.budget),'Reduce the member context to fit the reader.');
           return {who:p.who,body,bytes:bytes(body)}
         });
-        if(decoder==='evidence-menu/1')for(const [j,p] of parts.entries()){
+        if(decoder!=='free')for(const [j,p] of parts.entries()){
           const items=distinct(pairs(p));
           insist(items.length+(j?0:2*(parts.length-1))<=96&&items.every(x=>bytes(json(x))<=1024),
             'The evidence menu is too large. Reduce the budget or use free JSON.')
@@ -106,7 +108,7 @@ const ChakraRun=((S,C,T,W)=>{
           batchBytes+=bytes(JSON.stringify(request));unique.set(key,request)
         }
         insist(batchBytes<3900000,'Split this trial into a smaller set.');
-        jobs.push({i,n,q,request,focus})
+        jobs.push({i,n,q,request,focus,decoder})
       }
     }
     return {spec,questions,decoder,focus,jobs,batch:{method,edition:c.revision,requests:[...unique.values()]},
@@ -147,6 +149,12 @@ const ChakraRun=((S,C,T,W)=>{
     return out
   }
 
+  function independent(origins,choices){
+    if(!choices.length)return true;
+    if(choices.length!==2||same(choices[0],choices[1]))return false;
+    return origins.some((values,i)=>values.some(v=>same(v,choices[0]))&&
+      origins.some((other,j)=>j!==i&&other.some(v=>same(v,choices[1]))))
+  }
   function evaluate(job,run){
     const {q,request:req}=job;
     insist(exact(run,['key','calls','started','finished','handoff','bytes'])&&run.key===req.key&&
@@ -168,6 +176,9 @@ const ChakraRun=((S,C,T,W)=>{
       if(v?.includes(-1))unsupported=true;
       const chosen=(v||[]).filter(k=>k>=0).map(k=>available[k]);
       insist(new Set(chosen.map(x=>x[0])).size===chosen.length,'Repeated model choice.');
+      if(!j&&i&&job.decoder==='paired-origin/1'&&q.q.toLowerCase().startsWith('which two tools ')){
+        insist(!unsupported&&independent([pairs(part),...sent.map(x=>x.pairs)],chosen),'Lead choices require two distinct sources or abstention.')
+      }
       slots.push({who:part.who,lead:!j,selected:canonical(chosen,job.focus).map(x=>x[0]),format:v===null,unsupported:v?.includes(-1)||false,
         input:call.inputTokens,output:call.outputTokens,ms:call.milliseconds});
       if(j)sent.push({who:part.who,pairs:chosen});
@@ -209,7 +220,7 @@ const ChakraRun=((S,C,T,W)=>{
     return {schema,trial:sealed.trial,digest,focus:sealed.focus,decoder:sealed.decoder,sides,requests:data.runs.length,
       calls:data.runs.reduce((s,r)=>s+r.calls.length,0),through:data.runs.map(r=>r.finished).sort().at(-1)}
   }
-  return {check,prepare,verify,seal,evaluate,runtimes,keyOf,method,model}
+  return {check,prepare,verify,seal,evaluate,independent,runtimes,keyOf,method,model}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js'),require('./chakra-workshop.js')]:[ChakraSource,ChakraContext,ChakraTrials,ChakraWorkshop]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraRun;

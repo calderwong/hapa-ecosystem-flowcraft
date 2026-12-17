@@ -1,0 +1,257 @@
+// Answer a question which does not have an answer key. Import is data only.
+function makeForgeField(tools){
+  'use strict';
+  const {c,S,C,T,W,num,e,fmt,icon,btn,kicker,portrait,opt,budgetOptions,cache,builds,current,
+    get,role,record,pop,close,say,paint,voice,$q,val,fieldSamples,visible,jump}=tools;
+  const F=ChakraField;
+  let work=null,opened=null,sequence=0;
+  const lineup=members=>members.map(x=>role(x.who)).join(' + ');
+  const asParty=(item,cap)=>T.party(c,item.kind==='build'?[item.value]:item.value.members,cap);
+  const defaults=()=>F.design(c,'What can these tools help me do?', [T.party(c,[current()],8192)]).criteria;
+  function start(teams,task='',criteria=defaults()){
+    sequence++;opened=null;
+    work={teams:structuredClone(teams),task,criteria:criteria.join('\n'),budget:teams[0].budget};
+  }
+  function take(teams,task){
+    start(teams,task);
+    if(visible())resetFocus();
+    else jump('#forge/ask')
+  }
+  function remember(){
+    if(!visible()||opened||!$q('#qa-task'))return;
+    work.task=$q('#qa-task').value;work.criteria=$q('#qa-rules').value
+  }
+  function request(){
+    remember();
+    return F.design(c,work.task.trim(),work.teams,work.criteria.split('\n').map(x=>x.trim()).filter(Boolean))
+  }
+  function resetFocus(){
+    paint('#qa-heading');
+    rootTop()
+  }
+  function rootTop(){$q('.qa-page')?.scrollIntoView({block:'start',behavior:'instant'})}
+  const label=i=>'Answer '+(i+1);
+  function teamUnit(t,i){
+    const tone=get(t.members[0].who).color;
+    return `<div class="qa-crew" style="--tone:${tone}"><div class="fg-between">
+      ${kicker((i?'B':'A')+' · '+(t.members.length===1?'Solo':t.members.length+' members'))}
+      <div class="fg-row">${i?btn('qa-remove','Remove','fg-link'):''}${btn('qa-choose:'+i,'Change','fg-link')}</div>
+      </div>
+      <div class="qa-faces">${t.members.map((m,j)=>`<div style="--tone:${get(m.who).color}">
+        ${portrait(m.who,'fg-mini')}<div><b>${e(m.name)}</b><p>${t.members.length>1?(j?'Support · ':'Lead · '):''}${e(C.labels[m.mode])} · ${fmt(m.budget)} max</p></div></div>`).join('')}</div>
+    </div>`
+  }
+  function roster(i){
+    const items=cache.items();
+    pop('Choose a side',`<p>Use a working Avatar or a saved build or party. Both sides get the same total allowance. Each member keeps its own limit.</p>
+      <div class="fg-list">${[...builds.values()].map(b=>`<button class="fg-btn ar-recruit" data-fg="qa-member:${i}" data-id="${b.who}" style="--tone:${get(b.who).color}">${portrait(b.who,'fg-mini')}
+        <span><small>Working build</small><b>${e(b.name)}</b><span>${e(C.labels[b.mode])} · ${fmt(b.budget)}</span></span>${icon('arrow')}</button>`).join('')}
+        ${items.map(({id,entry})=>{
+          const t=asParty(entry,work.budget),s=get(t.members[0].who);
+          return `<button class="fg-btn ar-recruit" data-fg="qa-load:${i}" data-id="${id}" style="--tone:${s.color}">${portrait(s.id,'fg-mini')}<span>
+            <small>Saved #${id} · ${entry.kind==='build'?'Build':'Party'}</small><b>${e(entry.name)}</b><span>${e(lineup(t.members))}</span></span>${icon('arrow')}</button>`
+        }).join('')}</div><a href="#forge/team" class="fg-link">Form a party ${icon('arrow')}</a>`)
+  }
+  function files(){
+    return `<input id="qa-in" aria-label="Saved question, result or assessment" data-ask="file" type="file" accept="application/json,.json" hidden>`
+  }
+  function home(){
+    if(!work)start([T.party(c,[current()],8192)]);
+    const t=work.teams;
+    return `<section class="ar-page qa-page">
+      <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
+        <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
+        <p>Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.</p></div>
+        ${btn('qa-import',icon('open')+' Open file','fg-line')}</div>
+      <div class="qa-samples">${fieldSamples.map((x,i)=>{
+        const t=x.spec.teams[1],lead=get(t.members[0].who),second=get(t.members.at(-1).who);
+        return `<a href="#forge/ask?question=${x.id}" style="--tone:${lead.color};--peer:${second.color}">
+          <div class="qa-relic" aria-hidden="true">${portrait(lead.id,'qa-cover')}${portrait(second.id,'qa-cover')}</div>
+          <div>${kicker('Recorded · 0'+(i+1))}<h2>${e(x.title)}</h2><small>${e(x.desc)}</small></div>${icon('arrow')}</a>`
+      }).join('')}</div>
+      <div class="qa-setup">
+        <section class="fg-surface">
+          ${kicker('01 &nbsp; / &nbsp; Your question')}
+          <label for="qa-task">What would you like help with?</label>
+          <textarea id="qa-task" data-ask="task" rows="4" maxlength="1500" placeholder="Write a question or describe a goal.">${e(work.task)}</textarea>
+          <label for="qa-rules">What makes a useful answer?</label>
+          <textarea id="qa-rules" data-ask="criteria" rows="3" maxlength="904">${e(work.criteria)}</textarea>
+          <p class="fg-muted">One criterion per line, up to five. These are for the reviewer. The model never sees them.</p>
+          <label for="qa-budget">Shared limit per side</label>
+          <select id="qa-budget" data-ask="budget">${budgetOptions(work.budget)}</select>
+        </section>
+        <section class="fg-surface">
+          ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
+          ${t.length===1?btn('qa-choose:1',icon('plus')+' Compare with another side','fg-line'):''}
+          <div class="fg-row">${btn('qa-send','Prepare question '+icon('arrow'),'fg-solid')}
+            ${btn('qa-import','Open result','fg-link')}</div>
+          <p class="fg-muted">Only the local runner calls a model. It uses published evidence and the question and settings you provide. No private history is opened.</p>
+        </section>
+      </div>${files()}
+    </section>`
+  }
+  function explain(){
+    const input=request(),sides=F.parts(c,input);
+    pop('Run an open question',`<p>Each member reads its own records. Only cited records that fit the handoff reach the lead. The lead writes the answer.</p>
+      ${sides.map((side,i)=>`<div class="fg-inset">${kicker((i?'B':'A')+' · '+e(lineup(input.teams[i].members)))}
+        <p>${side.length} model ${side.length===1?'call':'calls'} · ${fmt(side.reduce((n,p)=>n+p.bytes,0))} in context · ${fmt(T.reserve(input.teams[i]))} reserved for handoffs</p>
+        <details><summary>What each member will read</summary>${side.map(p=>`<h3>${role(p.who)}</h3><pre>${e(JSON.stringify(p.body.split('\n').map(t=>JSON.parse(t)),null,2))}</pre>`).join('')}</details></div>`).join('')}
+      <p>Save as <b>question.json</b> in your configured operator directory. Use a new result filename.</p>
+      ${btn('qa-out',icon('open')+' Save question','fg-solid')}
+      <pre>./forge-run question.json --answer --run --output reply.json</pre>
+      <p>Choose <b>Open result</b> in this tab. If you left the page, open the saved question first. Keep personal questions and answers on your own machine.</p>
+      ${btn('qa-import','Open result','fg-line')}`)
+  }
+  function feedback(v){
+    return `<div class="qa-notes">${v.status==='references found'?'References present · check the claims below':
+      v.status==='unknown citations'?'Some citations were absent from the packet':v.status==='truncated'?'Output cut short':
+      v.status==='empty'?'No answer returned':'No matching references'}
+      ${v.missing.length?' · '+e(v.missing.join(', ')):''}</div>
+      <details><summary>What the cited records say (${v.support.length})</summary>
+      ${v.support.map(r=>`<div class="qa-source"><b>${e(r[1])}</b> <code>${e(r[0])}</code><p>${e(r[2])}</p></div>`).join('')||
+        '<p>A source could not be matched. Read the answer with that limitation in mind.</p>'}</details>`
+  }
+  function view(v,i){
+    const {spec,marks,checked,order,verdict}=opened,shown=!!verdict;
+    const t=spec.teams[order[i]],r=checked.sides[order[i]],lead=get(t.members[0].who);
+    const vote=verdict?.reviews[i];
+    return `<section class="fg-surface qa-answer" style="--tone:${shown?lead.color:i?'#f6c886':'#9ecbec'}">
+      <div class="qa-byline">${shown?portrait(lead.id,'fg-mini'):`<span class="qa-seal">${i?'II':'I'}</span>`}
+        <div>${kicker(label(i)+' &nbsp; / &nbsp; '+(shown?'Revealed':'Lineup hidden'))}
+        <h2>${shown?e(lineup(t.members)):i?'Second response':'First response'}</h2></div></div>
+      <div class="qa-prose">${e(v.text)||'No output'}</div>
+      ${feedback(v)}
+      <div class="qa-marks">${spec.criteria.map((criterion,j)=>`<label>
+        <span>${e(criterion)}</span>
+        <select aria-label="${label(i)} · ${e(criterion)}" data-ask="mark" data-v="${i}" data-m="${j}" ${shown?'disabled':''}>
+          ${[['','Choose'],['yes','Yes'],['partial','In part'],['no','No'],['unsure','Unsure']].map(x=>opt(...x,marks[i][j])).join('')}
+        </select></label>`).join('')}</div>
+      ${!shown?'':`<div class="qa-cost">
+        <p><b>${vote.points===null?'No grade':vote.points+' / '+2*vote.assessed+' points'}</b> · ${vote.assessed} of ${spec.criteria.length} criteria assessed</p>
+        <p>${num(r.input)} input + ${num(r.output)} output tokens · ${num(r.ms)} ms</p>
+        <p>${fmt(r.bytes)} of ${fmt(t.budget)} · ${fmt(r.transfer)} in handoffs</p></div>
+        ${r.calls.map(x=>{
+          const profile=t.members.find(b=>b.who===x.who);
+          return `<details><summary>${role(x.who)} · ${x.lead?'Final sources':'Partner’s handoff'}</summary>
+            <p>${e(profile.name)} · ${e(C.labels[profile.mode])} · ${x.available} records in view</p>
+            ${x.lead?'':`<p class="qa-prose">${e(x.text)}</p>`}
+            ${x.citations.map(({record:r,who})=>`<div>${btn('item',e(r[1])+' '+icon('exit'),'fg-link',`data-context="trial" data-member="${who}" data-id="${e(r[0])}"`)}
+              <small>${x.lead?'From '+role(who):x.sent.includes(r[0])?'Sent to lead':'Not sent'}</small></div>`).join('')}
+            <p>${num(x.input)} in + ${num(x.output)} out</p></details>`
+        }).join('')}
+        ${btn('qa-try:'+i,'Use this lineup','fg-link')}`}
+    </section>`
+  }
+  function render(){
+    if(!opened)return home();
+    const {blind:b,verdict:v,sample}=opened;
+    const verdictText=v&&({first:'You favored the first answer',second:'You favored the second answer',tie:'Your scores tied',
+      incomplete:'No complete score',reviewed:'Your assessment', 'same input':'Both sides sent the same request'})[v.finding];
+    return `<section class="ar-page qa-page">
+      <div class="ar-heading"><div>${kicker((sample?'Recorded locally':'Imported · origin unverified')+' &nbsp; / &nbsp; Qwen4 · 4-bit')}
+        <h1 tabindex="-1" id="qa-heading">${v?verdictText:b.answers.length>1?'Which answer helps more?':'Does this answer help?'}</h1></div>
+        ${btn('qa-new','← Questions','fg-line')}</div>
+      <p class="ar-quote">${e(b.task)}</p>
+      <p>${v?'Your assessment applies to this question and these exact responses. Scores are personal judgments.':
+        'Check every criterion or select Unsure. The lineup and cost stay hidden until you reveal them. The writing may hint at the author.'}</p>
+      <div class="qa-answers">${b.answers.map(view).join('')}</div>
+      <div class="fg-row">${v?btn('qa-record',icon('open')+' Save assessment','fg-solid')+btn('qa-copy','Edit question and teams','fg-line'):
+        btn('qa-grade','Review & reveal '+icon('arrow'),'fg-solid')+btn('qa-skip','Reveal without grading','fg-line')}
+        ${btn('qa-out','Export question','fg-link')}</div>
+      <p class="fg-muted">Yes earns two points, In part earns one and No earns zero. Unsure stays unscored. A missing grade or cut-off answer prevents an overall comparison. A reference confirms a record was available, not that it proves the claim.</p>
+      ${v?`<details><summary>Run and review details</summary>
+        <p>${opened.checked.calls} calls · ${opened.checked.requests} distinct requests. The same request can reuse an observation. Time is the sum of individual calls without model start-up.</p>
+        <p>Decisions belong to the reviewer. An imported file may have been authored elsewhere. This check cannot authenticate a reviewer or the model operator.</p>
+        <code>Question ${v.trial}</code><code>Answer ${v.answer}</code><code>Review ${v.digest}</code></details>`:''}
+    </section>`
+  }
+  function active(epoch){return visible()&&epoch===sequence}
+  function error(err,epoch){if(active(epoch))say(err instanceof SyntaxError?'Open a valid JSON file.':err.message)}
+  async function read(sample,file){
+    const epoch=++sequence;
+    try{
+      let spec,answer,verdict,bit;
+      if(sample){
+        const pick=fieldSamples.find(x=>x.id===sample);
+        S.insist(pick,'Unknown recorded question.');
+        ({spec,answer}=pick)
+      }else{
+        S.insist(file.size<=260*1024,'Choose a question, answer or review under 260 KiB.');
+        const input=JSON.parse(await file.text());
+        if(!active(epoch))return;
+        if(input.schema===F.schema){
+          const x=F.normalize(c,input);close();start(x.teams,x.task,x.criteria);
+          resetFocus();say('Question restored. Open its answer file next.');return
+        }
+        if(input.schema==='hapa.chakra-review/1'){
+          spec=input.spec;answer=input.answer;
+          verdict=await F.checkVote(c,spec,answer,input.verdict);
+          bit=verdict.order[0]
+        }else{spec=request();answer=input}
+      }
+      const checked=await F.verify(c,spec,answer);
+      if(bit===undefined)bit=crypto.getRandomValues(new Uint8Array(1))[0]%2;
+      const blind=await F.blind(c,spec,answer,bit);
+      if(!active(epoch))return;
+      close();
+      const order=F.arrange(blind.answers.length,bit),marks=order.map((_,i)=>verdict?.reviews[i].marks||spec.criteria.map(()=>''));
+      opened={sample,spec,answer,blind,checked,verdict,bit,marks,order};
+      resetFocus()
+    }catch(err){error(err,epoch)}
+  }
+  async function grade(skip){
+    const epoch=++sequence;
+    try{
+      const {spec,answer,bit,marks}=opened;
+      const chosen=skip?marks.map(r=>r.map(()=>'unsure')):marks;
+      const v=await F.assess(c,spec,answer,bit,chosen);
+      if(!active(epoch))return;
+      opened.verdict=v;opened.marks=v.reviews.map(k=>k.marks);
+      resetFocus();voice()
+    }catch(err){error(err,epoch)}
+  }
+  function action(key,arg,target){
+    remember();
+    if(key==='qa-send')return explain();
+    if(key==='qa-out')return download('question.json',opened?.spec||request());
+    if(key==='qa-import'){
+      if($q('dialog').open)close();
+      return $q('#qa-in').click()
+    }
+    if(key==='qa-choose')return roster(+arg);
+    if(key==='qa-member'||key==='qa-load'){
+      const t=key==='qa-member'?T.party(c,[builds.get(target.dataset.id)],work.budget):
+        asParty(cache.items().find(x=>x.id===+target.dataset.id).entry,work.budget);
+      work.teams[+arg]=structuredClone(t);close();voice(t.members[0].who);paint('[data-fg="qa-choose:'+arg+'"]');return
+    }
+    if(key==='qa-remove'){work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
+    if(key==='qa-grade'||key==='qa-skip')return grade(key==='qa-skip');
+    if(key==='qa-record')return download('assessment.json',{schema:'hapa.chakra-review/1',spec:opened.spec,answer:opened.answer,verdict:opened.verdict});
+    if(key==='qa-copy'||key==='qa-try'){
+      const {spec,order}=opened;
+      start(key==='qa-copy'?spec.teams:[spec.teams[order[+arg]]],spec.task,spec.criteria)
+    }
+    if(['qa-copy','qa-try','qa-new'].includes(key)){
+      opened=null;sequence++;
+      try{history.replaceState(history.state,'','#forge/ask')}catch{}
+      return resetFocus()
+    }
+  }
+  function change(t){
+    const k=t.dataset.ask;
+    if(k==='file'&&t.files[0]){const f=t.files[0];t.value='';return read('',f)}
+    if(k==='mark')opened.marks[+t.dataset.v][+t.dataset.m]=t.value;
+    if(!opened)remember();
+    if(k==='budget'){
+      work.budget=+t.value;
+      work.teams=work.teams.map(x=>T.party(c,x.members,work.budget));
+      paint('#qa-budget')
+    }
+  }
+  function route(params){
+    sequence++;
+    const id=params.get('question');
+    if(!id&&opened?.sample)opened=null
+  }
+  return {route,render,read,action,take,change}
+}

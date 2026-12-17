@@ -4,7 +4,8 @@ function makeChakraArena(dependencies){
   const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
-  const decisions=makeDecisionStudy(dependencies);
+  const field=makeForgeField({...dependencies,visible:()=>currentView()==='ask'});
+  const decisions=makeDecisionStudy(dependencies),council=makeForgeCouncil(dependencies);
   const presets=[
     ['Memory keepers',['execution','soul'],'relay.remember','Pair the tool that runs an Avatar turn with the one that keeps the memory.'],
     ['Character makers',['mind','self'],'relay.depict','Design a character, then limit what it can do in a game.'],
@@ -24,7 +25,7 @@ function makeChakraArena(dependencies){
   const optionsOf=()=>cache.items().filter(i=>i.entry.kind==='build');
   const currentView=()=>document.querySelector('.fg')?.dataset.tab;
   const go=(url,msg)=>{if($q('dialog')?.open)close();jump(url,msg)};
-  const measuredRun=makeForgeReader({c,S,e,answerStudy:dependencies.answerStudy,sweeps:dependencies.sweeps,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
+  const measuredRun=makeForgeReader({c,S,e,answerStudy:dependencies.answerStudy,sweeps:dependencies.sweeps,council:dependencies.council,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
     $q,steps:()=>steps(),spec:()=>spec(),loadTrial,visible:()=>currentView()==='trials',voice});
   let undo=null,fromParty=false;
   const labelTeam=t=>t.members.map(m=>role(m.who)).join(' + ');
@@ -147,6 +148,7 @@ function makeChakraArena(dependencies){
         <p class="fg-muted">Saving keeps this lineup and each member’s settings.${draft.goal?' Export a trial to keep the question.':''}</p>
         ${btn('challenge',(draft.goal?'Set required evidence':'Take to Trials')+' '+icon('arrow'),'fg-solid',!t?'disabled':'')}
         <div class="fg-between">${btn('team-save',icon('save')+' Save party','fg-link',!t?'disabled':'')}
+          ${btn('qa-party',icon('ask')+' Ask party','fg-link',!t?'disabled':'')}
           ${btn('team-out',icon('open')+' Export','fg-link',!t?'disabled':'')}</div>
       </section></div>
       ${undo?btn('fd-undo','Restore previous party','fg-link'):''}
@@ -365,6 +367,7 @@ function makeChakraArena(dependencies){
         ${btn('run',icon('trials')+' Check evidence','fg-solid')}
         ${btn('fd-league',icon('team')+' Compare all lineups','fg-line')}
         ${btn('sweep','Find a smaller budget','fg-line')}
+        ${btn('qa-match','Ask these Avatars','fg-link')}
         ${btn('trial-spec',icon('open')+' Export trial','fg-link')}
       </div>
       ${measuredRun.banner()}
@@ -445,7 +448,7 @@ function makeChakraArena(dependencies){
       <h1>Model lab</h1><p>Explore 47 tasks from the first study. Then see how teams handle a larger search across the whole index. Each answer came from a local Qwen4 model.</p></div>
       ${btn('measurements',icon('open')+' Get the data','fg-line')}</div>
       ${measured.edition===c.revision?'':'<p class="fg-refusal">The source has changed since this run. This report describes an earlier edition.</p>'}
-      <p class="fc-jump"><a class="fg-link" href="#forge/lab?decision=soul.middle">Follow a correction through memory ${icon('arrow')}</a> &nbsp; Looking for activity and project counts? <a class="fg-link" href="#forge/context">Compare the recorded answers ${icon('arrow')}</a></p>
+      <p class="fc-jump"><a class="fg-link" href="#forge/lab?council=new-8192">Can two voices answer together? ${icon('arrow')}</a> &nbsp; <a class="fg-link" href="#forge/lab?decision=soul.middle">Follow a correction through memory ${icon('arrow')}</a> &nbsp; Looking for activity and project counts? <a class="fg-link" href="#forge/context">Compare the recorded answers ${icon('arrow')}</a></p>
       <div class="ar-tools ar-labmenu">
         <label>Question set<select data-arena="labset" id="labset">${[['route','Choose a tool · 21'],['relay','Pair two tools · 7'],['follow','New pairings · 7'],['safety','Synthetic memory · 12']].map(([k,t])=>opt(k,t,labSet)).join('')}</select></label>
         <label>Answer format<select data-arena="reader" id="reader">${opt('menu','Choose visible evidence',reader)}${opt('free','Free response',reader)}</select></label>
@@ -476,9 +479,10 @@ function makeChakraArena(dependencies){
       ${measuredRun.study()}</section>`
   }
   function render(tab){
+    if(tab==='ask')return field.render();
     if(tab==='team')return teamView();
     if(tab==='trials')return trials();
-    if(tab==='lab')return decisions.render()||lab();
+    if(tab==='lab')return council.render()||decisions.render()||lab();
     throw Error('Unknown workshop tab.')
   }
   function syncName(){
@@ -494,6 +498,13 @@ function makeChakraArena(dependencies){
     if(key==='fd-undo'&&undo){
       ({draft,preset,task}=undo);undo=null;paint('#fg-team-name');return say('Previous party restored.')
     }
+    if(key==='qa-solo')return field.take([T.party(c,[current()],current().budget)]);
+    if(key==='qa-party')return field.take([toTeam(draft)],draft.goal||'');
+    if(key==='qa-match')return field.take(spec().teams,steps().length===1?steps()[0].q:'');
+    if(key.startsWith('qa-'))return field.action(key,arg,target);
+    if(key==='co-row')return council.step(n);
+    if(key==='co-data')return download('Hapa-two-sources.json',{report:dependencies.council.report,
+      questions:[...dependencies.council.questions,...dependencies.answerStudy.questions]});
     if(key.startsWith('dc-'))return decisions.action(key,arg);
     if(key.startsWith('fd-'))return auto.action(key,arg,target);
     switch(key){
@@ -545,6 +556,7 @@ function makeChakraArena(dependencies){
     const k=t.dataset.arena,side=+t.dataset.side,i=+t.dataset.pos;
     let focus=t.id?'#'+t.id:'';
     switch(k){
+      case 'co-set':return council.select(t.value);
       case 'name':draft.name=t.value.trim();draft.changed=true;return;
       case 'preset':return chooseParty(+t.value);
       case 'budget':draft.budget=+t.value;draft.changed=true;return paint('#fg-team-budget');
@@ -573,5 +585,5 @@ function makeChakraArena(dependencies){
     }
     blankResult();paint(focus)
   }
-  return {render,solo,join,restore,command,change,openLab:decisions.open,openReplay:measuredRun.openReplay}
+  return {field,render,solo,join,restore,command,change,openLab:params=>{decisions.open(params);council.open(params)},openReplay:measuredRun.openReplay}
 }

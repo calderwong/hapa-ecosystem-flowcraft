@@ -61,6 +61,10 @@ async function run([command='catalog',...args]){
     return W.request(c,entry.value,args[1])
   }
   if(command==='setup'&&args.length===1)return W.parse(c,JSON.stringify(input(args[0])));
+  if(command==='council'&&!args.length){
+    const report=require('./journeys/chakra-council-results.json');
+    return {current:report.edition===c.revision,questions:[...require('./journeys/chakra-council.json'),...require('./journeys/chakra-answers.json')],report}
+  }
   if(command==='tool-study'&&!args.length){
     const report=require('./journeys/chakra-answer-results.json');
     return {current:report.edition===c.revision,questions:require('./journeys/chakra-answers.json'),report}
@@ -75,7 +79,7 @@ async function run([command='catalog',...args]){
   if(command==='self'&&args.length===1)return S.choose(c,args[0]);
   if(command==='records'&&args.length===1)return {revision:c.revision,rows:c.view(args[0])};
   if(command==='resolve'&&args.length===3)return c.resolve({who:args[0],id:args[1],atRevision:args[2]});
-  throw Error('Use catalog | cases | controls | draft GOAL [BYTES] | league TASK_IDS [BYTES] | lineups INPUT | match INPUT A [B] | trial JSON | sweep JSON | setup JSON | study | tool-study | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | filters SELF | lookup SELF RECORD | open BUILD RECORD REVISION | owner-plan | owner-budgets BUILD | owner-request BUILD [QUERY] | self ID | records ID | resolve ID RECORD REVISION')
+  throw Error('Use catalog | cases | controls | draft GOAL [BYTES] | league TASK_IDS [BYTES] | lineups INPUT | match INPUT A [B] | trial JSON | sweep JSON | setup JSON | study | council | tool-study | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | filters SELF | lookup SELF RECORD | open BUILD RECORD REVISION | owner-plan | owner-budgets BUILD | owner-request BUILD [QUERY] | self ID | records ID | resolve ID RECORD REVISION')
 }
 function study(c){
   const qs=T.cases(c).filter(q=>q.split==='practice'),rows=[];

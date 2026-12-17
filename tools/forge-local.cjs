@@ -4,6 +4,7 @@
 'use strict';
 const child=require('node:child_process'),fs=require('node:fs'),path=require('node:path');
 const {parseArgs}=require('node:util');
+const F=require('./journeys/chakra-field.js');
 const G=require('./journeys/chakra-sweep.js'),R=require('./journeys/chakra-run.js'),L=require('./chakra-lab.cjs');
 const {insist}=require('./journeys/chakra-source.js');
 const {load,input}=require('./selves.cjs');
@@ -19,11 +20,13 @@ const exclusive=(dest,body)=>{
 async function run(argv){
   process.umask(0o077);
   const {values:v,positionals:p}=parseArgs({args:argv,allowPositionals:true,options:{
-    profile:{type:'string'},limits:{type:'string'},names:{type:'boolean'},nodes:{type:'boolean'},run:{type:'boolean'},output:{type:'string'},paired:{type:'boolean'},tools:{type:'boolean'},free:{type:'boolean'},
+    profile:{type:'string'},limits:{type:'string'},answer:{type:'boolean'},council:{type:'boolean'},names:{type:'boolean'},nodes:{type:'boolean'},run:{type:'boolean'},output:{type:'string'},paired:{type:'boolean'},tools:{type:'boolean'},free:{type:'boolean'},
     seconds:{type:'string'},help:{type:'boolean'}}});
-  if(v.help){console.log('TRIAL --profile PROFILE [--tools | --paired | --names | --nodes] [--free] [--limits 1536,2048,4096] [--run --output NEW_REPORT] [--seconds 45..1800]');return}
+  if(v.help){console.log('TRIAL --profile PROFILE [--tools | --paired | --names | --nodes | --council | --answer] [--free] [--limits 1536,2048,4096] [--run --output NEW_REPORT] [--seconds 45..1800]');return}
   insist(p.length===1&&v.profile&&!!v.run===!!v.output,'Use --help for the local runner.');
-  insist([v.tools,v.paired,v.names,v.nodes].filter(Boolean).length<=1,'Choose one instruction condition.');
+  insist([v.tools,v.paired,v.names,v.nodes,v.council].filter(Boolean).length<=1&&!(v.council&&v.free),'Choose one instruction condition.');
+  if(v.answer)insist(![v.free,v.names,v.tools,v.paired,v.nodes,v.council,v.limits].some(Boolean),
+    'Open questions use --answer alone.');
   const secs=Number(v.seconds||900);
   insist(Number.isInteger(secs)&&secs>=45&&secs<=1800,'Choose 45–1800 seconds.');
   const cfgFile=path.resolve(v.profile);
@@ -33,14 +36,14 @@ async function run(argv){
     Object.keys(cfg).length===3,'Use a trusted profile with python, harness and working paths.');
   const base=cfg.working,stop=path.join(base,'STOP');
   privateStat(base,true);
-  const pathToWorker=path.resolve(__dirname,v.free?'chakra_model.py':'chakra_choices.py');
-  const journal=path.join(base,v.free?'model.private.jsonl':'choices.private.jsonl');
-  const decoder=v.free?'free':'evidence-menu/1',guide=v.nodes?'nodes':v.names?'names':v.paired?'paired':v.tools?'tools':'open';
+  const pathToWorker=path.resolve(__dirname,v.answer?'chakra_field.py':v.council?'chakra_council.py':v.free?'chakra_model.py':'chakra_choices.py');
+  const journal=path.join(base,v.answer?'field.private.jsonl':v.council?'council.private.jsonl':v.free?'model.private.jsonl':'choices.private.jsonl');
+  const decoder=v.answer?F.method:v.council?'paired-origin/1':v.free?'free':'evidence-menu/1',guide=v.council?'names':v.nodes?'nodes':v.names?'names':v.paired?'paired':v.tools?'tools':'open';
   const source=path.resolve(p[0]),dest=v.run?path.resolve(v.output):null;
   if(dest)insist(dest.endsWith('.json')&&!fs.existsSync(dest)&&fs.statSync(path.dirname(dest)).isDirectory(),
     'Choose a fresh .json output in a local directory.');
   const c=await load(),spec=input(source),limits=v.limits?.split(',').map(x=>/^[1-9][0-9]*$/.test(x)?Number(x):NaN);
-  const plan=limits?await G.prepare(c,spec,limits,decoder,guide):await R.prepare(c,spec,decoder,guide);
+  const plan=v.answer?await F.prepare(c,spec):limits?await G.prepare(c,spec,limits,decoder,guide):await R.prepare(c,spec,decoder,guide);
   const estimate=plan.batch.requests.reduce((n,r)=>n+r.parts.length,0);
   console.error(JSON.stringify({trial:plan.trial,decoder,guide,tasks:plan.questions.length,sides:spec.teams.length,
     limits:plan.caps,refused:plan.cells?.filter(x=>x.reason).map(x=>x.cap),requests:plan.batch.requests.length,maximumCalls:estimate,run:!!v.run}));
@@ -59,13 +62,13 @@ async function run(argv){
     insist(!fs.existsSync(stop),'Stopped by operator.');
     privateStat(journal);
     insist(await R.keyOf(input(source))===plan.trial,'The source trial changed during this run.');
-    const checker=limits?G:R;
+    const checker=v.answer?F:limits?G:R;
     const sealed=await checker.seal(c,spec,L.readResponses(journal),L.answers,decoder,guide,limits);
     await checker.verify(c,spec,sealed);
     exclusive(dest,JSON.stringify(sealed)+'\n');
     const v2=await checker.verify(c,spec,input(dest));
     console.log(JSON.stringify({status:'checked',digest:v2.digest,requests:v2.requests,calls:v2.calls,
-      sides:v2.sides.map(s=>limits?{lead:s.lead.complete,combined:s.combined?.complete}:s.summary)}))
+      sides:v2.sides.map(s=>v.answer?{status:s.status,input:s.input,output:s.output}:limits?{lead:s.lead.complete,combined:s.combined?.complete}:s.summary)}))
   }finally{
     // Only this invocation's unique scratch file is transient. A journal is never removed.
     if(fs.existsSync(job))fs.unlinkSync(job);

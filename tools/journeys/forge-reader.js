@@ -5,13 +5,13 @@ function makeForgeReader(tools){
   const R=ChakraRun,{S,c,record,role,get,num,e,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
     $q,steps,spec,loadTrial,visible,voice,refresh}=tools;
   const G=ChakraSweep,limits=makeForgeLimits(tools);
-  const examples=(/* CHAKRA_RUNS */null).concat(tools.sweeps);
+  const examples=(/* CHAKRA_RUNS */null).concat(tools.sweeps,tools.council.report.replays);
   let series=null,active=0,grade='combined';
   let returned=[],current=0,index=0,epoch=0;
   function invalidate(){
     series=null;returned=[];current=index=0;epoch++
   }
-  const slugs=['memory','island','stewards','research','search',...tools.sweeps.map(x=>x.id)];
+  const slugs=['memory','island','stewards','research','search',...tools.sweeps.map(x=>x.id),...tools.council.report.replays.map(x=>x.id)];
   function openReplay(slug){
     const index=slugs.indexOf(slug);
     if(index===-1){say('That recording is unavailable. Choose another matchup.');return}
@@ -44,7 +44,7 @@ function makeForgeReader(tools){
         <pre>./forge-run trial.json --run --output result.json</pre>
         ${options.length>1?`<p>To compare limits instead, keep the original limit in the list. Each Avatar still respects its own ceiling.</p>
         <pre>./forge-run trial.json --limits ${options.join(',')} --run --output series.json</pre>`:''}
-        <p>Use <b>--tools</b> to ask for tool IDs. For two-tool questions, <b>--paired</b> also shows the lead a two-slot example. For a menu of tools only, choose <b>--names</b> or <b>--nodes</b> to put the name or ID first. Other records still cost space. Use one option at a time. <b>--free</b> lets the model write its own JSON with the original options.</p>`}
+        <p>Use <b>--tools</b> to ask for tool IDs. For two-tool questions, <b>--paired</b> also shows the lead a two-slot example. For a menu of tools only, choose <b>--names</b> or <b>--nodes</b> to put the name or ID first. Other records still cost space. For two-tool questions, <b>--council</b> gives the lead one more rule. It must name two tools from different members or decline. A plausible extra answer may still be wrong. Use one option at a time. <b>--free</b> lets the model write its own JSON with the original options.</p>`}
       <h3>3 · Compare the result</h3>
       <p>If you left the page, reopen the trial first. Add one or more matching model reports to compare the same setup under different instructions.</p>
       <div class="fg-row">${btn('file-trial','Open trial','fg-small')}${btn('file-run','Read model result','fg-solid')}</div>
@@ -105,7 +105,7 @@ function makeForgeReader(tools){
       if(alive())here.querySelector('.fg-alert').textContent=err instanceof SyntaxError?'Use a JSON file from the workshop.':err.message
     }
   }
-  const name=r=>(r.focus==='names'?'Name first':r.focus==='nodes'?'ID first':r.focus==='paired'?'Two-pair example':r.focus==='tools'?'Tool instructions':'Open instructions')+
+  const name=r=>r.decoder==='paired-origin/1'?'Two sources · '+(r.focus==='nodes'?'ID first':'name first'):(r.focus==='names'?'Name first':r.focus==='nodes'?'ID first':r.focus==='paired'?'Two-pair example':r.focus==='tools'?'Tool instructions':'Open instructions')+
     (r.decoder==='free'?' · free JSON':' · evidence menu');
   function verdict(r){
     return r.invalid?'Invalid format':r.unsupported?'Unsupported choice':r.lead?'Correct':!r.individually?
@@ -144,6 +144,7 @@ function makeForgeReader(tools){
         <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
       ${series?`<div class="fg-between"><b>${e(name(row))}</b>${btn('back-limits','Compare limits ↑','fg-link')}</div>`:`<div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>`}
+      ${row.decoder==='paired-origin/1'?'<p>For a two-tool question the lead can return two choices from separate members or decline. Two sources can still support a wrong answer. Solo and one-tool questions use the original menu.</p>':''}
       ${['nodes','names'].includes(row.focus)?'<p>The menu contains tools. Other records stay in the context. The prompt asks for '+(row.focus==='names'?'names before IDs.':'IDs before names.')+'</p>':row.focus==='paired'?'<p>The lead sees an example with two answer slots. Its teammate sees the original single slot. Each can still decline or give a partial answer.</p>':row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
       <div class="ar-browse">${list.length===1?'':list.map((q,i)=>btn('run-part:'+i,`${i+1} · ${sides.map(x=>x.rows[i].lead?'✓':'×').join(' / ')}`,'fg-small',
         `aria-pressed="${i===index}" aria-label="Task ${i+1}"`)).join('')}</div>
