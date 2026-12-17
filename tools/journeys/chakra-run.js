@@ -17,6 +17,7 @@ const ChakraRun=((S,C,T,W)=>{
     open:'',
     tools:' An answer must name tools. Choose only IDs starting with node:. A project, concept, clip, subject, skill or activity can describe a tool but is a different kind of record. Send just the part you can support. Include distinct relevant teammate selections in the final answer.'
   };
+  taskGuide.paired=taskGuide.tools;
   const exact=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
     Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -50,18 +51,21 @@ const ChakraRun=((S,C,T,W)=>{
     insist(Object.hasOwn(taskGuide,focus),'Choose an answer type.');
     insist(Object.hasOwn(runtimes,decoder),'Unknown model reader.');
     const {spec,questions}=check(c,input);
-    insist(focus!=='tools'||questions.every(q=>q.need.every(k=>k.startsWith('node:'))),'Only use tool instructions with tasks about tools.');
+    insist(focus!=='paired'||questions.every(q=>q.need.length===2),'Use the paired example for two-tool questions.');
+    insist(focus==='open'||questions.every(q=>q.need.every(k=>k.startsWith('node:'))),'Only use tool instructions with tasks about tools.');
     const jobs=[],unique=new Map();
     let batchBytes=0;
     for(const [i,q] of questions.entries()){
       for(const n of spec.teams.length===1?[0]:i%2?[1,0]:[0,1]){
         const team=spec.teams[n];
         const packets=T.allocate(c,team,q.q);
-        const parts=packets.map(p=>{
+        const parts=packets.map((p,member)=>{
           insist(p.status==='packed','Raise the limit for '+p.who+' or remove equipment before asking the model.');
           const card=JSON.parse(p.wire);
           // Same records, role, task and limits. Use a fixed response format for scoring.
-          card.response='Return only JSON: [[ID,exact name]] or [] for no direct evidence.';
+          card.response=focus==='paired'&&!member?
+            'Return only JSON: [[ID,exact name],[ID,exact name]] or [] for no direct evidence.':
+            'Return only JSON: [[ID,exact name]] or [] for no direct evidence.';
           const body=JSON.stringify(card)+(p.followup?'\n'+p.followup:'');
           insist(bytes(body)<=Math.min(64000,p.budget),'Reduce the member context to fit the reader.');
           return {who:p.who,body,bytes:bytes(body)}

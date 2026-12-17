@@ -17,9 +17,11 @@ function plan(c,fresh=false){
   }
   return jobs
 }
-async function study(c,ledger,fresh=false){
+async function study(c,ledger,fresh=false,paired=false){
   const requests=new Map(),rows=[],reader='evidence-menu/1';
-  for(const {q,spec,focus} of plan(c,fresh)){
+  for(const item of plan(c,fresh)){
+    if(paired&&item.focus!=='tools')continue;
+    const {q,spec}=item,focus=paired?'paired':item.focus;
     const {batch}=await R.prepare(c,spec,reader,focus);
     for(const r of batch.requests)requests.set(r.key,r);
     if(!ledger)continue;
@@ -29,7 +31,7 @@ async function study(c,ledger,fresh=false){
   }
   if(!ledger)return {method:R.method,edition:c.revision,requests:[...requests.values()]};
   const totals=[];
-  for(const split of (fresh?['new']:['relay','follow','both']))for(const focus of ['open','tools'])for(const order of [0,1,'both']){
+  for(const split of (fresh?['new']:['relay','follow','both']))for(const focus of (paired?['paired']:['open','tools']))for(const order of [0,1,'both']){
     const values=rows.filter(r=>(r.split===split||split==='both')&&r.focus===focus)
       .flatMap(r=>order==='both'?r.orders:[r.orders[order]]);
     const [packets,lead,correct,combined,input,output,handoff,bytes]=values[0].map((_,i)=>values.reduce((n,v)=>n+Number(v[i]),0));
@@ -41,8 +43,8 @@ async function study(c,ledger,fresh=false){
     through:calls.map(r=>r.finished).sort().at(-1),totals,rows}
 }
 if(require.main===module)(async()=>{
-  const [mode,journal]=process.argv.slice(2);
+  const [mode,value,option]=process.argv.slice(2),paired=(option||value)==='paired',journal=value;
   S.insist(['prepare','score','reserve','held'].includes(mode),'Use prepare or score JOURNAL');
-  console.log(JSON.stringify(await study(await load(),mode==='score'||mode==='held'?L.readResponses(journal):null,['reserve','held'].includes(mode))))
+  console.log(JSON.stringify(await study(await load(),mode==='score'||mode==='held'?L.readResponses(journal):null,['reserve','held'].includes(mode),paired)))
 })().catch(e=>{console.error(e.message);process.exitCode=1});
 module.exports={plan,study};

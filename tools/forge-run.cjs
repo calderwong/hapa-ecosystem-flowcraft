@@ -17,7 +17,7 @@ async function run([action,source,file,mode,guide]){
     return plan.batch
   }
   if(action==='check')return R.verify(c,trial,input(file));
-  throw Error('Use plan TRIAL [menu|free] [open|tools], prepare TRIAL [menu|free] [open|tools], return TRIAL JOURNAL [menu|free] [open|tools], check TRIAL RESULT.')
+  throw Error('Use plan TRIAL [menu|free] [open|tools|paired], prepare TRIAL [menu|free] [open|tools|paired], return TRIAL JOURNAL [menu|free] [open|tools|paired], check TRIAL RESULT.')
 }
 if(require.main===module)run(process.argv.slice(2)).then(result=>console.log(JSON.stringify(result)))
   .catch(e=>{console.error(e.message);process.exitCode=1});

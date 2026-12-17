@@ -19,10 +19,11 @@ const exclusive=(dest,body)=>{
 async function run(argv){
   process.umask(0o077);
   const {values:v,positionals:p}=parseArgs({args:argv,allowPositionals:true,options:{
-    profile:{type:'string'},run:{type:'boolean'},output:{type:'string'},tools:{type:'boolean'},free:{type:'boolean'},
+    profile:{type:'string'},run:{type:'boolean'},output:{type:'string'},paired:{type:'boolean'},tools:{type:'boolean'},free:{type:'boolean'},
     seconds:{type:'string'},help:{type:'boolean'}}});
-  if(v.help){console.log('TRIAL --profile PROFILE [--tools] [--free] [--run --output NEW_REPORT] [--seconds 45..1800]');return}
+  if(v.help){console.log('TRIAL --profile PROFILE [--tools | --paired] [--free] [--run --output NEW_REPORT] [--seconds 45..1800]');return}
   insist(p.length===1&&v.profile&&!!v.run===!!v.output,'Use --help for the local runner.');
+  insist(!v.tools||!v.paired,'Choose one instruction condition.');
   const secs=Number(v.seconds||900);
   insist(Number.isInteger(secs)&&secs>=45&&secs<=1800,'Choose 45–1800 seconds.');
   const cfgFile=path.resolve(v.profile);
@@ -34,7 +35,7 @@ async function run(argv){
   privateStat(base,true);
   const pathToWorker=path.resolve(__dirname,v.free?'chakra_model.py':'chakra_choices.py');
   const journal=path.join(base,v.free?'model.private.jsonl':'choices.private.jsonl');
-  const decoder=v.free?'free':'evidence-menu/1',guide=v.tools?'tools':'open';
+  const decoder=v.free?'free':'evidence-menu/1',guide=v.paired?'paired':v.tools?'tools':'open';
   const source=path.resolve(p[0]),dest=v.run?path.resolve(v.output):null;
   if(dest)insist(dest.endsWith('.json')&&!fs.existsSync(dest)&&fs.statSync(path.dirname(dest)).isDirectory(),
     'Choose a fresh .json output in a local directory.');

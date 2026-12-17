@@ -23,7 +23,7 @@ async function examples(c,ledger){
   const results=[];
   for(const [title,invite,spec] of rows){
     const reports=[];
-    for(const focus of spec.teams[0].members.length===1?['open']:['open','tools'])
+    for(const focus of spec.teams[0].members.length===1?['open']:spec.questions[0].startsWith('new.')?['open','tools','paired']:['open','tools'])
       reports.push(await B.seal(c,spec,ledger,L.answers,'evidence-menu/1',focus));
     results.push({title,invite,spec,reports})
   }
