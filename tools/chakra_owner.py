@@ -538,7 +538,7 @@ def run(args):
                               replies=args.replies,notes=args.notes,private_output=args.private_output,
                               prove=args.prove,protect=args.protect,balance=args.balance)
         api.inv.approved(cfg,idx["report"]["sources"])
-    elif args.action == "shelf":
+    elif args.action in ("shelf","past","prior","route-test"):
         from importlib.util import spec_from_file_location, module_from_spec
         mod = spec_from_file_location("chakra_shelf", Path(__file__).resolve().with_name("chakra_shelf.py"))
         book = module_from_spec(mod)
@@ -548,8 +548,17 @@ def run(args):
             raw = sys.stdin.buffer.read(129)
             need(0 < len(raw) <= 128, "invalid_shelf_cursor")
             cursor = raw.decode("ascii").strip()
-        out = book.shelf(api, cfg, idx, head, s, args.watermark, limit=args.limit, cursor=cursor,
-                         private=args.private_output, walk=args.walk, prove=args.prove)
+        if args.action in ("past","route-test"):
+            handle=spec_from_file_location("chakra_past",Path(__file__).resolve().with_name("chakra_past.py"))
+            study=module_from_spec(handle)
+            handle.loader.exec_module(study)
+            out=study.study(api,cfg,idx,head,s,book) if args.action=="past" else study.route_test(api,idx,s,book)
+        elif args.action=="prior":
+            out=book.prior(api,cfg,idx,s,args.watermark,ref=args.anchor,limit=args.limit,
+                           private=args.private_output,prove=args.prove)
+        else:
+            out = book.shelf(api, cfg, idx, head, s, args.watermark, limit=args.limit, cursor=cursor,
+                             private=args.private_output, walk=args.walk, prove=args.prove)
         api.inv.approved(cfg, idx["report"]["sources"])
     elif args.action == "check-filters":
         raw=sys.stdin.buffer.read(262145)
@@ -571,7 +580,7 @@ def run(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall","check-filters","shelf"))
+    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall","check-filters","shelf","past","prior","route-test"))
     for key in ("owner","db","bindings","plan","reader","config"):
         parser.add_argument("--"+key,type=Path,required=key=="plan")
     parser.add_argument("--self",dest="who",choices=SLUGS)
@@ -601,12 +610,13 @@ def main():
     try:
         need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
         need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
-        need(args.action not in ("coverage","find","turn","recall","check-filters","shelf") or (args.reader and args.config), "reader_and_config_required")
+        need(args.action not in ("coverage","find","turn","recall","check-filters","shelf","past","prior","route-test") or (args.reader and args.config), "reader_and_config_required")
         if args.locator:
-            need(args.action=="turn" and not any((args.turn,args.turn_revision,args.project)), "mixed_locator")
+            need(args.action in ("turn","prior") and not any((args.turn,args.turn_revision,args.project)), "mixed_locator")
             raw = sys.stdin.buffer.read(4097)
             need(len(raw)<=4096,"oversize_locator")
-            lookup_locator(json.loads(raw),args)
+            args.anchor=json.loads(raw)
+            lookup_locator(args.anchor,args)
         if args.project_totals is not None:
             need(args.action=="find" and args.project and min(args.project_totals)>=0, "invalid_project_counts")
         if args.query_stdin:
@@ -624,13 +634,17 @@ def main():
             need(args.action=="turn" and args.turn_revision and not args.replies and not args.notes,
                  "human_window_requires_revision")
         need(not (args.walk or args.resume) or args.action=="shelf", "shelf_required")
-        if args.action=="shelf":
+        if args.action=="prior":
+            need(args.locator and not any((args.query,args.selection,args.offset,args.replies,args.notes)), "prior_needs_exact_locator")
+        if args.action in ("past","route-test"):
+            need(not args.private_output,"study_is_aggregate_only")
+        if args.action in ("shelf","past","route-test"):
             need(not any((args.query,args.selection,args.turn,args.project,args.offset,args.replies,args.notes)),
                  "mixed_shelf_request")
-        need(not args.prove or args.action in ("recall","shelf") or args.window is not None, "unexpected_reopen")
+        need(not args.prove or args.action in ("recall","shelf","prior") or args.window is not None, "unexpected_reopen")
         need(not args.sweep or (args.action=="recall" and args.prove and not args.private_output and not args.protect and not args.balance), "sweep_needs_proof_and_counts_only")
         need(not (args.protect or args.balance) or args.action=="recall","unexpected_context_policy")
-        need(not args.turn_revision or args.action=="turn","unexpected_turn_revision")
+        need(not args.turn_revision or args.action in ("turn","prior"),"unexpected_turn_revision")
         need(not args.query or len(args.query)<=2048,"query_too_large")
         out=json.dumps(dict(ok=True, **run(args)), ensure_ascii=False, separators=(",",":"))
         need(len(out.encode())<=(32*1024**2 if args.private_output else 524288), "output_limit")

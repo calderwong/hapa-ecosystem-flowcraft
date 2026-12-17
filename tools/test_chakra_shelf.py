@@ -9,7 +9,7 @@ def fixture():
     def row(h, at, tags=(), direct=(), indirect=(), text=True):
         return dict(occurrence="event-"+h, id=h, revision="r1",
                     at=("2024-01-%02dT12:00:00+00:00" % at) if at else None,
-                    timeBasis="instant" if at else "undated", conversation="thread",
+                    timeBasis="source" if at else "undated", conversation="thread",
                     inputKind="text" if text else "other", projects=direct, replyProjects=indirect,
                     paired=True, replyCount=1, tags=tags)
     rows = [row("replied", 7, (), (), ["aa"], False),
@@ -84,6 +84,29 @@ class ShelfTest(unittest.TestCase):
                      dict(limit=1,cursor=cursor.replace(".2.",".3.")),dict(limit=1,cursor="")):
             with self.assertRaises(ValueError):
                 shelf.shelf(*f,**args)
+
+    def test_exact_prior_is_closed_to_other_threads_ties_future_and_changed_locators(self):
+        f=fixture()
+        rows=f[2]["rows"]
+        f[0].find.get=lambda index,label:next(r for r in index["rows"] if r["id"]==label)
+        for i,r in enumerate(rows):
+            r["position"]=i
+        first=shelf.shelf(*f,limit=10,private=True)["matches"]
+        a=first[-2]["locator"]
+        call=lambda ref:shelf.prior(f[0],f[1],f[2],f[4],f[5],ref=ref,limit=4,prove=True)
+        self.assertEqual(call(a)["verifiedOriginals"],1)
+        self.assertEqual(call(first[0]["locator"])["status"],"no-earlier-activity")
+        for bad in (dict(a,revision="new"),dict(a,self="other"),dict(a,project="wrong"),
+                    dict(a,ownerHead="v2"),dict(a,edition="v3"),first[-1]["locator"],
+                    dict(id=a["id"],revision=a["revision"])):
+            with self.assertRaises(ValueError):
+                call(bad)
+        for field,other in [("conversation","elsewhere"),("timeBasis","interval"),
+                            ("position",6),("at",rows[-1]["at"]),("at","2024-01-10T00:00:00+00:00")]:
+            orig=rows[1][field]
+            rows[1][field]=other
+            self.assertEqual(call(a)["total"],0)
+            rows[1][field]=orig
 
     def test_original_reopened_and_any_change_is_refused(self):
         f=fixture()

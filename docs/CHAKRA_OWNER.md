@@ -74,6 +74,30 @@ set -o pipefail
 
 The last pipeline checks one original by its full locator. Add `--private-output` to a local shelf request only for a trusted consumer that needs the exact references. It exposes link metadata and IDs. It skips source bodies. Never send locators or cursors to a public page. A subsequent `--locator` call can retrieve a selected original using the same owner and access checks as above.
 
+## Resume a known conversation
+
+When you already know the current turn, use the verified relationship. Keyword search can return a superficially similar exchange from another conversation. Pass the full locator from this reader, including the registered Self, source ID, revision, owner head and activity edition.
+
+```sh
+./forge-owner --self soul --prior --limit 3 --prove < current-locator.json
+```
+
+This checks up to three earlier human practice inputs from the **same conversation and area**. The source timestamp and the original conversation position must both be earlier. Undated entries, estimated intervals, replies, future inputs, ties and cross-area material stay out. No match means this scope has no eligible predecessor. An unknown anchor or a stale locator is an error. To follow a specific reference use `--prior --private-output --locate 1` and pipe it into `--locator`. The selected input still needs an owner check. Knowing its ID does not prove relevance or permission.
+
+## Measure continuity on real activity
+
+```sh
+./forge-owner --self soul --past
+./forge-owner --self soul --route-test
+```
+
+The first command tests whether a later human request finds a previous input **from the same conversation** among the first three candidates. It compares recent-first, full wording and four limits on the normalized query terms. The second command has access to the actual conversation reference. It checks routing and abstention on the identical cases. It performs no semantic prediction. Both commands emit only aggregate metadata and checksums. No text goes to a model, a new index, or the map.
+
+- Start with the frozen human activity classifications for this Self. The exercise is retrospective. Its source links reflect that edition, even if classification happened after the turn. Include only exact source timestamps. Each query can use archive inputs at least 24 hours older. Identical human text always stays in one partition, based on its content digest. Two thirds of digest buckets supply potential history. The remaining bucket supplies possible questions with 5–160 words. Use the earliest dated occurrence per text, assigned to just one of its practice areas by a stable hash.
+- Require at least ten archive candidates. Select at most one returning question per thread and area with a previous matching conversation. Controls come from first inputs with no such match. Prefer a returning case when a thread supplies both. Sample up to 16 returns and eight controls per Self at evenly spaced positions in chronological order. The halves shown in the comparison are earlier and later within each area. They are descriptive slices. Shortfalls stay visible.
+- Use the owner’s exact original input. Compute inverse document frequency on eligible earlier human inputs only. A word contributes one plus the natural log of (archive size + 1) divided by (earlier document frequency + 1) inside the log. For compact search, take matching whole terms in descending weight per UTF-8 byte including a separator. Score records by the sum of weights of matching terms, breaking ties by recency. Recent-first needs no query text. The full setting charges the whole human request. The smaller settings charge only the actual query string. These bytes exclude the fetched results and model prompt.
+- Check first, top-three and top-five hits. Compare top-three gains **and losses on the same questions**. Report how often the lookup returned nothing on a first turn. All other results on those controls are unrelated to the same-thread task, even when individually useful for another purpose. A prior turn from the same thread may still fail to answer a question. The exercise cannot establish factual correctness, general recall or lossless compression.
+
 ## How much context do I need?
 
 Use the same export and the same channel switches throughout. From an owner directory with a private file mask, run one comparison.

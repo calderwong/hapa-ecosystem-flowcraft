@@ -79,7 +79,15 @@ def process(args):
     require(args.who in cfg["watermarks"], "unknown_self")
     scope += ["--self",args.who,"--watermark",cfg["watermarks"][args.who]]
     raw = b""
-    if args.shelf:
+    if args.past or args.route_test:
+        cmd += ["past" if args.past else "route-test"]
+    elif args.prior:
+        raw=sys.stdin.buffer.read(4097)
+        require(0 < len(raw) <= 4096, "invalid_locator")
+        cmd += ["prior","--locator","--limit",str(args.limit)]
+        if args.prove:
+            cmd.append("--prove")
+    elif args.shelf:
         cmd += ["shelf","--limit",str(args.limit)]
         if args.resume:
             raw = sys.stdin.buffer.read(129)
@@ -179,6 +187,9 @@ def main():
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument("--check-filters",action="store_true",help="Compare all activity, skill and primary project counts for this Self")
     which.add_argument("--lookup",action="store_true",help="Read a public lookup filter from the Forge on stdin")
+    which.add_argument("--prior",action="store_true",help="Take a bound locator on stdin and look for earlier activity in its own conversation")
+    which.add_argument("--route-test",action="store_true",help="Measure the benefit of knowing the source conversation for the same sample")
+    which.add_argument("--past",action="store_true",help="Measure earlier thread retrieval on a fixed, human-only sample")
     which.add_argument("--shelf",action="store_true",help="Page through all area tags and primary project links in chronological order")
     parser.add_argument("--walk",action="store_true",help="Verify every shelf page by metadata only")
     parser.add_argument("--resume",action="store_true",help="Read the exact previous shelf next token on stdin")
@@ -209,14 +220,16 @@ def main():
         require(not args.check_filters or not (args.prove or args.replies or args.notes or args.private_output),
                 "filters_are_metadata_only")
         require(not (args.walk or args.resume) or args.shelf, "shelf_required")
-        if args.shelf:
+        if args.past or args.route_test:
+            require(not (args.private_output or args.prove or args.replies or args.notes), "study_is_aggregate_only")
+        if args.shelf or args.prior:
             require(not (args.replies or args.notes) and 1<=args.limit<=(24 if args.prove else 100),"invalid_shelf_window")
             require(not args.walk or not (args.resume or args.prove or args.private_output), "walk_is_metadata_only")
         if search:
             require(1<=args.limit<=100 and args.offset>=0, "invalid_window")
             require(not (args.replies or args.notes or args.prove), "find_returns_references_only")
         require(not args.offset or search, "offset_requires_search")
-        require(args.locate is None or ((search or args.shelf) and args.private_output and 1<=args.locate<=args.limit),
+        require(args.locate is None or ((search or args.shelf or args.prior) and args.private_output and 1<=args.locate<=args.limit),
                 "locate_requires_private_search_position")
         require(args.window is None or args.near is None,"choose_range_or_phrase")
         require(args.before is None or args.near is not None,"before_requires_phrase")

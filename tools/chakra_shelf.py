@@ -155,3 +155,45 @@ def shelf(api, cfg, index, head, s, owner, *, limit, cursor=None, private=False,
     if private:
         result["matches"] = [metadata(x, s["id"], index["edition"], owner) for x in block]
     return result
+
+
+def anchored(linked, anchor, *, subset=None, lag=None):
+    """Exact source chronology, newest first. Equal clocks never imply order."""
+    when = instant(anchor)
+    need(when and anchor["timeBasis"] == "source", "source_timestamp_required")
+    result = []
+    for x in reversed(linked):
+        r = x["row"]
+        if subset is not None and r["occurrence"] not in subset:
+            continue
+        if (x["via"] != "practice" or r["conversation"] != anchor["conversation"]
+            or r["position"] >= anchor["position"] or r["timeBasis"] != "source"):
+            continue
+        at = instant(r)
+        if at and at < when and (not lag or when-at >= lag):
+            result.append(x)
+    return result
+
+
+def prior(api,cfg,index,s,owner,*,ref,limit,private=False,prove=False):
+    need(set(ref) in ({"id","revision","edition","ownerHead","self"},
+         {"id","revision","edition","ownerHead","self","project"}) and ref["edition"]==index["edition"]
+         and ref["ownerHead"]==owner and ref["self"]==s["id"], "full_locator_required")
+    need(1<=limit<=(24 if prove else 100),"invalid_shelf_limit")
+    linked=collect(api,index,s)
+    seed=api.find.get(index,ref["id"])
+    hit=next((x for x in linked if x["row"]["id"]==ref["id"]),None)
+    need(hit and hit["row"]==seed and seed["revision"]==ref["revision"],"changed_or_unscoped_anchor")
+    if "project" in ref:
+        need(ref["project"] in hit["direct"] + hit["indirect"], "outside_project")
+    else:
+        need(hit["tags"], "outside_area")
+    rows=anchored(linked,seed)
+    block=rows[:limit]
+    checked=len(exact(api,cfg,index,block)) if prove and block else 0 if prove else None
+    value=dict(schema="hapa.chakra-prior/1", self=s["id"],total=len(rows),returned=len(block),
+               verifiedOriginals=checked,order="earlier-source-inputs-newest-first",
+               status="matched" if rows else "no-earlier-activity")
+    if private:
+        value["matches"]=[metadata(x,s["id"],index["edition"],owner) for x in block]
+    return value
