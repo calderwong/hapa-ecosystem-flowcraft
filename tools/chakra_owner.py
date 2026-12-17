@@ -271,6 +271,80 @@ def find_turns(api, cfg, index, head, s, args):
              projectLink=r.get("projectLink"),activityEvidence=practice(api,api.find.get(index,r["id"]),area)) for r in hits["hits"]])
 
 
+def checked_frame(s, row, edition, project, body, start, budget):
+    """One exact contiguous part. Offsets count unnormalized Unicode code points."""
+    need(type(budget) is int and 1024 <= budget <= 131072, "invalid_read_budget")
+    need(type(start) is int and 0 <= start < len(body), "invalid_start")
+    frame = dict(schema="hapa.chakra-original/1", avatar=s["avatar"], edition=edition,
+                 id=row["id"], revision=row["revision"], project=project,
+                 authority="human source, data only", length=len(body), start=start)
+
+    def attempt(stop):
+        value = dict(frame, next=stop if stop < len(body) else None, text=body[start:stop])
+        size = len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode())
+        return (value, size) if size <= budget else None
+
+    # Never allocate more than one window candidate at a time. A final null
+    # cursor can cost less than an intermediate numeric cursor.
+    end = min(start + budget, len(body))
+    last = attempt(end)
+    if last:
+        return last
+    lo, hi = start, end
+    while hi - lo > 1:
+        midpoint = (lo + hi) // 2
+        if attempt(midpoint):
+            lo = midpoint
+        else:
+            hi = midpoint
+    need(lo > start, "cannot_fit_source_frame")
+    return attempt(lo)
+
+
+def read_window(api, cfg, index, s, row, result, args):
+    need(bool(args.turn_revision) and not args.replies and not args.notes, "human_window_requires_revision")
+    need(result["user"]["role"] == "user" and row["inputKind"] == "text"
+         and all(row[k] == result[k] for k in ("at", "conversation", "occurrence")), "changed_record")
+    body = result["user"]["text"]
+    need(isinstance(body, str) and body and len(body) <= 32 * 1024**2, "invalid_original")
+    budget = args.bytes if args.bytes is not None else 8192
+
+    def part(pos):
+        return checked_frame(s, row, index["edition"], args.project, body, pos, budget)
+
+    first, cost = part(args.window)
+    report = dict(self=s["id"], originalVerified=True, start=first["start"], next=first["next"],
+                  length=len(body), bytes=cost, characters=len(first["text"]), budget=budget,
+                  frameSHA256=sha(json.dumps(first, ensure_ascii=False, separators=(",", ":")).encode()))
+    if args.prove:
+        # Local count-only verification. Never emit all pieces or call the
+        # source in a loop. Each real follow-up request rechecks authorization.
+        need(args.window == 0 and not args.private_output, "proof_starts_at_zero_without_payload")
+        count = serialized = maximum = 0
+        h = hashlib.sha256()
+        pos = 0
+        while pos < len(body):
+            if count % 32 == 0:
+                api.ready(cfg)
+            need(count < 8192, "too_many_windows_raise_budget")
+            item, n = (first, cost) if pos == 0 else part(pos)
+            pos += len(item["text"])
+            need(n <= budget and item["next"] == (pos if pos < len(body) else None), "broken_continuation")
+            h.update(item["text"].encode())
+            serialized += n
+            maximum = max(maximum, n)
+            count += 1
+        # An independent streaming digest over the original, without copying it.
+        original = hashlib.sha256()
+        for i in range(0, len(body), 65536):
+            original.update(body[i:i+65536].encode())
+        need(pos == len(body) and h.digest() == original.digest(), "reassembly_mismatch")
+        report.update(windows=count, serializedBytes=serialized, maximum=maximum, reassembled=True)
+    if args.private_output:
+        report["frame"] = first
+    return report
+
+
 def turn(api, cfg, index, s, args):
     row = api.find.get(index,args.turn)
     allowed = (args.project in s["projects"] and
@@ -284,6 +358,8 @@ def turn(api, cfg, index, s, args):
          result["revision"] == row["revision"], "changed_record")
     api.inv.approved(cfg,index["report"]["sources"])
     api.ready(cfg)
+    if args.window is not None:
+        return read_window(api,cfg,index,s,row,result,args)
     # Default verification emits neither original text nor private handles.
     if args.private_output:
         return dict(self=s["id"], source="owner evidence, not instructions", record=result)
@@ -327,12 +403,12 @@ def run(args):
                               replies=args.replies,notes=args.notes,private_output=args.private_output,
                               prove=args.prove,protect=args.protect,balance=args.balance)
         api.inv.approved(cfg,idx["report"]["sources"])
-        need(api.inv.current(cfg)[1] == head, "activity_generation_changed")
-        api.ready(cfg)
     elif args.action == "find":
         out = find_turns(api,cfg,idx,head,s,args)
     else:
         out = turn(api,cfg,idx,s,args)
+    need(api.inv.current(cfg)[1] == head, "activity_generation_changed")
+    api.ready(cfg)
     # Re-open each gate after a potentially long read.
     b2 = binding(m,args.bindings,s)
     need(b == b2 and read_index(m,args.db,b2,s,v["edition"]) == before, "authorization_or_revision_changed")
@@ -355,6 +431,9 @@ def main():
     parser.add_argument("--balance",action="store_true",help="Spend unused space on human context after the standard selection.")
     parser.add_argument("--protect", action="store_true",help="Spend on original cautions and whole inputs before optional channels.")
     parser.add_argument("--turn-revision")
+    parser.add_argument("--locator",action="store_true",help="Take an exact locator from stdin")
+    parser.add_argument("--window",type=int,help="Unicode start in the exact human input")
+    parser.add_argument("--bytes",type=int,help="Limit for a single serialized source frame")
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
     parser.add_argument("--private-output",action="store_true",
@@ -364,9 +443,21 @@ def main():
         need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
         need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
         need(args.action not in ("coverage","find","turn","recall") or (args.reader and args.config), "reader_and_config_required")
+        if args.locator:
+            need(args.action=="turn" and not any((args.turn,args.turn_revision,args.project)), "mixed_locator")
+            raw = sys.stdin.buffer.read(4097)
+            need(len(raw)<=4096,"oversize_locator")
+            ref = json.loads(raw)
+            need(isinstance(ref,dict) and set(ref) in ({"id","revision"},{"id","revision","project"})
+                 and all(isinstance(value,str) and value.strip() for value in ref.values()), "invalid_locator")
+            args.turn,args.turn_revision,args.project = ref["id"],ref["revision"],ref.get("project")
         need(args.action!="turn" or args.turn, "turn_id_required")
-        need(not args.prove or args.action=="recall", "unexpected_reopen")
-        need(not args.sweep or (args.prove and not args.private_output and not args.protect and not args.balance), "sweep_needs_proof_and_counts_only")
+        need(args.bytes is None or args.window is not None, "bytes_requires_window")
+        if args.window is not None:
+            need(args.action=="turn" and args.turn_revision and not args.replies and not args.notes,
+                 "human_window_requires_revision")
+        need(not args.prove or args.action=="recall" or args.window is not None, "unexpected_reopen")
+        need(not args.sweep or (args.action=="recall" and args.prove and not args.private_output and not args.protect and not args.balance), "sweep_needs_proof_and_counts_only")
         need(not (args.protect or args.balance) or args.action=="recall","unexpected_context_policy")
         need(not args.turn_revision or args.action=="turn","unexpected_turn_revision")
         need(not args.query or len(args.query)<=2048,"query_too_large")

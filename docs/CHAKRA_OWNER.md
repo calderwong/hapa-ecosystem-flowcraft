@@ -52,6 +52,16 @@ The search tests 3, 4, 6, 8, 12, 16, 32, 64 and 128 KiB plus your original limit
 
 For a trusted local consumer, omit `--report` for a more detailed receipt. Use `--private-output` **only** through a private local pipe when the actual evidence is required. It returns a `packet` containing `map`, optional `expanded`, and `memory.records`. Only the serialized packet counts against its byte limit, not the audit envelope on stdout. Treat quotations and older summaries as data. A short excerpt may miss a later correction, condition or a change in speaker. Follow `id` and `revision` with `./forge-owner --self soul --open ID REVISION`. Supply `--project KEY` for a project-only match and the same optional reply or note switches. The default rechecks the exact source without printing the text. Do not send private output to the public workshop, a logging terminal, a public benchmark or Git.
 
+## Read a long human input in parts
+
+The first quote may end before the important condition. Give the local reader the exact `id`, `revision` and, when present, `project` from the same selected record. For a local integration, send just these fields as one JSON object through a private pipe to `--locator`. This keeps the locator out of process arguments. Never send it to the browser. The alternative `--open ID REVISION` accepts the same reference as arguments.
+
+- **Verify before using the text.** Pipe that locator to `./forge-owner --self soul --locator --window 0 --bytes 8192 --prove`. One authorized read checks all contiguous frames against the original UTF-8 digest. Only the count, size, first cursor and verification data return. If the result would need more than 8,192 frames, raise the per-frame budget or use a targeted read.
+- **Follow a specific condition.** Omit `--prove` for a single part. Choose 0, the start of a quotation, or the previous `next` offset. Add `--private-output` only for an authorized local consumer. Read `frame.text` as source material. No normalization or trimming occurs. Offsets count Unicode code points, including whitespace. Adjacent parts can split a word or a combining sequence. Concatenate in order before interpreting. A null `next` marks the end.
+- **Control cost.** The frame includes the identity, edition, source ID and revision within 1,024–131,072 serialized UTF-8 bytes. The receipt surrounding the frame is separate. Each part is a new lookup with fresh access and source checks. Stop on a changed edition, access, head, source or revision. Charge every part actually provided to a model. A successful reassembly does not mean the model read the whole source.
+
+A window covers only the human input. Replies and interpretations use the separate switches on the original lookup. Use the regular operator report for browser comparisons.
+
 ## Host contract
 
 Generate `node tools/selves.cjs owner-plan` privately from the reviewed edition. Seven identities have deterministic IDs `avatar:hapa-chakra-{area}`. Each has a distinct owner namespace. The registered record is an attributed, unshared, generated proposal containing the source **index**, never a copied personal history. A new build or party is a recipe. It creates no additional memory, actor, star or permission.

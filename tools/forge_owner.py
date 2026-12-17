@@ -74,10 +74,23 @@ def process(args):
         if args.prove:
             cmd.append("--prove")
     else:
-        require(not args.prove, "prove_uses_a_build")
-        cmd += ["turn","--turn",args.open[0],"--turn-revision",args.open[1]]
-        if args.project:
-            cmd += ["--project",args.project]
+        require(not args.prove or args.window is not None, "prove_requires_window_or_build")
+        if args.locator:
+            raw = sys.stdin.buffer.read(4097)
+        else:
+            require(all(args.open), "source_and_revision_required")
+            ref = dict(id=args.open[0],revision=args.open[1])
+            if args.project:
+                ref.update(project=args.project)
+            raw = json.dumps(ref).encode()
+        require(0 < len(raw) <= 4096, "invalid_locator")
+        cmd += ["turn","--locator"]
+        if args.window is not None:
+            cmd += ["--window",str(args.window)]
+            if args.bytes is not None:
+                cmd += ["--bytes",str(args.bytes)]
+            if args.prove:
+                cmd.append("--prove")
     require(not args.project or args.open, "project_used_only_for_open")
     for field in ["replies","notes","private_output","protect","balance","sweep"]:
         if getattr(args,field):
@@ -122,6 +135,9 @@ def main():
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument("--build", type=Path, help="Use one workshop settings export")
     which.add_argument("--open", nargs=2, metavar=("ID","REVISION"), help="Check an original by exact ID and revision")
+    which.add_argument("--locator",action="store_true",help="Read an exact locator (id, revision, optional project) on stdin")
+    parser.add_argument("--window",type=int,help="Read from a Unicode offset with --open. Use 0 to start.")
+    parser.add_argument("--bytes",type=int,help="1024–131072 UTF-8 bytes per window including its source, default 8192")
     parser.add_argument("--project", help="For an original linked through a primary project only")
     parser.add_argument("--limit",type=int,default=4,help="1–12 selected turns")
     parser.add_argument("--replies",action="store_true")
@@ -134,6 +150,10 @@ def main():
     parser.add_argument("--private-output",action="store_true",help="Emit private text to trusted local stdout")
     args = parser.parse_args()
     try:
+        require(args.bytes is None or args.window is not None,"bytes_requires_window")
+        if args.window is not None:
+            require((args.open or args.locator) and not (args.replies or args.notes),"only_open_human_input_with_window")
+            require(not args.prove or (args.window==0 and not args.private_output),"proof_starts_at_zero_without_payload")
         require(not (args.balance or args.protect) or args.build,"policy_requires_build")
         require(sum((args.sweep,args.balance,args.protect))<=1,"choose_one_policy")
         require(not args.sweep or (args.build and args.prove and not args.private_output and not args.protect),
