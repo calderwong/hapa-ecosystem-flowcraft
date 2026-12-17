@@ -12,8 +12,9 @@ function makeChakraArena(dependencies){
     ['Session archivists',['voice','soul'],'follow.archive','Keep a transcript and check a backup before recovery.'],
     ['World operators',['world','execution','mind'],'relay.operate','Reconstruct a past game state and inspect service health. Test if a third member helps.']
   ];
-  const quests=list(),groupLabels={practice:'First route',transfer:'Transfer',reserve:'Reserve',skills:'Skill',relay:'Original relay',follow:'Follow-up'};
+  const quests=list(),groupLabels={practice:'First route',transfer:'Transfer',reserve:'Reserve',skills:'Skill',relay:'Original relay',follow:'Follow-up',new:'New tools'};
   const members=ids=>ids.map(id=>C.build(c,id)),copy=structuredClone;
+  let imported=null;
   let draft={name:presets[0][0],members:members(presets[0][1]),budget:8192},task=presets[0][2],preset=0,
       question=task,match='duel',cap=8192,report=null,explore=null,detail=0,custom=null,against=1,
       sides=[copy(draft),{name:'Solo control',members:members(['execution'])}],
@@ -22,7 +23,19 @@ function makeChakraArena(dependencies){
   const optionsOf=()=>cache.items().filter(i=>i.entry.kind==='build');
   const currentView=()=>document.querySelector('.fg')?.dataset.tab;
   const go=(url,msg)=>{if($q('dialog')?.open)close();jump(url,msg)};
-  function blankResult(){report=null;explore=null;detail=0}
+  const measuredRun=makeForgeReader({c,S,e,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
+    $q,steps:()=>steps(),spec:()=>spec(),loadTrial,visible:()=>currentView()==='trials',voice});
+  function blankResult(){report=null;explore=null;detail=0;measuredRun.invalidate()}
+  function loadTrial(input){
+    const {spec:trial,questions}=ChakraRun.check(c,input);
+    const lineups=trial.teams.map(({members})=>({name:members.map(m=>m.name).join(' + '),members}));
+    const [a,b]=lineups;
+    sides=[a,b||{name:'Role only',members:[{...a.members[0],mode:'bare',skills:[],pins:[]}]}];
+    cap=trial.teams[0].budget;
+    match=b?'duel':'solo';imported=questions;
+    question=questions.length===1&&questions[0].split!=='custom'?questions[0].id:'imported';
+    blankResult()
+  }
   function solo(b){
     cap=b.budget;
     const baseline={...b,mode:'bare',skills:[],pins:[]};
@@ -63,7 +76,7 @@ function makeChakraArena(dependencies){
     match='duel';question=task;blankResult();go('#forge/trials')
   }
   const single=(who,check)=>quests.filter(q=>q.home===who&&(!check||q.split!=='skills'));
-  const steps=()=>question==='custom'&&custom?[custom]:question.startsWith('area.')?
+  const steps=()=>question==='imported'?imported:question==='custom'&&custom?[custom]:question.startsWith('area.')?
     single(question.slice(5),true):quests.filter(q=>q.id===question||q.split===question);
   const valueOf=x=>typeof x==='string'?x:x.id;
   function teamFor(j){return T.party(c,sides[j].members,cap)}
@@ -158,6 +171,7 @@ function makeChakraArena(dependencies){
       'Search a story','Revise one line','Keep a transcript','Start local apps','Lay out Cards','Explain a process','Learn through play'],
     relay:['Run a turn and save its memory','Design a character and set its limits','Find and narrate a scene','Revise prose and lyrics','Join and inspect a table','Practice and validate Cards','Recover a game and check service health'],
     follow:['Transcribe and recover','Check a profile and its project boards','Prepare a character for a discussion','Sort and animate character art','Record and time a song','Diagram and reuse expressions','Bookmark and revise a story'],
+    new:['Check an illustrated work','Style a character in motion','Explore music in a game','Compare project stewardship','Pilot and command','Create sourced articles','Review goals and funding'],
     skill:['Study references','Explain mathematics','Write technical guides','Build software','Choose a product strategy','Make images','Study games']
   };
   const challengeName=q=>{
@@ -167,9 +181,9 @@ function makeChakraArena(dependencies){
   function questionList(){
     return `<label>Challenge<select data-arena="task" id="fg-challenge">
       <optgroup label="Tests for one specialist">${c.selves.map(s=>opt('area.'+s.id,s.name+' · three tool choices',''+question)).join('')}</optgroup>
-      <optgroup label="Challenge sets">${['practice','transfer','reserve','skills','relay','follow'].map(k=>opt(k,groupLabels[k]+' · 7 tasks',question)).join('')}</optgroup>
-      ${['relay','follow','practice','transfer','reserve','skills'].map(k=>`<optgroup label="${groupLabels[k]}">${quests.filter(q=>q.split===k).map(q=>opt(q.id,challengeName(q),question)).join('')}</optgroup>`).join('')}
-      ${custom?opt('custom','Your question',question):''}</select></label>`
+      <optgroup label="Challenge sets">${['practice','transfer','reserve','skills','relay','follow','new'].map(k=>opt(k,groupLabels[k]+' · 7 tasks',question)).join('')}</optgroup>
+      ${['relay','follow','new','practice','transfer','reserve','skills'].map(k=>`<optgroup label="${groupLabels[k]}">${quests.filter(q=>q.split===k).map(q=>opt(q.id,challengeName(q),question)).join('')}</optgroup>`).join('')}
+      ${imported?opt('imported','Loaded set · '+imported.length,question):''}${custom?opt('custom','Your question',question):''}</select></label>`
   }
   function stage(){
     const set=steps();
@@ -315,14 +329,14 @@ function makeChakraArena(dependencies){
       <a class="fg-link" href="#forge/lab">See measured results ${icon('arrow')}</a></div>
       ${stage()}
       <div class="ar-run">
-        ${btn('run',icon('trials')+' Run trial','fg-solid')}
+        ${btn('run',icon('trials')+' Check evidence','fg-solid')}
         ${btn('sweep','Find a smaller budget','fg-line')}
         ${btn('trial-spec',icon('open')+' Export trial','fg-link')}
       </div>
       <div class="ar-sides ${match==='solo'?'ar-alone':''}">${sideCard(0)}
-        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${result()}${scanned()}
+        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${measuredRun.banner()}${measuredRun.panel()}${result()}${scanned()}
       <details class="ar-faq"><summary>How to read a trial</summary><p>Every question has required evidence. Each side sees the task, and each specialist searches only its own part of the map. The first member combines its own records with up to three relevant extracts from each partner. Sending and receiving both use space.</p>
-      <p>Trials measure delivery on this browser’s index. The separate Model lab shows answers from real offline model calls with fixed task sets. Export a trial to repeat the evidence check with the command line. The local model runner can also accept standard tool and relay questions.</p></details>
+      <p>Trials measure delivery on this browser’s index. The separate Model lab shows answers from real offline model calls with fixed task sets. Export a trial to repeat the evidence check with the command line. The local model runner accepts a task with one source, or a two-tool challenge. Choose Local model to see the steps.</p></details>
     </section>`
   }
   function run(sweep=false){
@@ -450,10 +464,12 @@ function makeChakraArena(dependencies){
       case 'trial-spec':return download('Hapa-trial.json',spec());
       case 'export-results':return download('Hapa-trial-result.json',{spec:spec(),report,explore});
       case 'measurements':return download('Hapa-model-lab.json',measured);
-      case 'measured':return details(arg)
+      case 'measured':return details(arg);
+      default:return measuredRun.action(key,arg)
     }
   }
   function change(t){
+    if(t.id==='rc-trial'||t.id==='rc-result')return measuredRun.input(t);
     const k=t.dataset.arena,side=+t.dataset.side,i=+t.dataset.pos;
     let focus=t.id?'#'+t.id:'';
     switch(k){

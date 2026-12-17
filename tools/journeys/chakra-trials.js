@@ -222,6 +222,27 @@ const ChakraTrials=((S,C)=>{
     return typeof t.id==='string'&&t.id.length>0&&t.id.length<160&&typeof t.q==='string'&&t.q.length>0&&t.q.length<=2400&&
       Array.isArray(t.need)&&t.need.length>0&&t.need.length<=7&&new Set(t.need).size===t.need.length
   }
-  return {schema,cases,followCases,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,grade,summarize,compareRows,run}
+  // Frozen after the 14 paired tasks. All 14 target tools are new to the pairs.
+  // These questions ask for capabilities, never assert that two apps interoperate.
+  const fresh=[
+    ['illustrate','Which two tools let an editor check the original of a quoted illustration and assemble illustrated panels with supporting media?','role-raw','living-comic'],
+    ['style','Which two tools help an artist pose variations of a portrait and apply timed styles to a movie while saving those settings?','avatar-node','avatar-swift'],
+    ['island','Which two tools let me compare visual effects against a single recording and explore an island where songs trigger environmental encounters?','visualizer-sampler-app','echo-island'],
+    ['stewards','Which two tools identify who looks after a capability and compare the documentation of multiple code projects?','capability-explorer','repository-observatory'],
+    ['crew','Which two tools let a pilot assistant talk to its crew and govern a fleet game where both players commit orders before seeing the other side’s orders?','ship-node','arena-node'],
+    ['articles','Which two tools can draft a sourced article for a gap in a worldbuilding wiki and show which articles are about a particular Avatar?','wiki-growth-agent','avatar-dashboard'],
+    ['support','Which two tools can simulate financial support for Hapa and compare the team’s ambitions with what it can demonstrate?','capsule','reality-dashboard']
+  ];
+  function freshCases(c){
+    const earlier=new Set([...cases(c),...followCases(c)].flatMap(q=>q.need));
+    const qs=fresh.map(([code,q,...ids])=>({id:'new.'+code,home:null,split:'new',q,need:ids.map(id=>'node:'+id)}));
+    for(const q of qs)for(const id of q.need){
+      insist(!earlier.has(id)&&c.selves.some(s=>c.view(s.id).some(r=>r.id===id)),'Missing or reused reserve tool');
+      earlier.add(id)
+    }
+    return qs
+  }
+  const all=c=>[...cases(c),...followCases(c),...freshCases(c)];
+  return {schema,cases,followCases,freshCases,all,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,grade,summarize,compareRows,run}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js')]:[ChakraSource,ChakraContext]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraTrials;

@@ -138,7 +138,7 @@ const ChakraWorkshop=((S,C,T)=>{
   }
   function inspect(c,teams,ids){
     insist(Array.isArray(ids)&&ids.length&&Array.isArray(teams)&&teams.length>0,'Choose a team and a task.');
-    const q=[...T.cases(c),...T.followCases(c)],known=new Map(q.map(k=>[k.id,k]));
+    const q=T.all(c),known=new Map(q.map(k=>[k.id,k]));
     const questions=ids.map(id=>{
       if(typeof id==='string'){
         insist(known.has(id),'Choose a task in this edition.');
@@ -155,7 +155,7 @@ const ChakraWorkshop=((S,C,T)=>{
   function run(c,spec){
     insist(spec?.revision===c.revision,'Trial needs the current source.');
     const v=inspect(c,spec.teams,spec.questions);
-    const lookup=new Map([...T.cases(c),...T.followCases(c)].map(q=>[q.id,q]));
+    const lookup=new Map(T.all(c).map(q=>[q.id,q]));
     return T.run(c,v.teams,v.questions.map(q=>typeof q==='string'?lookup.get(q):q))
   }
   // Only score whether required evidence makes it to the lead. No model runs here.

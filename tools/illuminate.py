@@ -55,9 +55,9 @@ def edition(css, js, art):
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css'])
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
-        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','forge.js','forge-arena.js'])
+        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-run.js','forge-reader.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
-                             ('activity-subjects.json','SKILL_SUBJECTS'),
+                             ('chakra-runs.json','CHAKRA_RUNS'), ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())
         tag = '/* '+marker+' */null'

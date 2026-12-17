@@ -57,7 +57,7 @@ const chakraForge=(()=>{
     for(const s of c.selves)builds.set(s.id,C.build(c,s.id));
     return c
   })().catch(err=>{pending=null;throw err});
-  const list=()=>[...T.cases(c),...T.followCases(c)];
+  const list=()=>T.all(c);
   const service=Object.freeze({
     async catalog(){await init();return structuredClone(S.summary(c))},
     async build(id,options={}){await init();return C.build(c,id,options)},
@@ -71,6 +71,11 @@ const chakraForge=(()=>{
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
+    async modelReport(spec,result){await init();return ChakraRun.verify(c,spec,result)},
+    async modelPlan(spec,decoder,focus){
+      await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
+      return {trial:x.trial,requests:x.batch.requests.length,calls:x.batch.requests.reduce((n,r)=>n+r.parts.length,0)}
+    },
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
   Object.defineProperty(window,'hapaForge',{value:service});
@@ -475,7 +480,7 @@ const chakraForge=(()=>{
       guard(()=>{
         if(t.id==='fg-mode')return update({mode:t.value},'#fg-mode');
         if(t.id==='fg-budget')return update({budget:+t.value},'#fg-budget');
-        if(t.dataset.arena)arena().change(t)
+        if(t.dataset.arena||['rc-trial','rc-result'].includes(t.id))arena().change(t)
       })
     });
     dialog.addEventListener('cancel',ev=>{ev.preventDefault();close()});
