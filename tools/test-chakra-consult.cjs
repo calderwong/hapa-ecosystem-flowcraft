@@ -60,11 +60,13 @@ test('the installed command checks permissions and prints the same inert plan wi
   const c=await catalog,a=C.build(c,'soul',{budget:8192}),b=C.build(c,'execution',{budget:8192});
   const q=F.design(c,'Check one original.',[T.party(c,[a,b],16384)]);
   fs.writeFileSync(file,JSON.stringify(q),{mode:0o600,flag:'wx'});
-  const call=()=>cp.spawnSync(process.execPath,[require.resolve('./forge-consult.cjs'),file,'--partners','compare'],
+  const call=(args=['--partners','compare'])=>cp.spawnSync(process.execPath,[require.resolve('./forge-consult.cjs'),file,...args],
     {timeout:10000,maxBuffer:8192,encoding:'utf8'});
   try{
     const body=call();assert.equal(body.status,0);
     assert.deepEqual(JSON.parse(body.stdout),Q.plan(Q.prepare(c,q,{partners:'compare'})));
+    const project='project:1305251138';
+    assert.deepEqual(JSON.parse(call(['--project',project,'--compare-project']).stdout),Q.plan(Q.prepare(c,q,{project,compareProject:true})));
     fs.chmodSync(file,0o644);
     const rejected=call();assert.equal(rejected.status,1);assert.equal(rejected.stdout,'')
   }finally{fs.unlinkSync(file);fs.rmdirSync(folder)}
@@ -80,4 +82,49 @@ test('one budget for six originals on either side, including a team of three',as
     assert.equal(side.budget,16384);
     assert.throws(()=>Q.prepare(c,q,{limit:6}))
   }
+});
+
+test('every project routes only through its primary Self, with the original question and limits intact',async()=>{
+  const c=await catalog,api=require('./journeys/chakra-consult.js'),S=require('./forge-scores.cjs');
+  const task='Which decisions changed this project?';
+  const ids=new Set(),groups=[0,0,0];
+  for(const s of c.selves){
+    const b=C.build(c,s.id,{budget:8192}),t=T.party(c,[b],8192);
+    const q=F.design(c,task,[t]),plain=api.prepare(c,q),choices=api.projects(c,q);
+    assert(choices.length>0);
+    for(const p of choices){
+      assert.equal(p.who,s.id);assert(!ids.has(p.id));ids.add(p.id);
+      const evidence=require('./journeys/chakra-workshop.js').lookup(c,s.id,p.id);
+      groups[evidence.inputs?0:evidence.responses?1:2]++;
+      const m=api.prepare(c,q,{project:p.id,compareProject:true});
+      const target=p.id.slice(8);
+      assert.deepEqual(m.teams[0],plain.teams[0]);
+      assert.deepEqual(m.teams[1].members[0],{...plain.teams[0].members[0],target,projects:[target]});
+      assert.deepEqual(api.plan(m).teams.map(t=>t.members[0].project),[null,target]);
+      assert.equal(m.teams[1].members[0].front.task,task);
+    }
+    const project=choices[0].id;
+    const elsewhere=c.selves.find(x=>x.id!==s.id).id;
+    const adjacent=C.build(c,elsewhere,{budget:8192});
+    const duo=F.design(c,task,[T.party(c,[b,adjacent],16384)]);
+    const compared=api.prepare(c,duo,{project,compareProject:true});
+    assert.deepEqual(compared.teams[0].members[1],compared.teams[1].members[1]);
+    const other=F.design(c,task,[T.party(c,[adjacent],8192)]);
+    assert.throws(()=>api.prepare(c,other,{project}));
+    const exact=F.design(c,choices[0].name,[t]);
+    assert.throws(()=>api.prepare(c,exact,{project,compareProject:true}));
+    for(const options of [{project:'bad'}, {project:false},{compareProject:true},{project,compareProject:'true'},{project,partners:'compare'}])
+      assert.throws(()=>api.prepare(c,q,options));
+    const match=F.design(c,task,[t,T.party(c,[adjacent],8192)]);
+    assert.throws(()=>api.prepare(c,match,{project,compareProject:true}));
+    const first=api.prepare(c,q,{project}),second=api.prepare(c,q,{project:choices[1].id});
+    const thumb=body=>S.observe(c,{home:{pin:'unit'}},{question:q},body,{
+      mode:'read',overlap:null,teams:[{budget:8192,bytes:0,distinct:0,
+        members:[{checked:0,budget:8192,status:'no_match'}]}]});
+    assert.notEqual(thumb(first).setup,thumb(second).setup);
+    assert.equal(thumb(first).layout.sides[0].members[0].focused,true);
+    assert(!JSON.stringify(thumb(first)).includes(project.slice(8)))
+  }
+  assert.equal(ids.size,204);
+  assert.deepEqual(groups,[91,95,18])
 });

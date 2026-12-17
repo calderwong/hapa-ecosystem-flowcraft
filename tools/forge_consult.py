@@ -157,7 +157,25 @@ def per_member(limit, count):
     return 6//count if limit=="six" else limit
 
 
-def get_member(access, req, opts, covered=None):
+def project_links(index, find, records, target, layers, restricted):
+    """Per-input name associations from the frozen index. Quotation coverage can differ."""
+    links = []
+    for record in records:
+        row = find(index, record["id"])
+        need(row["id"] == record["id"] and row["revision"] == record["revision"]
+             and row["inputKind"] == "text", "project_source_changed")
+        if target in row["projects"]:
+            link = "input"
+        elif layers != "inputs" and target in row["replyProjects"]:
+            link = "reply" if "response" in record else "reply_not_packed"
+        else:
+            link = "other"
+        need(not restricted or link != "other", "project_filter_mismatch")
+        links.append(link)
+    return links
+
+
+def get_member(access, req, opts, covered=None, project=None):
     who = req["who"]
     s = identity(access,who)
     wm = access.v["watermarks"][who]
@@ -181,6 +199,10 @@ def get_member(access, req, opts, covered=None):
     data = dict(who=who, status="packed", budget=req["budget"], bytes=packet["bytes"],
                 checked=n, returned=n, whole=packet["wholeInputs"], replies=proof["response"],
                 notes=proof["interpretation"], kept=packet["retainedCues"], cues=packet["cueSentences"])
+    if project:
+        need(project in s["projects"], "wrong_project_owner")
+        data["projectLinks"] = project_links(access.index, access.api.find.get,
+            memory["records"], project, opts["layers"], req.get("target") == project)
     return data, references(memory["records"],who)
 
 
@@ -192,6 +214,14 @@ def stop_if_held(access, work, deadline):
 def compute(access, request, work, harness, mode, details, deadline):
     validate(access,request)
     rows, subjects, jobs, groups = [], set(), [], []
+    # Check both selections against the same named project. Keep those labels
+    # outside the prompt so the diagnostic cannot supply an answer.
+    checks = {}
+    for team in request["teams"]:
+        for req in team["members"]:
+            target = req.get("target")
+            if target:
+                need(checks.setdefault(req["who"], target) == target, "conflicting_targets")
     for team in request["teams"]:
         members, used = [], set()
         limits = dict(request, limit=per_member(request['limit'],len(team['members'])))
@@ -199,7 +229,7 @@ def compute(access, request, work, harness, mode, details, deadline):
             stop_if_held(access,work,deadline)
             who=req["who"]
             subjects.add(who)
-            member, quotes = get_member(access, req, limits, frozenset(used) if team.get("widen") else None)
+            member, quotes = get_member(access, req, limits, frozenset(used) if team.get("widen") else None, checks.get(who))
             if quotes:
                 used.update(q["ref"]["id"] for q in quotes)
                 if details:

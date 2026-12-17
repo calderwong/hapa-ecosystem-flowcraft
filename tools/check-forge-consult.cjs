@@ -9,10 +9,10 @@ const Q=require('./journeys/chakra-consult.js');
 const file={type:'string'},flag={type:'boolean'};
 let gate='operator';
 async function check(){
-  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag,compare:flag,matched:flag}});
+  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag,compare:flag,matched:flag,project:file}});
   assert.equal(+!!o.answer + +!!o.read,1);
-  assert(!(o.compare&&o.matched));
-  const options=o.compare?{partners:'compare'}:o.matched?{limit:'six'}:{};
+  assert([o.compare,o.matched,o.project].filter(Boolean).length<=1);
+  const options=o.compare?{partners:'compare'}:o.matched?{limit:'six'}:o.project?{project:o.project,compareProject:true}:{};
   const q=input(o.question,260*1024),plan=Q.plan(Q.prepare(await load(),q,options));
   assert.equal(plan.teams.length,2);
   const session=await desk.open({profile:o.profile,memoryProfile:o['memory-profile'],memoryPython:o['memory-python'],consult:true});
@@ -68,6 +68,12 @@ async function check(){
     await at('[data-fg="qa-consult"]').press('Enter');
     await at('.rq-controls').waitFor();
     assert.equal(await p.locator('.rq-seat').count(),q.teams.reduce((n,k)=>n+k.members.length,0));
+    if(o.project){
+      await at('#rq-scope').selectOption(o.project);
+      await at('#rq-methods').selectOption('compare');
+      assert.match(await at('#rq-summary').innerText(),/usual search/);
+      assert.match(await at('#rq-calls').textContent(),new RegExp(String(2*q.teams[0].members.length)))
+    }
     if(o.compare){
       await at('#rq-limit').selectOption('1');assert(await at('#rq-partners').isDisabled());
       await at('#rq-limit').selectOption('3');await at('#rq-partners').selectOption('compare');
@@ -122,6 +128,12 @@ async function check(){
     assert.equal(await p.locator('.rq-cost .rq-side').count(),2);
     const widened=await p.locator('.rq-cost .rq-side').evaluateAll(rows=>rows.map(r=>r.textContent.includes('Look for different sources')));
     assert.equal(widened.filter(Boolean).length,Number(!!o.compare));
+    if(o.project)assert.equal(await p.locator('.rq-cost small').filter({hasText:'Project filter'}).count(),1);
+    const linked=await p.locator('.rq-links b').evaluateAll(nodes=>nodes.map(node=>node.textContent.match(/^([0-9]+) of ([0-9]+)/).slice(1).map(Number)));
+    if(o.project){
+      assert.equal(linked.length,2);
+      assert(linked.some(([x,n])=>n===x&&x>0))
+    }
     const costs=await p.locator('.rq-cost .rq-side').evaluateAll(rows=>rows.map(row=>
       [...row.querySelectorAll('p')].map(p=>p.textContent.replaceAll(',','').match(/\d+/g)?.map(Number)||[])));
     const overlap=Number((await at('.rq-cost>p').textContent()).match(/^\d+/)[0]);
@@ -136,7 +148,7 @@ async function check(){
     assert(focus&&frames===1&&!errors.length&&deniedProbes<=2);
     assert.equal(p.context().serviceWorkers().length,0);
     console.log(JSON.stringify({mode:o.answer?'answer':'read',edition:plan.revision,readers:count,answers,passages:hits,
-      checkedOriginal:true,deniedProbes,ms,costs,widened,overlap,matched:!!o.matched,privateBodiesReturned:false,marked:0,closed:true}))
+      checkedOriginal:true,deniedProbes,ms,costs,widened,overlap,linked,filtered:!!o.project,matched:!!o.matched,privateBodiesReturned:false,marked:0,closed:true}))
   }finally{await session.close()}
 }
 check().catch(e=>{console.error('Check stopped at '+gate+' ('+e.name+'). No private source or stack trace emitted.');process.exitCode=1});

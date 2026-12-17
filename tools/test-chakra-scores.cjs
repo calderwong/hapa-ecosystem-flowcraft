@@ -78,6 +78,19 @@ test('one local save per disclosure, fixed marks, no raw prompts, sources or pro
   fs.renameSync(path.join(dir,'.memory-score-key'),path.join(dir,'moved-key'));
   assert.throws(disk.read,/Keep the score key/)
 });
+test('per-reader associations count checked inputs and keep undelivered replies visible',async()=>{
+  const {c,spec,req,data}=await example();
+  data.teams[0].members[0].projectLinks=['input','reply','reply_not_packed','other'];
+  Object.assign(data.teams[0].members[0],{checked:4});
+  Object.assign(data.teams[0],{distinct:4});
+  const point=S.judge(S.observe(c,ctx,spec,req,data),[0,1],['','','']);
+  const [a,b]=S.aggregate([point]).groups[0].results;
+  assert.deepEqual([a.probed,a.direct,a.responder,a.omitted,b.probed],[4,1,2,1,0]);
+  const previous=structuredClone(point);
+  for(const r of previous.results)for(const k of ['probed','direct','responder','omitted'])delete r[k];
+  assert.equal(S.aggregate([previous]).groups[0].results[0].probed,null);
+  assert(!JSON.stringify(point).includes('reply_not_packed'))
+});
 test('one reader, no evidence, no fake votes or measured model calls',async()=>{
   const {c,spec,req,data}=await example();
   data.teams.length=1;

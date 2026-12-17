@@ -24,6 +24,27 @@ class TestConsult(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Q.per_member(limit,n)
 
+    def test_exact_project_association_is_separate_from_delivery(self):
+        rows = dict(h=["p"], r=[], x=[])
+        index = {k:dict(id=k, revision="a", inputKind="text", projects=v, replyProjects=["p"] if k=="r" else [])
+                 for k,v in rows.items()}
+        sample = [dict(id=k, revision="a") for k in index]
+        def links(layer, restricted=False):
+            return Q.project_links(index, dict.get, sample, "p", layer, restricted)
+        self.assertEqual(links("inputs"), ["input","other","other"])
+        self.assertEqual(links("replies"), ["input","reply_not_packed","other"])
+        sample[1]["response"] = [1, [0, 2, "ok"]]
+        self.assertEqual(links("notes"), ["input","reply","other"])
+        with self.assertRaises(ValueError):
+            links("notes", True)
+        sample.pop()
+        self.assertEqual(links("replies", True), ["input","reply"])
+        with self.assertRaises(ValueError):
+            links("inputs", True)
+        sample[0]["revision"] = "b"
+        with self.assertRaises(ValueError):
+            links("notes")
+
     def test_offsets_channels_and_corrections(self):
         q=Q.references([self.ref],"world")
         self.assertEqual([x["label"] for x in q],["H1","H1.1","R1","N1"])

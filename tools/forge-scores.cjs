@@ -21,21 +21,25 @@ function observe(c,ctx,spec,req,data){
   const models=new Set();
   const sides=data.teams.map((t,i)=>{
     const initial=spec.question.teams[i]||spec.question.teams[0];
+    const targets=req.teams[i].members.map(m=>m.target);
     const members=t.members.map((m,j)=>{
       const b=initial.members[j],run=m.run;
       if(run?.runtime)models.add(run.runtime);
-      return {who:b.who,mode:b.mode,cap:m.budget}
+      return {who:b.who,mode:b.mode,cap:m.budget,...targets[j]?{focused:true}:{}}
     });
     const used=t.members.map(m=>m.run).filter(r=>Number.isSafeInteger(r?.input));
+    const links=t.members.flatMap(m=>m.projectLinks||[]);
     const settings={members,cap:t.budget,wider:!!t.widen};
     const result={
+      probed:links.length,direct:links.filter(x=>x==='input').length,
+      responder:links.filter(x=>x.startsWith('reply')).length,omitted:links.filter(x=>x==='reply_not_packed').length,
       bytes:t.bytes,distinct:t.distinct,selected:sum(t.members,m=>m.checked),
       missing:t.members.filter(m=>m.status!=='packed').length,
       measured:used.length,input:sum(used,r=>r.input),output:sum(used,r=>r.output),
       ms:sum(used,r=>r.ms),cut:used.filter(r=>r.status==='truncated').length,
       unknown:sum(used,r=>r.unmatched)
     };
-    return {settings,result,configuration:digest([initial,settings])}
+    return {settings,result,configuration:digest([initial,settings,targets])}
   });
   insist(models.size<=1,'Inconsistent models.');
   const layout={mode:data.mode,layers:req.layers,policy:req.policy,limit:req.limit,sides:sides.map(x=>x.settings)};
@@ -54,7 +58,7 @@ function judge(point,order,choices){
   const marks=choices.map(v=>v==='a'||v==='b'?['a','b'][order[v==='a'?0:1]]:v);
   return {...point,marks}
 }
-const fields=['bytes','distinct','selected','missing','measured','input','output','ms','cut','unknown'];
+const fields=['probed','direct','responder','omitted','bytes','distinct','selected','missing','measured','input','output','ms','cut','unknown'];
 // A bounded count-only schema on both sides of persistence. Even an
 // unexpected value from a local adapter must not become a free-text field.
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(' ')===[...keys].sort().join(' ');
@@ -76,8 +80,11 @@ function checked(point){
     const r=results[i];
     insist(exact(s,['members','cap','wider'])&&count(s.cap)&&typeof s.wider==='boolean'&&
       Array.isArray(s.members)&&s.members.length>=1&&s.members.length<=3&&
-      s.members.every(m=>exact(m,['who','mode','cap'])&&m.who&&selfIds.includes(m.who)&&modes.includes(m.mode)&&count(m.cap))&&
-      exact(r,fields)&&fields.every(f=>count(r[f]))&&r.bytes<=s.cap&&r.distinct<=r.selected&&
+      s.members.every(m=>(exact(m,['who','mode','cap'])||m.focused===true&&exact(m,['who','mode','cap','focused']))&&m.who&&selfIds.includes(m.who)&&modes.includes(m.mode)&&count(m.cap))&&
+      ((exact(r,fields)&&fields.every(f=>count(r[f]))&&r.omitted<=r.responder&&
+        r.direct+r.responder<=r.probed&&r.probed<=r.selected)||
+        (exact(r,fields.slice(4))&&fields.slice(4).every(f=>count(r[f]))))&&
+      r.bytes<=s.cap&&r.distinct<=r.selected&&
       r.missing+r.measured<=s.members.length&&r.cut<=r.measured&&
       (l.mode==='answer'||!r.measured),'Invalid measurement.')
   });
@@ -97,7 +104,7 @@ function aggregate(points){
     const unique=[...selected.values()],latest=ordered.at(-1);
     const votes={a:0,b:0,both:0,neither:0,unrated:0};
     for(const p of unique)for(const m of p.marks)votes[m||'unrated']++;
-    const results=latest.results.map((_,i)=>Object.fromEntries(fields.map(k=>[k,sum(unique,p=>p.results[i][k])])));
+    const results=latest.results.map((_,i)=>Object.fromEntries(fields.map(k=>[k,unique.every(p=>Number.isFinite(p.results[i][k]))?sum(unique,p=>p.results[i][k]):null])));
     groups.push({key:latest.setup.slice(0,10),layout:latest.layout,attempts:list.length,questions:unique.length,
       latest:latest.at,votes,overlap:results.length===2?sum(unique,p=>p.overlap):null,results})
   }

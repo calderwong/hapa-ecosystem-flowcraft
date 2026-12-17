@@ -26,13 +26,24 @@ const ChakraConsult=((S,W,F)=>{
   // The matched control reserves the same number of original selections
   // per side regardless of its size. It never multiplies six by the team.
   const perMember=(limit,n)=>limit==='six'?6/n:limit;
+  // Available choices follow the registered reader. Other associations may
+  // help discovery, but never confer a route to the originals.
+  function projects(c,spec){
+    const readers=new Set(spec.teams.flatMap(t=>t.members.map(m=>m.who)));
+    return [...readers].flatMap(who=>c.view(who).filter(p=>p.kind==='project'&&p.primary===who)
+      .map(p=>({id:p.id,name:p.name,who}))).sort((a,b)=>S.compare(a.name,b.name)||S.compare(a.id,b.id))
+  }
   function prepare(c,spec,options={}){
     const v=F.normalize(c,spec);
     insist(S.json(v)===S.json(spec),'Use an exact, current question.');
-    const settings={layers:'inputs',policy:'balance',limit:3,partners:'independent',...options};
-    insist(names(settings,'layers limit partners policy')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
+    const settings={layers:'inputs',policy:'balance',limit:3,partners:'independent',project:null,compareProject:false,...options};
+    insist(names(settings,'compareProject layers limit partners policy project')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
       &&(integer(settings.limit,1,4)||settings.limit==='six'),'Choose one to four inputs per member or six per side, a layer and a memory policy.');
-    const {partners,...filters}=settings;
+    const {partners,project,compareProject,...filters}=settings;
+    insist(typeof compareProject==='boolean'&&(!compareProject||project&&v.teams.length===1)&&
+      (!project||partners==='independent'),'Compare a project with ordinary search using a single lineup. Keep partner search independent.');
+    const focus=project===null?null:projects(c,v).find(p=>p.id===project);
+    insist(project===null||focus,'Choose a project assigned to one of these readers.');
     insist(['independent','widen','compare'].includes(partners),'Choose an available partner search.');
     const teams=v.teams.map(team=>{
       insist(team.budget<=limit*3,'Choose at most 384 KiB for a private question.');
@@ -42,6 +53,15 @@ const ChakraConsult=((S,W,F)=>{
         return W.request(c,{...b,budget:bytes[i]},v.task)
       })}
     });
+    if(focus){
+      insist(!teams.some(t=>t.members.some(m=>m.target)),'A title or project ID alone is already an exact lookup. Use a question to choose another filter.');
+      const target=focus.id.slice('project:'.length);
+      // Keep the literal task, public evidence, equipment, role and
+      // limits unchanged. Restrict only this member’s original lookup.
+      const apply=t=>({...t,members:t.members.map(m=>m.who===focus.who?{...m,target,projects:[target]}:m)});
+      if(compareProject)teams.push(apply(teams[0]));
+      else for(let i=0;i<teams.length;i++)teams[i]=apply(teams[i])
+    }
     insist(new Set(teams.map(S.json)).size===teams.length,
       'Both sides receive the same context. Change a source, limit, strategy or member.');
     if(partners!=='independent'){
@@ -59,7 +79,7 @@ const ChakraConsult=((S,W,F)=>{
       teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,perMember:perMember(request.limit,t.members.length),allocated:t.members.reduce((n,r)=>n+r.budget,0),
         members:t.members.map(r=>({who:r.who,mode:r.mode,bytes:r.budget,pinned:r.terms.length,project:r.target}))}))}
   }
-  return {schema,integer,shares,perMember,prepare,plan}
+  return {schema,integer,projects,shares,perMember,prepare,plan}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-workshop.js'),
   require('./chakra-field.js')]:[ChakraSource,ChakraWorkshop,ChakraField]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraConsult;

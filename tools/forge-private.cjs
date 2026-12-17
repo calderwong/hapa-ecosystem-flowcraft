@@ -86,7 +86,7 @@ function reading(data,order){
         const {input,output,ms,status,citations,unmatched}=m.run;
         run={input,output,ms,status,citations,unmatched}
       }
-      return {who,budget,bytes,status,checked,kept,cues,whole,run}
+      return {who,budget,bytes,status,checked,kept,cues,whole,run,...m.projectLinks?{projectLinks:m.projectLinks}:{}}
     });
     sides.push({position:i,budget:t.budget,widen:!!t.widen,bytes:t.bytes,distinct:t.distinct,members});
     return '<section><small>Side '+(index+1)+'</small><h1>'+(answer?'Answers and sources':'Original passages')+'</h1>'+

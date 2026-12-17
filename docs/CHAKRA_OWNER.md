@@ -197,7 +197,21 @@ For independent operators, `node tools/selves.cjs owner-request BUILD` writes th
 
 If you have a project in mind, use its **entire title** or `project:ID` as the assignment in its primary Chakra. Capitalization does not matter. An unambiguous title uses the registered project links. The lookup can return no match. The inputs-only mode skips reply-only links. With replies on, the reader can also follow a project named only by a responding system. A source link can point to a name outside the excerpt. Use the [speaker check](#who-mentioned-a-project) to settle the exact wording.
 
-A question in prose uses the wider search. A long prompt can contain many project names, copied files or earlier instructions. In version 2 the first match favors words in the human input, discounts the length advantage of large documents, and counts the strongest matching field most heavily. With three or more places, the earlier first match can occupy the last place if a pinned skill or project does not need that slot. This keeps a long but specific source reachable. **Recent first** deliberately keeps the date order. Check the original date and speaker before acting on any proposal.
+A question in prose normally uses the wider search. You can narrow it without giving up the question. Choose **Ask → Use Second Brain → Search these original records**. Pick a project from the readers in your lineup. Its primary Self now selects only originals linked to that project. Others search normally. Project filtering keeps partners independent. With one lineup, **Compare with usual search** shows two readings in hidden order. Both use the same assignment and byte limit. Only one narrows the primary reader’s search. You can prepare this choice in the ordinary atlas using **Plan with Second Brain**.
+
+The selection panel counts inputs and reply-only links for this edition. For a reply-only project choose **Inputs and replies**. **Where the context went** then identifies the links for each selected input. An input link can also have a matching reply. A reply-only link counts as such even if its reply did not fit. The checker uses the full exchange’s registered links within the selected layers, separate from the excerpts the model saw. It sends no link grade to the model. “No link” can still be useful evidence on a neighboring topic. A positive link does not establish the answer, authorship or acceptance.
+
+For the same comparison outside the app, use one lineup containing Soul. The following previews the plan for the current Second Brain project. Keep the project ID with the command. The saved question itself contains only the task, criteria and builds. Add the [operator flags](#run-a-question-on-local-originals) for an actual read.
+
+```sh
+node tools/forge-consult.cjs question.json --project project:1305251138 --compare-project
+```
+
+Omit `--compare-project` to apply the filter to all lineups containing the relevant Self. Use `--layers replies` to include reply-only associations. Web and agent options on `hapaForge.memoryPlan` are `{project: 'project:1305251138', compareProject: true}`. The preview returns an allocation. The private reader reports `projectLinks` for the selected originals of the relevant member in each arm. Values are `input`, `reply`, `reply_not_packed` and `other`. Owner access, edition checks and the per-call limits still apply.
+
+### How the wider search works
+
+A question in prose uses the wider search unless a specific project was selected. A long prompt can contain many project names, copied files or earlier instructions. In version 2 the first match favors words in the human input, discounts the length advantage of large documents, and counts the strongest matching field most heavily. With three or more places, the earlier first match can occupy the last place if a pinned skill or project does not need that slot. This keeps a long but specific source reachable. **Recent first** deliberately keeps the date order. Check the original date and speaker before acting on any proposal.
 
 The earlier ranking is reproducible using `owner-request-v1` and `owner-budgets-v1` in place of the normal commands when preparing private input for `chakra_owner.py recall`. The report checksum ties it to the exact search and assignment. Earlier reports remain readable. Recheck each member before using a party recommendation from a different version.
 

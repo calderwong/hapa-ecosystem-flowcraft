@@ -112,3 +112,14 @@
 @media(min-width:885px){
  .rq-totals .rq-alloc{min-height:3.2em}
 }
+
+.rq-scope{margin:14px 0;padding:14px 16px;background:linear-gradient(97deg,#091928,#111a30);border:1px solid var(--fg-line)}
+.rq-fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.fg #rq-summary{color:#bdcde1;margin-top:10px;font-size:14px;line-height:1.5}
+.fg #rq-summary p{margin:4px 0 0}
+#rq-summary b{color:#94ead8}
+#rq-summary .rq-caution{color:#ffd399}
+#rq-match[hidden]{display:none}
+
+.fg .rq-seat .rq-links{margin-top:9px;line-height:1.5}
+.fg .rq-seat .rq-links b{font:600 14px/1.6 var(--sans,system-ui);color:#9ef5e3}

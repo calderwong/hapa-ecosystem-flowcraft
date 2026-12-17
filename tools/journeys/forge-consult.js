@@ -8,6 +8,11 @@ function openConsult(tools,q,preset){
   const settings={layers:'inputs',limit:preset==='matched'?'six':3,policy:'balance',partners:'independent'};
   const plan=Q.plan(Q.prepare(c,q,settings));
   let together=plan.teams.length===2;
+  const list=Q.projects(c,q),auto=plan.teams.flatMap(t=>t.members).find(m=>m.project)?.project;
+  const explicit=auto&&list.find(p=>p.id==='project:'+auto);
+  const byId=new Map(list.map(p=>[p.id,p]));
+  const scopeName=p=>p.name+' · '+get(p.who).name;
+  const projectArg=id=>/^project:[a-zA-Z0-9_-]+$/.test(id)?id:"'"+id.replaceAll("'","'\\''")+"'";
   const canWiden=plan.teams.some(t=>t.members.slice(1).some(m=>!m.project&&m.mode!=='recent'));
   const controls=(field,label,values)=>`<label>${label}<select id="rq-${field}">${values.map(([k,v])=>opt(k,v,settings[field])).join('')}</select></label>`;
   const count=plan.teams.reduce((n,t)=>n+t.members.length,0);
@@ -15,7 +20,7 @@ function openConsult(tools,q,preset){
   const team=(row,i)=>`<section class="rq-side">
     ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}<small class="rq-max"></small>
     ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
-      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+(m.pinned?' · '+m.pinned+' equipped':'')}</small></div>
+      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(byId.get('project:'+m.project)?.name||m.project):e(ChakraContext.labels[m.mode])+(m.pinned?' · '+m.pinned+' equipped':'')}</small></div>
       <strong>${fmt(m.bytes)}</strong></div>`).join('')}</section>`;
   pop(ready?'Ask with Second Brain':'Plan a Second Brain question',`
     <div class="rq-panel">
@@ -29,6 +34,18 @@ function openConsult(tools,q,preset){
         ${controls('limit','Original inputs',[...[1,2,3,4].map(n=>[n,n+' per reader']),['six','6 per side']])}
         ${controls('policy','Keep within the limit',[['balance','Balanced'],['protect','Originals first'],['standard','Standard']])}</div>
         <p id="rq-total" class="fg-muted"></p>
+        ${list.length?`<section class="rq-scope">
+          <div class="rq-fields">
+            <label>Search these original records
+              <select id="rq-scope" ${explicit?'disabled':''}>${explicit?opt(explicit.id,scopeName(explicit),explicit.id):
+              opt('','Usual search across the available records','')+list.map(p=>opt(p.id,scopeName(p),'')).join('')}</select>
+            </label>
+            ${!together&&!explicit?`<label hidden id="rq-match">Search method
+              <select id="rq-methods"><option value="only">Project only</option><option value="compare">Compare with usual search</option></select>
+            </label>`:''}
+          </div>
+          <div id="rq-summary" aria-live="polite"></div>
+        </section>`:''}
         ${canWiden?`<div class="rq-strategy">
           ${controls('partners','Partner search',[['independent','Independent'],['widen','Look for different sources'],...(together?[]:[['compare','Compare both searches']])])}
           <p id="rq-method"></p></div>`:''}
@@ -45,7 +62,9 @@ function openConsult(tools,q,preset){
       <p class="rq-state" role="status"></p><div class="rq-result"></div>
     </div>`,'#rq-layers','fg-proof-window rq-window');
   const d=$q('dialog'),host=d.querySelector('.rq-panel'),one=t=>host.querySelector(t);
-  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:one('#rq-limit').value==='six'?'six':+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  const focus=()=>byId.get(one('#rq-scope')?.value);
+  const comparing=()=>!!focus()&&one('#rq-methods')?.value==='compare';
+  const options=()=>({project:explicit?null:focus()?.id||null,compareProject:comparing(),layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:one('#rq-limit').value==='six'?'six':+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
   const refreshLimits=()=>{
     const totals=plan.teams.map((t,i)=>{
       const n=t.members.length,k=Q.perMember(options().limit,n);
@@ -57,30 +76,50 @@ function openConsult(tools,q,preset){
       options().limit==='six'?'Each side can select six inputs. Fewer may match or fit.':'Fewer records may match the task or fit the limit.'
   };
   one('#rq-limit').addEventListener('change',refreshLimits);refreshLimits();
-  if(canWiden){
-    const update=()=>{
-      const field=one('#rq-partners');
-      field.disabled=+one('#rq-limit').value===1;
+  function changeScope(){
+    const field=one('#rq-partners'),p=focus(),method=one('#rq-methods');
+    if(method){
+      one('#rq-match').hidden=!p;
+      method.disabled=!p;
+      if(!p)method.value='only'
+    }
+    if(field){
+      const locked=!!p&&!explicit;
+      field.disabled=locked||+one('#rq-limit').value===1;
       if(field.disabled)field.value='independent';
-      const compare=field.value==='compare';
-      together=plan.teams.length===2||compare;
-      const method=field.disabled?'Choose at least two inputs to look for different sources.':field.value==='independent'?
+      const hint=locked?'Project filtering uses independent searches.':field.disabled?'Choose at least two inputs to look for different sources.':field.value==='independent'?
         'Each Avatar picks its best matches. Two can choose the same source.':
         'Keep the first match. If another member already found a later source, look for a close match in this reader’s own records. Keep pinned, recent and exact searches intact.';
-      one('#rq-method').textContent=(compare?'Read twice with this same party and budget. Judge the results before revealing which search was used. ':'')+method;
-      if(ready)one('#rq-calls').textContent='Up to '+count*(compare?2:1)+' model calls'
-    };
-    host.addEventListener('change',event=>{if(event.target.matches('#rq-partners,#rq-limit'))update()});update()
+      one('#rq-method').textContent=(field.value==='compare'?'Read twice with this same party and budget. Judge the results before revealing which search was used. ':'')+hint
+    }
+    const compare=comparing()||field?.value==='compare';
+    together=plan.teams.length===2||compare;
+    if(ready)one('#rq-calls').textContent='Up to '+count*(compare?2:1)+' model call'+(count===1&&!compare?'':'s');
+    const summary=one('#rq-summary');
+    if(!summary)return;
+    if(!p){
+      summary.textContent='Choose a specific project to restrict its reader’s search. The list follows your current lineup.';
+      return
+    }
+    const k=ChakraWorkshop.lookup(c,p.who,p.id),available=!!k.inputs||!!k.responses&&one('#rq-layers').value!=='inputs';
+    const warning=available?'':k.responses?'Choose Inputs and replies to include the reply-only matches.':'There are no linked mentions for this edition.';
+    const scope=get(p.who).name;
+    summary.innerHTML=`<p><b>${e(scope)} · ${num(k.inputs)} human inputs · ${num(k.responses)} reply-only matches</b></p>
+      <p>${comparing()?'One run uses the usual search. The other limits '+e(scope)+' to this project.':e(scope)+' can only select originals linked to this project.'} ${count>1?'Other readers keep their own searches. ':''}The link may fall outside an excerpt. Check the speaker in the original.</p>
+      ${warning?`<p class="rq-caution">${warning}</p>`:''}`
   }
+  host.addEventListener('change',event=>{if(event.target.matches('#rq-partners,#rq-limit,#rq-layers,#rq-scope,#rq-methods'))changeScope()});
+  changeScope();
   if(!ready){
     const command=()=>{
       const v=options();
-      one('.rq-command').textContent='node tools/forge-consult.cjs question.json --read --layers '+v.layers+' --limit '+v.limit+' --policy '+v.policy+' --partners '+v.partners
+      one('.rq-command').textContent='node tools/forge-consult.cjs question.json --read --layers '+v.layers+' --limit '+v.limit+' --policy '+v.policy+' --partners '+v.partners+
+        (v.project?' --project '+projectArg(v.project)+(v.compareProject?' --compare-project':''):'')
     };
     host.addEventListener('change',command);command();return
   }
   const session=window.forgeOperator,out=one('.rq-result'),start=one('.rq-start'),wait=one('.rq-wait'),state=one('.rq-state');
-  let current=null,active=false,stopped=false,removed=false,timer=null;
+  let current=null,active=false,stopped=false,removed=false,timer=null,openedPlan=null;
   const fresh=()=>!removed&&d.open&&host.isConnected;
   const stop=()=>{
     if(active&&!stopped){stopped=true;state.textContent='Stopping…';void session.stop().catch(()=>{})}
@@ -139,6 +178,13 @@ function openConsult(tools,q,preset){
     const side=(row,i)=>{
       const builds=(q.teams[row.position]||q.teams[0]).members,runs=row.members.map(m=>m.run).filter(m=>Number.isFinite(m?.input));
       const total=k=>num(runs.reduce((n,a)=>n+a[k],0));
+      const linkNote=m=>{
+        if(!m.projectLinks)return '';
+        const kinds={input:'human input',reply:'reply only',reply_not_packed:'reply only · no reply fit',other:'no link in selected layers'};
+        const at=m.projectLinks.map((key,j)=>'H'+(j+1)+' · '+kinds[key]);
+        return `<small class="rq-links"><b>${m.projectLinks.filter(x=>x!=='other').length} of ${m.checked} linked to ${e(focus().name)}</b>
+          ${at.map(s=>e(s)).join('<br>')}</small>`
+      };
       const result=m=>{
         const p=m.run;
         if(m.status!=='packed')return 'No passage delivered';
@@ -151,7 +197,8 @@ function openConsult(tools,q,preset){
         ${builds.length>1?`<p><b>${row.widen?'Look for different sources':'Independent search'}</b></p>`:''}
         ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
           <div><b>${e(builds[j].name)}</b><small>Reader ${j+1} · ${e(role(m.who))} · ${fmt(m.bytes)} of ${fmt(m.budget)}</small>
-          <small>${result(m)}</small></div></div>`).join('')}
+          <small>${result(m)}</small>
+          ${openedPlan.teams[row.position].members[j].project?`<small>Project filter · ${e(byId.get('project:'+openedPlan.teams[row.position].members[j].project).name)}</small>`:comparing()?'<small>Usual search</small>':''}${linkNote(m)}</div></div>`).join('')}
         <p>${num(row.distinct)} distinct source records${builds.length>1?' across '+num(row.members.reduce((v,m)=>v+m.checked,0))+' selections':''}<br>${fmt(row.bytes)} of ${fmt(row.budget)}</p>
         ${runs.length?`<p><b>${total('input')} tokens in</b> · ${total('output')} out<br>${total('ms')} ms across ${runs.length} model call${runs.length>1?'s':''}</p>`:'<p>No model calls measured.</p>'}
       </section>`
@@ -162,6 +209,7 @@ function openConsult(tools,q,preset){
     cost.innerHTML=`<h3 tabindex="-1">Where the context went</h3>
       ${together?`<p>${num(r.overlap)} records appeared on both sides. ${num(r.sides[0].distinct-r.overlap)} appeared only on Side 1 and ${num(r.sides[1].distinct-r.overlap)} only on Side 2. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
       <div class="rq-grid">${r.sides.map(side).join('')}</div>
+      ${focus()?'<p>The project index checks the original exchange. H1 is the first input for this reader. A reply-only match belongs to its reply, even if the excerpt omits the name. A link does not establish that a person wrote or approved a change.</p>':''}
       <p class="fg-muted">Bytes count the memory packets. Token counts cover each model’s instructions, question and selected passages. Timing excludes lookup and model loading. A matching label points to a passage. Read it to judge the answer.</p>
       <section class="rq-save"><h3>Keep this measurement?</h3>
         <p>Save the lineup settings, totals and your ratings on this Mac. Private fingerprints let the desk recognize repeat questions. No question, answer, passage or source ID goes in the file.</p>
@@ -189,6 +237,7 @@ function openConsult(tools,q,preset){
     wait.hidden=mode==='reveal'||mode==='save';state.textContent=msg;
     if(!wait.hidden){wait.scrollIntoView({block:'center'});one('#rq-stop').focus({preventScroll:true})}
     try{
+      if(mode==='read'||mode==='answer')openedPlan=Q.plan(Q.prepare(c,q,payload.options));
       const pending=session.start(event,'consult',payload,mode,()=>{});
       if(mode==='source')one('.rq-original').replaceChildren();
       for(const b of controls)b.disabled=true;
@@ -274,11 +323,12 @@ async function openMemoryScores(tools,trigger){
         ${kicker((pair?'Lineup '+(j?'B':'A')+' &nbsp; / &nbsp; ':'')+fmt(s.cap)+' per question')}
         <div class="rq-seat"><div class="rq-faces">${s.members.map(m=>portrait(m.who,'fg-mini')).join('')}</div>
           <div><b>${label(s)}</b>${s.members.length>1?' <small>'+(s.wider?'Look for different sources':'Independent search')+'</small>':''}</div></div>
-        <p class="rq-alloc">${s.members.map(m=>e(role(m.who))+' · '+e(ChakraContext.labels[m.mode])+' · '+fmt(m.cap)).join('<br>')}</p>
+        <p class="rq-alloc">${s.members.map(m=>e(role(m.who))+' · '+e(ChakraContext.labels[m.mode])+' · '+fmt(m.cap)+(m.focused?' · Project filter':'')).join('<br>')}</p>
         ${pair?`<p class="rq-votes">${sum?`<strong>${num(votes)}</strong> of ${num(sum)} rated criteria favored this side alone`:'No rated criteria'}</p>`:''}
         ${measure?`<div class="rq-weight"><b>${num(value)} ${unit}</b>
           <div aria-hidden="true"><i style="width:${value*100/scale}%"></i></div></div>`:'<p>No model calls measured</p>'}
         <p>${num(r.distinct)} distinct originals across ${num(r.selected)} selections<br>
+        ${r.probed?`${num(r.direct)} input links · ${num(r.responder)} reply-only across ${num(r.probed)} project checks${r.omitted?' · '+num(r.omitted)+' replies omitted':''}<br>`:''}
         ${l.mode==='answer'?num(r.bytes)+' packet bytes'+(r.measured?`<br>${num(r.output)} output tokens · ${metric('call',r.measured)} · ${num(r.ms)} ms`:''):'Read passages only · No model'}</p>
         ${r.missing||missed||r.cut||r.unknown?`<p class="rq-missing">${[r.missing&&r.missing+' without passages',missed&&missed+' unmeasured',r.cut&&r.cut+' cut short',r.unknown&&r.unknown+' unmatched references'].filter(Boolean).join(' · ')}</p>`:''}
       </div>`
