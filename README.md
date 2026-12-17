@@ -12,6 +12,8 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 
 Choose one of seven Chakra specialists, decide which memories and skills it starts with, then compare its answers with a team. The demo includes recorded trials you can explore without installing a model. For offline use, open [the downloaded atlas](Hapa-Constellations/index.html#forge).
 
+**Contribute to the Forge.** [Write one test question](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/Forge-Quests.html#hce-self-261217-cases) or [see a worked example](docs/FORGE_QUESTS.md#worked-example). Each planned quest explains what to deliver, how to check it and how to propose your part on GitHub.
+
 [Three-minute walkthrough](docs/CHAKRA_FORGE.md) · [Research baseline](docs/CHAKRA_MEMORY_RESEARCH.md) · [Measurements](docs/CHAKRA_EXPERIMENTS.md) · [Using your own Second Brain](docs/CHAKRA_OWNER.md)
 
 ## Explore the character sheet

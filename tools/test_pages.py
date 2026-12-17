@@ -1,7 +1,11 @@
 """Offline checks for the two-way GitHub Pages entry and its source references."""
+from copy import deepcopy
+from html import escape, unescape
 import json
 from pathlib import Path
+import re
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 import portable
 import forge_board
@@ -12,6 +16,72 @@ APP = ROOT / 'Hapa-Constellations'
 
 
 class Pages(unittest.TestCase):
+    def test_public_briefs_and_proposals(self):
+        data = json.loads((APP/'Forge-Quests.json').read_text())
+        page = (APP/'Forge-Quests.html').read_text()
+        index = {c['id']: c for c in data['cards']}
+        self.assertIn('hce-self-261217-cases', index)
+        self.assertIn('## Worked example', (ROOT/'docs/FORGE_QUESTS.md').read_text())
+        for key, c in index.items():
+            b = c['brief']
+            with self.subTest(quest=key):
+                block = page.split('<details id="' + key + '"', 1)[1].split('<details id=', 1)[0]
+                for s in (c['title'], b['headline'], b['why'], b['deliverable'], b['evidence'], *b['acceptance']):
+                    self.assertIn(escape(s), block)
+                self.assertIn(escape(data['resources'][b['start']]['href']), block)
+                for dep in c['dependsOn']:
+                    self.assertIn(f'href="#{dep}"', block)
+                if c['status'] == 'done':
+                    self.assertNotIn('class="action"', block)
+                    for ref in b.get('references', []):
+                        self.assertIn(escape(ref['href']), block)
+                    if 'commit' in b:
+                        self.assertIn('/commit/' + b['commit'], block)
+                else:
+                    self.assertIn(escape(b['firstStep']), block)
+                    for reason in b['prerequisiteReasons']:
+                        self.assertIn(escape(reason), block)
+                if c['status'] == 'backlog':
+                    url, = re.findall(r'class="action" href="([^"]+)"', block)
+                    dest = urlsplit(unescape(url))
+                    self.assertEqual(dest.scheme + '://' + dest.netloc + dest.path, forge_board.REPO + '/issues/new')
+                    draft = parse_qs(dest.query)
+                    self.assertIn(key, draft['title'][0])
+                    self.assertIn(forge_board.URL + '#' + key, draft['body'][0])
+                    for check in b['acceptance']:
+                        self.assertIn(check, draft['body'][0])
+
+    def test_brief_bounds(self):
+        data = json.loads((APP/'Forge-Quests.json').read_text())
+        for change in ({'acceptance': []}, {'why': ' '}, {'firstStep': ''}, {'start': 'unknown'},
+                       {'privateNote': 'excluded'}, {'evidence': 'file:///example'}, {'prerequisiteReasons': []}):
+            sample = deepcopy(data)
+            next(c for c in sample['cards'] if c['id'] == 'hce-self-261217-cases')['brief'].update(change)
+            with self.assertRaises(ValueError):
+                forge_board.validate(sample, data['project'])
+        for bad in ('no-such-id', 'hce-self-261217-cases'):
+            sample = deepcopy(data)
+            next(c for c in sample['cards'] if c['id'] == 'hce-self-261217-cases')['dependsOn'] = [bad]
+            with self.assertRaises(ValueError):
+                forge_board.validate(sample, data['project'])
+        sample = deepcopy(data)
+        sample['resources']['cases']['href'] = 'javascript:void(0)'
+        with self.assertRaises(ValueError):
+            forge_board.validate(sample, data['project'])
+
+    def test_quest_starting_points(self):
+        data = json.loads((APP/'Forge-Quests.json').read_text())
+        for link in data['resources'].values():
+            prefix = forge_board.REPO + '/blob/main/'
+            if not link['href'].startswith(prefix):
+                continue
+            path, _, section = link['href'][len(prefix):].partition('#')
+            source = (ROOT / path).read_text()
+            if section:
+                headings = [re.sub('[^a-z0-9 -]', '', s.lower()).replace(' ', '-')
+                            for s in re.findall(r'^#+ (.+)$', source, re.M)]
+                self.assertIn(section, headings, path)
+
     def test_forge_board(self):
         page = (APP/'Forge-Quests.html').read_text()
         self.assertEqual(page, forge_board.render())

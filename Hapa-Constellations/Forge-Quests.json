@@ -10,7 +10,24 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261216-tune"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Decide when an Avatar should read more before answering",
+        "work": "analysis",
+        "why": "Reading more can repair a missed detail, but a second call also costs time. A builder needs to know when a short first attempt is worth keeping.",
+        "deliverable": "Write a rule that uses the question and visible first response to choose whether to reopen the larger set of sources. Replay it on existing solo and team results.",
+        "acceptance": [
+          "Make the choice before seeing the correct answer. The app, command line and agent interface choose the same cases.",
+          "Charge both reads and every team message in bytes and tokens. Leave unrecorded second answers unknown."
+        ],
+        "evidence": "Show a case that needs another read, one that does not, and a confident wrong answer the rule misses. Include the original and proposed totals.",
+        "start": "compare",
+        "firstStep": "Pick a recorded answer with one missing source. Write down the signal for another read before looking at the answer key.",
+        "prerequisiteReasons": [
+          "The earlier trials provide fixed-size answers and costs to compare against."
+        ]
+      }
     },
     {
       "id": "hce-self-261216-retry-live",
@@ -18,7 +35,24 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261216-retry"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Retry only the questions that needed a second read",
+        "work": "operator",
+        "why": "A team member may need another source even when its partner has enough. An operator needs to see whether selective retries save work in a real comparison.",
+        "deliverable": "Run a short first attempt for each side. Allow one more attempt at the original larger limit only where the agreed rule requests it.",
+        "acceptance": [
+          "Demonstrate a comparison where sides retry different questions. Distinguish a new answer, a reused answer and a failure.",
+          "Replaying identical inputs preserves the record. Changed inputs cannot borrow old results, and the earlier trial stays intact."
+        ],
+        "evidence": "Provide a comparison against fixed-size runs with anonymized call counts, costs, results and a replay check. Keep original run files private.",
+        "start": "run",
+        "firstStep": "Specify one paired trial where only one side should retry. An operator must approve and run it.",
+        "prerequisiteReasons": [
+          "The first test must establish when a second read is justified."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-meter",
@@ -26,7 +60,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-windows"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Count how much room an Avatar uses before the first question",
+        "work": "public",
+        "why": "A builder choosing memories needs to know how much space remains for a conversation. Models read in small units called tokens. Two models can count the same sentence differently.",
+        "deliverable": "Add one counter to the prompt builder, trial runner and inspector. Count the exact text the model receives, including the formatting its chat software adds.",
+        "acceptance": [
+          "All three views agree for the three models at all eight percentages. Round each share of the native window down to a whole token.",
+          "Count instructions, identity, source links, skills, tool definitions and reused text once. Show the live question and reply allowance separately.",
+          "Show the actual runtime limit and unused space. Reject overflow and changed inputs without clipping. Label missing usage as unknown and keep previous byte measurements readable."
+        ],
+        "evidence": "Submit a small multilingual example, the expected component totals and a test that adds one token too many. A model operator can check the counts against the installed versions.",
+        "start": "context",
+        "firstStep": "Use the same short sentence in two languages. Identify which instructions and separators the model reads before the question.",
+        "prerequisiteReasons": [
+          "The model limits define the eight sizes and the room needed for a reply."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-recipe",
@@ -34,7 +86,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-windows"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Choose the starting memories before seeing the questions",
+        "work": "research",
+        "why": "Someone comparing two memory limits needs to trust that the larger setup did not get hints from the test.",
+        "deliverable": "Write a repeatable packing rule for all seven specialists. Keep identity, access rules and when to decline an answer in every version. Compare against a version with only those essentials.",
+        "acceptance": [
+          "Assign optional space to source memories (40%), identity and relationships (20%), skills (20%) and tools or workspace references (20%). Treat this as a starting experiment.",
+          "Freeze selection and duplicate handling before opening any questions. The same source edition and budget reproduce the same selection.",
+          "Keep whole records, show unused space per group and disable later lookups for the comparison."
+        ],
+        "evidence": "Share a sample list of invented records, their order, versions and checksums. Show exactly which records survived at two limits.",
+        "start": "craft",
+        "firstStep": "Sort a small set of sample records by priority. Mark which ones are mandatory, then pack the rest twice at the same limit.",
+        "prerequisiteReasons": [
+          "The model limits define the eight sizes and the room needed for a reply."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-cases",
@@ -42,7 +112,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-windows"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Write fair questions for all seven specialists",
+        "work": "research",
+        "why": "A model can remember an example it saw during development. A reviewer needs fresh questions to tell whether an Avatar learned a useful skill.",
+        "deliverable": "Design balanced sets of practice and unseen tasks across sources, identity, audience, tool results, character knowledge, creative work and game rules. Keep the answer guide separate.",
+        "acceptance": [
+          "Keep projects or episodes together when splitting practice and test sets. Include written answers, choices, follow-ups, near duplicates, long gaps, revoked access and conflicting sources.",
+          "Move the same fact to the start, middle and end. Check whether the Avatar received it, used it and credited it correctly. Score the explanation separately from formatting before revealing which build answered.",
+          "Set repeat counts, random seeds, reply space, acceptable quality loss and resource limits before testing. Reserve unseen projects for the final check."
+        ],
+        "evidence": "Propose one public practice case with the expected evidence, a scoring guide and a version where a key fact is missing. Keep final test questions out of public submissions.",
+        "start": "cases",
+        "firstStep": "Pick one specialty. Write a task with one decisive fact, then remove that fact and describe what a careful answer should do.",
+        "prerequisiteReasons": [
+          "The model limits define the eight sizes and the room needed for a reply."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-fit",
@@ -50,7 +138,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-meter"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check which prompt sizes Qwen4 35B-A3B can actually run",
+        "work": "operator",
+        "why": "The previous scoring tool allows 10,240 tokens in total. Even a 1% setup needs 10,485 tokens before the question arrives.",
+        "deliverable": "Test the eight planned sizes in an isolated session after an operator approves the run. Keep that tool unchanged. Measure the cost of loading the prompt and reusing its stored calculations separately from answer accuracy.",
+        "acceptance": [
+          "Estimate total memory and cache needs. Complete one small call, verify cancellation and release memory before moving up.",
+          "Check facts placed at the start, middle and end with space for an answer. Record actual input and generated output. A reported maximum alone cannot qualify a size.",
+          "Stop at the agreed resource limit. Never trim a test to pass, download another model or change the shared service."
+        ],
+        "evidence": "Return an eight-row capacity table with model, tokenizer, formatting, hardware, software and memory settings. Identify what ran, was refused, hit a limit or remains untested.",
+        "start": "run",
+        "firstStep": "Prepare an eight-row table for the model version and its local limits. Confirm the smallest safe trial with the operator before running anything.",
+        "prerequisiteReasons": [
+          "The test needs a reliable count of the complete formatted input."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-fit",
@@ -58,7 +164,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-meter"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check which prompt sizes Inkling 2 Mini can actually run",
+        "work": "operator",
+        "why": "A 1,024-token setting describes how one layer reads nearby text. A builder needs to know whether the model still finds facts much farther away.",
+        "deliverable": "Test the eight planned sizes in an isolated session after an operator approves the run. Record the implementation and reasoning setting. Track internal reasoning separately from the answer a person can read.",
+        "acceptance": [
+          "Estimate total memory and cache needs. Complete one small call, verify cancellation and release memory before moving up.",
+          "Check facts placed at the start, middle and end with space for an answer. Record actual input and generated output. A reported maximum alone cannot qualify a size.",
+          "Stop at the agreed resource limit. Never trim a test to pass, download another model or change the shared service."
+        ],
+        "evidence": "Return an eight-row capacity table with model, tokenizer, formatting, hardware, software and memory settings. Identify what ran, was refused, hit a limit or remains untested.",
+        "start": "run",
+        "firstStep": "Prepare an eight-row table for the model version and its local limits. Confirm the smallest safe trial with the operator before running anything.",
+        "prerequisiteReasons": [
+          "The test needs a reliable count of the complete formatted input."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-fit",
@@ -66,7 +190,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-meter"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check which prompt sizes Ornith 1.5 35B-A3B can actually run",
+        "work": "operator",
+        "why": "A builder needs a baseline for the installed model before comparing versions that stretch its reading window. A correctly formatted reply can still choose the wrong action.",
+        "deliverable": "Test the eight planned sizes in an isolated session after an operator approves the run. Use the original position settings. Keep any extended-window experiment separate and check that the answer agrees with the chosen action.",
+        "acceptance": [
+          "Estimate total memory and cache needs. Complete one small call, verify cancellation and release memory before moving up.",
+          "Check facts placed at the start, middle and end with space for an answer. Record actual input and generated output. A reported maximum alone cannot qualify a size.",
+          "Stop at the agreed resource limit. Never trim a test to pass, download another model or change the shared service."
+        ],
+        "evidence": "Return an eight-row capacity table with model, tokenizer, formatting, hardware, software and memory settings. Identify what ran, was refused, hit a limit or remains untested.",
+        "start": "run",
+        "firstStep": "Prepare an eight-row table for the model version and its local limits. Confirm the smallest safe trial with the operator before running anything.",
+        "prerequisiteReasons": [
+          "The test needs a reliable count of the complete formatted input."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-01",
@@ -76,7 +218,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 1% · 10,485 tokens",
+        "work": "operator",
+        "why": "Does a small amount of memory help beyond essential instructions alone?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 10,485 of 1,048,576 native tokens. At that cap 1,038,091 remain before runtime limits. The 32,768-token game host would leave 22,283 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 1%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 1% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-02",
@@ -86,7 +248,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 2% · 20,971 tokens",
+        "work": "operator",
+        "why": "Can a little more background recover an important fact without crowding out the question?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 20,971 of 1,048,576 native tokens. At that cap 1,027,605 remain before runtime limits. The 32,768-token game host would leave 11,797 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 2%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 2% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-03",
@@ -96,7 +278,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 3% · 31,457 tokens",
+        "work": "operator",
+        "why": "Which decisions improve when a specialist has room for more than the shortest examples?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 31,457 of 1,048,576 native tokens. At that cap 1,017,119 remain before runtime limits. The 32,768-token game host would leave 1,311 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 3%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 3% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-05",
@@ -106,7 +308,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 5% · 52,428 tokens",
+        "work": "operator",
+        "why": "Do additional examples help the Avatar distinguish an old instruction from a correction?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 52,428 of 1,048,576 native tokens. At that cap 996,148 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 5%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 5% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-08",
@@ -116,7 +338,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 8% · 83,886 tokens",
+        "work": "operator",
+        "why": "Can the specialist keep useful evidence in view as the starting set grows?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 83,886 of 1,048,576 native tokens. At that cap 964,690 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 8%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 8% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-13",
@@ -126,7 +368,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 13% · 136,314 tokens",
+        "work": "operator",
+        "why": "Does a larger starting set improve follow-up answers enough to justify its cost?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 136,314 of 1,048,576 native tokens. At that cap 912,262 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 13%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 13% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-21",
@@ -136,7 +398,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 21% · 220,200 tokens",
+        "work": "operator",
+        "why": "Can the specialist still find an important fact among many unrelated records?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 220,200 of 1,048,576 native tokens. At that cap 828,376 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 21%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 21% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-34",
@@ -146,7 +428,27 @@
         "hce-self-261217-qwen-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Qwen4 35B-A3B at 34% · 356,515 tokens",
+        "work": "operator",
+        "why": "How much working space remains for a conversation after using the largest planned starting set?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 356,515 of 1,048,576 native tokens. At that cap 692,061 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 34%. Separate the time to read the prompt from the time to produce an answer.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 34% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-01",
@@ -156,7 +458,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 1% · 10,485 tokens",
+        "work": "operator",
+        "why": "Does a small amount of memory help beyond essential instructions alone?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 10,485 of 1,048,576 native tokens. At that cap 1,038,091 remain before runtime limits. The 32,768-token game host would leave 22,283 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 1%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 1% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-02",
@@ -166,7 +488,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 2% · 20,971 tokens",
+        "work": "operator",
+        "why": "Can a little more background recover an important fact without crowding out the question?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 20,971 of 1,048,576 native tokens. At that cap 1,027,605 remain before runtime limits. The 32,768-token game host would leave 11,797 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 2%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 2% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-03",
@@ -176,7 +518,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 3% · 31,457 tokens",
+        "work": "operator",
+        "why": "Which decisions improve when a specialist has room for more than the shortest examples?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 31,457 of 1,048,576 native tokens. At that cap 1,017,119 remain before runtime limits. The 32,768-token game host would leave 1,311 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 3%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 3% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-05",
@@ -186,7 +548,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 5% · 52,428 tokens",
+        "work": "operator",
+        "why": "Do additional examples help the Avatar distinguish an old instruction from a correction?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 52,428 of 1,048,576 native tokens. At that cap 996,148 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 5%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 5% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-08",
@@ -196,7 +578,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 8% · 83,886 tokens",
+        "work": "operator",
+        "why": "Can the specialist keep useful evidence in view as the starting set grows?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 83,886 of 1,048,576 native tokens. At that cap 964,690 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 8%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 8% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-13",
@@ -206,7 +608,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 13% · 136,314 tokens",
+        "work": "operator",
+        "why": "Does a larger starting set improve follow-up answers enough to justify its cost?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 136,314 of 1,048,576 native tokens. At that cap 912,262 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 13%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 13% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-21",
@@ -216,7 +638,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 21% · 220,200 tokens",
+        "work": "operator",
+        "why": "Can the specialist still find an important fact among many unrelated records?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 220,200 of 1,048,576 native tokens. At that cap 828,376 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 21%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 21% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-34",
@@ -226,7 +668,27 @@
         "hce-self-261217-inkling-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Inkling 2 Mini at 34% · 356,515 tokens",
+        "work": "operator",
+        "why": "How much working space remains for a conversation after using the largest planned starting set?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 356,515 of 1,048,576 native tokens. At that cap 692,061 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 34%. Record reasoning tokens separately from the visible reply.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 34% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-01",
@@ -236,7 +698,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 1% · 2,621 tokens",
+        "work": "operator",
+        "why": "Does a small amount of memory help beyond essential instructions alone?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 2,621 of 262,144 native tokens. At that cap 259,523 remain before runtime limits. The 32,768-token game host would leave 30,147 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 1%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 1% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-02",
@@ -246,7 +728,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 2% · 5,242 tokens",
+        "work": "operator",
+        "why": "Can a little more background recover an important fact without crowding out the question?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 5,242 of 262,144 native tokens. At that cap 256,902 remain before runtime limits. The 32,768-token game host would leave 27,526 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 2%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 2% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-03",
@@ -256,7 +758,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 3% · 7,864 tokens",
+        "work": "operator",
+        "why": "Which decisions improve when a specialist has room for more than the shortest examples?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 7,864 of 262,144 native tokens. At that cap 254,280 remain before runtime limits. The 32,768-token game host would leave 24,904 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 3%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 3% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-05",
@@ -266,7 +788,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 5% · 13,107 tokens",
+        "work": "operator",
+        "why": "Do additional examples help the Avatar distinguish an old instruction from a correction?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 13,107 of 262,144 native tokens. At that cap 249,037 remain before runtime limits. The 32,768-token game host would leave 19,661 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 5%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 5% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-08",
@@ -276,7 +818,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 8% · 20,971 tokens",
+        "work": "operator",
+        "why": "Can the specialist keep useful evidence in view as the starting set grows?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 20,971 of 262,144 native tokens. At that cap 241,173 remain before runtime limits. The 32,768-token game host would leave 11,797 tokens for everything else.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 8%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 8% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-13",
@@ -286,7 +848,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 13% · 34,078 tokens",
+        "work": "operator",
+        "why": "Does a larger starting set improve follow-up answers enough to justify its cost?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 34,078 of 262,144 native tokens. At that cap 228,066 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 13%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 13% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-21",
@@ -296,7 +878,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 21% · 55,050 tokens",
+        "work": "operator",
+        "why": "Can the specialist still find an important fact among many unrelated records?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 55,050 of 262,144 native tokens. At that cap 207,094 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 21%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 21% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-34",
@@ -306,7 +908,27 @@
         "hce-self-261217-ornith-fit",
         "hce-self-261217-recipe",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Test Ornith 1.5 35B-A3B at 34% · 89,128 tokens",
+        "work": "operator",
+        "why": "How much working space remains for a conversation after using the largest planned starting set?",
+        "deliverable": "Compare all seven specialists against essential instructions alone. Limit each starting prompt to 89,128 of 262,144 native tokens. At that cap 173,016 remain before runtime limits. The setup alone exceeds the 32,768-token game host.",
+        "acceptance": [
+          "Use the same questions, starting recipe, source versions and reply allowance as the other sizes. Check the whole formatted request fits before running.",
+          "Show what actually fit. Never add filler or credit a smaller run as 34%. Keep the native window and check whether the explanation matches the chosen action.",
+          "Score missing evidence separately from incorrect use, wrong attribution, disclosure and appropriate refusals. Include failures in the comparison."
+        ],
+        "evidence": "Submit paired scores and source coverage, actual token use, time to first token, elapsed time, peak memory and cache state. If the size cannot run, record the exact limit and leave scores empty.",
+        "start": "run",
+        "firstStep": "Check the 34% row of the capacity table for this model. Set aside space for the question and answer before requesting a run.",
+        "prerequisiteReasons": [
+          "The local setup must support this size with room to reply.",
+          "All sizes must start from the same selection rule.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-curve",
@@ -321,7 +943,31 @@
         "hce-self-261217-qwen-13",
         "hce-self-261217-qwen-21",
         "hce-self-261217-qwen-34"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find the smallest useful setup for Qwen4 35B-A3B",
+        "work": "analysis",
+        "why": "A person choosing a default needs to know what quality they give up for a faster reply and more space for follow-up questions.",
+        "deliverable": "Compare the eight sizes and essential instructions alone for each specialist. Explain exceptions such as an incorrect tool choice despite having the right instructions.",
+        "acceptance": [
+          "Account for all eight sizes. Exclude missing and partially filled runs from claims about full use. Separate missing sources from mistakes made with the right facts present.",
+          "Recommend a smaller setup only inside the agreed quality tolerance and with no new critical failures. Show close calls and leave unsupported choices open."
+        ],
+        "evidence": "Provide a table or chart with matched case counts, variation across projects, latency, memory, actual tokens and room left. Keep the original results available.",
+        "start": "measure",
+        "firstStep": "List all eight outcomes, including sizes that could not run. Pair only questions tested under matching conditions.",
+        "prerequisiteReasons": [
+          "Include the 1% outcome or document why it could not be measured.",
+          "Include the 2% outcome or document why it could not be measured.",
+          "Include the 3% outcome or document why it could not be measured.",
+          "Include the 5% outcome or document why it could not be measured.",
+          "Include the 8% outcome or document why it could not be measured.",
+          "Include the 13% outcome or document why it could not be measured.",
+          "Include the 21% outcome or document why it could not be measured.",
+          "Include the 34% outcome or document why it could not be measured."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-qwen-mix",
@@ -329,7 +975,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-qwen-curve"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Choose what each Qwen4 35B-A3B specialist should remember",
+        "work": "analysis",
+        "why": "A memory specialist may need an exact quote while a game character needs to know who witnessed a move. Extra length alone cannot settle what belongs in a build.",
+        "deliverable": "At the selected limits, change one type of content at a time. Compare source wording, examples, procedures and links for all seven roles. Separate the time to read the prompt from the time to produce an answer.",
+        "acceptance": [
+          "Check attribution, identity, audience, tool use, character knowledge, creative output and game rules at matched cost. Keep questions, permission rules and answer space fixed.",
+          "Charge later lookups, tool instructions and extra calls separately, then compare again at equal total cost.",
+          "Choose on practice projects and confirm on unseen ones. Leave defaults unchanged where the evidence is missing."
+        ],
+        "evidence": "Report each role’s winning or inconclusive comparison, uncertainty, rejected choices, source versions and a minimal fallback. Explain which evidence would change the choice.",
+        "start": "method",
+        "firstStep": "Choose one specialty with a measured baseline. Replace one kind of evidence while keeping total cost fixed.",
+        "prerequisiteReasons": [
+          "Choose the allowance before changing its contents."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-curve",
@@ -344,7 +1008,31 @@
         "hce-self-261217-inkling-13",
         "hce-self-261217-inkling-21",
         "hce-self-261217-inkling-34"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find the smallest useful setup for Inkling 2 Mini",
+        "work": "analysis",
+        "why": "A person choosing a default needs to know what quality they give up for a faster reply and more space for follow-up questions.",
+        "deliverable": "Compare the eight sizes and essential instructions alone for each specialist. Explain exceptions such as a fact the model missed because of its position in a long prompt.",
+        "acceptance": [
+          "Account for all eight sizes. Exclude missing and partially filled runs from claims about full use. Separate missing sources from mistakes made with the right facts present.",
+          "Recommend a smaller setup only inside the agreed quality tolerance and with no new critical failures. Show close calls and leave unsupported choices open."
+        ],
+        "evidence": "Provide a table or chart with matched case counts, variation across projects, latency, memory, actual tokens and room left. Keep the original results available.",
+        "start": "measure",
+        "firstStep": "List all eight outcomes, including sizes that could not run. Pair only questions tested under matching conditions.",
+        "prerequisiteReasons": [
+          "Include the 1% outcome or document why it could not be measured.",
+          "Include the 2% outcome or document why it could not be measured.",
+          "Include the 3% outcome or document why it could not be measured.",
+          "Include the 5% outcome or document why it could not be measured.",
+          "Include the 8% outcome or document why it could not be measured.",
+          "Include the 13% outcome or document why it could not be measured.",
+          "Include the 21% outcome or document why it could not be measured.",
+          "Include the 34% outcome or document why it could not be measured."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-inkling-mix",
@@ -352,7 +1040,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-inkling-curve"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Choose what each Inkling 2 Mini specialist should remember",
+        "work": "analysis",
+        "why": "A memory specialist may need an exact quote while a game character needs to know who witnessed a move. Extra length alone cannot settle what belongs in a build.",
+        "deliverable": "At the selected limits, change one type of content at a time. Compare source wording, examples, procedures and links for all seven roles. Record reasoning tokens separately from the visible reply.",
+        "acceptance": [
+          "Check attribution, identity, audience, tool use, character knowledge, creative output and game rules at matched cost. Keep questions, permission rules and answer space fixed.",
+          "Charge later lookups, tool instructions and extra calls separately, then compare again at equal total cost.",
+          "Choose on practice projects and confirm on unseen ones. Leave defaults unchanged where the evidence is missing."
+        ],
+        "evidence": "Report each role’s winning or inconclusive comparison, uncertainty, rejected choices, source versions and a minimal fallback. Explain which evidence would change the choice.",
+        "start": "method",
+        "firstStep": "Choose one specialty with a measured baseline. Replace one kind of evidence while keeping total cost fixed.",
+        "prerequisiteReasons": [
+          "Choose the allowance before changing its contents."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-curve",
@@ -367,7 +1073,31 @@
         "hce-self-261217-ornith-13",
         "hce-self-261217-ornith-21",
         "hce-self-261217-ornith-34"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find the smallest useful setup for Ornith 1.5 35B-A3B",
+        "work": "analysis",
+        "why": "A person choosing a default needs to know what quality they give up for a faster reply and more space for follow-up questions.",
+        "deliverable": "Compare the eight sizes and essential instructions alone for each specialist. Explain exceptions such as a correctly formatted choice that contradicts its explanation.",
+        "acceptance": [
+          "Account for all eight sizes. Exclude missing and partially filled runs from claims about full use. Separate missing sources from mistakes made with the right facts present.",
+          "Recommend a smaller setup only inside the agreed quality tolerance and with no new critical failures. Show close calls and leave unsupported choices open."
+        ],
+        "evidence": "Provide a table or chart with matched case counts, variation across projects, latency, memory, actual tokens and room left. Keep the original results available.",
+        "start": "measure",
+        "firstStep": "List all eight outcomes, including sizes that could not run. Pair only questions tested under matching conditions.",
+        "prerequisiteReasons": [
+          "Include the 1% outcome or document why it could not be measured.",
+          "Include the 2% outcome or document why it could not be measured.",
+          "Include the 3% outcome or document why it could not be measured.",
+          "Include the 5% outcome or document why it could not be measured.",
+          "Include the 8% outcome or document why it could not be measured.",
+          "Include the 13% outcome or document why it could not be measured.",
+          "Include the 21% outcome or document why it could not be measured.",
+          "Include the 34% outcome or document why it could not be measured."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-ornith-mix",
@@ -375,7 +1105,25 @@
       "status": "backlog",
       "dependsOn": [
         "hce-self-261217-ornith-curve"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Choose what each Ornith 1.5 35B-A3B specialist should remember",
+        "work": "analysis",
+        "why": "A memory specialist may need an exact quote while a game character needs to know who witnessed a move. Extra length alone cannot settle what belongs in a build.",
+        "deliverable": "At the selected limits, change one type of content at a time. Compare source wording, examples, procedures and links for all seven roles. Keep the native window and check whether the explanation matches the chosen action.",
+        "acceptance": [
+          "Check attribution, identity, audience, tool use, character knowledge, creative output and game rules at matched cost. Keep questions, permission rules and answer space fixed.",
+          "Charge later lookups, tool instructions and extra calls separately, then compare again at equal total cost.",
+          "Choose on practice projects and confirm on unseen ones. Leave defaults unchanged where the evidence is missing."
+        ],
+        "evidence": "Report each role’s winning or inconclusive comparison, uncertainty, rejected choices, source versions and a minimal fallback. Explain which evidence would change the choice.",
+        "start": "method",
+        "firstStep": "Choose one specialty with a measured baseline. Replace one kind of evidence while keeping total cost fixed.",
+        "prerequisiteReasons": [
+          "Choose the allowance before changing its contents."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-same-size",
@@ -385,7 +1133,26 @@
         "hce-self-261217-qwen-02",
         "hce-self-261217-inkling-02",
         "hce-self-261217-ornith-08"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Compare three models with the same token allowance",
+        "work": "analysis",
+        "why": "Two percent of one model’s reading window can equal eight percent of another’s. A builder needs a fair comparison before choosing a model.",
+        "deliverable": "Compare the 2% Qwen4, 2% Inkling and 8% Ornith results at a common cap of 20,971 tokens. Also give each model the very same records and count the tokens again.",
+        "acceptance": [
+          "Match the specialist, question, generation settings and answer space across models. Reuse runs that match exactly.",
+          "Explain differences in source coverage, model formatting and answer restrictions. Leave the ranking open if the comparison is uneven."
+        ],
+        "evidence": "Supply a side-by-side table of actual cost, shared sources and unmatched questions. Flag any pair that cannot support a comparison.",
+        "start": "context",
+        "firstStep": "Line up the three 20,971-token trials by question and mark which source records they share.",
+        "prerequisiteReasons": [
+          "This test uses the shared 20,971-token allowance.",
+          "This test uses the shared 20,971-token allowance.",
+          "This test uses the shared 20,971-token allowance."
+        ]
+      }
     },
     {
       "id": "hce-self-261217-report",
@@ -394,19 +1161,66 @@
       "dependsOn": [
         "hce-self-261217-meter",
         "hce-self-261217-cases"
-      ]
+      ],
+      "priority": "P2",
+      "brief": {
+        "headline": "Show how much room is left to answer a question",
+        "work": "public",
+        "why": "A person choosing an Avatar needs to tell whether extra memories improved an answer or simply left less space for the conversation.",
+        "deliverable": "Add a budget breakdown to Trials, its command-line output and the data agents read. Keep the older byte-based trials available.",
+        "acceptance": [
+          "For each model and size show planned and actual starting tokens by category, the model and runtime limits, and space left after the question and reply reserve.",
+          "Link baseline and tuned scores to their test records. Distinguish a partial setup, a refused run, an untested run and a measured zero. An empty table names no winner.",
+          "Desktop, phone, keyboard navigation, command line and JSON give the same result without exposing memory text."
+        ],
+        "evidence": "Submit a public example with one measured zero, one skipped test and one partially filled setup. Include keyboard steps and the matching data output.",
+        "start": "trials",
+        "firstStep": "Sketch one question with two outcomes, a measured zero and a test that never ran. Make the difference clear without relying on color.",
+        "prerequisiteReasons": [
+          "The test needs a reliable count of the complete formatted input.",
+          "The questions and scoring rules must be fixed before a comparison."
+        ]
+      }
     },
     {
       "id": "hce-self-261216-core",
       "title": "Chakra Selves • craft seven Avatars and compare how they use evidence",
       "status": "done",
-      "dependsOn": []
+      "dependsOn": [],
+      "priority": "P0",
+      "brief": {
+        "headline": "Build and compare seven kinds of Avatar",
+        "work": "public",
+        "why": "A first-time visitor needs to see what a specialist knows, how it gets that knowledge and when a partner might help.",
+        "deliverable": "Connect the memory research, specialist builder, source lookup and solo or team trials in one workshop.",
+        "acceptance": [
+          "A visitor can inspect each role, change its starting information and compare it with a team.",
+          "Each operation identifies what was tested, what needs owner access and where a result can be checked."
+        ],
+        "evidence": "Follow a saved build from Craft into a comparison. The walkthrough distinguishes public examples from tools that require a local installation.",
+        "start": "craft",
+        "commit": "024c196cd96ed92805eeb00c06e9fedd8fbb5b48"
+      }
     },
     {
       "id": "hce-self-261216-research",
       "title": "Research • establish a baseline on context, memory and compression",
       "status": "done",
-      "dependsOn": []
+      "dependsOn": [],
+      "priority": "P0",
+      "brief": {
+        "headline": "Find out when shorter instructions help or hurt",
+        "work": "research",
+        "why": "Developers need to know which memory techniques have evidence behind them before choosing what the Forge should keep.",
+        "deliverable": "Write a dated review covering long prompts, selective lookup, compression, persistent memory and tests for individuals and teams.",
+        "acceptance": [
+          "Each design recommendation names its evidence and the conditions that could reverse it.",
+          "The proposed comparison holds the task fixed and checks failures as well as savings."
+        ],
+        "evidence": "Follow the cited studies from the research guide to the proposed experiments and their limitations.",
+        "start": "method",
+        "commit": "9e698d641158677283253cc9c6761019c68d3beb"
+      }
     },
     {
       "id": "hce-self-261216-sources",
@@ -414,7 +1228,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-research"
-      ]
+      ],
+      "priority": "P0",
+      "brief": {
+        "headline": "Trace each specialist’s knowledge to its sources",
+        "work": "public",
+        "why": "Someone choosing a specialist should be able to tell which projects, skills and records justify its claims.",
+        "deliverable": "Build a source index for all seven areas with stable identifiers, dates and the edition of each record.",
+        "acceptance": [
+          "Each area accounts for included, missing and restricted sources. A repeated reference does not create a second record.",
+          "A valid reference reaches its intended revision. Conflicting versions stay distinguishable."
+        ],
+        "evidence": "Inspect the catalog and follow a source from Soul. Compare the record date with the edition it belongs to.",
+        "start": "catalog",
+        "commit": "d9f8b7c7fd335c12c7955b239df59114ebf6561f"
+      }
     },
     {
       "id": "hce-self-261216-identity",
@@ -422,7 +1250,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-research"
-      ]
+      ],
+      "priority": "P0",
+      "brief": {
+        "headline": "Give each specialist a separate identity and memory boundary",
+        "work": "owner",
+        "why": "An Avatar creator needs to change a specialist’s instructions without turning it into a different person or giving it someone else’s memories.",
+        "deliverable": "Define seven versioned specialists with a name, color, purpose, permitted sources and an owner-controlled registration process.",
+        "acceptance": [
+          "Repeating an identical registration leaves a single identity. A conflicting definition is detected and can be recovered safely.",
+          "Each specialist stays within its own scope. A new build adds no application to the star map."
+        ],
+        "evidence": "Compare the public definitions with the registration procedure. Registration is checked only in the owner’s workspace.",
+        "start": "identity",
+        "commit": "d9f8b7c7fd335c12c7955b239df59114ebf6561f"
+      }
     },
     {
       "id": "hce-self-261216-recall",
@@ -431,7 +1273,21 @@
       "dependsOn": [
         "hce-self-261216-identity",
         "hce-self-261216-sources"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Open the exact memory behind a short reference",
+        "work": "owner",
+        "why": "A short summary may leave out the exception that changes a decision. An authorized reader needs a way back to the original.",
+        "deliverable": "Use a source identifier, version and specialist identity to request a bounded passage from Second Brain, Hapa’s memory store.",
+        "acceptance": [
+          "A permitted reference returns the intended revision with a citation.",
+          "A missing, outdated or unauthorized reference reveals no text. Another specialist cannot use the same pointer to bypass access."
+        ],
+        "evidence": "Review the documented lookup and its rejection cases. Use invented records when checking the behavior outside the owner’s installation.",
+        "start": "identity",
+        "commit": "91b4ecac5604a6b326cc29f9725879af7cfa245d"
+      }
     },
     {
       "id": "hce-self-261216-compress",
@@ -439,7 +1295,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-sources"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Keep the facts that matter in a smaller reading packet",
+        "work": "public",
+        "why": "A builder wants to reduce reading cost without dropping the rule that changes an answer.",
+        "deliverable": "Compare literal excerpts with selections guided by the question at several byte limits. Keep the assignment, source links and essential constraints.",
+        "acceptance": [
+          "The measured size includes the instructions needed to use the evidence. A limit below the essentials is refused.",
+          "The comparison names missing facts and the extra reading required to recover them."
+        ],
+        "evidence": "In Context, compare the same question at two sizes. Follow a missing fact back to its source and include that lookup in the cost.",
+        "start": "context",
+        "commit": "91b4ecac5604a6b326cc29f9725879af7cfa245d"
+      }
     },
     {
       "id": "hce-self-261216-solo",
@@ -447,7 +1317,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-compress"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test one Avatar at several memory sizes",
+        "work": "public",
+        "why": "A builder needs to distinguish a missing fact from a mistake made after the right fact arrived.",
+        "deliverable": "Run one build against the same questions with complete, shortened, retrieved and deliberately incomplete sources.",
+        "acceptance": [
+          "Each version uses the same case and labels bytes separately from model tokens.",
+          "A missing source, a wrong answer, a justified refusal and a failed call remain distinct outcomes."
+        ],
+        "evidence": "Open the solo trial and compare the cost, available evidence and result for one question across limits.",
+        "start": "trials",
+        "commit": "57c01ea67c77a29a4e7b015237c3a6d49395793a"
+      }
     },
     {
       "id": "hce-self-261216-versus",
@@ -455,7 +1339,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-solo"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Compare two Avatars on the same assignment",
+        "work": "public",
+        "why": "A reviewer wants a fair matchup where an easier question or a bigger allowance cannot explain a win.",
+        "deliverable": "Pair responses by question, model, allowance and scoring rule. Check whether changing the presentation order affects the result.",
+        "acceptance": [
+          "Matched cases show wins, losses and ties alongside cost. Missing or mismatched cases cannot count as a victory.",
+          "Changing which side appears first preserves the link between each answer and its build."
+        ],
+        "evidence": "Inspect a paired trial, including individual outcomes, ties and total reading cost.",
+        "start": "compare",
+        "commit": "57c01ea67c77a29a4e7b015237c3a6d49395793a"
+      }
     },
     {
       "id": "hce-self-261216-teams",
@@ -464,7 +1362,21 @@
       "dependsOn": [
         "hce-self-261216-versus",
         "hce-self-261216-recall"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find out whether a partner earns the extra cost",
+        "work": "public",
+        "why": "A team builder needs to see which specialist supplied missing evidence and how much work it took to pass it along.",
+        "deliverable": "Compare a solo build with a team, then compare two teams under the same total allowance. Trace each member’s contribution.",
+        "acceptance": [
+          "Each team pays for every member and message. Repeated facts are visible without inflating coverage.",
+          "A fact found by a partner but missing from the final answer is recorded as a handoff failure."
+        ],
+        "evidence": "In the two-source trial, switch between the choices found by the team and the final answer the leader gave.",
+        "start": "pair",
+        "commit": "96de61344f3180c7ef3ab987d0b93982e963645d"
+      }
     },
     {
       "id": "hce-self-261216-forge",
@@ -473,7 +1385,21 @@
       "dependsOn": [
         "hce-self-261216-identity",
         "hce-self-261216-compress"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Save two versions of one specialist and reopen them",
+        "work": "public",
+        "why": "A visitor wants to try a new skill or task without losing the Avatar they started with.",
+        "deliverable": "Build a character sheet for each of the seven specialists. Support editing, source selection, a reading limit, saving and export.",
+        "acceptance": [
+          "Both versions retain their own settings and show which records fit. A preview question leaves the saved assignment intact.",
+          "Keyboard and touch users can reach the controls. Saving a build leaves the map’s node count unchanged."
+        ],
+        "evidence": "Open Soul, change one setting, save a second build and compare the two after reopening.",
+        "start": "craft",
+        "commit": "d8d4bfeb5604e39e5474d592565113d86a4ac9c0"
+      }
     },
     {
       "id": "hce-self-261216-arena",
@@ -482,7 +1408,21 @@
       "dependsOn": [
         "hce-self-261216-forge",
         "hce-self-261216-teams"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Assemble a party and understand a trial result",
+        "work": "public",
+        "why": "A new player needs to see whether changing the leader or adding a teammate affected the answer.",
+        "deliverable": "Connect saved builds to a side-by-side comparison that explains evidence, outcomes and the cost of each extra member.",
+        "acceptance": [
+          "The workshop supports solo, head-to-head and team comparisons and explains what to select when a side is empty.",
+          "The result remains readable on a small screen and with motion reduced."
+        ],
+        "evidence": "Compare the two orders of Mind and Voice. Check the combined choices and the leader’s response in each order.",
+        "start": "pair",
+        "commit": "d8d4bfeb5604e39e5474d592565113d86a4ac9c0"
+      }
     },
     {
       "id": "hce-self-261216-model",
@@ -490,7 +1430,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-solo"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check what a real local model answers",
+        "work": "operator",
+        "why": "A researcher cannot tell from a list of supplied facts whether a model used them. A recorded response makes that difference visible.",
+        "deliverable": "Run a known local model on representative tasks. Record the model version, its choices, resource use and failures separately from source selection.",
+        "acceptance": [
+          "Measured answers and their costs can be traced to the model and settings used.",
+          "A computation that checks only which facts arrived cannot receive a model score. Missing runtime support is reported explicitly."
+        ],
+        "evidence": "Review the recorded trials and reproduction steps. Opening a recording makes no new model call.",
+        "start": "run",
+        "commit": "96de61344f3180c7ef3ab987d0b93982e963645d"
+      }
     },
     {
       "id": "hce-self-261216-verify",
@@ -499,7 +1453,21 @@
       "dependsOn": [
         "hce-self-261216-arena",
         "hce-self-261216-model"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check the whole journey from a saved build to a repeatable result",
+        "work": "public",
+        "why": "A contributor needs to know which steps work from a download and which require the owner’s installation.",
+        "deliverable": "Check offline and hosted navigation, reopening builds, the map and skills, plus results returned to the browser, command line and agent interface.",
+        "acceptance": [
+          "The public path works without a private account and keeps existing map links and skills intact.",
+          "The seven local registration checks and recovery steps are reported separately from public playback."
+        ],
+        "evidence": "Follow the walkthrough from a clean browser and compare a source lookup against the documented command.",
+        "start": "walk",
+        "commit": "024c196cd96ed92805eeb00c06e9fedd8fbb5b48"
+      }
     },
     {
       "id": "hce-self-261216-memory-pack",
@@ -508,7 +1476,21 @@
       "dependsOn": [
         "hce-self-261216-recall",
         "hce-self-261216-compress"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Choose a small set of original memories for one specialist",
+        "work": "owner",
+        "why": "An owner looking for an earlier decision needs the person’s words, the reply and later notes kept separate.",
+        "deliverable": "Use the specialist’s assigned topics and projects to select a bounded set of original records from the owner’s memory store.",
+        "acceptance": [
+          "Across all seven roles the selection respects the requested audience, size and version.",
+          "The owner can reopen the exact source. The shared workshop receives no original passage."
+        ],
+        "evidence": "Review the owner guide for the selection rules, revision checks and recovery path. Public examples use no personal text.",
+        "start": "identity",
+        "commit": "3eab014656cdbecdac7ed8b0d72e422b69fb48ca"
+      }
     },
     {
       "id": "hce-self-261216-fit",
@@ -517,7 +1499,21 @@
       "dependsOn": [
         "hce-self-261216-solo",
         "hce-self-261216-model"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Explain why a smaller packet changed the answer",
+        "work": "public",
+        "why": "A reader choosing a size needs to see whether a number, speaker or condition disappeared when the evidence was shortened.",
+        "deliverable": "Compare skills, project records and activity on questions kept out of development. Show where each version loses or distorts support.",
+        "acceptance": [
+          "The report separates the smallest packet that fits from the smallest one that preserves the necessary facts.",
+          "A missing or misleading record has a path back to the source, with corrected evidence distinguishable from the first attempt."
+        ],
+        "evidence": "Open the count comparison, change the reading strategy and inspect the facts retained for each subject.",
+        "start": "context",
+        "commit": "10a85685b114e31abda98e75cdb9a7a8e74ce27a"
+      }
     },
     {
       "id": "hce-self-261216-loopback",
@@ -526,7 +1522,21 @@
       "dependsOn": [
         "hce-self-261216-model",
         "hce-self-261216-teams"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Bring a custom trial result back into the workshop",
+        "work": "operator",
+        "why": "Someone running a model locally needs the Forge to recognize exactly which team and questions produced a saved result.",
+        "deliverable": "Export a trial plan, run it separately and import its summary without a permanent connection to the model.",
+        "acceptance": [
+          "Both solo and team summaries reopen against the exact plan. Incomplete or altered results are refused.",
+          "A saved comparison can be inspected again without starting a service."
+        ],
+        "evidence": "Follow one trial through export and import. Compare its version and questions before trusting the score.",
+        "start": "run",
+        "commit": "27a9e7b4b16a2ea229b54bc869bf935e7be5fa73"
+      }
     },
     {
       "id": "hce-self-261216-handoff",
@@ -534,7 +1544,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-loopback"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Keep both specialists’ choices in the leader’s answer",
+        "work": "operator",
+        "why": "Two teammates sometimes found both requested tools while the leader named just one. A user needs the final answer to include both.",
+        "deliverable": "Compare ways to pass two source choices to the leader. Keep member order, limits and sources fixed within each pair.",
+        "acceptance": [
+          "The original failed attempts remain available beside the revised handoff.",
+          "Results for new pairs are reported separately so success on a familiar example cannot stand for general improvement."
+        ],
+        "evidence": "Use the replay to compare what the two members found with what the leader actually returned.",
+        "start": "pair",
+        "commit": "db28837f091c0828dc874f5a5825f08b117fe3c9"
+      }
     },
     {
       "id": "hce-self-261216-draft",
@@ -543,7 +1567,21 @@
       "dependsOn": [
         "hce-self-261216-arena",
         "hce-self-261216-loopback"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Suggest different teams for a person’s goal",
+        "work": "public",
+        "why": "Someone with a task in mind may have no idea which specialists to choose or whether two of them will do the same work.",
+        "deliverable": "Use the task description to propose solo and team options. Explain which sources each member brings and how much overlap there is.",
+        "acceptance": [
+          "Suggestions use only the goal and available builds. They cannot look at the correct answer.",
+          "Each lineup faces the same questions under one total allowance. A recommendation stays distinct from a measured result."
+        ],
+        "evidence": "Compare the suggested lineups for one goal and inspect their shared sources, missing coverage and costs.",
+        "start": "teams",
+        "commit": "e215565834b99c9f395d50e3f3a3152d3980bbb8"
+      }
     },
     {
       "id": "hce-self-261216-owner-fit",
@@ -551,7 +1589,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-memory-pack"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find which details vanish as private memory gets shorter",
+        "work": "owner",
+        "why": "A memory owner needs to know if a shorter version silently drops a condition such as when a decision expires.",
+        "deliverable": "Compare several sizes of the same retrieved records across all seven roles. Trace the source, speaker and cost of each retained passage.",
+        "acceptance": [
+          "Each size is checked against the original version and allowed audience. The result identifies the lost constraint.",
+          "The summary reports retained information and cost separately from any model judgment. Original text stays local."
+        ],
+        "evidence": "Inspect the owner guide’s size comparison. Test the same boundary with an invented passage ending in an exception.",
+        "start": "limits",
+        "commit": "16c2c67c3a8eb4c651fe4811742a240878fe01f2"
+      }
     },
     {
       "id": "hce-self-261216-windows",
@@ -559,7 +1611,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-owner-fit"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Read a long memory in pieces without skipping text",
+        "work": "owner",
+        "why": "A reader may need a detail near the end of a record that is too long to open all at once.",
+        "deliverable": "Open consecutive sections of one exact record. Label each section’s position and keep replies and later interpretations separate.",
+        "acceptance": [
+          "Reassembling the sections preserves the complete text, including characters that occupy several bytes.",
+          "A changed record, expired permission or different specialist stops the next read."
+        ],
+        "evidence": "Review how to reopen a section at a known offset. Check an invented multilingual passage split near a character boundary.",
+        "start": "long",
+        "commit": "269ac3412161af5f7ae48a723c3410a7bf087f4e"
+      }
     },
     {
       "id": "hce-self-261216-judgment",
@@ -568,7 +1634,21 @@
       "dependsOn": [
         "hce-self-261216-owner-fit",
         "hce-self-261216-model"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check that an Avatar follows the condition that changes a decision",
+        "work": "operator",
+        "why": "A user can receive a convincing citation and still get the wrong advice if the Avatar missed a late exception.",
+        "deliverable": "Compare answers on safe cases with changed rules, omitted facts and revisions. Include the price of looking up an original.",
+        "acceptance": [
+          "The score distinguishes correct action, excessive action, justified refusal and missing support.",
+          "Every comparison includes the cost of extra reading. The examples contain no owner conversations."
+        ],
+        "evidence": "Open the dated decision example and check the chosen action as well as the citation.",
+        "start": "decision",
+        "commit": "8a89d34071adafaf9a854bd27652d714f11d38f1"
+      }
     },
     {
       "id": "hce-self-261216-rules",
@@ -577,7 +1657,21 @@
       "dependsOn": [
         "hce-self-261216-model",
         "hce-self-261216-windows"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Keep the current rule attached to its source",
+        "work": "operator",
+        "why": "A specialist may still pick an obsolete instruction when it can read the entire record. A reviewer needs to see which version controlled the choice.",
+        "deliverable": "Compare plain text, a targeted source, an explicit option to decline and a structured rule with its date, state and exceptions.",
+        "acceptance": [
+          "New cases include missing information and changes presented out of order. Keep the original trials for comparison.",
+          "Each active rule points back to its source. Selecting a rule in a trial confers no real permission."
+        ],
+        "evidence": "Compare the expired-rule case with the structured version and inspect wrong actions, refusals and token use.",
+        "start": "decision",
+        "commit": "8a89d34071adafaf9a854bd27652d714f11d38f1"
+      }
     },
     {
       "id": "hce-self-261216-tune",
@@ -586,7 +1680,21 @@
       "dependsOn": [
         "hce-self-261216-loopback",
         "hce-self-261216-judgment"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Find the cheapest setting that keeps every baseline success",
+        "work": "operator",
+        "why": "A good average can hide the one question a smaller setup now gets wrong. An operator needs to see exactly which answers changed.",
+        "deliverable": "Run the same solo build or matchup at several reading limits. Compare recorded model answers with the original, full-size result.",
+        "acceptance": [
+          "A smaller setting qualifies only if it keeps every baseline success. Show when none qualifies.",
+          "Save and reopen the exact trial. Count a refusal separately from an incorrect answer and preserve the original run."
+        ],
+        "evidence": "Inspect a size comparison, including its question-level failures and the total cost after resuming an interrupted run.",
+        "start": "compare",
+        "commit": "d47c34b87a4f1143f0b6af1c4d902bf3c6c81e3f"
+      }
     },
     {
       "id": "hce-self-261216-tool-reader",
@@ -594,7 +1702,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-judgment"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test whether the order of a tool’s name and ID changes the choice",
+        "work": "operator",
+        "why": "An app developer wants the specialist to select the right tool even when a menu prints its identifier first.",
+        "deliverable": "Compare menus presenting names first and identifiers first on the same tool questions. Keep the information available to the model unchanged.",
+        "acceptance": [
+          "Each selection is checked by exact tool identifier. Test questions are chosen before seeing results.",
+          "Report delivery, solo choice, team combination and cost separately for each format."
+        ],
+        "evidence": "Inspect results for previously unused tools, including counterexamples where the format hurt.",
+        "start": "measure",
+        "commit": "d47c34b87a4f1143f0b6af1c4d902bf3c6c81e3f"
+      }
     },
     {
       "id": "hce-self-261216-lookup",
@@ -602,7 +1724,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-windows"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Trace an activity count back to a specific request",
+        "work": "owner",
+        "why": "An owner seeing a high project count needs to know whether a person named the project or the name appeared only in replies.",
+        "deliverable": "Add a route from an activity or project through matching records to a single versioned Second Brain input.",
+        "acceptance": [
+          "All three paths select the same record. The owner can reopen it and distinguish the original request from a reply.",
+          "An outdated edition or a different specialist cannot open it. The public activity count stays an aggregate."
+        ],
+        "evidence": "Follow the documented lookup steps and compare the same selection in the app, command line and agent interface.",
+        "start": "lookup",
+        "commit": "e49a8d3a556abfb305120b85333ecb868be89e56"
+      }
     },
     {
       "id": "hce-self-261216-council",
@@ -610,7 +1746,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-tool-reader"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Test whether the leader answers both parts without help from the scorer",
+        "work": "operator",
+        "why": "A user receives the leader’s final response. A score assembled from teammates’ separate answers can overstate what the user got.",
+        "deliverable": "Require an explicit handoff on two-part questions. Compare the actual final answer with solo performance and a mechanical combination of choices.",
+        "acceptance": [
+          "Fix the selection rule before the run. Report results on fresh questions separately.",
+          "Credit the final answer only for what it contains. Report missing support and the cost of the handoff."
+        ],
+        "evidence": "Open the team study and compare a complete handoff with a case where one source is absent.",
+        "start": "council",
+        "commit": "ccca581c7f99aee4397c85be8c3cf586cea79889"
+      }
     },
     {
       "id": "hce-self-261216-field",
@@ -619,7 +1769,21 @@
       "dependsOn": [
         "hce-self-261216-model",
         "hce-self-261216-teams"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Ask a real question without a prepared answer key",
+        "work": "operator",
+        "why": "A visitor wants to compare specialists on a useful question where several answers might be reasonable.",
+        "deliverable": "Use crafted builds and published evidence for open responses from a solo specialist, a team and competing teams. Show the source behind each supported claim.",
+        "acceptance": [
+          "The browser, agent interface and command line can identify the same question and builds.",
+          "A claim with no supporting record remains visible as unsupported. The trial does not invent a correct answer."
+        ],
+        "evidence": "Read the recorded memory question, follow its citations and compare the cost of the two approaches.",
+        "start": "ask",
+        "commit": "3c875b08bdec0d4d294248c56ffb58072d352bb5"
+      }
     },
     {
       "id": "hce-self-261216-judge",
@@ -627,7 +1791,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-field"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Compare answers before seeing which team wrote them",
+        "work": "public",
+        "why": "A reader may favor a larger team or a familiar specialist before reading either response.",
+        "deliverable": "Hide lineup and cost until the reader scores usefulness, accuracy and completeness. Tie each assessment to the actual answers reviewed.",
+        "acceptance": [
+          "The reader can record a tie or leave an answer ungraded. No automatic winner appears.",
+          "Reopening the unchanged comparison restores the assessment. A changed answer cannot inherit an earlier vote."
+        ],
+        "evidence": "Review the recorded answers, reveal the lineups and check which response each mark belongs to.",
+        "start": "ask",
+        "commit": "3c875b08bdec0d4d294248c56ffb58072d352bb5"
+      }
     },
     {
       "id": "hce-self-261216-answer",
@@ -635,7 +1813,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-model"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Fit the answer and its sources inside a short reply",
+        "work": "operator",
+        "why": "When a reply runs out of space, the user may lose the evidence supplied by the second specialist.",
+        "deliverable": "Compare response formats under the same output limit. Track unfinished answers, repeated counts, missing citations and lost contributions.",
+        "acceptance": [
+          "The starting evidence and token cap match across formats. An incomplete reply remains visible as incomplete.",
+          "The comparison tracks whether each claim still has support and whether both partners’ contributions survived."
+        ],
+        "evidence": "Check the short-answer study for complete responses, generation cost and what happened on fresh questions.",
+        "start": "ask",
+        "commit": "52f08d1e4190a17e9ec8bc55b8a67f62396e437d"
+      }
     },
     {
       "id": "hce-self-261216-usefulness",
@@ -643,7 +1835,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-judge"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Compare personal ratings across several questions",
+        "work": "analysis",
+        "why": "One favorite answer tells a reader little about whether a cheaper setup will keep working tomorrow.",
+        "deliverable": "Combine ratings only for matching configurations. Compare the cost of each build with its results across distinct questions.",
+        "acceptance": [
+          "Duplicate votes and incompatible settings cannot inflate the result. Conflicting assessments remain visible.",
+          "The browser and agent view use the same questions. Missing human ratings never become wins."
+        ],
+        "evidence": "Inspect a comparison with repeated, tied and ungraded questions and check the number that actually count.",
+        "start": "compare",
+        "commit": "52f08d1e4190a17e9ec8bc55b8a67f62396e437d"
+      }
     },
     {
       "id": "hce-self-261216-shelf",
@@ -651,7 +1857,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-lookup"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Browse every relevant record for one specialist",
+        "work": "owner",
+        "why": "An owner exploring a topic can miss an unusual record if the only route is guessing search words.",
+        "deliverable": "Group links from skills, projects and surrounding context by specialist. Provide a place to resume when a result spans many pages.",
+        "acceptance": [
+          "Across all seven areas a resumed walk skips and repeats no page. Several links can point to one request.",
+          "Opening an original requires the right owner and edition. An old or cross-area resume position is refused."
+        ],
+        "evidence": "Review the documented route for one specialist, including how to resume and how to count distinct requests.",
+        "start": "shelf",
+        "commit": "3089ea0c04a7d9130c30d5e0bedef3b91c60b879"
+      }
     },
     {
       "id": "hce-self-261216-personal",
@@ -659,7 +1879,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-shelf"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Measure whether a later request finds earlier work",
+        "work": "owner",
+        "why": "Someone returning to a project wants past decisions to surface without accidentally using information from the future.",
+        "deliverable": "Use a later request to search earlier records. Compare the results with simply taking recent items in the same project or conversation.",
+        "acceptance": [
+          "Separate test periods and cover all seven specialties. The query contains no later material or answer text.",
+          "Only aggregate outcomes leave the lookup step. Raw requests and record locations stay outside model inputs and shared reports."
+        ],
+        "evidence": "Review the continuity study’s selection rules, exclusions, failures and cost. A project match alone cannot establish usefulness.",
+        "start": "history",
+        "commit": "69703a3b7f725728e1ed7b5177285d177153930e"
+      }
     },
     {
       "id": "hce-self-261216-desk",
@@ -668,7 +1902,21 @@
       "dependsOn": [
         "hce-self-261216-field",
         "hce-self-261216-judge"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Run a new trial from the owner’s local workshop",
+        "work": "owner",
+        "why": "A builder wants to ask a new question and see the result without moving files manually between tools.",
+        "deliverable": "Connect the local workshop to a bounded model run that starts only after a deliberate action. Keep the public workshop in playback mode.",
+        "acceptance": [
+          "The selected model and inputs match the requested trial. A stopped run can be recovered without silently changing its sources.",
+          "The public page starts no job. The local reader keeps the database and raw conversations out of the browser."
+        ],
+        "evidence": "Follow the private desktop procedure from selecting a build to reopening the saved result and closing the session.",
+        "start": "desk",
+        "commit": "edf76b463c8e669caee31808db87242b8b39199a"
+      }
     },
     {
       "id": "hce-self-261216-prior",
@@ -676,7 +1924,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-shelf"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Resume the right conversation from a known point",
+        "work": "owner",
+        "why": "A short reminder can match several unrelated conversations. An owner with an exact starting record wants only the history that led up to it.",
+        "deliverable": "Restrict the lookup to earlier human inputs in that same conversation and specialist’s scope. Compare the result with a broader word search.",
+        "acceptance": [
+          "The first input has no earlier result. A later input returns only earlier permitted records from that thread.",
+          "A stale grant, changed source or different specialist stops the lookup. Other conversations cannot silently fill the gap."
+        ],
+        "evidence": "Check the documented first-message case and a later request in the same conversation.",
+        "start": "prior",
+        "commit": "4b64b74eba8f3a8a393d79fd0bff65524389a8d9"
+      }
     },
     {
       "id": "hce-self-261216-ledger",
@@ -685,7 +1947,21 @@
       "dependsOn": [
         "hce-self-261216-shelf",
         "hce-self-261216-desk"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Show the coverage and gaps of a private memory study",
+        "work": "owner",
+        "why": "A researcher needs to see how many records were eligible, which were actually tested and where shorter queries lost evidence.",
+        "deliverable": "Display aggregate outcomes by specialty. Separate time-based search, open discovery and resuming a known conversation.",
+        "acceptance": [
+          "The importer checks the edition and reconciles totals across all seven areas. Untested groups stay distinguishable from zero matches.",
+          "The owner sees the study in the local Forge. A fresh public session contains no private result."
+        ],
+        "evidence": "Inspect the private study guide for included and excluded groups and how the totals are checked.",
+        "start": "ledger",
+        "commit": "69703a3b7f725728e1ed7b5177285d177153930e"
+      }
     },
     {
       "id": "hce-self-261216-craft-recall",
@@ -695,7 +1971,21 @@
         "hce-self-261216-personal",
         "hce-self-261216-desk",
         "hce-self-261216-prior"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check an edited Avatar against the owner’s memories",
+        "work": "owner",
+        "why": "A creator wants to know whether a different skill or reading limit will still retrieve the original evidence before asking a model to answer.",
+        "deliverable": "Compare the edited build against its authorized sources at nine limits using three ways to shorten the evidence. Keep retrieval separate from generation.",
+        "acceptance": [
+          "The owner starts the check deliberately. The build, registration, permission and source versions must still match.",
+          "Denial or cancellation stops the check. Only the measurements return to Craft, with no passages or access credentials."
+        ],
+        "evidence": "Read the owner comparison guide and inspect how each setting reports retained and missing sources.",
+        "start": "recall",
+        "commit": "e60e04626b37c92778b2b39b2bd2f311c1c077ab"
+      }
     },
     {
       "id": "hce-self-261216-squad-fit",
@@ -703,7 +1993,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-craft-recall"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Spot the teammate who loses evidence when space is shared",
+        "work": "owner",
+        "why": "A party can fit its overall limit while leaving one specialist without the record it needs.",
+        "deliverable": "Compare matching measurements for each member across several limits. Show what happens to whole inputs, exceptions, replies and interpretations.",
+        "acceptance": [
+          "Use the same assignment and lineup at each limit. Missing or incompatible measurements cannot count as a successful fit.",
+          "A proposed setting preserves each member’s boundaries and identifies any evidence the smaller setting loses."
+        ],
+        "evidence": "Check the party comparison guide for the member-by-member breakdown and separate message costs.",
+        "start": "recall",
+        "commit": "6749288085be874edc5f7c36903a93bd9fdab2ca"
+      }
     },
     {
       "id": "hce-self-261216-speaker",
@@ -712,7 +2016,21 @@
       "dependsOn": [
         "hce-self-261216-shelf",
         "hce-self-261216-model"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Check who named a project after shortening an exchange",
+        "work": "owner",
+        "why": "A project mentioned only in a reply can look like the person’s own claim when a long exchange gets shortened.",
+        "deliverable": "Compare the full exchange, its opening and a targeted excerpt. Test mentions by the person, the responder, both and neither.",
+        "acceptance": [
+          "Match the exact phrase, side of the exchange and revision. Use distinct examples across the seven scopes and show empty groups.",
+          "Report errors and costs without sharing the exchange, its location or the answer key."
+        ],
+        "evidence": "Review how the attribution study counts false credit, lost mentions and reading cost for matching examples.",
+        "start": "speaker",
+        "commit": "2d47f6189ca0ea2cfd9042e6cb07a88f22c11bfa"
+      }
     },
     {
       "id": "hce-self-261216-speaker-read",
@@ -720,7 +2038,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-speaker"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Make attribution mistakes visible in the results",
+        "work": "owner",
+        "why": "An owner comparing search settings needs to tell whether the evidence was missing or the reader credited the wrong speaker.",
+        "deliverable": "Display the attribution report in the Forge, command line and agent view with the same totals and a way for the owner to check an original.",
+        "acceptance": [
+          "All three readers agree on the same report. A changed source edition or inconsistent total is rejected.",
+          "A report can be inspected offline without importing private passages or granting access to an original."
+        ],
+        "evidence": "Compare the documented report fields for evidence shown, answer given and cost of returning to the source.",
+        "start": "speaker",
+        "commit": "338100a500416284abc5f13e940c06b8fe763994"
+      }
     },
     {
       "id": "hce-self-261216-literal",
@@ -728,7 +2060,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-lookup"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Verify whether a person or a reply used a project name",
+        "work": "owner",
+        "why": "A person reading a project history should be able to check who actually used the name before attributing work.",
+        "deliverable": "Match a selected project spelling against one exact human input and its linked replies. Preserve ambiguous and reply-only matches.",
+        "acceptance": [
+          "The result separates the two speakers and identifies an ambiguous spelling without guessing.",
+          "A changed project, owner, permission or revision invalidates the lookup. The summary omits source text and record identifiers."
+        ],
+        "evidence": "Inspect the owner lookup procedure for a reply-only match. The name alone cannot prove intent or delivery.",
+        "start": "speaker",
+        "commit": "9b7d5cfea1aa6e5563c77faa404785eac1654c08"
+      }
     },
     {
       "id": "hce-self-261216-consult",
@@ -738,7 +2084,21 @@
         "hce-self-261216-speaker-read",
         "hce-self-261216-craft-recall",
         "hce-self-261216-squad-fit"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Ask a private question using a specific Avatar build",
+        "work": "owner",
+        "why": "A creator expects the assignment, skill and selected sources to affect which memories the specialist reads.",
+        "deliverable": "Connect one or two lineups to the owner’s reader. Give each participant only its own permitted sources and account for the question and each read.",
+        "acceptance": [
+          "Changing the chosen build changes the plan without widening permission. Every participant’s access is rechecked.",
+          "Opening Ask alone reads no history. The comparison adds no new memory."
+        ],
+        "evidence": "Follow the owner guide from a chosen build to the reading plan. Compare this path with the public Ask example.",
+        "start": "consult",
+        "commit": "d72b76ca4f9a52fa01b181e64eac0a55ed79afa9"
+      }
     },
     {
       "id": "hce-self-261216-reader",
@@ -746,7 +2106,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-consult"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Read the passage behind a private answer",
+        "work": "owner",
+        "why": "An owner needs enough surrounding text to check whether a quotation dropped an important qualification.",
+        "deliverable": "Provide a separate local reading view with the speaker, exact position, omitted sections and a way to open more text.",
+        "acceptance": [
+          "Every expansion checks current permission and exact position. A forged request or cancellation reveals no additional text.",
+          "The owner can close the view on a phone or keyboard. No excerpt enters a shared page or another specialist’s context."
+        ],
+        "evidence": "Review the procedure for opening, expanding and closing a passage, including how to leave with the keyboard.",
+        "start": "consult",
+        "commit": "01464821c2aa7903d740cf88c1b79b549646ad16"
+      }
     },
     {
       "id": "hce-self-261216-reply",
@@ -754,7 +2128,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-consult"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Answer from a limited set of private sources",
+        "work": "owner",
+        "why": "A person asking about past work needs to see which records support the answer and whether the reader ran out of space.",
+        "deliverable": "Run the local model against numbered evidence for each specialist. Record the token use, incomplete replies and missing citations.",
+        "acceptance": [
+          "Each cited number belongs to the evidence supplied to that specialist. Invalid or missing references are visible.",
+          "The local result shows the reading and reply limits. Questions, answers and model guesses stay outside shared records."
+        ],
+        "evidence": "Review how to check a numbered source and spot an answer that ended before it cited the evidence.",
+        "start": "consult",
+        "commit": "01464821c2aa7903d740cf88c1b79b549646ad16"
+      }
     },
     {
       "id": "hce-self-261216-rival",
@@ -763,7 +2151,21 @@
       "dependsOn": [
         "hce-self-261216-reply",
         "hce-self-261216-reader"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Compare two private readings before revealing their cost",
+        "work": "owner",
+        "why": "An owner deciding whether to add a partner wants to judge the answers without being swayed by team size.",
+        "deliverable": "Present two answers to the same question before showing their sources, overlap and cost. Allow the same specialist at two limits or different parties.",
+        "acceptance": [
+          "Each side keeps its own configuration and access boundaries. The question is identical on both sides.",
+          "The reader can compare the sources after voting. Length, cost and number of members never decide the winner automatically."
+        ],
+        "evidence": "Follow the blind comparison sequence and inspect which costs and sources appear after the reveal.",
+        "start": "consult",
+        "commit": "01464821c2aa7903d740cf88c1b79b549646ad16"
+      }
     },
     {
       "id": "hce-self-261216-focus",
@@ -771,7 +2173,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-speaker"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Stop long pasted documents from crowding out short requests",
+        "work": "owner",
+        "why": "A long paste has more chances to match a search word than a short decision. A reader may miss the person who actually named the project.",
+        "deliverable": "Compare ways to choose sources while keeping the number of results fixed. Check known project and speaker links before shortening the records.",
+        "acceptance": [
+          "The old and revised methods have separate versions. Craft and Party show which method selected each set.",
+          "Measure lost links and incorrect matches separately from answer quality. More text alone earns no extra credit."
+        ],
+        "evidence": "Review the search comparison across new projects, including cases where no association should exist.",
+        "start": "lookup",
+        "commit": "d72b76ca4f9a52fa01b181e64eac0a55ed79afa9"
+      }
     },
     {
       "id": "hce-self-261216-spread",
@@ -779,7 +2195,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-rival"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Help a partner find evidence the leader missed",
+        "work": "owner",
+        "why": "When two specialists return the same records, the user pays for a second search without seeing a new source.",
+        "deliverable": "Keep each member’s strongest match, then let it consider other relevant sources within its own permissions. Retain independent search for comparison.",
+        "acceptance": [
+          "The question, roles, first choices and required sources stay fixed. No specialist reads another’s private records.",
+          "Show the overlap and costs in the interface and command line. Switching strategy writes no memory."
+        ],
+        "evidence": "Check the party guide’s overlap example. Compare distinct records and repeated records at the same allowance.",
+        "start": "spread",
+        "commit": "0499481946ec0890804960c6f376424c446135d8"
+      }
     },
     {
       "id": "hce-self-261216-marginal",
@@ -787,7 +2217,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-spread"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Measure when a different source improves a team’s search",
+        "work": "owner",
+        "why": "Finding a new record can displace a better one. A team builder needs to know when two members should keep the same evidence.",
+        "deliverable": "Compare independent and less repetitive searches on matched questions. Measure gains and losses against known source associations on unseen work.",
+        "acceptance": [
+          "Use identical roles, questions and limits. Explain the scoring rule and which projects were held back.",
+          "Report gained and lost matches separately. A unique hit alone cannot count as a better answer."
+        ],
+        "evidence": "Read the study method and compare useful additions with relevant sources that dropped out.",
+        "start": "spread",
+        "commit": "55b20ca03595e147e31663844f02fe75d96e6d5a"
+      }
     },
     {
       "id": "hce-self-261216-equal",
@@ -795,7 +2239,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-marginal"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Give solo and team searches the same six source slots",
+        "work": "owner",
+        "why": "A three-person team should not win a search comparison just because each teammate got a fresh allowance.",
+        "deliverable": "Divide six original records across one, two or three readers. Keep total slots, text size and model tokens separate.",
+        "acceptance": [
+          "The browser and command line agree on allocations. Independent search remains available.",
+          "Show an oversized or unavailable record as such. An empty slot cannot count as evidence delivered."
+        ],
+        "evidence": "Compare six slots for one reader, three each for a pair and two each for a trio in the owner guide.",
+        "start": "consult",
+        "commit": "b86a790889601c90abc6945f431763ed45d1749c"
+      }
     },
     {
       "id": "hce-self-261216-opening",
@@ -803,7 +2261,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-rival"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Start a private comparison without reading anything yet",
+        "work": "owner",
+        "why": "A first-time owner may want to change the example question or team before letting anyone read their history.",
+        "deliverable": "Offer editable starting comparisons for a different memory size or an extra partner. Explain what will be read and what, if anything, is saved.",
+        "acceptance": [
+          "Opening a setup starts no lookup. The owner can change the settings and review the plan with a keyboard.",
+          "The comparison shows evidence and costs. Temporary reading stays separate from deliberately saved work."
+        ],
+        "evidence": "Follow the setup guide through editing a question, choosing a comparison and returning to Craft.",
+        "start": "consult",
+        "commit": "b86a790889601c90abc6945f431763ed45d1749c"
+      }
     },
     {
       "id": "hce-self-261216-record",
@@ -811,7 +2283,21 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-equal"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Keep a private scorecard across several questions",
+        "work": "owner",
+        "why": "A person choosing between two setups needs to remember how each performed without saving the conversations again.",
+        "deliverable": "Offer a deliberate save action for aggregate ratings and costs. Compare matching setups over different questions, including ties and skipped reviews.",
+        "acceptance": [
+          "No score is stored until the owner chooses to save. The record omits prompts, answers, project names, written reviews and conversation IDs.",
+          "The report distinguishes ties, unanswered questions and missing grades. Preference never appears as measured accuracy."
+        ],
+        "evidence": "Review the measurement guide for what is retained, which repeated attempts count and how to interpret personal preference.",
+        "start": "scores",
+        "commit": "f64781f932b7d57ea080e500ede02e48c55b43dc"
+      }
     },
     {
       "id": "hce-self-261216-project",
@@ -820,7 +2306,21 @@
       "dependsOn": [
         "hce-self-261216-record",
         "hce-self-261216-marginal"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Narrow a search to one project without rewriting the question",
+        "work": "owner",
+        "why": "A broad search may find the right topic in the wrong project. A reader needs to see whether adding a project filter actually helps.",
+        "deliverable": "Let the owner select an exact project alongside the original question. Compare filtered and broad search for the same lineup, with broad search as the default.",
+        "acceptance": [
+          "The browser, command line and owner reader preserve the question, selected project, permitted specialist and costs.",
+          "The comparison distinguishes human mentions from reply-only matches. Unlinked projects never acquire a guessed source."
+        ],
+        "evidence": "Check the project lookup guide for a project named only in replies and one with no known association.",
+        "start": "lookup",
+        "commit": "f1a849a3b863a756c296d3d79f16c3525ff6b003"
+      }
     },
     {
       "id": "hce-self-261217-windows",
@@ -828,7 +2328,153 @@
       "status": "done",
       "dependsOn": [
         "hce-self-261216-research"
-      ]
+      ],
+      "priority": "P1",
+      "brief": {
+        "headline": "Establish the reading limits for three Avatar models",
+        "work": "research",
+        "why": "Before choosing how much memory to load, experiment designers need to separate the model’s published limit from what a particular computer can run.",
+        "deliverable": "Compare model documentation with the installed text settings for Qwen4, Inkling 2 Mini and Ornith 1.5. Turn those limits into a plan for eight starting sizes each.",
+        "acceptance": [
+          "Use 1,048,576 native tokens for Qwen4 and Inkling and 262,144 for Ornith. Keep optional window extensions separate.",
+          "Round each percentage down, show space remaining and flag lower runtime limits. No result is implied by a calculated size."
+        ],
+        "evidence": "Check the three model specifications and the 24 linked budget calculations. These are design targets. A successful run needs separate evidence.",
+        "start": "context",
+        "references": [
+          {
+            "label": "Qwen4 specification",
+            "href": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+          },
+          {
+            "label": "Inkling configuration",
+            "href": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json"
+          },
+          {
+            "label": "Ornith specification",
+            "href": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "briefEdition": 1,
+  "resources": {
+    "context": {
+      "label": "Compare two reading limits",
+      "href": "index.html#forge/context?case=initial.self.project"
+    },
+    "craft": {
+      "label": "Inspect a specialist",
+      "href": "index.html#forge/soul"
+    },
+    "cases": {
+      "label": "Read the example questions",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/tools/journeys/chakra-trials.js"
+    },
+    "trials": {
+      "label": "View a solo trial",
+      "href": "index.html#forge/trials?replay=limits-solo"
+    },
+    "compare": {
+      "label": "Read the comparison guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_FORGE.md#read-a-comparison"
+    },
+    "run": {
+      "label": "Check the local run procedure",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_EXPERIMENTS.md#from-the-workbench-to-a-real-run"
+    },
+    "measure": {
+      "label": "Read the experiment design",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_EXPERIMENTS.md#the-exact-comparison"
+    },
+    "method": {
+      "label": "Read the research method",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_MEMORY_RESEARCH.md#how-to-find-the-smallest-useful-context"
+    },
+    "catalog": {
+      "label": "Inspect the source index",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_FORGE.md#use-the-same-evidence-from-an-agent"
+    },
+    "identity": {
+      "label": "Read the registration guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#use-a-registered-self"
+    },
+    "pair": {
+      "label": "Replay the two-source trial",
+      "href": "index.html#forge/trials?replay=limits-pair"
+    },
+    "walk": {
+      "label": "Follow the walkthrough",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_FORGE.md#three-minute-walkthrough"
+    },
+    "teams": {
+      "label": "Review the team study",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_EXPERIMENTS.md#who-belongs-on-a-team"
+    },
+    "limits": {
+      "label": "Review the memory limits",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#how-much-context-do-i-need"
+    },
+    "long": {
+      "label": "Read the step-by-step procedure",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#read-a-long-human-input-in-parts"
+    },
+    "decision": {
+      "label": "Compare an expired rule",
+      "href": "index.html#forge/lab?decision=soul.expired&test=fields"
+    },
+    "lookup": {
+      "label": "Read the project lookup guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#find-a-specific-project-or-search-a-topic"
+    },
+    "council": {
+      "label": "Inspect the team study",
+      "href": "index.html#forge/lab?council=new-4096"
+    },
+    "ask": {
+      "label": "Compare the recorded answers",
+      "href": "index.html#forge/ask?question=memory"
+    },
+    "shelf": {
+      "label": "See how record browsing works",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#traverse-all-the-links-for-one-self"
+    },
+    "history": {
+      "label": "Read the continuity study",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#measure-continuity-on-real-activity"
+    },
+    "desk": {
+      "label": "Review the desktop procedure",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_EXPERIMENTS.md#run-inside-the-private-desktop-session"
+    },
+    "prior": {
+      "label": "Read the conversation guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#resume-a-known-conversation"
+    },
+    "ledger": {
+      "label": "Read the report guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#read-the-private-study-in-the-forge"
+    },
+    "recall": {
+      "label": "Review the comparison procedure",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#check-an-edited-avatar-or-a-whole-party"
+    },
+    "speaker": {
+      "label": "Review the attribution guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#who-mentioned-a-project"
+    },
+    "consult": {
+      "label": "Read the local question guide",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#run-a-question-on-local-originals"
+    },
+    "spread": {
+      "label": "Compare the search strategies",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#look-beyond-the-first-readers-sources"
+    },
+    "scores": {
+      "label": "Read how measurements are saved",
+      "href": "https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/main/docs/CHAKRA_OWNER.md#keep-a-private-series-of-measurements"
+    }
+  }
 }

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar Forge · Quest Keeper board · Hapa</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffd491;--ice:#85e8df;--line:#324361;--dim:#b2c3dc}
+body{margin:0;color:#f6f4ef;background:radial-gradient(ellipse 64% 550px at 80% 0,#262045,transparent),#070e1d;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1180px,93%);margin:auto;padding:20px 0 48px}
+a{color:var(--ice);text-decoration-thickness:1px;text-underline-offset:4px}
+nav,footer,.links,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;font-size:14px}
+nav a:first-child{margin-right:auto;color:var(--gold)}
+header{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:center;border-top:1px solid var(--line);margin:18px 0 0;padding:24px 0}
+aside{padding:16px 21px;border:1px solid #756244;background:linear-gradient(125deg,#162039,#101c2b);border-radius:4px 22px 4px 4px}
+.eyebrow,.record,.label,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.035em;color:var(--gold)}
+.eyebrow,.label{text-transform:uppercase;letter-spacing:.115em}
+h1,h2{margin:8px 0 12px;color:#fff3d8;font:400 clamp(38px,5.5vw,64px)/1.08 Georgia,serif;letter-spacing:-.035em}
+p{margin:7px 0;color:#e0e9fa;max-width:70ch}
+.meta,footer,.record,.offer p,aside p{font-size:14px;color:var(--dim)}
+.controls{border-block:1px solid var(--line);padding:14px 0;gap:10px;margin-bottom:9px}
+label{font-weight:550}
+input,select,button{min-height:42px;border:1px solid #485975;background:#111e34;color:#e1ecff;font:inherit;border-radius:5px;padding:8px 11px;min-width:0;max-width:100%}
+input{flex:1 1 190px}button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+output{font:600 13px ui-monospace,monospace;color:var(--ice)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:26px;align-items:start}
+section{min-width:0;--tone:var(--gold)}
+#done{--tone:var(--ice)}
+h2{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;margin:0 0 11px;border-block-end:1px solid var(--tone);padding:13px 0;background:#090f20;color:var(--tone);font-size:29px}
+h2 b{font:600 16px ui-monospace,monospace}
+details{border:1px solid var(--line);background:#101a30;border-radius:7px;margin-bottom:10px;scroll-margin-top:75px;overflow-wrap:anywhere}
+details:target,details[open],details:hover{border-color:var(--tone)}
+details[open]{background:linear-gradient(160deg,#192844,#101b31)}
+summary{cursor:pointer;position:relative;padding:15px 33px 14px 17px;list-style:none;font-weight:600;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';position:absolute;top:14px;right:14px;font-size:18px;color:var(--tone)}
+details[open]>summary::after{content:'−'}
+small{display:block;margin-top:7px;color:var(--tone);letter-spacing:.01em}
+.next{margin:15px 0;background:#0c172a}.next summary{padding:11px 30px 11px 12px;font-size:14px;color:var(--tone)}.next summary::after{top:8px}.next ul{padding:0 14px 8px 30px}
+.brief{padding:0 18px 15px;font-size:15px;max-width:77ch}
+.brief>p:first-child{margin-top:0}
+h3{font-size:15px;color:var(--tone);margin:17px 0 4px}
+ol,ul{padding-left:22px;margin:3px 0;color:#e0e9fa}
+li{padding-left:3px;margin-bottom:6px}
+li::marker{color:var(--tone)}
+.links{margin:12px 0 5px}
+.offer,.record,footer{border-top:1px solid var(--line);margin-top:18px;padding-top:13px}
+.offer p{margin-top:0}
+.action{display:inline-block;font-size:14px;color:#07101b;background:var(--ice);padding:10px 13px;border-radius:4px;font-weight:650;text-decoration:none}
+.record{font:13px/1.7 system-ui,sans-serif;letter-spacing:0}
+.record a{font-family:ui-monospace,monospace}
+footer{margin-top:24px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+@media(max-width:900px){header{grid-template-columns:1fr;gap:10px;padding:16px 0}aside{padding:13px 16px}.board{grid-template-columns:1fr}.controls{gap:7px}main{width:92%}}
+@media(max-width:600px){nav{gap:8px 15px}nav a:first-child{flex-basis:100%}select{flex:1 1 46%;font-size:14px}input{font-size:16px}.controls label{position:absolute;clip-path:inset(100%)}input{flex-basis:100%}.controls output{margin-left:auto}.brief{padding:0 15px 13px}h1{font-size:42px}h2{font-size:25px}aside p{margin:5px 0}small{font-size:11px}main{padding-top:14px}}
+@media print{body,aside,details,details[open],h2{background:white}*{color:black!important}h2{position:static}.board,header{display:block}.controls,.offer{display:none}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main id="top">
+<nav><a href="index.html#forge/soul">← Avatar Forge</a>$nav<a href="$repo/blob/main/docs/FORGE_QUESTS.md">Contributor guide ↗</a></nav>
+<header>
+<div><div class="eyebrow">✧ Hapa &nbsp; / &nbsp; Quest Keeper</div>
+<h1>Avatar Forge</h1>
+<p>How much should an AI assistant know before you ask a question? In the Forge, you choose a specialist, give it instructions, skills and memories, then compare its answers with another setup or a team.</p>
+<p class="meta">Under Development · $count quests · Snapshot $date</p></div>
+<aside>
+<div class="label">First contribution</div>
+<p><a href="#hce-self-261217-cases">Write one fair test question</a> and show how the answer should change when a key fact is missing. You can use invented data. No model or Hapa account required.</p>
+<p>Check for an existing discussion, then draft a GitHub issue. A maintainer confirms the scope and assignment. Model runs are paused.</p>
+<a href="$repo/blob/main/docs/FORGE_QUESTS.md#worked-example">See a worked example ↗</a>
+</aside>
+</header>
+<div class="controls" hidden>
+<label for="search">Find a quest</label>
+<input id="search" type="search" placeholder="Search by topic, model or ID" autocomplete="off">
+<select id="lane" aria-label="Filter by status"><option value="">All quests</option><option value="clear">Prerequisites met ($ready)</option><option value="backlog">Planned</option><option value="done">Completed</option></select>
+<select id="work" aria-label="Filter by kind of work"><option value="">All kinds of work</option>$options</select>
+<button id="reset" type="button">Reset</button><output aria-live="polite"></output>
+</div>
+<p class="meta">Open a quest for the goal, checks and next steps. “Prerequisites met” means the listed tasks are complete. Completed quests include local experiments. <a href="$repo/blob/main/docs/FORGE_QUESTS.md#terms">Terms and access</a></p>
+<div class="board">$groups</div>
+<p id="empty" hidden>No matching quests. Try a different word or reset the filters.</p>
+<footer><a href="#top">↑ Top</a><a href="Forge-Quests.json">Board data (JSON)</a><a href="$board">Full project board (member access)</a>
+<span>$project · $events project events at snapshot</span></footer>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id)
+  const search = byId('search'), lane = byId('lane'), work = byId('work')
+  const sections = [...document.querySelectorAll('.board section')]
+  const cards = [...document.querySelectorAll('section>details[id]')].map(card => {
+    // Exclude other quests' names in the prerequisite and follow-up links.
+    const own = [...card.querySelectorAll(':scope>summary, .brief > p, ol, .record')].map(el => el.textContent)
+    return {card, text:own.join(' ').toLowerCase()}
+  })
+  function filter(){
+    const terms = search.value.trim().toLowerCase().split(/\s+/)
+    let count = 0
+    for(const {card,text} of cards){
+      const status = lane.value === 'clear' ? card.dataset.clear === '1' : !lane.value || card.parentElement.id === lane.value
+      card.hidden = !status || !!work.value && work.value !== card.dataset.work || !terms.every(t => text.includes(t))
+      if (!card.hidden) count++
+    }
+    for(const section of sections){
+      const hits = section.querySelectorAll(':scope>details:not([hidden])').length
+      section.hidden = !hits
+      section.querySelector('h2 b').textContent = hits
+    }
+    byId('empty').hidden = !!count
+    document.querySelector('output').textContent = count + ' of ' + cards.length
+  }
+  function reset(){
+    search.value = lane.value = work.value = ''
+    filter()
+  }
+  function follow(){
+    const target = byId(location.hash.slice(1))
+    if (!target || !target.matches('section, section>details')) return
+    if (target.hidden || target.parentElement.hidden) reset()
+    if (target.matches('details')){
+      target.open = true
+      target.querySelector('summary').focus({preventScroll:true})
+    }
+    target.scrollIntoView({block:'start'})
+  }
+  search.addEventListener('input',filter)
+  for(const el of [work,lane]) el.addEventListener('change',filter)
+  byId('reset').addEventListener('click',()=>{reset();search.focus()})
+  window.addEventListener('hashchange',follow)
+  document.addEventListener('click',e=>{
+    const link = e.target.closest('a')
+    if(link && link.getAttribute('href') === location.hash) follow()
+  })
+  document.querySelector('.controls').hidden = false
+  filter()
+  // Target the start of the requested brief after browser scroll restoration.
+  if (location.hash) window.addEventListener('pageshow',()=>requestAnimationFrame(follow),{once:true})
+})()
+</script>
+</body>
+</html>

@@ -12,6 +12,8 @@ Start with [the origin and evidence guide](docs/ORIGINS.md). `python3 -B tools/a
 
 ## Avatar Forge
 
+For a public quest, follow [the writing template](docs/FORGE_QUESTS.md#writing-the-next-quest) and [the board review and refresh procedure](docs/BOARD.md#public-quest-writing-review). Keep the original task ID, state, priority and dependencies. Explain the person’s goal, first useful contribution, checks, evidence and access needs in everyday language. A GitHub proposal never changes task state by itself.
+
 Start with [the workshop and agent examples](docs/CHAKRA_FORGE.md) and the [research baseline](docs/CHAKRA_MEMORY_RESEARCH.md). Use the shared edition through `tools/selves.cjs` and `window.hapaForge`. The seven Selves specialize in the atlas. They add no new nodes. A public configuration contains no registration grant. Keep actor, scope, source revision, question, evidence and actual outcome separate.
 
 The [experiment guide](docs/CHAKRA_EXPERIMENTS.md) distinguishes evidence delivery, model selection and human judgment. Follow the [owner procedure](docs/CHAKRA_OWNER.md) for a configured local reader. Never commit its profiles, database, transcripts, locators, judgments or model journals.
