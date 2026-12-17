@@ -2,6 +2,8 @@
 
 **Scope** — the interactive app inside [Hapa Ecosystem Flowcraft Atlas](../README.md), repository ID `1477367327`, node `hapa-ecosystem-flowcraft`. Reviewed 13 December 2026 UTC, against the [playable source checkpoint](https://github.com/calderwong/hapa-ecosystem-flowcraft/tree/ea17f10e46369214f41d49d2d1389a617a721b0e) and the contributor tools in this checkout. [Agents](../AGENTS.md) · [Board](BOARD.md)
 
+**Design branch update, December 17, 2026 UTC.** [Avatar Forge](CHAKRA_FORGE.md) extends the atlas with seven builds and party trials. It shares source records with the map and character sheet. The optional [local desk](CHAKRA_OWNER.md) can verify owner-authorized originals and read the model's measurements. The original review below predates this work. Neither a new node nor a Pages deployment is required to open the offline demo.
+
 **Conclusion.** The offline edition is useful for learning and can be maintained from Git. It targets the draft standard. Full node conformance remains **unassessed**. Treat the seven Chakras as a teaching model. The seven protocol requirements below concern operation and evidence.
 
 ## Purpose and boundaries
