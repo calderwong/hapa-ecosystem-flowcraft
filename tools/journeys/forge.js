@@ -80,6 +80,9 @@ const chakraForge=(()=>{
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
+    async recallFit(build,receipt,goal='links'){
+      await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
+    },
     async modelReport(spec,result){await init();return ChakraRun.verify(c,spec,result)},
     async modelPlan(spec,decoder,focus){
       await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
@@ -308,14 +311,65 @@ const chakraForge=(()=>{
     </div>`
   }
   const ownerReports=new Map();
+  function recallSummary(v){
+    const rows=v.trials.filter(t=>t.budget===v.budget);
+    return `<div class="fg-return" role="status"><b>${v.verified} original inputs · ${num(v.trials.length)} comparisons</b>
+      <p>At ${fmt(v.budget)}, how much wording survived?</p>
+      ${rows.map(r=>`<div class="fg-proof-line"><span>${e(W.policyNames[r.strategy])}</span><span>${
+        r.status==='packed'?num(r.retainedCues)+'/'+num(v.cueSentences)+' cue sentences':'Didn’t fit'}</span></div>`).join('')}
+      <p>Words such as “unless” and “only” mark possible constraints. A match can miss the real point. Check originals before acting.</p>
+      <small>Local comparison · ${e(v.at.slice(0,16).replace('T',' '))} UTC. Settings match. The browser cannot authenticate the operator.</small>
+      <div class="fg-row">${btn('owner-table','Compare limits','fg-small')+btn('forget-owner','Remove from tab','fg-link')}</div></div>`
+  }
+  function compareOwner(){
+    const b=current(),v=ownerReports.get(S.json(b));
+    S.insist(W.isSweep(v),'Open a comparison for this build.');
+    const captions={links:'Include all selected inputs',cues:'Also retain all cue sentences',whole:'Keep all human inputs whole'};
+    const base=v.trials.find(r=>r.budget===v.budget&&r.strategy==='standard');
+    const display=(name,t)=>`<div class="fg-proof-goal"><h3>${e(name)}</h3>${t?
+      `<p>${fmt(t.budget)} · ${e(W.policyNames[t.strategy])}</p>${btn('fit-owner:'+v.trials.indexOf(t),'Get settings','fg-link')}`:
+      `<p>${base.status==='packed'?'No tested limit fits. Reopen the original.':'No standard packet to compare.'}</p>`}</div>`;
+    pop('Which memory limit fits?',`<div class="fg-proof-fit">
+      ${kicker('Smallest tested limits &nbsp; / &nbsp; '+get(b.who).name)}
+      <p>${v.verified} selected human inputs contained ${fmt(v.fullInputBytes)}. Each goal keeps at least the standard run’s reply and interpretation counts at ${fmt(v.budget)}. The actual excerpts can differ.</p>
+      <div>${Object.entries(captions).map(([key,name])=>display(name,W.smallest(v,key))).join('')}</div>
+      <p>A cue is a sentence that may contain a condition or a correction. Standard fits selected inputs before replies and notes. Balanced uses the remaining space for verbatim sentences and whole inputs. Originals first uses that space before adding replies or notes.</p>
+      <label>Show strategy<select id="fg-proof-policy">${Object.entries(W.policyNames).map(([k,label])=>opt(k,label,'balance')).join('')}</select></label>
+      <div id="fg-proof-list"></div>
+      <p class="fg-muted">A sentence containing a possible constraint counts once and only if every character survives. This English word check can miss other ways of setting a condition. Only the owner can recheck a source or decide what it means.</p></div>`,
+      '#fg-proof-policy','fg-proof-window');
+    const selection=$q('#fg-proof-policy');
+    function refresh(){
+      const table=v.trials.filter(r=>r.strategy===selection.value);
+      $q('#fg-proof-list').innerHTML=`<table><caption>Verified at the time of the owner read</caption>
+        <thead><tr>${['Limit','Used','Inputs','Whole','Cues','Replies','Notes'].map(k=>'<th scope="col">'+k+'</th>').join('')}</tr></thead><tbody>
+        ${table.map(r=>`<tr ${r.budget===v.budget?'class="is-build"':''}><th scope="row">${fmt(r.budget)}</th>${r.status==='packed'?
+          [fmt(r.bytes),r.returned+'/'+v.verified,r.wholeInputs,num(r.retainedCues)+'/'+num(v.cueSentences),
+          v.replies?r.responsesIncluded:'Off',v.notes?r.notesIncluded:'Off'].map((x,i)=>'<td data-field="'+['Used','Inputs','Whole','Cues','Replies','Notes'][i]+'">'+x+'</td>').join(''):
+          '<td colspan="6">No input fits</td>'}</tr>`).join('')}</tbody></table>`
+    }
+    selection.onchange=refresh;refresh()
+  }
+  function getOwnerBuild(n){
+    const b=current(),v=ownerReports.get(S.json(b)),item=v?.trials?.[n];
+    S.insist(item?.status==='packed','Choose a successful setting.');
+    const name='Hapa-'+b.who+'-'+item.strategy+'-'+item.budget+'.json';
+    const args=[item.strategy==='standard'?'':'--'+item.strategy,v.notes?'--notes':'',v.replies?'--replies':''].filter(Boolean);
+    download(name,C.build(c,b.who,{...b,budget:item.budget}));
+    pop('Reopen this setting',`<p>Only the build settings were exported. Place the file in the owner’s configured working directory. Use a new name for each result.</p>
+      <pre>./forge-owner --self ${b.who} --build ${name} --limit ${v.limit} ${args.join(' ')} --prove --report &gt; check.json</pre>
+      <p>Import the exported build in Saved to compare it with the new report. The active copy is unchanged.</p>
+      ${btn('owner-table','Return to comparison','fg-line')}`)
+  }
   function ownerBox(b){
     const key=S.json(b),proof=ownerReports.get(key);
     return `<div class="fg-owner-card">
       ${kicker('Second Brain · Private lookup')}
       <h3>Check the original conversation</h3>
       <p>The map can show the pattern. The person who owns the memory can also check the exact wording, who replied and what an earlier summary left out.</p>
-      ${proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
+      ${W.isSweep(proof)?recallSummary(proof):proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
         <p>${proof.wholeInputs} whole · ${proof.returned-proof.wholeInputs} excerpts · ${proof.responsesIncluded} reply excerpts · ${proof.notesIncluded} earlier interpretations</p>
+        ${proof.strategy?`<p>${W.policyNames[proof.strategy]} · ${num(proof.retainedCues)} of ${num(proof.cueSentences)} possible constraint sentences. Reopen originals before deciding.</p>`:''}
         <p>${proof.equippedFilters?'Skills or activities represented · '+proof.selectedFilters+' of '+proof.equippedFilters+'. ':''}${proof.equippedProjects?'Pinned projects mentioned in inputs · '+proof.selectedInputProjects+' of '+proof.equippedProjects+'. In replies only · '+proof.selectedReplyOnlyProjects+'.':''}</p>
         <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
         ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
@@ -331,9 +385,10 @@ const chakraForge=(()=>{
     pop('From a skill to an original',`<p>On a machine with a Second Brain owner profile, a separate reader can retrieve real examples for this assignment. It checks the source edition and current access on each run.</p>
       ${advice?`<p class="fg-refusal">${e(advice)}</p>`:`<p>1. Save this build. Export its settings as <b>build.json</b>.</p>
       <div class="fg-row">${btn('settings','Export this build','fg-small')}</div>
-      <p>2. Run the local helper from its configured directory. The report contains counts, dates and checksums. Choose a fresh file name.</p>
+      <p>2. Run the local helper from its configured directory with a private file creation mask (umask 077). The report contains counts, dates and checksums. Choose a fresh file name.</p>
       <pre>./forge-owner --self ${who} --build build.json \\
   --replies --notes --prove --report &gt; report.json</pre>
+      <p>Add <b>--sweep</b> to compare memory limits on the same source inputs. For one lookup use <b>--balance</b> to add human wording in spare space, or <b>--protect</b> to prioritize it over replies and notes.</p>
       <p>3. Return to this build and choose <b>Read a report</b>. The report stays in this tab. The browser checks the settings and source version. No transcript is needed.</p>`}
       <p>The local reader fits the published evidence and private excerpts within one budget. It uses your build’s assignment, not the preview question.</p>
       <p>Without access, use <b>Inspect packet</b> to follow the public sources instead.</p>`)
@@ -344,7 +399,7 @@ const chakraForge=(()=>{
     if(!file)return;
     const active=()=>place===root&&tab==='craft'&&b===current();
     const fail=message=>{if(active())$q('#fg-proof-error').textContent=message};
-    if(file.size>8192)return fail('Choose a lookup summary under 8 KiB. The workshop does not need the source text.');
+    if(file.size>24576)return fail('Choose a lookup summary under 24 KiB. The workshop does not need the source text.');
     file.text().then(async txt=>{
       const value=await W.ownerProof(c,b,JSON.parse(txt));
       if(!active())return;
@@ -411,6 +466,8 @@ const chakraForge=(()=>{
         <div class="fg-row">${btn('close','Keep editing')}${btn('restart','Reset working copy','fg-line')}</div>`);
       case 'restart':prompts.delete(who);back.delete(who);return update(C.build(c,who),'[data-fg=reset]','Starting settings restored.');
       case 'owner-help':return ownerGuide();
+      case 'owner-table':return compareOwner();
+      case 'fit-owner':return getOwnerBuild(+arg);
       case 'owner-choose':return $q('#fg-proof').click();
       case 'forget-owner':ownerReports.delete(S.json(b));return paint('[data-fg="owner-choose"]');
       case 'packet':return packet();

@@ -67,7 +67,7 @@ def process(args):
     scope += ["--self",args.who,"--watermark",cfg["watermarks"][args.who]]
     raw = b""
     if args.build:
-        setup = [cfg["node"],str(HERE/"selves.cjs"),"owner-request",str(args.build.absolute())]
+        setup = [cfg["node"],str(HERE/"selves.cjs"),"owner-budgets" if args.sweep else "owner-request",str(args.build.absolute())]
         raw = pipe(setup, b"", "setup")
         require(len(raw) <= 262144 and json.loads(raw)["who"] == args.who, "different_self")
         cmd += ["recall", "--limit", str(args.limit)]
@@ -79,7 +79,7 @@ def process(args):
         if args.project:
             cmd += ["--project",args.project]
     require(not args.project or args.open, "project_used_only_for_open")
-    for field in ["replies","notes","private_output"]:
+    for field in ["replies","notes","private_output","protect","balance","sweep"]:
         if getattr(args,field):
             cmd.append("--"+field.replace("_","-"))
     result = json.loads(pipe(cmd+scope, raw, "owner", 150))
@@ -99,9 +99,17 @@ def receipt(result, raw):
             "responsesIncluded", "notesIncluded", "reopened", "recipeSHA256", "packetSHA256", "mode",
             "selectedFilters", "equippedFilters", "selectedInputProjects", "selectedReplyOnlyProjects",
             "equippedProjects", "distinctConversations")
+    schema="hapa.chakra-recall-proof/1"
+    if "trials" in result:
+        schema="hapa.chakra-recall-sweep/1"
+        keys=("self","revision","edition","budget","mode","verified","limit","replies","notes","recipeSHA256",
+              "selectionSHA256","fullInputBytes","cueSentences","trials")
+    elif result.get("strategy") in ("protect","balance"):
+        schema="hapa.chakra-recall-proof/2"
+        keys+=("strategy","cueSentences","retainedCues","addedQuotes","fullInputBytes","quotedInputBytes")
     record = {k:result[k] for k in keys}
     record["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    record["schema"] = "hapa.chakra-recall-proof/1"
+    record["schema"] = schema
     record["buildSHA256"] = fingerprint(raw)
     return dict(record,digest=fingerprint(record))
 
@@ -119,10 +127,17 @@ def main():
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
     parser.add_argument("--prove",action="store_true",help="Reopen each included source and verify offsets")
+    parser.add_argument("--sweep",action="store_true",help="Compare standard, balanced and protected packing at fixed budgets. Use --prove.")
+    parser.add_argument("--balance",action="store_true",help="Retain optional channels and spend remaining space on human inputs")
+    parser.add_argument("--protect",action="store_true",help="Prioritize possible constraints and fuller inputs before additional channels")
     parser.add_argument("--report", action="store_true", help="Return only a matching proof for the Forge. Requires --prove.")
     parser.add_argument("--private-output",action="store_true",help="Emit private text to trusted local stdout")
     args = parser.parse_args()
     try:
+        require(not (args.balance or args.protect) or args.build,"policy_requires_build")
+        require(sum((args.sweep,args.balance,args.protect))<=1,"choose_one_policy")
+        require(not args.sweep or (args.build and args.prove and not args.private_output and not args.protect),
+                "sweep_needs_proof_and_counts_only")
         require(not args.report or (args.build and args.prove and not args.private_output), "report_requires_proof_only")
         raw = None
         if args.report:

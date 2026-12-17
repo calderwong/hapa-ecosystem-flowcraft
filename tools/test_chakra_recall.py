@@ -104,5 +104,80 @@ class RecallTest(unittest.TestCase):
         self.assertEqual(report["projectBasis"][0]["replyOnlyMatches"],2)
 
 
+    def series(self):
+        return dict(schema="hapa.chakra-owner-budgets/1",who="soul",anchor=4096,
+            plans=[dict(budget=n,request=dict(self.request,budget=n))
+                    for n in (3072,4096,6144,8192,12288,16384,32768,65536,131072)])
+
+    def measure(self,bundle=None):
+        return R.sweep(self.api,None,self.index,None,self.s,bundle or self.series(),"TEST",3,
+                       notes=True,replies=True)
+
+    def test_frozen_sweep_recovers_a_displaced_correction(self):
+        calls=[]
+        resolver=self.api.resolve_many
+        def read(*a,**k):
+            batch=resolver(*a,**k)
+            calls.append(tuple(a[2]))
+            for item in batch["turns"]:
+                item["user"]["text"]+="\n"+"ordinary words. "*1000+"Correction. Do not sail before noon. ⚓"
+            return batch
+        self.api.resolve_many=read
+        receipt=self.measure()
+        self.assertEqual(len(calls),2)
+        self.assertEqual(calls[0],calls[1])
+        self.assertEqual(receipt["cueSentences"],6)
+        self.assertNotIn("sail",R.wire(receipt))
+        self.assertNotIn("T-",R.wire(receipt))
+        ordinary,balanced,protected=[r for r in receipt["trials"] if r["budget"]==4096]
+        self.assertEqual(ordinary["retainedCues"],0)
+        self.assertEqual(protected["retainedCues"],6)
+        self.assertGreater(balanced["retainedCues"],ordinary["retainedCues"])
+        plain=self.pack(replies=True,notes=True,private_output=True)
+        plus=self.pack(replies=True,notes=True,private_output=True,balance=True)
+        for base,pres in zip(plain["packet"]["memory"]["records"],plus["packet"]["memory"]["records"]):
+            self.assertEqual(base["response"],pres["response"])
+            self.assertEqual(base["interpretation"],pres["interpretation"])
+            self.assertIn(base["human"][2],pres["human"][2])
+        self.assertEqual(balanced["packetSHA256"],plus["packetSHA256"])
+        for t in receipt["trials"]:
+            self.assertLessEqual(t["bytes"],t["budget"])
+        v=self.pack(replies=True,notes=True,protect=True,prove=True,private_output=True)
+        self.assertEqual(v["reopened"]["cautions"],6)
+        self.assertEqual(v["packetSHA256"],protected["packetSHA256"])
+        self.assertEqual(v["bytes"],R.size(v["packet"]))
+        self.assertIn("Do not sail",R.wire(v["packet"]))
+        self.assertEqual(receipt["trials"][-1]["wholeInputs"],3)
+        tampered=v["packet"]["memory"]["records"]
+        tampered[0]["cautions"][1][0]+=1
+        with self.assertRaisesRegex(ValueError,"excerpt_mismatch"):R.reopen(self.api,None,self.index,self.s,tampered)
+
+    def test_no_claim_on_omitted_sentences_and_missing_inputs(self):
+        self.terms.rank=lambda *args,**kwargs:{}
+        self.request.update(lookups=[],projects=[])
+        self.assertEqual(self.measure()["status"],"no_match")
+        self.assertEqual(R.cautions("Never. No. Only if safe!\nThis sentence is neutral."),[(0,6),(7,10),(11,24)])
+
+    def test_fail_closed_on_mixed_variants_and_drift(self):
+        for patch in (dict(projects=[]),dict(terms=["new"]),dict(budget=1234),dict(who="self"),
+                      dict(front=dict(self.front,task="alternate"))):
+            b=self.series()
+            b["plans"][0]["request"].update(patch)
+            with self.assertRaises(ValueError):self.measure(b)
+        b=self.series()
+        b["plans"][0]["request"]=None
+        abbreviated=self.measure(b)
+        self.assertEqual(abbreviated["trials"][0]["status"],"map_does_not_fit")
+        self.assertNotIn("bytes",abbreviated["trials"][0])
+        calls=[]
+        resolver=self.api.resolve_many
+        def drift(*a,**k):
+            value=resolver(*a,**k)
+            if calls:value["turns"][0]["user"]["text"]+=" extra"
+            calls.append(True)
+            return value
+        self.api.resolve_many=drift
+        with self.assertRaisesRegex(ValueError,"changed_original"):self.measure()
+
 if __name__=="__main__":
     unittest.main()

@@ -141,3 +141,36 @@
  .fc-snippet{margin-block:10px}
 }
 @media(max-width:590px){.fc-finding{display:block;padding:18px}.fc-finding p{margin-top:12px;font-size:14px}}
+.fg-proof-line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--fg-text);padding:5px 0;border-block-end:1px solid var(--fg-line)}
+.fg-return .fg-row{margin-top:12px}
+.fg .fg-proof-window{width:min(860px,95vw)}
+.fg-proof-fit p{max-width:100ch;font-size:14px}
+.fg-proof-fit>div:not(.fg-key,#fg-proof-list){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.fg-proof-goal{padding:14px;border:1px solid var(--brass-line);background:linear-gradient(120deg,#15233b,#0b1729)}
+.fg-proof-goal h3{min-height:2.75em;color:var(--fc)}
+.fg-proof-goal p{margin-top:6px}
+.fg-proof-fit label{max-width:250px;margin-top:19px}
+#fg-proof-list{overflow:auto;max-width:100%;margin:12px 0}
+#fg-proof-list table{margin:0;min-width:609px;width:100%;font-size:14px;color:var(--fg-text);border-collapse:collapse;white-space:nowrap}
+#fg-proof-list :is(td,th){text-align:right;padding:7px 10px;border-bottom:1px solid var(--fg-line)}
+#fg-proof-list tr>:first-child{text-align:left}
+#fg-proof-list .is-build{color:var(--aqua);background:#172c42}
+#fg-proof-list caption{font-size:12px;color:var(--mist);text-align:left;padding-bottom:4px}
+@media(max-width:720px){
+ .fg-proof-fit>div:not(.fg-key,#fg-proof-list){grid-template-columns:1fr}
+ .fg-proof-goal h3{min-height:0}
+ .fg-proof-goal{padding:10px}
+}
+@media(max-width:720px){
+ #fg-proof-list table{min-width:0;display:block}
+ #fg-proof-list tbody,#fg-proof-list caption{display:block}
+ #fg-proof-list thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #fg-proof-list tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--fg-line);margin:8px 0}
+ #fg-proof-list :is(td,th){display:block;text-align:left;padding:8px;font-size:13px}
+ #fg-proof-list :is(th,td[colspan]){grid-column:1/-1}
+ #fg-proof-list th:before{content:'Limit · '}
+ #fg-proof-list td[data-field]:before{display:block;content:attr(data-field);font-size:11px;color:var(--mist);margin-bottom:2px}
+}
+.fg .fg-proof-window{overflow:clip}
+.fg-proof-window .fg-windowbar{flex:none}
+.fg-proof-window .fg-dialog-body{flex:1 1 auto;min-height:0}

@@ -79,3 +79,35 @@ test('An owner report carries no quotes, matches the exact build and does not au
   await assert.rejects(W.ownerProof(c,b,await sign({...value,returned:2})));
   await assert.rejects(W.ownerProof(c,{...b,name:'Another version'},sealed))
 })
+
+test('a sweep preserves channels and original bindings with bounded results',async()=>{
+  const S=require('./journeys/chakra-source.js');
+  const b=C.build(c,'soul',{budget:8192}),cmd=W.ownerPlan(c,b);
+  const sha=x=>S.sha(S.json(x)),seal=async x=>({...x,digest:await sha(x)});
+  const h='a'.repeat(64),data={at:'2026-01-01T10:00:00+00:00',schema:'hapa.chakra-recall-sweep/1',
+    self:b.who,revision:c.revision,edition:c.edition.activity,budget:b.budget,mode:b.mode,verified:2,limit:2,
+    replies:true,notes:false,recipeSHA256:await S.sha(JSON.stringify(cmd)),selectionSHA256:h,
+    fullInputBytes:7021,cueSentences:5,buildSHA256:await sha(b),trials:[]};
+  for(const {request,budget} of cmd.plans){
+    assert.deepEqual(request,W.request(c,{...b,budget}));
+    for(const strategy of Object.keys(W.policyNames)){
+      const full=budget>=32768&&strategy==='balance';
+      data.trials.push({strategy,budget,status:'packed',selectionSHA256:h,packetSHA256:h,bytes:budget-50,
+        beforeEvidenceBytes:S.bytes(JSON.stringify(request.front))+130,returned:2,wholeInputs:full?2:0,
+        quotedInputBytes:full?7021:200,retainedCues:full||strategy==='protect'?5:0,addedQuotes:strategy==='protect'?1:0,
+        responsesIncluded:strategy==='protect'?0:1,notesIncluded:0})
+    }
+  }
+  const verified=await W.ownerProof(c,b,await seal(data));
+  assert.equal(W.smallest(verified,'links').budget,3072);
+  assert.equal(W.smallest(verified,'cues').budget,32768);
+  assert.equal(W.smallest(verified,'whole').budget,32768);
+  for(const mutate of [
+    v=>v.trials[1].responsesIncluded=0,v=>v.trials[0].source='text',v=>v.trials.pop(),
+    v=>v.trials[0].wholeInputs=2,v=>v.trials[0].selectionSHA256='b'.repeat(64),v=>v.trials[0].bytes+=200,
+    v=>v.trials[0].retainedCues=6,v=>v.trials.reverse(),v=>v.recipeSHA256='0'.repeat(64),v=>v.replies=false
+  ]){
+    const changed=structuredClone(data);mutate(changed);
+    await assert.rejects(W.ownerProof(c,b,await seal(changed)))
+  }
+});

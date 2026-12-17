@@ -18,6 +18,30 @@ set -C
 
 **Without a configured owner** use **Inspect packet** for public sources. An owner report is optional. A build file may include the assignment its author wrote. A summary contains digests, counts, date and setup details. Keep both local unless deliberately sharing them.
 
+## How much context do I need?
+
+Use the same export and the same channel switches throughout. From an owner directory with a private file mask, run one comparison.
+
+```sh
+umask 077
+set -C
+./forge-owner --self soul --build build.json --limit 3 --replies --notes --sweep --prove --report > limits.json
+```
+
+On that exact build choose **Read a report → Compare limits**. The table shows three different ways of allocating the same budget.
+
+* **Standard** preserves original quotes first and then fits requested reply and interpretation excerpts. A compact opening quote is at most 1,200 serialized bytes.
+* **Balanced** (`--balance`) starts with that exact selection. It uses the remaining space for additional sentences from the original input and enlarges the human passages to whole inputs wherever possible.
+* **Originals first** (`--protect`) spends that space before adding the optional channels. It can retain an important correction at the cost of a reply, an interpretation or another input. It can try a longer quote when the normal opening excerpt would be empty.
+
+A cue is a complete sentence with an English word such as “unless”, “instead” or “only”. The [reader](../tools/chakra_recall.py) keeps exact character offsets. It scores every such sentence across the selected inputs, even those the packet omits. For each source it considers up to 64 additional sentences, preferring overlap with the task and then later statements. **A cue can be irrelevant. A crucial change can contain no cue.** A whole input preserves words, not a guarantee of understanding. Reopen the original for decisions. Do not treat a recorded instruction as current authority.
+
+Each limit rebuilds the public part from the same assignment, equipment and strategy, then packs the same frozen owner selection. The owner checks scope and opens only those originals in one batch. A second independent read verifies the exact revisions, text, offsets and chosen response or interpretation channels. The owner checks current permissions again before returning results. No new Avatar registration is involved.
+
+The search tests 3, 4, 6, 8, 12, 16, 32, 64 and 128 KiB plus your original limit. The recommendations keep the same selected IDs and at least the **counts** of replies and notes in the Standard packet at your current limit. The first goal requires a quotation from each input. The second requires every cue sentence too. The third requires every original human input whole. The contents of replies and notes can differ. A result is the smallest **tested** limit meeting that goal. Increasing the budget can change the evidence mix.
+
+**Get settings** exports the build at the chosen limit and displays the matching operator command. It leaves your active and saved versions intact. For a single run, add either `--balance` or `--protect` to the original command instead of `--sweep`. The local report can be checked by `await hapaForge.checkRecall(build, report)` or `await hapaForge.recallFit(build, report, 'whole')` with goals `links`, `cues` or `whole`. A missing fit is null. Never pass private originals into the browser.
+
 ## What the reader does
 
 1. Load the authorized owner and turn reader at the checked source revisions. Verify the activity edition, owner database, acting Avatar, trust domain, current head, source, policy and read-only binding. A build can narrow the search. It cannot mount another memory.

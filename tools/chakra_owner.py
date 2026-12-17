@@ -319,8 +319,13 @@ def run(args):
         need(not any((args.turn,args.project,args.selection,args.query,args.offset)), "extra_recall_selectors")
         raw = sys.stdin.buffer.read(262145)
         need(0 < len(raw) <= 262144, "oversize_recipe")
-        out = recall.pack(api,cfg,idx,head,s,json.loads(raw),args.watermark,args.limit,
-                          replies=args.replies,notes=args.notes,private_output=args.private_output,prove=args.prove)
+        if args.sweep:
+            out = recall.sweep(api,cfg,idx,head,s,json.loads(raw),args.watermark,args.limit,
+                               replies=args.replies,notes=args.notes)
+        else:
+            out = recall.pack(api,cfg,idx,head,s,json.loads(raw),args.watermark,args.limit,
+                              replies=args.replies,notes=args.notes,private_output=args.private_output,
+                              prove=args.prove,protect=args.protect,balance=args.balance)
         api.inv.approved(cfg,idx["report"]["sources"])
         need(api.inv.current(cfg)[1] == head, "activity_generation_changed")
         api.ready(cfg)
@@ -346,6 +351,9 @@ def main():
     parser.add_argument("--limit",type=int,default=10)
     parser.add_argument("--offset",type=int,default=0)
     parser.add_argument("--prove", action="store_true", help="Reopen included originals independently and check all spans.")
+    parser.add_argument("--sweep", action="store_true",help="Compare three context policies across budgets using one frozen selection.")
+    parser.add_argument("--balance",action="store_true",help="Spend unused space on human context after the standard selection.")
+    parser.add_argument("--protect", action="store_true",help="Spend on original cautions and whole inputs before optional channels.")
     parser.add_argument("--turn-revision")
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
@@ -358,6 +366,8 @@ def main():
         need(args.action not in ("coverage","find","turn","recall") or (args.reader and args.config), "reader_and_config_required")
         need(args.action!="turn" or args.turn, "turn_id_required")
         need(not args.prove or args.action=="recall", "unexpected_reopen")
+        need(not args.sweep or (args.prove and not args.private_output and not args.protect and not args.balance), "sweep_needs_proof_and_counts_only")
+        need(not (args.protect or args.balance) or args.action=="recall","unexpected_context_policy")
         need(not args.turn_revision or args.action=="turn","unexpected_turn_revision")
         need(not args.query or len(args.query)<=2048,"query_too_large")
         out=json.dumps(dict(ok=True, **run(args)), ensure_ascii=False, separators=(",",":"))

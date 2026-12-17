@@ -110,12 +110,91 @@ const ChakraWorkshop=((S,C,T)=>{
       projects:[...projects],lookups:[...lookups],terms:[...terms],
       front:JSON.parse(part.wire),second:part.followup?JSON.parse(part.followup):null}
   }
+  function ownerPlan(c,build){
+    const b=C.validate(c,build),current=request(c,b);
+    const caps=[...new Set([3072,4096,6144,8192,12288,16384,32768,65536,131072,b.budget])].sort((a,b)=>a-b);
+    const plans=caps.map(budget=>{
+      if(budget===b.budget)return {budget,request:current};
+      try{return {budget,request:request(c,{...b,budget})}}
+      catch(err){
+        if(err.message!=='Increase the budget to hold both the assignment and an original.')throw err;
+        return {budget,request:null}
+      }
+    });
+    return {schema:'hapa.chakra-owner-budgets/1',who:b.who,anchor:b.budget,plans}
+  }
+  const policyNames={standard:'Standard',balance:'Balanced',protect:'Originals first'};
+  const number=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+  const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const instant=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/.test(v)&&Number.isFinite(Date.parse(v));
+  function checkCounts(row,proof){
+    insist(number(proof.fullInputBytes)&&proof.fullInputBytes>0&&number(row.quotedInputBytes,proof.fullInputBytes)&&
+      row.quotedInputBytes>0&&row.quotedInputBytes<=row.bytes&&number(proof.cueSentences)&&
+      number(row.retainedCues,proof.cueSentences)&&number(row.addedQuotes,row.retainedCues)&&
+      number(row.returned,proof.verified)&&row.returned>0&&number(row.wholeInputs,row.returned)&&
+      number(row.responsesIncluded,row.returned)&&number(row.notesIncluded,row.returned)&&
+      (row.wholeInputs<proof.verified||(row.retainedCues===proof.cueSentences&&
+        row.quotedInputBytes===proof.fullInputBytes&&row.addedQuotes===0)),'Inconsistent quotation counts.')
+  }
+  const isSweep=v=>v?.schema==='hapa.chakra-recall-sweep/1';
+  async function proofSeries(c,b,v){
+    const cmd=ownerPlan(c,b);
+    const {digest,...plain}=v;
+    insist(e(v,['schema','self','revision','edition','budget','mode','verified','limit','replies','notes','recipeSHA256',
+      'selectionSHA256','fullInputBytes','cueSentences','trials','at','buildSHA256','digest'])
+      &&Array.isArray(v.trials)&&v.trials.length===cmd.plans.length*3&&typeof v.replies==='boolean'&&typeof v.notes==='boolean'&&
+      number(v.limit,12)&&number(v.verified,v.limit)&&v.verified>0&&number(v.fullInputBytes)&&v.fullInputBytes>0&&
+      number(v.cueSentences)&&instant(v.at)&&hex(v.selectionSHA256)&&digest===await S.sha(S.json(plain)),
+      'Incomplete or changed comparison. Import the count report only.');
+    insist(v.self===b.who&&v.revision===c.revision&&v.edition===c.edition.activity&&v.budget===b.budget&&v.mode===b.mode&&
+      v.buildSHA256===await S.sha(S.json(b))&&v.recipeSHA256===await S.sha(JSON.stringify(cmd)),
+      'Open the exact saved version and source edition used for this comparison.');
+    const common=['budget','status','strategy'];
+    for(const [i,row] of v.trials.entries()){
+      const plan=cmd.plans[Math.floor(i/3)];
+      insist(row?.budget===plan.budget&&row.strategy===Object.keys(policyNames)[i%3],'Missing or reordered settings.');
+      if(row.status!=='packed'){
+        insist(e(row,common)&&row.status===(plan.request?'no_original_fits':'map_does_not_fit'),'Unknown held state.');
+        continue
+      }
+      insist(plan.request&&e(row,[...common,'bytes','beforeEvidenceBytes','returned','wholeInputs','quotedInputBytes',
+        'retainedCues','addedQuotes','responsesIncluded','notesIncluded','packetSHA256','selectionSHA256'])&&
+        hex(row.packetSHA256)&&hex(row.selectionSHA256)&&number(row.bytes,plan.budget)&&
+        number(row.beforeEvidenceBytes,row.bytes-row.quotedInputBytes)&&
+        row.beforeEvidenceBytes>=bytes(JSON.stringify(plan.request.front))&&
+        (v.notes||!row.notesIncluded)&&(v.replies||!row.responsesIncluded)&&
+        (row.returned===v.verified)===(row.selectionSHA256===v.selectionSHA256),'Inconsistent selection or cost.');
+      checkCounts(row,v);
+      if(row.strategy==='standard')insist(!row.addedQuotes,'Unexpected standard excerpts.');
+      if(row.strategy==='balance'){
+        const first=v.trials[i-1];
+        insist(first.status==='packed'&&first.selectionSHA256===row.selectionSHA256&&first.returned===row.returned&&
+          first.responsesIncluded===row.responsesIncluded&&first.notesIncluded===row.notesIncluded&&
+          first.wholeInputs<=row.wholeInputs&&first.quotedInputBytes<=row.quotedInputBytes&&
+          first.retainedCues<=row.retainedCues,'Balanced result lost earlier evidence.')
+      }
+    }
+    return clone(v)
+  }
+  function smallest(v,criterion){
+    insist(isSweep(v)&&['links','cues','whole'].includes(criterion),'Choose an owner comparison and a preservation goal.');
+    const base=v.trials.find(t=>t.strategy==='standard'&&t.budget===v.budget);
+    if(base?.status!=='packed')return null;
+    const rows=v.trials.filter(t=>t.status==='packed'&&t.returned===v.verified&&
+      t.responsesIncluded>=base.responsesIncluded&&t.notesIncluded>=base.notesIncluded&&
+      (criterion==='links'||(criterion==='whole'?t.wholeInputs===v.verified:t.retainedCues===v.cueSentences)));
+    return rows.sort((a,b)=>a.budget-b.budget||a.bytes-b.bytes)[0]||null
+  }
   async function ownerProof(c,build,v){
-    const b=C.validate(c,build),cmd=request(c,b),expected=[
+    const b=C.validate(c,build),enhanced=v?.schema==='hapa.chakra-recall-proof/2';
+    if(isSweep(v))return proofSeries(c,b,v);
+    const cmd=request(c,b),expected=[
       'self','revision','edition','budget','bytes','returned','verified','wholeInputs','responsesIncluded','notesIncluded',
       'reopened','recipeSHA256','packetSHA256','mode','selectedFilters','equippedFilters','selectedInputProjects',
       'selectedReplyOnlyProjects','equippedProjects','distinctConversations','at','schema','buildSHA256','digest'];
-    insist(e(v,expected)&&v.schema==='hapa.chakra-recall-proof/1'&&e(v.reopened,['human','response','interpretation']),
+    if(enhanced)expected.push('strategy','fullInputBytes','quotedInputBytes','cueSentences','retainedCues','addedQuotes');
+    insist(e(v,expected)&&(enhanced||v.schema==='hapa.chakra-recall-proof/1')&&
+      e(v.reopened,['human','response','interpretation',...(enhanced&&v.addedQuotes?['cautions']:[])]),
       'Choose the summary from --prove --report. Keep original conversations outside this workshop.');
     const {digest,...plain}=v;
     insist(digest===await S.sha(S.json(plain))&&typeof v.packetSHA256==='string'&&/^[a-f0-9]{64}$/.test(v.packetSHA256)&&
@@ -134,6 +213,10 @@ const ChakraWorkshop=((S,C,T)=>{
       v.selectedInputProjects+v.selectedReplyOnlyProjects<=v.equippedProjects&&v.bytes>bytes(JSON.stringify(cmd.front))&&
       v.bytes<=b.budget&&v.reopened.human===v.returned&&v.reopened.response===v.responsesIncluded&&
       v.reopened.interpretation===v.notesIncluded,'Inconsistent owner evidence.');
+    if(enhanced){
+      insist(['protect','balance'].includes(v.strategy)&&(v.reopened.cautions??0)===v.addedQuotes,'Additional quote check failed.');
+      checkCounts(v,v)
+    }
     return clone(v)
   }
   function inspect(c,teams,ids){
@@ -186,7 +269,7 @@ const ChakraWorkshop=((S,C,T)=>{
       return {id,reason,homes,via:source?.who||withheld?.who||owns[0]?.who||possible[0]?.who||null}
     })
   }
-  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof}
+  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof,ownerPlan,policyNames,isSweep,smallest}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;

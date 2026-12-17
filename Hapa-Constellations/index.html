@@ -4155,6 +4155,39 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
  .fc-snippet{margin-block:10px}
 }
 @media(max-width:590px){.fc-finding{display:block;padding:18px}.fc-finding p{margin-top:12px;font-size:14px}}
+.fg-proof-line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--fg-text);padding:5px 0;border-block-end:1px solid var(--fg-line)}
+.fg-return .fg-row{margin-top:12px}
+.fg .fg-proof-window{width:min(860px,95vw)}
+.fg-proof-fit p{max-width:100ch;font-size:14px}
+.fg-proof-fit>div:not(.fg-key,#fg-proof-list){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.fg-proof-goal{padding:14px;border:1px solid var(--brass-line);background:linear-gradient(120deg,#15233b,#0b1729)}
+.fg-proof-goal h3{min-height:2.75em;color:var(--fc)}
+.fg-proof-goal p{margin-top:6px}
+.fg-proof-fit label{max-width:250px;margin-top:19px}
+#fg-proof-list{overflow:auto;max-width:100%;margin:12px 0}
+#fg-proof-list table{margin:0;min-width:609px;width:100%;font-size:14px;color:var(--fg-text);border-collapse:collapse;white-space:nowrap}
+#fg-proof-list :is(td,th){text-align:right;padding:7px 10px;border-bottom:1px solid var(--fg-line)}
+#fg-proof-list tr>:first-child{text-align:left}
+#fg-proof-list .is-build{color:var(--aqua);background:#172c42}
+#fg-proof-list caption{font-size:12px;color:var(--mist);text-align:left;padding-bottom:4px}
+@media(max-width:720px){
+ .fg-proof-fit>div:not(.fg-key,#fg-proof-list){grid-template-columns:1fr}
+ .fg-proof-goal h3{min-height:0}
+ .fg-proof-goal{padding:10px}
+}
+@media(max-width:720px){
+ #fg-proof-list table{min-width:0;display:block}
+ #fg-proof-list tbody,#fg-proof-list caption{display:block}
+ #fg-proof-list thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #fg-proof-list tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--fg-line);margin:8px 0}
+ #fg-proof-list :is(td,th){display:block;text-align:left;padding:8px;font-size:13px}
+ #fg-proof-list :is(th,td[colspan]){grid-column:1/-1}
+ #fg-proof-list th:before{content:'Limit · '}
+ #fg-proof-list td[data-field]:before{display:block;content:attr(data-field);font-size:11px;color:var(--mist);margin-bottom:2px}
+}
+.fg .fg-proof-window{overflow:clip}
+.fg-proof-window .fg-windowbar{flex:none}
+.fg-proof-window .fg-dialog-body{flex:1 1 auto;min-height:0}
 
 /* The party finder shares the court portraits, typography and surface tokens. */
 .ar-heading .fd-launch{display:flex;align-items:end;flex-wrap:wrap;gap:15px;flex:none;max-width:min(100%,451px)}
@@ -15989,12 +16022,91 @@ const ChakraWorkshop=((S,C,T)=>{
       projects:[...projects],lookups:[...lookups],terms:[...terms],
       front:JSON.parse(part.wire),second:part.followup?JSON.parse(part.followup):null}
   }
+  function ownerPlan(c,build){
+    const b=C.validate(c,build),current=request(c,b);
+    const caps=[...new Set([3072,4096,6144,8192,12288,16384,32768,65536,131072,b.budget])].sort((a,b)=>a-b);
+    const plans=caps.map(budget=>{
+      if(budget===b.budget)return {budget,request:current};
+      try{return {budget,request:request(c,{...b,budget})}}
+      catch(err){
+        if(err.message!=='Increase the budget to hold both the assignment and an original.')throw err;
+        return {budget,request:null}
+      }
+    });
+    return {schema:'hapa.chakra-owner-budgets/1',who:b.who,anchor:b.budget,plans}
+  }
+  const policyNames={standard:'Standard',balance:'Balanced',protect:'Originals first'};
+  const number=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+  const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const instant=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/.test(v)&&Number.isFinite(Date.parse(v));
+  function checkCounts(row,proof){
+    insist(number(proof.fullInputBytes)&&proof.fullInputBytes>0&&number(row.quotedInputBytes,proof.fullInputBytes)&&
+      row.quotedInputBytes>0&&row.quotedInputBytes<=row.bytes&&number(proof.cueSentences)&&
+      number(row.retainedCues,proof.cueSentences)&&number(row.addedQuotes,row.retainedCues)&&
+      number(row.returned,proof.verified)&&row.returned>0&&number(row.wholeInputs,row.returned)&&
+      number(row.responsesIncluded,row.returned)&&number(row.notesIncluded,row.returned)&&
+      (row.wholeInputs<proof.verified||(row.retainedCues===proof.cueSentences&&
+        row.quotedInputBytes===proof.fullInputBytes&&row.addedQuotes===0)),'Inconsistent quotation counts.')
+  }
+  const isSweep=v=>v?.schema==='hapa.chakra-recall-sweep/1';
+  async function proofSeries(c,b,v){
+    const cmd=ownerPlan(c,b);
+    const {digest,...plain}=v;
+    insist(e(v,['schema','self','revision','edition','budget','mode','verified','limit','replies','notes','recipeSHA256',
+      'selectionSHA256','fullInputBytes','cueSentences','trials','at','buildSHA256','digest'])
+      &&Array.isArray(v.trials)&&v.trials.length===cmd.plans.length*3&&typeof v.replies==='boolean'&&typeof v.notes==='boolean'&&
+      number(v.limit,12)&&number(v.verified,v.limit)&&v.verified>0&&number(v.fullInputBytes)&&v.fullInputBytes>0&&
+      number(v.cueSentences)&&instant(v.at)&&hex(v.selectionSHA256)&&digest===await S.sha(S.json(plain)),
+      'Incomplete or changed comparison. Import the count report only.');
+    insist(v.self===b.who&&v.revision===c.revision&&v.edition===c.edition.activity&&v.budget===b.budget&&v.mode===b.mode&&
+      v.buildSHA256===await S.sha(S.json(b))&&v.recipeSHA256===await S.sha(JSON.stringify(cmd)),
+      'Open the exact saved version and source edition used for this comparison.');
+    const common=['budget','status','strategy'];
+    for(const [i,row] of v.trials.entries()){
+      const plan=cmd.plans[Math.floor(i/3)];
+      insist(row?.budget===plan.budget&&row.strategy===Object.keys(policyNames)[i%3],'Missing or reordered settings.');
+      if(row.status!=='packed'){
+        insist(e(row,common)&&row.status===(plan.request?'no_original_fits':'map_does_not_fit'),'Unknown held state.');
+        continue
+      }
+      insist(plan.request&&e(row,[...common,'bytes','beforeEvidenceBytes','returned','wholeInputs','quotedInputBytes',
+        'retainedCues','addedQuotes','responsesIncluded','notesIncluded','packetSHA256','selectionSHA256'])&&
+        hex(row.packetSHA256)&&hex(row.selectionSHA256)&&number(row.bytes,plan.budget)&&
+        number(row.beforeEvidenceBytes,row.bytes-row.quotedInputBytes)&&
+        row.beforeEvidenceBytes>=bytes(JSON.stringify(plan.request.front))&&
+        (v.notes||!row.notesIncluded)&&(v.replies||!row.responsesIncluded)&&
+        (row.returned===v.verified)===(row.selectionSHA256===v.selectionSHA256),'Inconsistent selection or cost.');
+      checkCounts(row,v);
+      if(row.strategy==='standard')insist(!row.addedQuotes,'Unexpected standard excerpts.');
+      if(row.strategy==='balance'){
+        const first=v.trials[i-1];
+        insist(first.status==='packed'&&first.selectionSHA256===row.selectionSHA256&&first.returned===row.returned&&
+          first.responsesIncluded===row.responsesIncluded&&first.notesIncluded===row.notesIncluded&&
+          first.wholeInputs<=row.wholeInputs&&first.quotedInputBytes<=row.quotedInputBytes&&
+          first.retainedCues<=row.retainedCues,'Balanced result lost earlier evidence.')
+      }
+    }
+    return clone(v)
+  }
+  function smallest(v,criterion){
+    insist(isSweep(v)&&['links','cues','whole'].includes(criterion),'Choose an owner comparison and a preservation goal.');
+    const base=v.trials.find(t=>t.strategy==='standard'&&t.budget===v.budget);
+    if(base?.status!=='packed')return null;
+    const rows=v.trials.filter(t=>t.status==='packed'&&t.returned===v.verified&&
+      t.responsesIncluded>=base.responsesIncluded&&t.notesIncluded>=base.notesIncluded&&
+      (criterion==='links'||(criterion==='whole'?t.wholeInputs===v.verified:t.retainedCues===v.cueSentences)));
+    return rows.sort((a,b)=>a.budget-b.budget||a.bytes-b.bytes)[0]||null
+  }
   async function ownerProof(c,build,v){
-    const b=C.validate(c,build),cmd=request(c,b),expected=[
+    const b=C.validate(c,build),enhanced=v?.schema==='hapa.chakra-recall-proof/2';
+    if(isSweep(v))return proofSeries(c,b,v);
+    const cmd=request(c,b),expected=[
       'self','revision','edition','budget','bytes','returned','verified','wholeInputs','responsesIncluded','notesIncluded',
       'reopened','recipeSHA256','packetSHA256','mode','selectedFilters','equippedFilters','selectedInputProjects',
       'selectedReplyOnlyProjects','equippedProjects','distinctConversations','at','schema','buildSHA256','digest'];
-    insist(e(v,expected)&&v.schema==='hapa.chakra-recall-proof/1'&&e(v.reopened,['human','response','interpretation']),
+    if(enhanced)expected.push('strategy','fullInputBytes','quotedInputBytes','cueSentences','retainedCues','addedQuotes');
+    insist(e(v,expected)&&(enhanced||v.schema==='hapa.chakra-recall-proof/1')&&
+      e(v.reopened,['human','response','interpretation',...(enhanced&&v.addedQuotes?['cautions']:[])]),
       'Choose the summary from --prove --report. Keep original conversations outside this workshop.');
     const {digest,...plain}=v;
     insist(digest===await S.sha(S.json(plain))&&typeof v.packetSHA256==='string'&&/^[a-f0-9]{64}$/.test(v.packetSHA256)&&
@@ -16013,6 +16125,10 @@ const ChakraWorkshop=((S,C,T)=>{
       v.selectedInputProjects+v.selectedReplyOnlyProjects<=v.equippedProjects&&v.bytes>bytes(JSON.stringify(cmd.front))&&
       v.bytes<=b.budget&&v.reopened.human===v.returned&&v.reopened.response===v.responsesIncluded&&
       v.reopened.interpretation===v.notesIncluded,'Inconsistent owner evidence.');
+    if(enhanced){
+      insist(['protect','balance'].includes(v.strategy)&&(v.reopened.cautions??0)===v.addedQuotes,'Additional quote check failed.');
+      checkCounts(v,v)
+    }
     return clone(v)
   }
   function inspect(c,teams,ids){
@@ -16065,7 +16181,7 @@ const ChakraWorkshop=((S,C,T)=>{
       return {id,reason,homes,via:source?.who||withheld?.who||owns[0]?.who||possible[0]?.who||null}
     })
   }
-  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof}
+  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof,ownerPlan,policyNames,isSweep,smallest}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;
@@ -17279,6 +17395,9 @@ const chakraForge=(()=>{
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
+    async recallFit(build,receipt,goal='links'){
+      await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
+    },
     async modelReport(spec,result){await init();return ChakraRun.verify(c,spec,result)},
     async modelPlan(spec,decoder,focus){
       await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
@@ -17507,14 +17626,65 @@ const chakraForge=(()=>{
     </div>`
   }
   const ownerReports=new Map();
+  function recallSummary(v){
+    const rows=v.trials.filter(t=>t.budget===v.budget);
+    return `<div class="fg-return" role="status"><b>${v.verified} original inputs · ${num(v.trials.length)} comparisons</b>
+      <p>At ${fmt(v.budget)}, how much wording survived?</p>
+      ${rows.map(r=>`<div class="fg-proof-line"><span>${e(W.policyNames[r.strategy])}</span><span>${
+        r.status==='packed'?num(r.retainedCues)+'/'+num(v.cueSentences)+' cue sentences':'Didn’t fit'}</span></div>`).join('')}
+      <p>Words such as “unless” and “only” mark possible constraints. A match can miss the real point. Check originals before acting.</p>
+      <small>Local comparison · ${e(v.at.slice(0,16).replace('T',' '))} UTC. Settings match. The browser cannot authenticate the operator.</small>
+      <div class="fg-row">${btn('owner-table','Compare limits','fg-small')+btn('forget-owner','Remove from tab','fg-link')}</div></div>`
+  }
+  function compareOwner(){
+    const b=current(),v=ownerReports.get(S.json(b));
+    S.insist(W.isSweep(v),'Open a comparison for this build.');
+    const captions={links:'Include all selected inputs',cues:'Also retain all cue sentences',whole:'Keep all human inputs whole'};
+    const base=v.trials.find(r=>r.budget===v.budget&&r.strategy==='standard');
+    const display=(name,t)=>`<div class="fg-proof-goal"><h3>${e(name)}</h3>${t?
+      `<p>${fmt(t.budget)} · ${e(W.policyNames[t.strategy])}</p>${btn('fit-owner:'+v.trials.indexOf(t),'Get settings','fg-link')}`:
+      `<p>${base.status==='packed'?'No tested limit fits. Reopen the original.':'No standard packet to compare.'}</p>`}</div>`;
+    pop('Which memory limit fits?',`<div class="fg-proof-fit">
+      ${kicker('Smallest tested limits &nbsp; / &nbsp; '+get(b.who).name)}
+      <p>${v.verified} selected human inputs contained ${fmt(v.fullInputBytes)}. Each goal keeps at least the standard run’s reply and interpretation counts at ${fmt(v.budget)}. The actual excerpts can differ.</p>
+      <div>${Object.entries(captions).map(([key,name])=>display(name,W.smallest(v,key))).join('')}</div>
+      <p>A cue is a sentence that may contain a condition or a correction. Standard fits selected inputs before replies and notes. Balanced uses the remaining space for verbatim sentences and whole inputs. Originals first uses that space before adding replies or notes.</p>
+      <label>Show strategy<select id="fg-proof-policy">${Object.entries(W.policyNames).map(([k,label])=>opt(k,label,'balance')).join('')}</select></label>
+      <div id="fg-proof-list"></div>
+      <p class="fg-muted">A sentence containing a possible constraint counts once and only if every character survives. This English word check can miss other ways of setting a condition. Only the owner can recheck a source or decide what it means.</p></div>`,
+      '#fg-proof-policy','fg-proof-window');
+    const selection=$q('#fg-proof-policy');
+    function refresh(){
+      const table=v.trials.filter(r=>r.strategy===selection.value);
+      $q('#fg-proof-list').innerHTML=`<table><caption>Verified at the time of the owner read</caption>
+        <thead><tr>${['Limit','Used','Inputs','Whole','Cues','Replies','Notes'].map(k=>'<th scope="col">'+k+'</th>').join('')}</tr></thead><tbody>
+        ${table.map(r=>`<tr ${r.budget===v.budget?'class="is-build"':''}><th scope="row">${fmt(r.budget)}</th>${r.status==='packed'?
+          [fmt(r.bytes),r.returned+'/'+v.verified,r.wholeInputs,num(r.retainedCues)+'/'+num(v.cueSentences),
+          v.replies?r.responsesIncluded:'Off',v.notes?r.notesIncluded:'Off'].map((x,i)=>'<td data-field="'+['Used','Inputs','Whole','Cues','Replies','Notes'][i]+'">'+x+'</td>').join(''):
+          '<td colspan="6">No input fits</td>'}</tr>`).join('')}</tbody></table>`
+    }
+    selection.onchange=refresh;refresh()
+  }
+  function getOwnerBuild(n){
+    const b=current(),v=ownerReports.get(S.json(b)),item=v?.trials?.[n];
+    S.insist(item?.status==='packed','Choose a successful setting.');
+    const name='Hapa-'+b.who+'-'+item.strategy+'-'+item.budget+'.json';
+    const args=[item.strategy==='standard'?'':'--'+item.strategy,v.notes?'--notes':'',v.replies?'--replies':''].filter(Boolean);
+    download(name,C.build(c,b.who,{...b,budget:item.budget}));
+    pop('Reopen this setting',`<p>Only the build settings were exported. Place the file in the owner’s configured working directory. Use a new name for each result.</p>
+      <pre>./forge-owner --self ${b.who} --build ${name} --limit ${v.limit} ${args.join(' ')} --prove --report &gt; check.json</pre>
+      <p>Import the exported build in Saved to compare it with the new report. The active copy is unchanged.</p>
+      ${btn('owner-table','Return to comparison','fg-line')}`)
+  }
   function ownerBox(b){
     const key=S.json(b),proof=ownerReports.get(key);
     return `<div class="fg-owner-card">
       ${kicker('Second Brain · Private lookup')}
       <h3>Check the original conversation</h3>
       <p>The map can show the pattern. The person who owns the memory can also check the exact wording, who replied and what an earlier summary left out.</p>
-      ${proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
+      ${W.isSweep(proof)?recallSummary(proof):proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
         <p>${proof.wholeInputs} whole · ${proof.returned-proof.wholeInputs} excerpts · ${proof.responsesIncluded} reply excerpts · ${proof.notesIncluded} earlier interpretations</p>
+        ${proof.strategy?`<p>${W.policyNames[proof.strategy]} · ${num(proof.retainedCues)} of ${num(proof.cueSentences)} possible constraint sentences. Reopen originals before deciding.</p>`:''}
         <p>${proof.equippedFilters?'Skills or activities represented · '+proof.selectedFilters+' of '+proof.equippedFilters+'. ':''}${proof.equippedProjects?'Pinned projects mentioned in inputs · '+proof.selectedInputProjects+' of '+proof.equippedProjects+'. In replies only · '+proof.selectedReplyOnlyProjects+'.':''}</p>
         <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
         ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
@@ -17530,9 +17700,10 @@ const chakraForge=(()=>{
     pop('From a skill to an original',`<p>On a machine with a Second Brain owner profile, a separate reader can retrieve real examples for this assignment. It checks the source edition and current access on each run.</p>
       ${advice?`<p class="fg-refusal">${e(advice)}</p>`:`<p>1. Save this build. Export its settings as <b>build.json</b>.</p>
       <div class="fg-row">${btn('settings','Export this build','fg-small')}</div>
-      <p>2. Run the local helper from its configured directory. The report contains counts, dates and checksums. Choose a fresh file name.</p>
+      <p>2. Run the local helper from its configured directory with a private file creation mask (umask 077). The report contains counts, dates and checksums. Choose a fresh file name.</p>
       <pre>./forge-owner --self ${who} --build build.json \\
   --replies --notes --prove --report &gt; report.json</pre>
+      <p>Add <b>--sweep</b> to compare memory limits on the same source inputs. For one lookup use <b>--balance</b> to add human wording in spare space, or <b>--protect</b> to prioritize it over replies and notes.</p>
       <p>3. Return to this build and choose <b>Read a report</b>. The report stays in this tab. The browser checks the settings and source version. No transcript is needed.</p>`}
       <p>The local reader fits the published evidence and private excerpts within one budget. It uses your build’s assignment, not the preview question.</p>
       <p>Without access, use <b>Inspect packet</b> to follow the public sources instead.</p>`)
@@ -17543,7 +17714,7 @@ const chakraForge=(()=>{
     if(!file)return;
     const active=()=>place===root&&tab==='craft'&&b===current();
     const fail=message=>{if(active())$q('#fg-proof-error').textContent=message};
-    if(file.size>8192)return fail('Choose a lookup summary under 8 KiB. The workshop does not need the source text.');
+    if(file.size>24576)return fail('Choose a lookup summary under 24 KiB. The workshop does not need the source text.');
     file.text().then(async txt=>{
       const value=await W.ownerProof(c,b,JSON.parse(txt));
       if(!active())return;
@@ -17610,6 +17781,8 @@ const chakraForge=(()=>{
         <div class="fg-row">${btn('close','Keep editing')}${btn('restart','Reset working copy','fg-line')}</div>`);
       case 'restart':prompts.delete(who);back.delete(who);return update(C.build(c,who),'[data-fg=reset]','Starting settings restored.');
       case 'owner-help':return ownerGuide();
+      case 'owner-table':return compareOwner();
+      case 'fit-owner':return getOwnerBuild(+arg);
       case 'owner-choose':return $q('#fg-proof').click();
       case 'forget-owner':ownerReports.delete(S.json(b));return paint('[data-fg="owner-choose"]');
       case 'packet':return packet();
