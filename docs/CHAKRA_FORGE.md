@@ -1,5 +1,7 @@
 # Avatar Forge
 
+**Under Development** · [Launch the public demo](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#forge/soul) · [Quest Keeper board](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/Forge-Quests.html)
+
 A Hapa Avatar can start a task with a short set of relevant records, keep links to the originals and bring in a specialist when the task crosses a boundary. The Forge lets you see what each choice costs and which information survives.
 
 Open [the atlas in this checkout](../Hapa-Constellations/index.html#forge) with its **Blocks** folder beside it and select **Forge**. Use a current browser. GitHub's source viewer displays the file as code. The design branch and the version served from `main` can be different.

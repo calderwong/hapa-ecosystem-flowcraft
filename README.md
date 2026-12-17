@@ -6,9 +6,11 @@ Hapa is a collection of tools that people and AI agents use to make things toget
 
 [![Open the interactive Hapa star map. Seven constellations group the apps by what they do.](docs/constellations.jpg)](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky)
 
-## Avatar Forge on this branch
+## Avatar Forge · Under Development
 
-Open [the downloaded atlas](Hapa-Constellations/index.html#forge) and choose **Forge**. Give one of seven Chakra specialists a task, inspect its sources and compare its answers with a team. The recorded trials work offline. The live demo above follows `main` and can differ from this branch.
+**[Open Avatar Forge](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#forge/soul)** · [Quest Keeper board](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/Forge-Quests.html)
+
+Choose one of seven Chakra specialists, decide which memories and skills it starts with, then compare its answers with a team. The demo includes recorded trials you can explore without installing a model. For offline use, open [the downloaded atlas](Hapa-Constellations/index.html#forge).
 
 [Three-minute walkthrough](docs/CHAKRA_FORGE.md) · [Research baseline](docs/CHAKRA_MEMORY_RESEARCH.md) · [Measurements](docs/CHAKRA_EXPERIMENTS.md) · [Using your own Second Brain](docs/CHAKRA_OWNER.md)
 

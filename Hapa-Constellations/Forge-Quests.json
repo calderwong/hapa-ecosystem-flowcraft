@@ -1,0 +1,834 @@
+{
+  "project": "hapa-constellations-editorial",
+  "scope": "Avatar Forge · Chakra Selves and context benchmarks",
+  "sourceEventCount": 2703,
+  "asOf": "2026-12-17T06:26:14.489Z",
+  "cards": [
+    {
+      "id": "hce-self-261216-retry",
+      "title": "When does a second read pay for itself?",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261216-tune"
+      ]
+    },
+    {
+      "id": "hce-self-261216-retry-live",
+      "title": "Run just the second reads the first answer calls for",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261216-retry"
+      ]
+    },
+    {
+      "id": "hce-self-261217-meter",
+      "title": "Count each Avatar’s starting context in actual model tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-windows"
+      ]
+    },
+    {
+      "id": "hce-self-261217-recipe",
+      "title": "Freeze the starting prompt before changing its size",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-windows"
+      ]
+    },
+    {
+      "id": "hce-self-261217-cases",
+      "title": "Freeze blinded tasks for seven Chakra specialists",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-windows"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-fit",
+      "title": "Qualify the local context path for Qwen4 35B-A3B",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-meter"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-fit",
+      "title": "Qualify the local context path for Inkling 2 Mini",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-meter"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-fit",
+      "title": "Qualify the local context path for Ornith 1.5 35B-A3B",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-meter"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-01",
+      "title": "Qwen4 35B-A3B · 1% setup · 10,485 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-02",
+      "title": "Qwen4 35B-A3B · 2% setup · 20,971 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-03",
+      "title": "Qwen4 35B-A3B · 3% setup · 31,457 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-05",
+      "title": "Qwen4 35B-A3B · 5% setup · 52,428 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-08",
+      "title": "Qwen4 35B-A3B · 8% setup · 83,886 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-13",
+      "title": "Qwen4 35B-A3B · 13% setup · 136,314 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-21",
+      "title": "Qwen4 35B-A3B · 21% setup · 220,200 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-34",
+      "title": "Qwen4 35B-A3B · 34% setup · 356,515 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-01",
+      "title": "Inkling 2 Mini · 1% setup · 10,485 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-02",
+      "title": "Inkling 2 Mini · 2% setup · 20,971 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-03",
+      "title": "Inkling 2 Mini · 3% setup · 31,457 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-05",
+      "title": "Inkling 2 Mini · 5% setup · 52,428 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-08",
+      "title": "Inkling 2 Mini · 8% setup · 83,886 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-13",
+      "title": "Inkling 2 Mini · 13% setup · 136,314 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-21",
+      "title": "Inkling 2 Mini · 21% setup · 220,200 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-34",
+      "title": "Inkling 2 Mini · 34% setup · 356,515 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-01",
+      "title": "Ornith 1.5 35B-A3B · 1% setup · 2,621 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-02",
+      "title": "Ornith 1.5 35B-A3B · 2% setup · 5,242 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-03",
+      "title": "Ornith 1.5 35B-A3B · 3% setup · 7,864 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-05",
+      "title": "Ornith 1.5 35B-A3B · 5% setup · 13,107 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-08",
+      "title": "Ornith 1.5 35B-A3B · 8% setup · 20,971 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-13",
+      "title": "Ornith 1.5 35B-A3B · 13% setup · 34,078 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-21",
+      "title": "Ornith 1.5 35B-A3B · 21% setup · 55,050 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-34",
+      "title": "Ornith 1.5 35B-A3B · 34% setup · 89,128 tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-fit",
+        "hce-self-261217-recipe",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-curve",
+      "title": "How much starting context helps Qwen4 35B-A3B?",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-01",
+        "hce-self-261217-qwen-02",
+        "hce-self-261217-qwen-03",
+        "hce-self-261217-qwen-05",
+        "hce-self-261217-qwen-08",
+        "hce-self-261217-qwen-13",
+        "hce-self-261217-qwen-21",
+        "hce-self-261217-qwen-34"
+      ]
+    },
+    {
+      "id": "hce-self-261217-qwen-mix",
+      "title": "Tune Qwen4 35B-A3B for each of the seven Chakra purposes",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-curve"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-curve",
+      "title": "How much starting context helps Inkling 2 Mini?",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-01",
+        "hce-self-261217-inkling-02",
+        "hce-self-261217-inkling-03",
+        "hce-self-261217-inkling-05",
+        "hce-self-261217-inkling-08",
+        "hce-self-261217-inkling-13",
+        "hce-self-261217-inkling-21",
+        "hce-self-261217-inkling-34"
+      ]
+    },
+    {
+      "id": "hce-self-261217-inkling-mix",
+      "title": "Tune Inkling 2 Mini for each of the seven Chakra purposes",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-inkling-curve"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-curve",
+      "title": "How much starting context helps Ornith 1.5 35B-A3B?",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-01",
+        "hce-self-261217-ornith-02",
+        "hce-self-261217-ornith-03",
+        "hce-self-261217-ornith-05",
+        "hce-self-261217-ornith-08",
+        "hce-self-261217-ornith-13",
+        "hce-self-261217-ornith-21",
+        "hce-self-261217-ornith-34"
+      ]
+    },
+    {
+      "id": "hce-self-261217-ornith-mix",
+      "title": "Tune Ornith 1.5 35B-A3B for each of the seven Chakra purposes",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-ornith-curve"
+      ]
+    },
+    {
+      "id": "hce-self-261217-same-size",
+      "title": "Compare three models with the same 20,971 setup tokens",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-qwen-02",
+        "hce-self-261217-inkling-02",
+        "hce-self-261217-ornith-08"
+      ]
+    },
+    {
+      "id": "hce-self-261217-report",
+      "title": "Show what the Avatar loaded and how much room remains",
+      "status": "backlog",
+      "dependsOn": [
+        "hce-self-261217-meter",
+        "hce-self-261217-cases"
+      ]
+    },
+    {
+      "id": "hce-self-261216-core",
+      "title": "Chakra Selves • craft seven Avatars and compare how they use evidence",
+      "status": "done",
+      "dependsOn": []
+    },
+    {
+      "id": "hce-self-261216-research",
+      "title": "Research • establish a baseline on context, memory and compression",
+      "status": "done",
+      "dependsOn": []
+    },
+    {
+      "id": "hce-self-261216-sources",
+      "title": "Trace each Chakra to its actual source records",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-research"
+      ]
+    },
+    {
+      "id": "hce-self-261216-identity",
+      "title": "Give each Chakra an Avatar Self with separate owner custody",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-research"
+      ]
+    },
+    {
+      "id": "hce-self-261216-recall",
+      "title": "Retrieve more memory from the owner when needed",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-identity",
+        "hce-self-261216-sources"
+      ]
+    },
+    {
+      "id": "hce-self-261216-compress",
+      "title": "Measure compact context against complete evidence",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-sources"
+      ]
+    },
+    {
+      "id": "hce-self-261216-solo",
+      "title": "Bench • compare one Avatar across context configurations",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-compress"
+      ]
+    },
+    {
+      "id": "hce-self-261216-versus",
+      "title": "Bench • compare two Avatars on the same task",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-solo"
+      ]
+    },
+    {
+      "id": "hce-self-261216-teams",
+      "title": "Bench • compare squads and solo controls",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-versus",
+        "hce-self-261216-recall"
+      ]
+    },
+    {
+      "id": "hce-self-261216-forge",
+      "title": "Craft • build, inspect, save and revise a Self",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-identity",
+        "hce-self-261216-compress"
+      ]
+    },
+    {
+      "id": "hce-self-261216-arena",
+      "title": "Craft • assemble teams and read the results of a trial",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-forge",
+        "hce-self-261216-teams"
+      ]
+    },
+    {
+      "id": "hce-self-261216-model",
+      "title": "Run real inference where a suitable local runtime exists",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-solo"
+      ]
+    },
+    {
+      "id": "hce-self-261216-verify",
+      "title": "Verify registration, the user journey and reproducibility",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-arena",
+        "hce-self-261216-model"
+      ]
+    },
+    {
+      "id": "hce-self-261216-memory-pack",
+      "title": "Connect the chosen build to real private recall",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-recall",
+        "hce-self-261216-compress"
+      ]
+    },
+    {
+      "id": "hce-self-261216-fit",
+      "title": "Find a smaller working context and show why a trial failed",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-solo",
+        "hce-self-261216-model"
+      ]
+    },
+    {
+      "id": "hce-self-261216-loopback",
+      "title": "Run a customized trial and bring its outcome back to the app",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-model",
+        "hce-self-261216-teams"
+      ]
+    },
+    {
+      "id": "hce-self-261216-handoff",
+      "title": "Keep both answers through a team relay",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-loopback"
+      ]
+    },
+    {
+      "id": "hce-self-261216-draft",
+      "title": "Discover and compare parties from a task",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-arena",
+        "hce-self-261216-loopback"
+      ]
+    },
+    {
+      "id": "hce-self-261216-owner-fit",
+      "title": "Measure what survives in privately retrieved memories",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-memory-pack"
+      ]
+    },
+    {
+      "id": "hce-self-261216-windows",
+      "title": "Follow exact long originals in bounded pieces",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-owner-fit"
+      ]
+    },
+    {
+      "id": "hce-self-261216-judgment",
+      "title": "Measure whether the right decision survives compression",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-owner-fit",
+        "hce-self-261216-model"
+      ]
+    },
+    {
+      "id": "hce-self-261216-rules",
+      "title": "Keep the applicable rule with its source and test on new cases",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-model",
+        "hce-self-261216-windows"
+      ]
+    },
+    {
+      "id": "hce-self-261216-tune",
+      "title": "Choose a context size from actual model answers",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-loopback",
+        "hce-self-261216-judgment"
+      ]
+    },
+    {
+      "id": "hce-self-261216-tool-reader",
+      "title": "Apply the option-order finding to actual tools",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-judgment"
+      ]
+    },
+    {
+      "id": "hce-self-261216-lookup",
+      "title": "Follow an activity or project from the Forge to a specific Second Brain input",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-windows"
+      ]
+    },
+    {
+      "id": "hce-self-261216-council",
+      "title": "Test actual two-part answers with an explicit handoff",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-tool-reader"
+      ]
+    },
+    {
+      "id": "hce-self-261216-field",
+      "title": "Ask a crafted Avatar or party an open question",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-model",
+        "hce-self-261216-teams"
+      ]
+    },
+    {
+      "id": "hce-self-261216-judge",
+      "title": "Compare open work without exposing the lineup first",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-field"
+      ]
+    },
+    {
+      "id": "hce-self-261216-answer",
+      "title": "Keep useful evidence in a small written answer",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-model"
+      ]
+    },
+    {
+      "id": "hce-self-261216-usefulness",
+      "title": "Compare judgments over several tasks",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-judge"
+      ]
+    },
+    {
+      "id": "hce-self-261216-shelf",
+      "title": "Make exact owner coverage browsable by Chakra",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-lookup"
+      ]
+    },
+    {
+      "id": "hce-self-261216-personal",
+      "title": "Measure private retrieval on the owner’s actual history",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-shelf"
+      ]
+    },
+    {
+      "id": "hce-self-261216-desk",
+      "title": "Run user-created builds from the local interface",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-field",
+        "hce-self-261216-judge"
+      ]
+    },
+    {
+      "id": "hce-self-261216-prior",
+      "title": "Continue a known conversation without guessing from a short cue",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-shelf"
+      ]
+    },
+    {
+      "id": "hce-self-261216-ledger",
+      "title": "Make private memory studies legible at the Forge",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-shelf",
+        "hce-self-261216-desk"
+      ]
+    },
+    {
+      "id": "hce-self-261216-craft-recall",
+      "title": "Test an edited Avatar directly against its own Second Brain sources",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-personal",
+        "hce-self-261216-desk",
+        "hce-self-261216-prior"
+      ]
+    },
+    {
+      "id": "hce-self-261216-squad-fit",
+      "title": "Choose shared context limits using verified per-member measurements",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-craft-recall"
+      ]
+    },
+    {
+      "id": "hce-self-261216-speaker",
+      "title": "Can compression keep the speaker attached to a real project mention?",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-shelf",
+        "hce-self-261216-model"
+      ]
+    },
+    {
+      "id": "hce-self-261216-speaker-read",
+      "title": "Show the cost and attribution errors of the private memory benchmark",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-speaker"
+      ]
+    },
+    {
+      "id": "hce-self-261216-literal",
+      "title": "Verify which side actually names a project before attributing it",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-lookup"
+      ]
+    },
+    {
+      "id": "hce-self-261216-consult",
+      "title": "Ask a private question with a crafted Avatar",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-speaker-read",
+        "hce-self-261216-craft-recall",
+        "hce-self-261216-squad-fit"
+      ]
+    },
+    {
+      "id": "hce-self-261216-reader",
+      "title": "Read the original passage behind an Avatar answer",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-consult"
+      ]
+    },
+    {
+      "id": "hce-self-261216-reply",
+      "title": "Answer using real memory under a measured context limit",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-consult"
+      ]
+    },
+    {
+      "id": "hce-self-261216-rival",
+      "title": "Compare two memory configurations or parties in private",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-reply",
+        "hce-self-261216-reader"
+      ]
+    },
+    {
+      "id": "hce-self-261216-focus",
+      "title": "Keep pasted material from dominating compact memory",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-speaker"
+      ]
+    },
+    {
+      "id": "hce-self-261216-spread",
+      "title": "Give a partner a chance to add a missing source",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-rival"
+      ]
+    },
+    {
+      "id": "hce-self-261216-marginal",
+      "title": "Measure how often an additional source actually helps",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-spread"
+      ]
+    },
+    {
+      "id": "hce-self-261216-equal",
+      "title": "Give both sides the same number of original inputs to spend",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-marginal"
+      ]
+    },
+    {
+      "id": "hce-self-261216-opening",
+      "title": "Open the desk with a useful first question and matched builds",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-rival"
+      ]
+    },
+    {
+      "id": "hce-self-261216-record",
+      "title": "Keep a usable personal benchmark after a local reading",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-equal"
+      ]
+    },
+    {
+      "id": "hce-self-261216-project",
+      "title": "Ask about a specific project without losing the actual question",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-record",
+        "hce-self-261216-marginal"
+      ]
+    },
+    {
+      "id": "hce-self-261217-windows",
+      "title": "How much context can each standard Avatar model use?",
+      "status": "done",
+      "dependsOn": [
+        "hce-self-261216-research"
+      ]
+    }
+  ]
+}

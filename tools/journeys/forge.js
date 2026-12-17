@@ -639,6 +639,10 @@ const chakraForge=(()=>{
           `<a href="#forge/${id==='craft'?who:id}" ${id===tab?'aria-current="page"':''}>${icon(id)}${label}</a>`).join('')}</div>
         ${btn('library',icon('book')+' Saved <span class="fg-count"></span>','fg-library')}
       </div></div>
+      <div class="fg-release">
+        <span>Under Development</span>
+        <a href="Forge-Quests.html" target="_blank" rel="noopener" aria-label="Quest Keeper board for Avatar Forge (opens in a new tab)">Quest Keeper board ${icon('exit')}</a>
+      </div>
       ${privateDesk.badge}<div class="fg-screen fg-width"></div>
       ${tab==='lab'?'<span class="dc-announce" role="status"></span>':''}
       <div class="fg-toast" role="status" aria-live="polite"></div>

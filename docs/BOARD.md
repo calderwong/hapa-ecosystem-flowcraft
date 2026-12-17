@@ -1,5 +1,9 @@
 # Constellations editorial board
 
+**[Avatar Forge · Public Quest Keeper board](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/Forge-Quests.html)** · [Read-only data](../Hapa-Constellations/Forge-Quests.json)
+
+The Forge status links to a dated view of the two Chakra Self research and development groups. For a new edition, review the project cutoff and publish only quest IDs, titles, statuses and dependency IDs in the JSON above. Leave comments, private evidence and unrelated cards with the owner. Run `python3 -B tools/forge_board.py --write` and `python3 -B tools/test_pages.py`. The full project links below require member access.
+
 **[Read the GitHub board](https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-constellations-editorial.md)** · [Machine-readable state](https://github.com/calderwong/hapa-tech-inbox/blob/main/boards/hapa-constellations-editorial.json) · [Scope and pinned hashes](../.hapa/board.json)
 
 In Quest Keeper or Overwatch, open **Hapa Constellations · First visit**. Match project `hapa-constellations-editorial` and the app root `Hapa-Constellations`. The [reviewed mirror](https://github.com/calderwong/hapa-tech-inbox/blob/f456ebaefebfb975096ed021c72170cad8d79305/boards/hapa-constellations-editorial.md) and local project agreed on 370 tasks, 236 done and 134 backlog at review. The repository and the board mirror have separate access controls. Absence of access does not imply an empty board.

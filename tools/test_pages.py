@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 import portable
+import forge_board
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -11,6 +12,16 @@ APP = ROOT / 'Hapa-Constellations'
 
 
 class Pages(unittest.TestCase):
+    def test_forge_board(self):
+        page = (APP/'Forge-Quests.html').read_text()
+        self.assertEqual(page, forge_board.render())
+        cards = json.loads((APP/'Forge-Quests.json').read_text())['cards']
+        self.assertEqual(page.count('<details id='), len(cards))
+        self.assertIn('href="index.html#forge/soul"', page)
+        app = (APP/'index.html').read_text()
+        self.assertIn('Under Development</span>', app)
+        self.assertIn('href="Forge-Quests.html"', app)
+
     def test_same_source(self):
         self.assertTrue((ROOT/'.nojekyll').is_file())
         entry = (ROOT/'index.html').read_text()
