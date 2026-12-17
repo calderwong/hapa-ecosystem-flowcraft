@@ -22,7 +22,8 @@ const chakraForge=(()=>{
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
   const observations=/* CHAKRA_FACT_RESULTS */null;
-  const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null};
+  const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
+    pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
   const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['trials','Trials'],['lab','Model lab']];
   const shapes={
     book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',

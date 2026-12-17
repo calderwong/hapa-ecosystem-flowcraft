@@ -58,6 +58,7 @@ def edition(css, js, art):
         'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-run.js','chakra-questions.js','chakra-fit.js','forge-reader.js','forge-fit.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
                              ('chakra-facts.json','CHAKRA_FACT_RESULTS'), ('chakra-handoff.json','CHAKRA_HANDOFF'), ('chakra-held.json','CHAKRA_HELD'),
+                             ('chakra-pair-original.json','CHAKRA_PAIR_INITIAL'), ('chakra-pair-new.json','CHAKRA_PAIR_FRESH'),
                              ('chakra-runs.json','CHAKRA_RUNS'), ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())

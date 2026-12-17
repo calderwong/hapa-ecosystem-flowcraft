@@ -104,9 +104,22 @@ In the first study a specialist searched only mapped tool entries. In this exten
 | 7 new pairs, open | 14/14 | 11/14 | 0/14 | 9/14 | 23,965 |
 | 7 new pairs, tools | 14/14 | 12/14 | 0/14 | 10/14 | 25,498 |
 
-Each question ran with each specialist leading, so each pair contributes twice per condition. The new set froze 14 different tool IDs before scoring. The relevant sample sizes are **14 and 7 questions**. Combining choices means deduplicating validated selections from the very same calls, with no extra selection or repair using the expected answer. An extra wrong tool still fails. The two conditions change more than one phrase, so this evidence cannot isolate the effect of the ID prefix. The lead also saw a one-pair example in the return format. Test that separately before generalizing a weakness of this protocol to the model. On the new set, the instruction gained both orders of [the music question](../Hapa-Constellations/index.html#forge/trials?replay=island) and lost one order of [the stewardship question](../Hapa-Constellations/index.html#forge/trials?replay=stewards).
+Each question ran with each specialist leading, so each pair contributes twice per condition. The new set froze 14 different tool IDs before scoring. The relevant sample sizes are **14 and 7 questions**. Combining choices means deduplicating validated selections from the very same calls, with no extra selection or repair using the expected answer. An extra wrong tool still fails. The two conditions change more than one phrase, so this evidence cannot isolate the effect of the ID prefix. In both conditions the requested JSON format showed one answer. We tested this detail separately. On the new set, the instruction gained both orders of [the music question](../Hapa-Constellations/index.html#forge/trials?replay=island) and lost one order of [the stewardship question](../Hapa-Constellations/index.html#forge/trials?replay=stewards).
 
 [Original pairs](../tools/journeys/chakra-handoff.json) and [new pairs](../tools/journeys/chakra-held.json) include scenario counts, per-order results and exact trial and result digests. Each order lists source coverage, lead coverage, lead correctness, combined correctness, input tokens, output tokens, handoff bytes and team bytes. There are 84 distinct requests and 168 model calls across the two files. The replay examples reuse observations. Do not add replays to the call total.
+
+### Would a two-answer example fix the lead?
+
+We changed only the lead's response format from one example pair to two, using the tool instruction. Each member still had the option to decline, give one selection or give two. We compared the serialized jobs across all 42 orders, including the system instructions, task, evidence and budget. They differed only in the example, the resulting byte count and the request hash.
+
+| Two-slot prompt | Both sources in team | Both at lead | Exact lead answer | Combined choices | Input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [14 prior pairs](../tools/journeys/chakra-pair-original.json) | 28/28 | 27/28 | 0/28 | 27/28 | 51,737 |
+| [7 new pairs](../tools/journeys/chakra-pair-new.json) | 14/14 | 12/14 | 0/14 | 10/14 | 25,568 |
+
+Every lead returned one selection. A second slot alone did not fix the failure. One additional order passed when combining selections, with no gain on the newer questions. The two sets had already been scored with the earlier prompts. These 84 additional calls bring the handoff series to 252 calls on **21 questions**, with repeated orders and configurations. The result applies to this model, prompt and constrained decoder together. It does not isolate the effect of tokenization or decoding.
+
+For tasks asking for a **set of independent references**, keep the validated, distinct selections and show who chose each one. Score the lead separately. When someone needs a single decision, two records can contradict one another. Their union alone cannot resolve that conflict.
 
 ```sh
 node tools/forge-study.cjs prepare > "$work/pairs.json"
@@ -114,6 +127,11 @@ node tools/forge-study.cjs reserve > "$work/new-pairs.json"
 "$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/pairs.json" "$work/new-pairs.json"
 node tools/forge-study.cjs score "$work/menu.private.jsonl"
 node tools/forge-study.cjs held "$work/menu.private.jsonl"
+node tools/forge-study.cjs prepare paired > "$work/pairs-2.json"
+node tools/forge-study.cjs reserve paired > "$work/new-pairs-2.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/pairs-2.json" "$work/new-pairs-2.json"
+node tools/forge-study.cjs score "$work/menu.private.jsonl" paired
+node tools/forge-study.cjs held "$work/menu.private.jsonl" paired
 node --test tools/test-chakra-run.cjs
 ```
 

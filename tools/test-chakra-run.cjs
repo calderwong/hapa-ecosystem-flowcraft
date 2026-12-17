@@ -12,7 +12,7 @@ async function changed(edit){
   edit(values);
   return {...values,digest:await S.sha(S.json(values))}
 }
-test('replay all eight observed results, including orders where a prompt helped and hurt',async()=>{
+test('replay all ten observed results, including orders where a prompt helped and hurt',async()=>{
   assert.equal(examples.length,5);
   const outcomes=[];
   for(const {spec,reports} of examples){
@@ -24,9 +24,9 @@ test('replay all eight observed results, including orders where a prompt helped 
     }
     outcomes.push(steps)
   }
-  assert.equal(outcomes.flat().length,8);
-  assert.deepEqual(outcomes[1],[[[0,0],[0,0]],[[0,1],[0,1]]]);
-  assert.deepEqual(outcomes[2],[[[0,0],[0,1]],[[0,0],[0,0]]]);
+  assert.equal(outcomes.flat().length,10);
+  assert.deepEqual(outcomes[1],[[[0,0],[0,0]],[[0,1],[0,1]],[[0,1],[0,1]]]);
+  assert.deepEqual(outcomes[2],[[[0,0],[0,1]],[[0,0],[0,0]],[[0,0],[0,0]]]);
   assert.deepEqual(outcomes[3],[[[1,null],[0,null]]])
 });
 test('a custom answer key is withheld and still bound to its observation',async()=>{
@@ -62,11 +62,13 @@ test('reject stale or mixed observations, changed members, targets, unequal caps
     r=>r.runs[1].calls.pop(),r=>r.focus='open',r=>r.score='100%'
   ])await assert.rejects(R.verify(c,trial,await changed(edit)))
 });
-test('recalculate both study totals with exact assigned order and previously unused target IDs',async()=>{
+test('recalculate all four study totals with exact assigned order and previously unused target IDs',async()=>{
   const seen=new Set();
-  for(const kind of ['handoff','held']){
+  for(const kind of ['handoff','held','pair-original','pair-new']){
     const d=require('./journeys/chakra-'+kind+'.json');
-    const rows=plan(c,kind==='held');
+    const paired=kind.startsWith('pair-');
+    const rows=plan(c,kind==='held'||kind==='pair-new').filter(s=>!paired||s.focus==='tools')
+      .map(s=>paired?{...s,focus:'paired'}:s);
     assert.equal(c.revision,d.edition);
     assert.equal(d.runtime,R.runtimes[d.decoder]);
     assert.equal(rows.length,d.rows.length);
@@ -91,4 +93,24 @@ test('recalculate both study totals with exact assigned order and previously unu
       }
     }
   }
+});
+
+test('the two-slot study changes only the lead example in every order',async()=>{
+  let n=0;
+  for(const fresh of [false,true])for(const s of plan(c,fresh).filter(row=>row.focus==='tools')){
+    const make=focus=>R.prepare(c,s.spec,'evidence-menu/1',focus);
+    const base=await make('tools'),dual=await make('paired');
+    for(const [i,{request:original}] of base.jobs.entries()){
+      const {key:was,...old}=structuredClone(original);
+      const {key,...updated}=dual.jobs[i].request;
+      const [lead]=old.parts;
+      lead.body=lead.body.replace('[[ID,exact name]]','[[ID,exact name],[ID,exact name]]');
+      lead.bytes=Buffer.byteLength(lead.body);
+      assert.notEqual(was,key);
+      assert.deepEqual(updated,old);
+      n++
+    }
+  }
+  assert.equal(n,42);
+  await assert.rejects(R.prepare(c,examples.at(-1).spec,'evidence-menu/1','paired'),/two-tool/)
 });

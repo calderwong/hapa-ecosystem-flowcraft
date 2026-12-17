@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Full index, 14 paired tasks, both lead orders, 2 instruction conditions.
+// Full index, original and fresh paired tasks, both lead orders. Compare instructions and the lead format.
 // Teams are assigned by the target tools' areas. This isolates handoffs and
 // selection, not the separate problem of finding the right teammates.
 'use strict';

@@ -13,7 +13,7 @@ async function examples(c,ledger){
   const rows=[
     ['A turn worth remembering','See what happens when the Witness sends a project instead of a tool.',
       W.inspect(c,[group('execution','soul'),T.party(c,[C.build(c,'execution',{budget:8192})],8192)],['relay.remember'])],
-    ['One recording, two worlds','Try two instruction styles with the same song and game specialists.',proof('new.island')],
+    ['One recording, two worlds','Compare three ways to ask the same song and game specialists.',proof('new.island')],
     ['Who looks after this tool?','See where a more specific instruction loses a previously correct pairing.',proof('new.stewards')],
     ['Find a demonstrated skill','Give two versions of the Witness different access to evidence.',
       W.inspect(c,[T.party(c,[solo],4096),T.party(c,[C.build(c,'soul',{mode:'bare'})],4096)],['skill.soul'])],

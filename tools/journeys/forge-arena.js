@@ -375,24 +375,24 @@ function makeChakraArena(dependencies){
   }
   function handoffStudy(){
     const sum=s=>s.totals.filter(r=>r.order==='both'&&['both','new'].includes(r.split));
-    const panel=(s,title)=>{
-      const data=sum(s);
+    const panel=(s,extra,title)=>{
+      const data=[...sum(s),...sum(extra)];
       return `<section class="fg-surface rc-study">
         ${kicker(title)}<p>${data[0].n/2} questions × 2 lead orders per instruction</p>
         <div class="rc-data rc-legend"><small>Instruction</small><small>Reached lead</small><small>Lead correct</small><small>Combined</small></div>
-        ${data.map(x=>`<div class="rc-data" style="--tone:${x.focus==='open'?'#97cafa':'#71e5b2'}">
-          <div><b>${x.focus==='open'?'Open':'Tools only'}</b><small>${num(x.input)} input tokens</small></div>
+        ${data.map(x=>`<div class="rc-data" style="--tone:${x.focus==='open'?'#97cafa':x.focus==='tools'?'#71e5b2':'#f6ca87'}">
+          <div><b>${x.focus==='open'?'Open':x.focus==='tools'?'Tools only':'Two slots'}</b><small>${num(x.input)} input tokens</small></div>
           ${['lead','correct','combined'].map(key=>`<span>${x[key]}/${x.n}<span class="ar-line"><i style="width:${100*x[key]/x.n}%"></i></span></span>`).join('')}
         </div>`).join('')}</section>`
     };
     return `<section class="rc-lab"><div class="ar-heading">
-      <div>${kicker('Full index &nbsp; / &nbsp; '+num(studies.known.calls+studies.fresh.calls)+' calls')}
+      <div>${kicker('Full index &nbsp; / &nbsp; '+num(Object.values(studies).reduce((n,v)=>n+v.calls,0))+' calls')}
       <h2>Where did the second answer go?</h2>
       <p>Each challenge needed two tools. We assigned one specialist for each tool. Both records turned up somewhere on the team every time, but the lead never returned both. We scored the same answers a second way by keeping every distinct, supported selection.</p></div>
       ${btn('handoffs',icon('open')+' Team data','fg-line')}</div>
       ${Object.values(studies).some(s=>s.edition!==c.revision)?'<p class="fg-refusal">These runs use an earlier edition.</p>':''}
-      <p>In the open runs, a project could be mistaken for a tool. Asking for tool IDs helped on the first set. We then tested the same rule on 14 different tools.</p>
-      <div class="ar-columns">${panel(studies.known,'First set') }${panel(studies.fresh,'New tools')}</div>
+      <p>An open question could return a project instead of a tool. Asking for tool IDs helped. Then we changed just the lead’s example to show two answer slots. The lead still picked one tool or record every time.</p>
+      <div class="ar-columns">${panel(studies.known,studies.pairInitial,'First set') }${panel(studies.fresh,studies.pairFresh,'New tools')}</div>
       <div class="rc-links">${['island','stewards'].map((id,i)=>`<a href="#forge/trials?replay=${id}">
         ${portrait(i?'execution':'world','fg-mini')}<span>${kicker(i?'Lost one correct answer':'Gained two correct answers')}
         <b>${i?'Compare project stewardship':'Explore music in a game'}</b><small>Replay both lead orders</small></span>${icon('arrow')}</a>`).join('')}</div>
