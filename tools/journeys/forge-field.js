@@ -112,7 +112,7 @@ function makeForgeField(tools){
       <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
         <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
         <p>${owner?'Ask a private question on this Mac. Read the original words or compare answers before revealing the lineups.':'Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.'}</p></div>
-        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
+        <div class="fg-row">${owner?btn('qa-scores',icon('book')+' Memory scores','fg-line'):''}<a href="#forge/ask?reviews=1" class="fg-link">${owner?'Map reviews':'Comparisons'}${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
           ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
       ${owner?choices():library}
       <div class="qa-setup">
@@ -339,6 +339,7 @@ function makeForgeField(tools){
   function action(key,arg,target){
     remember();
     if(key==='qa-ref')return showSource(+arg,+target.dataset.row);
+    if(key==='qa-scores')return openMemoryScores(tools);
     if(key==='qa-consult')return openConsult(tools,request(),work.preset);
     if(key==='qa-preset')return setPreset(arg);
     if(key==='qa-revert')return setPreset('restore');

@@ -331,3 +331,19 @@ node tools/selves.cjs ranking-questions |
 The two reports have the same catalog, source edition, scorer and selector pins. They reuse the earlier project split. The second group is reserved for comparison of this selection rule and has been seen in earlier search studies. The primary Self sees just the public project title. A fixed hash of the project ID determines a different partner before the query. Nobody sees the target ID as a query hint. Four conditions compare the lead’s first three choices, the lead’s first six, two independent readers with three each and those same readers avoiding repeats.
 
 Read `Found` as questions with any matching record, `Linked` as distinct matching originals summed across questions and `Repeated` as duplicate positions. The known association is a human-side project mention where one exists. A reply-only association counts only in its own group. Exclude absent cases from recall and keep them visible as occasions for irrelevant suggestions. `recovered` and `lost` compare the two parties. `beatSolo6` and `missedSolo6` compare the wider party with six choices by the lead. Each query has the same maximum number of choices in these last three conditions. The study measures selection before byte limits, inference or judgments. Inspect the actual reading to see what fit.
+
+### Keep a private series of measurements
+
+After reading, mark each criterion while the lineup order is hidden. Reveal the lineups to see the costs. You can leave criteria unscored. **Save measurement** is a separate choice. Closing without saving discards this reading. Open **Ask → Memory scores → Read saved scores** in the same desk or a later session. Select a setup to see what each side spent. This screen is separate from **Map reviews**, which can contain the questions and answers you chose to export.
+
+Each side keeps its original A or B label even if the desk showed B first. The display totals include each reader. “Both” and “neither” have their own counts. Unscored criteria stay separate. Each exact question contributes only its latest saved reading for a setup. Prior attempts stay on disk. The setup groups by builds, criteria, intake policy, source edition, local profile, method and model when applicable. A reworded question counts separately. A comparison of input costs appears only when both sides have evidence and, in answer mode, measurements for each reader. More evidence or lower cost can still produce a worse answer.
+
+A score records the time, selected Chakra IDs, modes and limits, input and output costs, evidence counts and blind choices. Keyed fingerprints distinguish questions and setups without keeping their text. The score contains no question, criteria text, build name, original-turn ID, answer, passage or profile path. Treat the resulting metadata as personal. The desk keeps a random `.memory-score-key` and individual `memory-score-*.json` in its private directory under `working/desk`. Keep the key and files together. The check detects edits within this set. It cannot identify the person who scored a run or detect removal of a file. Preserve earlier measurements before moving the desk. The shared desk has an 8 MiB limit and room for at most 512 entries. STOP and the original access checks still apply.
+
+Read the same aggregate from an existing operator desk without launching the model or requesting evidence.
+
+```sh
+node tools/forge-scores.cjs --profile "$profile"
+```
+
+For a reproducible test without an owner profile, run `node --test tools/test-chakra-scores.cjs` and `node tools/check-forge-scores.cjs` with the browser environment described in the experiment guide. The latter uses fictional evidence, a temporary directory and an offline headless browser. It checks saving, closing without saving, repeat handling, the displayed comparisons and command-line parity.

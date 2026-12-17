@@ -159,7 +159,7 @@ function activate({origin,secret,expires,study,attribution,canCompare,canConsult
       const control=event.target.closest('dialog[open] [data-private-run]');
       if(kind==='consult'){
         if(!canConsult||control.dataset.consult!==mode)return {error:'gesture'};
-        if(mode==='reveal')return send(secret,'reveal',spec)
+        if(['reveal','save','scores'].includes(mode))return send(secret,mode,spec)
       }else if(control.hasAttribute('data-consult'))return {error:'gesture'};
       notify=progress;
       try{return await send(secret,'run',{kind,spec,mode})}finally{notify=()=>{}}
@@ -246,15 +246,20 @@ async function open({profile,studyFile,attributionFile,memoryProfile,memoryPytho
       }
       return route.abort('blockedbyclient')
     });
+    const measurements=room?require('./forge-scores.cjs').book(cfg,space):null;
     await page.exposeBinding('_forgeControl',async(src,nonce,op,message)=>{
       if(src.page!==page||src.frame!==page.mainFrame()||nonce!==secret)return {error:'private'};
       if(op==='stop'){await ops.stop();return {ok:true}}
       if(op==='discard'&&room){room.clear();return {ok:true}}
-      if(!['run','reveal'].includes(op)||Date.now()>=expires)return {error:'private'};
+      if(!['run','reveal','save','scores'].includes(op)||Date.now()>=expires)return {error:'private'};
       const hash=page.url().slice(pageUrl.length).split('?')[0];
-      if(op==='reveal'){
+      if(op!=='run'){
         if(!room||hash!=='#forge/ask')return {error:'private'};
-        try{return room.reveal(message)}catch{return {error:'expired'}}
+        try{
+          if(op==='reveal')return room.reveal(message.id,message.marks);
+          if(ops.state().active||fs.existsSync(cfg.stop)||config(cfg.profile).pin!==cfg.pin)return {error:'paused'};
+          return op==='save'?room.save(message,measurements):measurements.read()
+        }catch{return {error:op==='reveal'?'expired':'measurements'}}
       }
       if(message?.kind==='consult'){
         if(!room||hash!=='#forge/ask'||!['read','answer','source'].includes(message.mode))return {error:'private'}

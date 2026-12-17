@@ -2,7 +2,7 @@
 // enters map JavaScript, a page URL, the download service or an answer log.
 'use strict';
 const {randomBytes,randomInt}=require('node:crypto');
-const fs=require('node:fs');
+const fs=require('node:fs'),scores=require('./forge-scores.cjs');
 const Q=require('./forge-consult.cjs'),S=require('./journeys/chakra-source.js');
 const {insist}=S;
 const origin='https://reading.invalid/';
@@ -144,14 +144,20 @@ function view(c,session,invoke=(cmd,body,signal)=>Q.run(c,session,cmd,body,signa
     const order=data.teams.map((_,i)=>i);
     if(order.length===2&&randomInt(2))order.reverse();
     const {doc,refs,sides,overlap}=reading(data,order);
-    record={id:code(),until:Date.now()+12*60*1000,refs,sides,overlap};
+    record={id:code(),until:Date.now()+12*60*1000,refs,sides,overlap,order,
+      point:scores.observe(c,session,spec,req,data)};
     return {url:issue(doc),id:record.id,until:record.until,
       sources:refs.map(({label,ref:r})=>({label,start:r.start,length:r.length})),sides:sides.length}
   }
-  const reveal=id=>{
+  const reveal=(id,marks=[])=>{
     insist(current(id),'Reading closed.');
+    if(!record.judged)record.judged=scores.judge(record.point,record.order,marks);
     return {sides:record.sides,overlap:record.overlap}
   };
-  return {take,run,clear,reveal}
+  const save=(id,book)=>{
+    insist(current(id)&&record.judged,'Reveal this reading first.');
+    return record.saved??=book.add(record.judged)
+  };
+  return {take,run,clear,reveal,save}
 }
 module.exports={view,origin,headers,reading,passage};

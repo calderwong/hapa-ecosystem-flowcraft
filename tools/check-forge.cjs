@@ -355,6 +355,24 @@ await act('limit:1').tap();await act('grade:lead').tap();await checkWidth();
 await nav('#forge/trials');await act('fd-league').tap();await select('.fd-board').waitFor();await checkWidth();
 await act('fd-filter:3').tap();await act('close').tap();
 await nav('#forge/ask');await checkWidth();
+// No local capability exists in the ordinary entry point. Preparing and
+// exporting an owner plan must not create a source frame or start a job.
+const ownerQuestion=await p.evaluate(async()=>{
+  const f=window.hapaForge;
+  const builds=await Promise.all(['soul','execution'].map(w=>f.build(w,{budget:8192})));
+  return f.question('Which tools keep source information?',[await f.team(builds,16384)])
+});
+await qfile(ownerQuestion);
+await p.waitForFunction(task=>document.querySelector('#qa-task')?.value===task,ownerQuestion.task);
+await hit('qa-consult');await select('#rq-partners').waitFor();
+assert.equal(await p.evaluate(()=>typeof window.forgeOperator),'undefined');
+assert.equal(await p.locator('.rq-panel iframe,.rq-panel [data-private-run]').count(),0);
+await select('#rq-limit').selectOption('six');
+await select('#rq-partners').selectOption('compare');
+assert.match(await select('.rq-command').textContent(),/--limit six .*--partners compare/);
+assert.deepEqual(await p.evaluate(q=>hapaForge.memoryPlan(q,{limit:'six',partners:'compare'}),ownerQuestion),
+  require('./journeys/chakra-consult.js').plan(require('./journeys/chakra-consult.js').prepare(trialCheck,ownerQuestion,{limit:'six',partners:'compare'})));
+await checkWidth();await p.keyboard.press('Escape');
 await select('.qa-more summary').tap();await select('a[href*="question=progress"]').tap();
 await select('.qa-answer').waitFor();await checkWidth();
 await act('qa-skip').tap();await select('.qa-cost').waitFor();await checkWidth();

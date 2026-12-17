@@ -87,3 +87,28 @@
  .fg .qp-owner .qa-setup{scroll-margin-top:118px}
 }
 @media(prefers-reduced-motion:reduce){.fg .qp-pick,.qp-symbol:after{transition:none}}
+
+/* Reading totals use the same portraits and accents as the original lineups. */
+.rq-save,.rq-group{border:1px solid var(--fg-line);padding:clamp(12px,2vw,21px);margin:12px 0;background:linear-gradient(108deg,#201e2a,#091322 72%)}
+.fg .rq-save h3,.fg .rq-totals h3{font:400 clamp(23px,2.4vw,32px)/1.16 var(--engrave);color:var(--ivory);margin:0 0 8px}
+.fg .rq-group summary{cursor:pointer;font:400 clamp(20px,2vw,25px)/1.18 var(--engrave);color:var(--ivory)}
+.fg .rq-group summary span{color:#ecc57e;font:italic 18px/1 var(--engrave);padding:0 .3em}
+.fg .rq-group summary small{display:block;font:600 13px/1.5 var(--sans,system-ui);margin-top:8px;color:#adc5df}
+.rq-detail{margin-top:1em}
+.rq-totals .rq-side{border-top:2px solid var(--tone)}
+.rq-totals .rq-seat{flex-wrap:wrap;gap:10px;border:0}
+.rq-faces{display:flex;padding-right:10px}
+.fg .rq-faces .fg-mini{margin-right:-10px;box-shadow:0 0 0 2px #0f1d2f}
+.fg .rq-totals .rq-votes{line-height:1.3;color:#eedebe}
+.rq-votes strong{font:400 32px/1 var(--engrave)}
+.rq-weight b{font-weight:650}
+.rq-weight>div{height:5px;background:#283449;margin:6px 0 13px}
+.rq-weight i{display:block;height:100%;background:var(--tone);box-shadow:0 0 11px color-mix(in srgb,var(--tone) 50%,transparent)}
+.rq-totals .rq-missing{color:#ffd29b}
+.fg .rq-group p:last-child,.fg .rq-side p:last-child{margin-bottom:0}
+
+.rq-how summary{color:#89ede4;cursor:pointer}
+.fg .rq-totals .rq-saving{color:#95f1da;font-weight:600}
+@media(min-width:885px){
+ .rq-totals .rq-alloc{min-height:3.2em}
+}
