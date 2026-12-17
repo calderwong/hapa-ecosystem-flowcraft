@@ -6,6 +6,24 @@ const ChakraWorkshop=((S,C,T)=>{
     keys.every(k=>Object.hasOwn(thing,k));
   const labelOK=name=>typeof name==='string'&&name===name.trim()&&name.length>0&&name.length<=64&&!/[\u0000-\u001f\u007f]/.test(name);
   const clone=v=>structuredClone(v);
+  function lookup(c,who,id){
+    const s=c.selves.find(x=>x.id===who),r=s&&c.view(who).find(x=>x.id===id);
+    insist(r,'This record is outside the chosen Self.');
+    const result={namespace:s.namespace,revision:c.revision,record:id};
+    if(r.kind==='project'){
+      insist(who===r.primary,'Open this project with its primary Self.');
+      const project=r.id.slice('project:'.length);
+      const linked=c.resolve({who,id,atRevision:c.revision}).records.find(p=>p.doc==='Skill-Activity.json'&&p.pointer==='/projects/'+project);
+      insist(linked&&[linked.value.inputs,linked.value.responseOnly].every(n=>Number.isSafeInteger(n)&&n>=0),'Missing owner counts.');
+      return {...result,project,inputs:linked.value.inputs,responses:linked.value.responseOnly}
+    }
+    insist((r.kind==='skill'||r.kind==='activity')&&r.turn,'This record has no current activity filter.');
+    return {...result,selection:r.turn}
+  }
+  function filters(c,who){
+    insist(c.selves.some(x=>x.id===who),'Choose a Self.');
+    return c.view(who).filter(x=>x.turn||x.primary===who).map(x=>lookup(c,who,x.id))
+  }
   function party(c,t){
     insist(e(t,['schema','revision','members','budget'])&&t.schema==='hapa.chakra-party/1'&&t.revision===c.revision,
       'This party needs its original source edition.');
@@ -269,7 +287,7 @@ const ChakraWorkshop=((S,C,T)=>{
       return {id,reason,homes,via:source?.who||withheld?.who||owns[0]?.who||possible[0]?.who||null}
     })
   }
-  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof,ownerPlan,policyNames,isSweep,smallest}
+  return {format,lookup,filters,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose,request,ownerProof,ownerPlan,policyNames,isSweep,smallest}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;

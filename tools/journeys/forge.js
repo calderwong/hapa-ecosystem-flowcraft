@@ -71,6 +71,8 @@ const chakraForge=(()=>{
     async catalog(){await init();return structuredClone(S.summary(c))},
     async build(id,options={}){await init();return C.build(c,id,options)},
     async pack(b,q){await init();return C.pack(c,b,q)},
+    async filters(who){await init();return W.filters(c,who)},
+    async lookup(who,id){await init();return W.lookup(c,who,id)},
     async search(b,q,k,n=12){await init();return C.lookup(c,b,q,k,n)},
     async resolve(id,key,revision){await init();return c.resolve({who:id,id:key,atRevision:revision})},
     async open(b,key,revision,max){await init();return C.expand(c,b,key,revision,max)},
@@ -232,6 +234,7 @@ const chakraForge=(()=>{
   }
   function inspect(id,person=who,context='craft'){
     const b=builds.get(person),r=record(person,id);S.insist(r,'Unavailable in this Self.');
+    const lookupPerson=r.kind==='project'?r.primary:r.turn?person:null;
     const slots=r.kind==='skill'?'skills':'pins',present=b[slots].includes(id),item=C.expand(c,b,id,c.revision);
     const route=r.route&&/^#[a-z]/.test(r.route)?`<a class="fg-link" href="${e(r.route)}">Open on the map ${icon('exit')}</a>`:'';
     pop(r.name,`${kicker(get(person).name+' · '+e(kinds[r.kind]||r.kind))}<p>${e(r.line)}</p>${r.detail?`<p>${e(r.detail)}</p>`:''}
@@ -242,9 +245,12 @@ const chakraForge=(()=>{
       <details><summary>Original references</summary>${r.refs.map(x=>`<code>${e(x.doc+'#'+x.pointer)}</code>`).join('')}</details>
       ${item.status==='resolved'?`<details><summary>Read source data · ${fmt(item.bytes)}</summary><pre>${e(JSON.stringify(item.value.records,null,2))}</pre></details>`:
         `<p>Full record · ${fmt(item.required)}. Larger than this preview.</p>${btn('expand','Export source record','fg-link',`data-id="${e(id)}" data-member="${e(person)}"`)}`}
-      ${r.turn?`<details><summary>Look up matching turns on the owner’s machine</summary>
-        <p>Use this selection in the local Second Brain reader with a current binding. The filter contains no conversation text.</p><code>${e(r.turn)}</code>
-        ${btn('filter','Export lookup','fg-link',`data-id="${e(id)}" data-member="${e(person)}"`)}</details>`:''}</section>`)
+      ${lookupPerson?`<details class="fg-originals"><summary>Find original turns with ${e(get(lookupPerson).name)}</summary>
+        <p>${r.kind==='project'?'This project belongs to '+e(get(lookupPerson).name)+'. The reader separates text inputs that named it, mentions only in a reply and non-text records.':'Find the original human inputs counted for this activity in Second Brain.'}</p>
+        <p>Save the filter as <b>lookup.json</b> in the operator folder. It contains no conversation text. The owner’s local reader checks current access before returning counts.</p>
+        ${btn('filter',icon('open')+' Export lookup','fg-small',`data-id="${e(id)}" data-member="${e(lookupPerson)}"`)}
+        <pre>./forge-owner --self ${e(lookupPerson)} --lookup &lt; lookup.json</pre>
+        ${r.turn?`<code>${e(r.turn)}</code>`:''}</details>`:''}</section>`)
   }
   function contextItem(r,m=who,flag=''){
     return btn('item',`<span class="fg-mark">${e(kinds[r.kind]||r.kind)}</span><span><b>${e(r.name)}</b>
@@ -492,9 +498,9 @@ const chakraForge=(()=>{
       case 'export-packet':return download('Hapa-context-'+who+'.json',chunk());
       case 'item':return inspect(id,target.dataset.member||who,target.dataset.context||'craft');
       case 'expand':case 'filter':{
-        const m=target.dataset.member,source=record(m,id);
+        const m=target.dataset.member;
         return download('Hapa-'+m+'-'+key+'.json',key==='expand'?c.resolve({who:m,id,atRevision:c.revision}):
-          {namespace:get(m).namespace,revision:c.revision,record:id,selection:source.turn})
+          W.lookup(c,m,id))
       }
       case 'fit':return update({budget:chunk().required},'#fg-budget','Limit updated.');
       case 'distill':return update({mode:'fold'},'#fg-mode','Extracts enabled.');

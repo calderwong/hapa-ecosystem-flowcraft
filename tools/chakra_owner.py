@@ -238,15 +238,93 @@ def coverage(api, cfg, index, v):
                 scope="Exact owner metadata only. A single input can support several areas.")
 
 
+def lookup_locator(ref, args):
+    # Legacy exact pairs remain usable by the local API. New result locators
+    # additionally pin the Self, its owner head, and the approved edition.
+    need(isinstance(ref,dict), "invalid_locator")
+    names = set(ref) - {"project"}
+    basic = {"id","revision"}
+    need(names in (basic, basic | {"self","edition","ownerHead"})
+         and all(isinstance(value,str) and value.strip() for value in ref.values()), "invalid_locator")
+    if names != basic:
+        need(ref["self"]==args.who and ref["ownerHead"]==args.watermark, "different_self_or_head")
+        args.locator_edition = ref["edition"]
+    args.turn,args.turn_revision,args.project = ref["id"],ref["revision"],ref.get("project")
+
+
+def project_buckets(rows,key):
+    # The public skill activity projection is built on text inputs only.
+    # A non-text turn can still have a project association in a reply.
+    text = [r for r in rows if r["inputKind"]=="text"]
+    direct = sum(key in r["projects"] for r in text)
+    return text, dict(named=direct,replyOnly=len(text)-direct,nonText=len(rows)-len(text))
+
+
+def check_filters(api,index,s,table):
+    """Compare one Self's published counts in one pass over owner metadata."""
+    from collections import Counter
+    by_project={key:[] for key in s["projects"]}
+    action,skill=Counter(),Counter()
+    valid_subjects=set(s["subjects"])
+    for row in index["rows"]:
+        for k in (set(row["projects"]) | set(row["replyProjects"])) & by_project.keys():
+            by_project[k].append(row)
+        if row["inputKind"]!="text":
+            continue
+        seen=set()
+        for tag in api.find.rules.practice(api.find.select_tags(row,area=s["name"])):
+            family,_,_,topic=api.find.rules.parsed(tag)
+            seen.add((family,topic))
+        action.update({k[0] for k in seen})
+        skill.update(seen)
+    types=Counter()
+    records=set()
+    extras=affected=0
+    for item in table:
+        need(item["namespace"]==s["namespace"] and item["revision"]==s["revision"],"wrong_filter_edition")
+        rid=item["record"]
+        need(rid not in records,"repeated_filter")
+        records.add(rid)
+        if "project" in item:
+            p=item["project"]
+            need(p in by_project and rid=="project:"+p,"outside_project")
+            _,stats=project_buckets(by_project[p],p)
+            need((stats["named"],stats["replyOnly"])==(item["inputs"],item["responses"]),"project_count_changed")
+            types["projects"]+=1
+            extras+=stats["nonText"]
+            affected+=bool(stats["nonText"])
+        else:
+            prefix,family,role,area,subject,link,n,edition=item["selection"].split(":")
+            need(prefix=="hpt1" and role==link=="all" and edition==index["edition"],"wrong_filter_edition")
+            if subject=="all":
+                need(area==s["name"] and rid=="activity:"+s["id"]+"."+family and int(n)==action[family],
+                     "action_count_changed")
+                types["activities"]+=1
+            else:
+                need(area=="all" and subject in valid_subjects and rid=="skill:"+subject+"."+family and
+                     int(n)==skill[(family,subject)],"skill_count_changed")
+                types["skills"]+=1
+    need(types["projects"]==len(by_project) and types["activities"]==len(s["find"])
+         and types["skills"]==len([1 for _,t in skill if t in valid_subjects]), "incomplete_filter_set")
+    return dict(self=s["id"],counts=dict(types),verified=len(table),
+                nonTextProjectLinks=extras,projectsWithNonTextLinks=affected)
+
+
 def find_turns(api, cfg, index, head, s, args):
     area = s["name"]
+    project_counts=None
+    need(1 <= args.limit <= 100 and args.offset >= 0, "invalid_window")
     if args.project:
         need(args.project in s["projects"] and not args.selection and not args.query, "outside_project")
         selected = []
         for row in reversed(index["rows"]):
             if args.project in row["projects"] or args.project in row["replyProjects"]:
                 selected.append(row)
-        need(1 <= args.limit <= 100 and args.offset >= 0, "invalid_window")
+        textual,project_counts = project_buckets(selected,args.project)
+        if getattr(args,"project_totals",None) is not None:
+            need([project_counts["named"],project_counts["replyOnly"]]==args.project_totals,
+                 "project_count_changed")
+            selected=textual
         stop = args.offset + args.limit
         hits = dict(total=len(selected), next=stop if stop < len(selected) else None, hits=[
             dict(api.find.summary(r),matches=api.find.select_tags(r,area=area),
@@ -266,9 +344,35 @@ def find_turns(api, cfg, index, head, s, args):
                                offset=args.offset, limit=args.limit)
     api.inv.approved(cfg,index["report"]["sources"])
     api.ready(cfg)
-    return dict(self=s["id"],total=hits["total"], next=hits["next"], matches=[
-        dict({k:r[k] for k in ("id","at","matches","replyCount","words","replyWords")},
-             projectLink=r.get("projectLink"),activityEvidence=practice(api,api.find.get(index,r["id"]),area)) for r in hits["hits"]])
+    rows = []
+    for hit in hits["hits"]:
+        source = api.find.get(index,hit["id"])
+        need(source["id"]==hit["id"] and source["revision"],"invalid_turn_reference")
+        link = hit.get("projectLink")
+        if args.project:
+            actual = ("input" if args.project in source["projects"] else
+                      "reply" if args.project in source["replyProjects"] else None)
+            need(link and link==actual, "outside_project")
+        else:
+            need(api.find.select_tags(source,area=area) and link is None, "outside_area")
+        locator = dict(id=source["id"], revision=source["revision"], self=s["id"],
+                       edition=index["edition"],ownerHead=args.watermark)
+        if args.project:
+            locator["project"] = args.project
+        rows.append(dict({k:hit[k] for k in ("at","matches","replyCount","words","replyWords")},
+            inputKind=source["inputKind"], projectLink=link, activityEvidence=practice(api,source,area),
+            id=source["id"], revision=source["revision"],locator=locator))
+    out = dict(self=s["id"],total=hits["total"],offset=args.offset, next=hits["next"], returned=len(rows),
+               textInputs=sum(r["inputKind"]=="text" for r in rows),
+               activityInputs=sum(r["activityEvidence"] for r in rows),
+               namedByHuman=sum(r["projectLink"]=="input" for r in rows) if args.project else None,
+               replyOnly=sum(r["projectLink"]=="reply" for r in rows) if args.project else None)
+    if project_counts is not None:
+        out["projectTotals"] = project_counts
+        out["textOnly"] = getattr(args,"project_totals",None) is not None
+    if args.private_output:
+        out["matches"] = rows
+    return out
 
 
 def checked_frame(s, row, edition, project, body, start, budget):
@@ -408,6 +512,8 @@ def run(args):
         return dict(**public, receipts=operate(m,args.db,args.bindings,v,args.action,args.who))
     api, cfg, idx, head = activity_reader(args.reader, args.config, v)
     need(cfg["database"].samefile(args.db), "wrong_owner_database")
+    if getattr(args,"locator_edition",None):
+        need(args.locator_edition==idx["edition"], "different_map_edition")
     if args.action == "coverage":
         return dict(**public, **coverage(api,cfg,idx,v))
     need(args.who in SLUGS, "specific_self_required")
@@ -432,6 +538,11 @@ def run(args):
                               replies=args.replies,notes=args.notes,private_output=args.private_output,
                               prove=args.prove,protect=args.protect,balance=args.balance)
         api.inv.approved(cfg,idx["report"]["sources"])
+    elif args.action == "check-filters":
+        raw=sys.stdin.buffer.read(262145)
+        need(len(raw)<=262144,"filter_table_too_large")
+        out=check_filters(api,idx,s,json.loads(raw))
+        api.inv.approved(cfg,idx["report"]["sources"])
     elif args.action == "find":
         out = find_turns(api,cfg,idx,head,s,args)
     else:
@@ -447,7 +558,7 @@ def run(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall"))
+    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall","check-filters"))
     for key in ("owner","db","bindings","plan","reader","config"):
         parser.add_argument("--"+key,type=Path,required=key=="plan")
     parser.add_argument("--self",dest="who",choices=SLUGS)
@@ -460,6 +571,8 @@ def main():
     parser.add_argument("--balance",action="store_true",help="Spend unused space on human context after the standard selection.")
     parser.add_argument("--protect", action="store_true",help="Spend on original cautions and whole inputs before optional channels.")
     parser.add_argument("--turn-revision")
+    parser.add_argument("--project-totals",nargs=2,type=int,help="Require the public text-only inputs and reply-only counts")
+    parser.add_argument("--query-stdin",action="store_true",help="Find terms passed through a private pipe")
     parser.add_argument("--locator",action="store_true",help="Take an exact locator from stdin")
     parser.add_argument("--window",type=int,help="Unicode start in the exact human input")
     parser.add_argument("--bytes",type=int,help="Limit for a single serialized source frame")
@@ -473,15 +586,21 @@ def main():
     try:
         need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
         need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
-        need(args.action not in ("coverage","find","turn","recall") or (args.reader and args.config), "reader_and_config_required")
+        need(args.action not in ("coverage","find","turn","recall","check-filters") or (args.reader and args.config), "reader_and_config_required")
         if args.locator:
             need(args.action=="turn" and not any((args.turn,args.turn_revision,args.project)), "mixed_locator")
             raw = sys.stdin.buffer.read(4097)
             need(len(raw)<=4096,"oversize_locator")
-            ref = json.loads(raw)
-            need(isinstance(ref,dict) and set(ref) in ({"id","revision"},{"id","revision","project"})
-                 and all(isinstance(value,str) and value.strip() for value in ref.values()), "invalid_locator")
-            args.turn,args.turn_revision,args.project = ref["id"],ref["revision"],ref.get("project")
+            lookup_locator(json.loads(raw),args)
+        if args.project_totals is not None:
+            need(args.action=="find" and args.project and min(args.project_totals)>=0, "invalid_project_counts")
+        if args.query_stdin:
+            need(args.action=="find" and not any((args.query,args.selection,args.project)), "mixed_search")
+            raw = sys.stdin.buffer.read(8193)
+            need(0<len(raw)<=8192 and raw.strip(), "invalid_terms")
+            args.query = raw.decode("utf-8").strip()
+        if args.action=="find":
+            need(not (args.turn or args.replies or args.notes), "unexpected_search_option")
         need(args.action!="turn" or args.turn, "turn_id_required")
         need(args.before is None or args.near is not None, "before_requires_phrase")
         need(args.window is None or args.near is None,"choose_range_or_phrase")

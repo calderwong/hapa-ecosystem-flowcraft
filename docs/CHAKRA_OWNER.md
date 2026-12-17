@@ -18,6 +18,33 @@ set -C
 
 **Without a configured owner** use **Inspect packet** for public sources. An owner report is optional. A build file may include the assignment its author wrote. A summary contains digests, counts, date and setup details. Keep both local unless deliberately sharing them.
 
+## Go from a count to one exact exchange
+
+In **Forge → Craft**, open a current skill, an activity count or a project. Under **Find original turns**, save **Export lookup** as `lookup.json`. Use the Self named there. A project can appear under several Chakras but only its primary Self supplies this lookup. A public filter contains no transcript, credentials, private ID or authority. You can generate the same object with `node tools/selves.cjs lookup soul skill:knowledge.research` or `await hapaForge.lookup('soul','skill:knowledge.research')`.
+
+In the private operator folder, start with counts.
+
+```sh
+./forge-owner --self soul --lookup --limit 2 < lookup.json
+./forge-owner --self soul --lookup --limit 2 --offset 2 < lookup.json
+```
+
+The first page starts at offset zero. Use the returned `next` until it is null. `total` counts all matches. `textInputs`, `activityInputs`, `namedByHuman` and `replyOnly` describe the current page. The last two are null outside a project search. For a project, `projectTotals` separates direct text inputs, text inputs where only the reply names the project, and linked non-text inputs across the full project. The exported lookup reproduces the text counts on the card. To include non-text records too, use `--find --project PROJECT_KEY` instead of `--lookup`. A reply can establish a connection without demonstrating that the human named the project.
+
+To list references locally, add `--private-output`. The list includes source IDs, revisions and match metadata. It contains no conversation text. To reopen one exact input, pass the selected reference directly to the owner. Here the first result on this page is selected. This command prints only verification information.
+
+```sh
+set -o pipefail
+./forge-owner --self soul --lookup --limit 2 --locate 1 --private-output < lookup.json |
+  ./forge-owner --self soul --locator --replies --notes
+```
+
+The first command binds the result to an exact source revision, Self, activity edition, owner head and primary project if applicable. The second checks the current permissions and that binding before and after retrieval. Add `--private-output` to the **second** command only when the authorized local consumer needs actual text. Keep such output out of logs, the browser and Git. To navigate one long human input, replace `--replies --notes` with `--window 0 --bytes 8192 --prove`.
+
+Without an exported filter, `--find` selects the Self's area. Pipe a plain search phrase to `--query-stdin` for the owner's ranked search in that area. Search can match auxiliary evidence. Read the original before attributing an action.
+
+**Coverage.** `node tools/selves.cjs filters soul` and `await hapaForge.filters('soul')` list the exact public filters. `./forge-owner --self soul --check-filters` compares those counts against the matching Second Brain edition in one metadata pass. The December 16 source passed all 956 checks across the seven Selves (668 skill filters, 84 activities and 204 primary projects). There were 38 non-text project links across 17 projects. Those are associations, not 38 distinct human turns. The count checks do not read every original or judge the classification. Missing lookups, mismatched editions and changed totals require reconciliation.
+
 ## How much context do I need?
 
 Use the same export and the same channel switches throughout. From an owner directory with a private file mask, run one comparison.

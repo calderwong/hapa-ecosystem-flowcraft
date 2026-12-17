@@ -99,3 +99,25 @@ test('the real tool study reuses no earlier target and each reported answer, cos
   assert.equal(totals['2-8192-tools'].exact,6);
   assert.equal(totals['2-8192-names'].exact,8)
 });
+
+test('current filters and primary project locators cover all seven Selves exactly once',async()=>{
+  const c=await ready,W=require('./journeys/chakra-workshop.js'),seen=new Set();
+  for(const s of c.selves){
+    const rows=c.view(s.id),projectRows=rows.filter(x=>x.kind==='project');
+    for(const r of rows.filter(x=>x.turn||x.primary===s.id)){
+      const out=W.lookup(c,s.id,r.id);
+      assert.equal(out.namespace,s.namespace);assert.equal(out.revision,c.revision);
+      if(r.turn){
+        assert.equal(out.selection,r.turn);
+        assert.ok(r.turn.endsWith(c.edition.activity))
+      }else assert.equal(out.project,r.id.slice('project:'.length));
+      assert.equal(seen.has(r.id),false);seen.add(r.id)
+    }
+    for(const r of projectRows.filter(r=>r.primary!==s.id)){
+      assert.throws(()=>W.lookup(c,s.id,r.id),/primary Self/);
+      assert.equal(W.lookup(c,r.primary,r.id).project,r.id.slice('project:'.length))
+    }
+    assert.throws(()=>W.lookup(c,s.id,'node:second-brain-node'));
+  }
+  assert.equal(seen.size,956)
+});

@@ -57,6 +57,19 @@ def pipe(command, data, step, timeout=60):
     return r.stdout
 
 
+def public_filter(cfg, who, raw):
+    require(0<len(raw)<=4096, "invalid_lookup")
+    item = json.loads(raw)
+    require(isinstance(item,dict) and set(item) in ({"namespace","revision","record","selection"},
+             {"namespace","revision","record","project","inputs","responses"}) and
+             all(type(x) is int and x>=0 if k in ("inputs","responses") else
+                 isinstance(x,str) and 0<len(x)<=256 and "\x00" not in x for k,x in item.items()), "invalid_lookup")
+    rebuilt = json.loads(pipe([cfg["node"],str(HERE/"selves.cjs"),"lookup",who,item["record"]], b"", "lookup"))
+    require(item==rebuilt, "lookup_edition_or_selector_changed")
+    return (["--selection",item["selection"]] if "selection" in item else
+            ["--project",item["project"],"--project-totals",str(item["inputs"]),str(item["responses"])])
+
+
 def process(args):
     cfg = load_profile(args.profile)
     cmd = [sys.executable, "-I", "-B", str(HERE/"chakra_owner.py")]
@@ -66,7 +79,20 @@ def process(args):
     require(args.who in cfg["watermarks"], "unknown_self")
     scope += ["--self",args.who,"--watermark",cfg["watermarks"][args.who]]
     raw = b""
-    if args.build:
+    if args.check_filters:
+        raw = pipe([cfg["node"],str(HERE/"selves.cjs"),"filters",args.who],b"","filters")
+        cmd += ["check-filters"]
+    elif args.lookup or args.find or args.query_stdin:
+        cmd += ["find","--offset",str(args.offset),"--limit",str(args.limit)]
+        if args.lookup:
+            cmd += public_filter(cfg,args.who,sys.stdin.buffer.read(4097))
+        elif args.query_stdin:
+            raw = sys.stdin.buffer.read(8193)
+            require(0<len(raw)<=8192 and raw.strip(),"invalid_terms")
+            cmd += ["--query-stdin"]
+        elif args.project:
+            cmd += ["--project",args.project]
+    elif args.build:
         setup = [cfg["node"],str(HERE/"selves.cjs"),"owner-budgets" if args.sweep else "owner-request",str(args.build.absolute())]
         raw = pipe(setup, b"", "setup")
         require(len(raw) <= 262144 and json.loads(raw)["who"] == args.who, "different_self")
@@ -96,7 +122,7 @@ def process(args):
                 cmd += ["--bytes",str(args.bytes)]
             if args.prove:
                 cmd.append("--prove")
-    require(not args.project or args.open, "project_used_only_for_open")
+    require(not args.project or args.open or args.find, "project_requires_find_or_open")
     for field in ["replies","notes","private_output","protect","balance","sweep"]:
         if getattr(args,field):
             cmd.append("--"+field.replace("_","-"))
@@ -105,6 +131,9 @@ def process(args):
     if args.build:
         payload = json.dumps(json.loads(raw),ensure_ascii=False,separators=(",",":"))
         require(result["recipeSHA256"] == hashlib.sha256(payload.encode()).hexdigest(), "changed_recipe")
+    if args.locate is not None:
+        require(1<=args.locate<=len(result.get("matches",[])), "match_not_on_page")
+        return result["matches"][args.locate-1]["locator"]
     return result
 
 
@@ -138,6 +167,12 @@ def main():
     parser.add_argument("--profile", required=True, type=Path)
     parser.add_argument("--self", required=True, dest="who")
     which = parser.add_mutually_exclusive_group(required=True)
+    which.add_argument("--check-filters",action="store_true",help="Compare all activity, skill and primary project counts for this Self")
+    which.add_argument("--lookup",action="store_true",help="Read a public lookup filter from the Forge on stdin")
+    which.add_argument("--find",action="store_true",help="Search this Self by area or by its own --project")
+    which.add_argument("--query-stdin",action="store_true",help="Search this area with terms from stdin")
+    parser.add_argument("--offset",type=int,default=0,help="Start a search page at this zero-based offset")
+    parser.add_argument("--locate",type=int,help="Emit one private reference, counted from 1 in this page")
     which.add_argument("--build", type=Path, help="Use one workshop settings export")
     which.add_argument("--open", nargs=2, metavar=("ID","REVISION"), help="Check an original by exact ID and revision")
     which.add_argument("--locator",action="store_true",help="Read an exact locator (id, revision, optional project) on stdin")
@@ -145,8 +180,8 @@ def main():
     parser.add_argument("--near",help="Center on the last literal occurrence of a phrase")
     parser.add_argument("--before",type=int,help="End the phrase search at this Unicode cursor")
     parser.add_argument("--bytes",type=int,help="1024–131072 UTF-8 bytes per window including its source, default 8192")
-    parser.add_argument("--project", help="For an original linked through a primary project only")
-    parser.add_argument("--limit",type=int,default=4,help="1–12 selected turns")
+    parser.add_argument("--project", help="Restrict --find or --open to this primary project")
+    parser.add_argument("--limit",type=int,default=4,help="1–12 turns in a build, 1–100 in a search")
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
     parser.add_argument("--prove",action="store_true",help="Reopen each included source and verify offsets")
@@ -154,9 +189,18 @@ def main():
     parser.add_argument("--balance",action="store_true",help="Retain optional channels and spend remaining space on human inputs")
     parser.add_argument("--protect",action="store_true",help="Prioritize possible constraints and fuller inputs before additional channels")
     parser.add_argument("--report", action="store_true", help="Return only a matching proof for the Forge. Requires --prove.")
-    parser.add_argument("--private-output",action="store_true",help="Emit private text to trusted local stdout")
+    parser.add_argument("--private-output",action="store_true",help="Emit private matches for search, or private text for retrieval, only to trusted stdout")
     args = parser.parse_args()
     try:
+        search = args.lookup or args.find or args.query_stdin
+        require(not args.check_filters or not (args.prove or args.replies or args.notes or args.private_output),
+                "filters_are_metadata_only")
+        if search:
+            require(1<=args.limit<=100 and args.offset>=0, "invalid_window")
+            require(not (args.replies or args.notes or args.prove), "find_returns_references_only")
+        require(not args.offset or search, "offset_requires_search")
+        require(args.locate is None or (search and args.private_output and 1<=args.locate<=args.limit),
+                "locate_requires_private_search_position")
         require(args.window is None or args.near is None,"choose_range_or_phrase")
         require(args.before is None or args.near is not None,"before_requires_phrase")
         require(args.bytes is None or args.window is not None or args.near is not None,"bytes_requires_window")
