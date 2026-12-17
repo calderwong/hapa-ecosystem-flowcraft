@@ -55,7 +55,7 @@ def edition(css, js, art):
     palette = files(['palette.css','exhibits.css'])
     css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css','forge-draft.css','forge-decisions.css','forge-limits.css','forge-field.css'])
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
-        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-draft.js','chakra-run.js','chakra-sweep.js','chakra-field.js','chakra-reviews.js','chakra-questions.js','chakra-fit.js','chakra-state.js','forge-reviews.js','forge-field.js','forge-decisions.js','forge-council.js','forge-limits.js','forge-reader.js','forge-fit.js','forge-draft.js','forge.js','forge-arena.js'])
+        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-draft.js','chakra-run.js','chakra-sweep.js','chakra-field.js','chakra-reviews.js','chakra-questions.js','chakra-fit.js','chakra-state.js','forge-reviews.js','forge-desk.js','forge-field.js','forge-decisions.js','forge-council.js','forge-limits.js','forge-reader.js','forge-fit.js','forge-draft.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
                              ('chakra-decisions.json','DECISION_FIRST'), ('chakra-settings-repeat.json','DECISION_REPEAT'),
                              ('chakra-settings-transfer.json','DECISION_TRANSFER'),

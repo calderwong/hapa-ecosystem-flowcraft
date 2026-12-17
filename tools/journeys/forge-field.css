@@ -156,3 +156,19 @@
 .fg .qa-meter i{width:calc(100% * var(--in) / var(--max));background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 65%,#16243a),var(--tone))}
 .fg .qa-meter i+i{width:calc(100% * var(--out) / var(--max));background:repeating-linear-gradient(120deg,#fcd38c 0 3px,#bc8d4d 3px 6px)}
 .fg .qa-topic .qa-problem{color:#ffcd95;font-weight:600}
+
+.fg .dg-bar{padding:10px 16px;text-align:center;font-size:13px;color:#c5d3e7;background:#111b31;border-block-end:1px solid #385161}
+.fg .dg-bar span{color:var(--gilt);font-weight:700;margin-right:16px}
+.fg .dg-host{border-left:2px solid var(--tone,#79e4d4);padding:20px;margin-bottom:16px;background:linear-gradient(115deg,#1c2d42,#0a1525)}
+.fg .dg-task{white-space:pre-wrap;font:500 22px/1.23 Georgia,serif;color:#fff2d4;overflow-wrap:anywhere}
+.fg .dg-host [hidden]{display:none}
+.fg .dg-host .fg-row{flex-wrap:wrap}
+.fg .dg-host button:disabled{opacity:.56;cursor:wait}
+.fg .dg-meter{height:3px;background:#364965;margin:16px 0}
+.fg .dg-meter i{display:block;height:100%;background:var(--gilt);width:4%;transition:width .25s}
+.fg .dg-state{color:#9bf0e6;margin-top:10px;font-size:15px}
+.fg .dg-host .dg-task{margin-block:16px;color:#fff2d4}
+.fg .dg-host p{margin-bottom:12px}
+.fg .dg-host select{margin-block:6px 14px}
+.fg .dg-files{margin-top:18px}
+.fg .dg-state:empty{margin:0}

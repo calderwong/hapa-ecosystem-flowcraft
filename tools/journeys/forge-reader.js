@@ -1,4 +1,4 @@
-// The workshop never invokes a model. Local observation files carry positions
+// The ordinary map never invokes a model. Local observation files carry positions
 // in a reconstructed menu, never raw responses or a user-provided score.
 function makeForgeReader(tools){
   'use strict';
@@ -30,12 +30,12 @@ function makeForgeReader(tools){
         return `<button type="button" data-fg="case:${i}" style="--tone:${lead.color}" class="fg-btn ar-recruit">
         ${portrait(lead.id,'fg-mini')}<span><small>${e(teams.map(t=>t.members.map(m=>role(m.who)).join(' + ')).join(' vs '))}</small>
         <b>${e(sample.title)}${sample.sweep?' · seven limits':''}</b><span>${e(sample.invite)}</span></span>${icon('arrow')}</button>`
-      }).join('')}</div><p class="fg-muted">These are Qwen4 runs, scored again on this device. The app never starts a model.</p>`)
+      }).join('')}</div><p class="fg-muted">These are Qwen4 runs, scored again on this device. Replays use no new model calls.</p>`)
   }
   function help(){
     let advice='',options=[];
     try{R.check(c,spec());options=G.defaults(spec())}catch(err){advice=err.message}
-    pop('Run a trial on your computer',`<p>Compare the AI’s actual selections with the browser’s evidence check. You’ll need an installed model and the local Forge runner.</p>
+    pop('Run a trial on your computer',`${advice?'':privateDesk.hint+privateDesk.more}<p>Compare the AI’s actual selections with the browser’s evidence check. You’ll need an installed model and the local Forge runner.</p>
       <div class="rc-steps"><h3>1 · Keep the setup</h3>
       ${advice?`<p class="fg-refusal">${e(advice)}</p>`:`<p>Export this trial as <b>trial.json</b>. It keeps the tasks, expected records and both lineups together.</p>
         ${btn('trial-spec',icon('open')+' Export trial','fg-small')}
@@ -50,7 +50,8 @@ function makeForgeReader(tools){
       <div class="fg-row">${btn('file-trial','Open trial','fg-small')}${btn('file-run','Read model result','fg-solid')}</div>
       <input id="rc-trial" aria-label="Trial settings" type="file" accept=".json,application/json" hidden>
       <input id="rc-result" aria-label="Model report" type="file" accept=".json,application/json" hidden></div>
-      <p class="fg-muted">Reading a file keeps its contents in this tab. The app cannot verify who operated a local model. Never open a private journal or a conversation here.</p>`)
+      <p class="fg-muted">Reading a file keeps its contents in this tab. The app cannot verify who operated a local model. Never open a private journal or a conversation here.</p>${advice?'':privateDesk.end}`);
+    if(!advice)privateDesk.mount('trials',tools,spec,(data,origin)=>read('run',{size:0,data,origin}))
   }
   function apply(payload,values,grid=null){
     close();
@@ -82,7 +83,7 @@ function makeForgeReader(tools){
     try{
       const load=kind==='trial',sample=kind==='sample';
       if(!sample)S.insist(file.size<=(load?131072:524288),'Choose a small trial or summary file.');
-      const data=sample?examples[+file]:JSON.parse(await file.text());
+      const data=sample?examples[+file]:file.data||JSON.parse(await file.text());
       if(!alive())return;
       const payload=sample?data.spec:load?data:null;
       if(payload)R.check(c,payload);
@@ -96,7 +97,7 @@ function makeForgeReader(tools){
       }
       const results=[];
       for(const row of sample?data.reports:load?[]:[data]){
-        const result=await R.verify(c,payload||spec(),row);result.recorded=sample;
+        const result=await R.verify(c,payload||spec(),row);result.recorded=sample;result.origin=file?.origin;
         results.push(result)
       }
       if(alive()){apply(payload,results);voice()}
@@ -139,7 +140,7 @@ function makeForgeReader(tools){
     }).join('');
     const repeated=x=>returned.filter(z=>name(z)===name(x)).length>1;
     return `${series?limits.compare(series,active,grade):''}<section class="ar-report rc-result">
-      <div class="ar-heading"><div>${kicker((row.recorded?'Recorded':'Imported')+' · Qwen4 35B A3B · 4-bit')}
+      <div class="ar-heading"><div>${kicker((row.recorded?'Recorded':row.origin?'This computer · '+e(row.origin):'Imported')+' · Qwen4 35B A3B · 4-bit')}
         <h2 id="rc-result-title" tabindex="-1">What the model chose${series?' at '+fmt(series.cells[active].cap):''}</h2>
         <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
@@ -153,7 +154,7 @@ function makeForgeReader(tools){
       <div class="ar-columns">${sides.map(answer).join('')}</div>
       <p class="fg-muted">Counts cover the whole set. A combined score uses the distinct choices all members actually made. It counts only an exact match. Costs below each answer cover this question and both copies of each handoff.</p>
       <details><summary>Model and trial details</summary><p>Each participant searched its full Chakra index under its own limit. The model supplied the handoffs. The browser scores evidence delivery separately using ranked extracts. The two answer methods can differ.</p>
-        <p>${row.recorded?'Recorded with this source edition.':'This file matches the saved trial. Its origin is unverified.'} Identical requests share one recorded run. Replaying a file makes no new model calls.</p>
+        <p>${row.recorded?'Recorded with this source edition.':row.origin?'The local session verified the result against this trial.':'This file matches the saved trial. Its origin is unverified.'} Identical requests share one recorded run. Replaying a file makes no new model calls.</p>
         <code>Trial ${row.trial}</code><code>Result ${row.digest}</code></details>
     </section>`
   }

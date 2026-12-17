@@ -106,15 +106,16 @@ function makeForgeField(tools){
   }
   function explain(){
     const input=request(),sides=F.parts(c,input);
-    pop('Run an open question',`<p>Each member reads its own records. ${work.schema===F.routed?'Partners can pass one matching original record that fits, or decline.':'The lead gets up to two cited records that fit from each partner with a complete answer.'} The lead writes the final answer.</p>
+    pop('Run an open question',`${privateDesk.hint}${sides.some(side=>side.length>1)?`<p>Each member reads its own records. ${work.schema===F.routed?'Partners can pass one matching original record that fits, or decline.':'The lead gets up to two cited records that fit from each partner with a complete answer.'} The lead writes the final answer.</p>`:''}
       ${sides.map((side,i)=>`<div class="fg-inset">${kicker((i?'B':'A')+' · '+e(lineup(input.teams[i].members)))}
-        <p>${side.length} model ${side.length===1?'call':'calls'} · ${fmt(side.reduce((n,p)=>n+p.bytes,0))} in context · ${fmt(T.reserve(input.teams[i]))} reserved for handoffs</p>
+        <p>${side.length} model ${side.length===1?'call':'calls'} · ${fmt(side.reduce((n,p)=>n+p.bytes,0))} in context${side.length>1?' · '+fmt(T.reserve(input.teams[i]))+' reserved for handoffs':''}</p>
         <details><summary>What each member will read</summary>${side.map(p=>`<h3>${role(p.who)}</h3><pre>${e(JSON.stringify(p.body.split('\n').map(t=>JSON.parse(t)),null,2))}</pre>`).join('')}</details></div>`).join('')}
-      <p>Save as <b>question.json</b> in your configured operator directory. Use a new result filename.</p>
+      ${privateDesk.more}<p>Save as <b>question.json</b> in your configured operator directory. Use a new result filename.</p>
       ${btn('qa-out',icon('open')+' Save question','fg-solid')}
       <pre>./forge-run question.json --answer --run --output reply.json</pre>
       <p>Choose <b>Open result</b> in this tab. If you left the page, open the saved question first. Keep personal questions and answers on your own machine.</p>
-      ${btn('qa-import','Open result','fg-line')}`)
+      ${btn('qa-import','Open result','fg-line')}${privateDesk.end}`);
+    privateDesk.mount('ask',tools,request,(data,origin)=>read('',{data,origin,size:0}))
   }
   // The only interactive content we create from an answer is a link to
   // an exact ID present in this member's packet. Never render model HTML.
@@ -237,7 +238,7 @@ function makeForgeField(tools){
     const verdictText=v&&(!v.reviews.some(x=>x.assessed)?'Who answered and what it cost':({first:'You favored the first answer',second:'You favored the second answer',tie:'Your scores tied',
       incomplete:'No complete score',reviewed:'Your assessment', 'same input':'Both sides sent the same request'})[v.finding]);
     return `<section class="ar-page qa-page">
-      <div class="ar-heading"><div>${kicker((sample?'Recorded locally':'Imported · origin unverified')+' &nbsp; / &nbsp; Qwen4 · 4-bit')}
+      <div class="ar-heading"><div>${kicker((sample?'Recorded locally':opened.origin?'This computer · '+e(opened.origin):'Imported · origin unverified')+' &nbsp; / &nbsp; Qwen4 · 4-bit')}
         <h1 tabindex="-1" id="qa-heading">${v?verdictText:b.answers.length>1?'Which answer helps more?':'Does this answer help?'}</h1></div>
         ${btn('qa-new','← Questions','fg-line')}</div>
       <p class="ar-quote">${e(b.task)}</p>
@@ -284,7 +285,7 @@ function makeForgeField(tools){
       if(!active(epoch))return;
       close();
       const order=F.arrange(blind.answers.length,bit),marks=order.map((_,i)=>verdict?.reviews[i].marks||spec.criteria.map(()=>''));
-      opened={sample,version,spec,answer,blind,checked,verdict,bit,marks,order};
+      opened={sample,version,spec,answer,blind,checked,verdict,bit,marks,order,origin:file?.origin};
       resetFocus()
     }catch(err){error(err,epoch)}
   }

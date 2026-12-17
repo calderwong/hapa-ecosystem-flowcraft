@@ -408,3 +408,21 @@ node tools/field-examples.cjs score "$journal" "$group"
 ```
 
 Use the installed operator for individual questions. Human and agent procedures, including how to judge a response, are in [Avatar Forge](CHAKRA_FORGE.md).
+
+## Run inside the private desktop session
+
+This is optional. The regular map and its recorded examples work without installing a model. The desktop session uses exactly the map’s generated HTML, one disposable Chromium profile, the pinned Harness runner, and the local operator configuration described above. There is no listening server. The launcher's temporary `forge.invalid` origin serves the page and its integrity-checked data blocks from the checkout while the browser is offline. No opened web page can connect to the runner. The session stays within the Forge. External links and other atlas pages remain available from the ordinary map separately.
+
+The operator sets `NODE_PATH` for a trusted installation of `playwright-core` and `CHROME_BIN` for its matching Chromium. Use a headed browser for the interactive command and an installed headless shell for the smoke check.
+
+```sh
+node tools/forge-desk.cjs --profile "$profile" --check
+node tools/forge-desk.cjs --profile "$profile"
+```
+
+The first command checks configuration only. In the window, choose **Ask → Prepare question → Run on this computer**. For a scored task choose **Trials → Local model**, select the evidence menu, then run. Check **What each member will read** on the question screen before using a sensitive prompt. Only enter a question that may be retained locally. All private files belong outside Git. Avatars use their published map context here. Owner lookups use a [separate authorized reader](CHAKRA_OWNER.md). The desk cannot read the owner database or change the registration.
+
+- One gesture per job, one job at a time, eight jobs in a 45-minute session. Each job allows up to eight calls, 64 KiB per side, and six minutes plus a short shutdown grace period. Review questions and larger trials can still be exported. Start the batch runner separately for a larger study.
+- Close the panel or use **Stop** to cancel. Close the window to end the session. An operator's `STOP` file takes precedence. Completed requests stay in the locked journal and are verified before reuse. A result labeled reused is the original observation, including its original timing.
+- Save your personal builds, teams and assessments before closing. The disposable profile does not retain them. Setups, successful results and exports are stored as owner-only files under `desk/` in the configured working directory. A saved setup and its matching result share a stem. Reopen the setup first and then its result. If interrupted, open the setup and run again. Move older files aside when the folder approaches 8 MiB. The journal lives in the working directory, separate from that limit.
+- For a headless check run `node tools/check-forge-desk.cjs --profile "$profile"`. It opens and closes one offline session, checks impersonation and synthetic-click rejection, and skips inference by default. Add `--measure` to run a reference question, reuse its result, compare a party against a solo reader, and stop the next job. A **This computer** result means this session checked the structured receipt. Model accuracy, judgment and provenance of separately imported files remain independent questions.

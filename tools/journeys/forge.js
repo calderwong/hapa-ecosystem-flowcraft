@@ -579,7 +579,7 @@ const chakraForge=(()=>{
           `<a href="#forge/${id==='craft'?who:id}" ${id===tab?'aria-current="page"':''}>${icon(id)}${label}</a>`).join('')}</div>
         ${btn('library',icon('book')+' Saved <span class="fg-count"></span>','fg-library')}
       </div></div>
-      <div class="fg-screen fg-width"></div>
+      ${privateDesk.badge}<div class="fg-screen fg-width"></div>
       ${tab==='lab'?'<span class="dc-announce" role="status"></span>':''}
       <div class="fg-toast" role="status" aria-live="polite"></div>
       <dialog class="fg-window" aria-labelledby="fg-dialog-title"></dialog></article>`;

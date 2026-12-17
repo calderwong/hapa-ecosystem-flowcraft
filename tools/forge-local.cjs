@@ -17,7 +17,7 @@ const exclusive=(dest,body)=>{
   const fd=fs.openSync(dest,fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_WRONLY|fs.constants.O_NOFOLLOW,0o600);
   try{fs.writeFileSync(fd,body);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
 };
-async function run(argv){
+async function run(argv,options={}){
   process.umask(0o077);
   const {values:v,positionals:p}=parseArgs({args:argv,allowPositionals:true,options:{
     profile:{type:'string'},limits:{type:'string'},answer:{type:'boolean'},council:{type:'boolean'},names:{type:'boolean'},nodes:{type:'boolean'},run:{type:'boolean'},output:{type:'string'},paired:{type:'boolean'},tools:{type:'boolean'},free:{type:'boolean'},
@@ -46,8 +46,10 @@ async function run(argv){
   const c=await load(),limits=v.limits?.split(',').map(x=>/^[1-9][0-9]*$/.test(x)?Number(x):NaN);
   const plan=v.answer?await F.prepare(c,spec):limits?await G.prepare(c,spec,limits,decoder,guide):await R.prepare(c,spec,decoder,guide);
   const estimate=plan.batch.requests.reduce((n,r)=>n+r.parts.length,0);
-  console.error(JSON.stringify({trial:plan.trial,decoder,guide,tasks:plan.questions.length,sides:spec.teams.length,
-    limits:plan.caps,refused:plan.cells?.filter(x=>x.reason).map(x=>x.cap),requests:plan.batch.requests.length,maximumCalls:estimate,run:!!v.run}));
+  const estimateInfo={trial:plan.trial,decoder,guide,tasks:plan.questions.length,sides:spec.teams.length,
+    limits:plan.caps,refused:plan.cells?.filter(x=>x.reason).map(x=>x.cap),requests:plan.batch.requests.length,maximumCalls:estimate,run:!!v.run};
+  if(options.plan)options.plan(estimateInfo);
+  else console.error(JSON.stringify(estimateInfo));
   insist(!fs.existsSync(stop),'Stopped by operator.');
   const folder=fs.mkdtempSync(path.join(base,'forge-')),job=path.join(folder,'request.json');
   try{
@@ -55,7 +57,8 @@ async function run(argv){
     exclusive(job,JSON.stringify(plan.batch));
     const args=['-I','-B',pathToWorker,'--harness',cfg.harness,'--journal',journal,'--seconds',String(secs),
       ...v.run?[]:['--check'],job];
-    const res=child.spawnSync(cfg.python,args,{shell:false,windowsHide:true,timeout:(secs+35)*1000,
+    const invoke=options.invoke||child.spawnSync;
+    const res=await invoke(cfg.python,args,{shell:false,windowsHide:true,timeout:(secs+35)*1000,
       stdio:['ignore','inherit','inherit'],killSignal:'SIGTERM',cwd:path.resolve(__dirname,'..'),
       env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:require('node:os').homedir(),TMPDIR:require('node:os').tmpdir()}});
     insist(!res.error&&!res.signal&&res.status===0,'Model run incomplete. Keep its existing journal.');
@@ -68,12 +71,15 @@ async function run(argv){
     await checker.verify(c,spec,sealed);
     exclusive(dest,JSON.stringify(sealed)+'\n');
     const v2=await checker.verify(c,spec,input(dest));
-    console.log(JSON.stringify({status:'checked',digest:v2.digest,requests:v2.requests,calls:v2.calls,
-      sides:v2.sides.map(s=>v.answer?{status:s.status,input:s.input,output:s.output}:limits?{lead:s.lead.complete,combined:s.combined?.complete}:s.summary)}))
+    const receipt={status:'checked',digest:v2.digest,requests:v2.requests,calls:v2.calls,
+      sides:v2.sides.map(s=>v.answer?{status:s.status,input:s.input,output:s.output}:limits?{lead:s.lead.complete,combined:s.combined?.complete}:s.summary)};
+    if(!options.plan)console.log(JSON.stringify(receipt));
+    return receipt;
   }finally{
     // Only this invocation's unique scratch file is transient. A journal is never removed.
     if(fs.existsSync(job))fs.unlinkSync(job);
     fs.rmdirSync(folder)
   }
 }
+module.exports={run,privateStat,exclusive};
 if(require.main===module)run(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1});
