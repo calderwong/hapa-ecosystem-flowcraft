@@ -53,9 +53,10 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css','forge-draft.css','forge-decisions.css','forge-limits.css','forge-field.css','forge-history.css'])
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css','forge-fit.css','forge-draft.css','forge-decisions.css','forge-limits.css','forge-field.css','forge-consult.css','forge-history.css'])
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
-        'chakra-source.js','chakra-history.js','chakra-attribution.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-formation.js','chakra-draft.js','chakra-run.js','chakra-sweep.js','chakra-field.js','chakra-consult.js','chakra-reviews.js','chakra-questions.js','chakra-fit.js','chakra-state.js','forge-reviews.js','forge-desk.js','forge-history.js','forge-attribution.js','forge-field.js','forge-decisions.js','forge-council.js','forge-limits.js','forge-reader.js','forge-fit.js','forge-draft.js','forge-formation.js','forge.js','forge-arena.js'])
+        'chakra-source.js','chakra-history.js','chakra-attribution.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-formation.js','chakra-draft.js','chakra-run.js','chakra-sweep.js','chakra-field.js','chakra-consult.js','chakra-reviews.js','chakra-questions.js','chakra-fit.js','chakra-state.js','forge-reviews.js','forge-desk.js','forge-history.js','forge-attribution.js','forge-consult.js','forge-field.js','forge-decisions.js','forge-council.js','forge-limits.js','forge-reader.js','forge-fit.js','forge-draft.js','forge-formation.js','forge.js','forge-arena.js'])
+    studies = {}
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
                              ('chakra-decisions.json','DECISION_FIRST'), ('chakra-settings-repeat.json','DECISION_REPEAT'),
                              ('chakra-settings-transfer.json','DECISION_TRANSFER'),
@@ -72,7 +73,22 @@ def edition(css, js, art):
         tag = '/* '+marker+' */null'
         if js.count(tag) != 1:
             raise ValueError('Missing or ambiguous reader data slot: '+marker)
+        if filename.startswith('chakra-') and marker != 'CHAKRA_RUNS':
+            studies[marker] = payload
+            js = js.replace(tag, 'reports.'+marker)
+            continue
         js = js.replace(tag, json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    # Transport only. No compression of evidence or change to CLI inputs.
+    raw = json.dumps(studies, ensure_ascii=False, separators=(',', ':')).encode()
+    tag = '/* FORGE_STUDIES */null'
+    if js.count(tag) != 1 or len(raw)>1024**2:
+        raise ValueError('Review the size and location of Forge studies')
+    encoded = io.BytesIO()
+    with gzip.GzipFile(fileobj=encoded, mode='wb', mtime=0) as out:
+        out.write(raw)
+    bundle = dict(body=base64.b64encode(encoded.getvalue()).decode(),
+                  digest=hashlib.sha256(raw).hexdigest(), size=len(raw))
+    js = js.replace(tag, json.dumps(bundle, separators=(',', ':')))
     import skill_activity
     slot='/* SKILL_EVIDENCE */null'
     if js.count(slot)!=1:

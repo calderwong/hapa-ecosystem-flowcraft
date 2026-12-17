@@ -1,0 +1,166 @@
+// The map can explain the whole allocation without being able to resolve a
+// memory. A private desk may additionally display one inert, isolated reading.
+function openConsult(tools,q){
+  'use strict';
+  const {c,pop,e,num,fmt,kicker,role,opt,$q,portrait,get,voice,icon}=tools;
+  const Q=ChakraConsult,ready=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
+  const action=(key,label,cl='fg-small')=>`<button type="button" class="fg-btn ${cl}" data-private-run data-consult="${key}">${label}</button>`;
+  const settings={layers:'inputs',limit:3,policy:'balance'};
+  const plan=Q.plan(Q.prepare(c,q,settings)),together=plan.teams.length===2;
+  const controls=(field,label,values)=>`<label>${label}<select id="rq-${field}">${values.map(([k,v])=>opt(k,v,settings[field])).join('')}</select></label>`;
+  const count=plan.teams.reduce((n,t)=>n+t.members.length,0);
+  const team=(row,i)=>`<section class="rq-side">
+    ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}
+    ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
+      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+' · '+m.pinned+' skills or pins'}</small></div>
+      <strong>${fmt(m.bytes)}</strong></div>`).join('')}</section>`;
+  pop(ready?'Ask with Second Brain':'Plan a Second Brain question',`
+    <div class="rq-panel">
+      <div class="rq-start">
+        ${kicker('Private sources &nbsp; / &nbsp; '+fmt(plan.teams[0].budget)+' per side')}
+        <p class="rq-task">${e(q.task)}</p>
+        <div class="rq-grid">${plan.teams.map(team).join('')}</div>
+        <p>Each Avatar reads its own evidence and answers separately. A party never passes private text between members. ${together?'You can compare both sets of answers before revealing the lineups.':''}</p>
+        <div class="rq-controls">
+        ${controls('layers','Include',[['inputs','Human inputs'],['replies','Inputs and replies'],['notes','Also earlier interpretations']])}
+        ${controls('limit','Inputs per reader',[1,2,3,4].map(n=>[n,'Up to '+n]))}
+        ${controls('policy','Keep within the limit',[['balance','Balanced'],['protect','Originals first'],['standard','Standard']])}</div>
+        <p class="fg-muted">Balanced spends spare room on exact wording. Originals first protects conditions in the human text before adding replies or notes. Standard uses the first excerpts that fit.</p>
+        ${ready?`<div class="rq-notice"><b>Only on this Mac</b><p>Read the passages yourself or send each selection to local Qwen4 for a short answer with citations. This uses fixed source instructions in place of the map answer style. The review criteria stay with you.</p>
+          <p>Lookups can show personal text. This window forgets the reading when closed. No answer is added to memory. ${count===1?'One model call':'Up to '+count+' model calls'} for an answer.</p>
+          <div class="fg-row">${action('answer',icon('ask')+' Ask with memory','fg-solid')+action('read',icon('book')+' Read passages only','fg-line')}</div></div>`:`<p>The map can prepare settings without opening any conversations. To use original passages, save this question and run it with your local owner profile. Keep the exported file private.</p>
+          <div class="fg-row"><button data-fg="qa-out" class="fg-btn fg-solid">Save question</button></div><pre class="rq-command"></pre>
+          <p class="fg-muted">Add the operator profile flags from the guide. Use <b>--answer</b> instead of <b>--read</b> to include local model measurements.</p>
+          <a target="_blank" rel="noopener noreferrer" class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/design/constellations-illuminated/docs/CHAKRA_OWNER.md#run-a-question-on-local-originals">Owner guide ↗</a>`}
+      </div>
+      <div class="rq-wait" hidden><div class="dg-meter"><i style="width:42%"></i></div>
+        <button type="button" class="fg-btn fg-line" id="rq-stop">Stop</button></div>
+      <p class="rq-state" role="status"></p><div class="rq-result"></div>
+    </div>`,'#rq-layers','fg-proof-window rq-window');
+  const d=$q('dialog'),host=d.querySelector('.rq-panel'),one=t=>host.querySelector(t);
+  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:+one('#rq-limit').value});
+  if(!ready){
+    const command=()=>{
+      const v=options();
+      one('.rq-command').textContent='node tools/forge-consult.cjs question.json --read --layers '+v.layers+' --limit '+v.limit+' --policy '+v.policy
+    };
+    host.addEventListener('change',command);command();return
+  }
+  const session=window.forgeOperator,out=one('.rq-result'),start=one('.rq-start'),wait=one('.rq-wait'),state=one('.rq-state');
+  let current=null,active=false,stopped=false,removed=false,timer=null;
+  const fresh=()=>!removed&&d.open&&host.isConnected;
+  const stop=()=>{
+    if(active&&!stopped){stopped=true;state.textContent='Stopping…';void session.stop().catch(()=>{})}
+  };
+  function remove(){
+    if(removed)return;
+    stop();removed=true;
+    clearTimeout(timer);current=null;out.replaceChildren();
+    window.removeEventListener('hashchange',remove);
+    d.removeEventListener('close',remove);
+    void session.discard().catch(()=>{})
+  }
+  d.addEventListener('close',remove);
+  window.addEventListener('hashchange',remove);
+  one('#rq-stop').addEventListener('click',stop);
+  const view=(url,title)=>`<iframe title="${title}" sandbox="" referrerpolicy="no-referrer" src="${e(url)}"></iframe>`;
+  function review(){
+    if(!together)return '';
+    return `<section class="rq-review"><h3>Which side helped?</h3><p>Judge each criterion before revealing the builds. Keep unknowns open. Nothing is scored automatically.</p>
+      ${q.criteria.map((v,k)=>`<label>${e(v)}<select data-rq-mark="${k}"><option value="">Not scored</option><option value="a">Side 1</option><option value="b">Side 2</option><option value="both">Both</option><option value="neither">Neither</option></select></label>`).join('')}</section>`
+  }
+  function display(r,mode){
+    start.hidden=true;current=r;
+    timer=setTimeout(()=>{if(fresh()){remove();d.close()}},Math.max(0,r.until-Date.now()));
+    out.innerHTML=`<div class="rq-top">
+      ${kicker((together?'Lineups hidden':'Private reading')+' &nbsp; / &nbsp; '+(mode==='answer'?'Qwen4':'No model used'))}
+      <p class="rq-task">${e(q.task)}</p>
+      <p class="fg-muted">H marks a human input, R a reply and N a prior interpretation. A human input can contain quoted or pasted text. Labels start over for each reader.</p>
+      </div>${view(r.url,'Private readings')}
+      ${r.sources.length?`<section class="rq-follow"><label>Check a passage in context
+        <select id="rq-pick">${r.sources.map((v,i)=>opt(i,v.label,0)).join('')}</select></label>
+        ${action('source','Open original '+icon('arrow'),'fg-line')}</section><div class="rq-original"></div>`:''}
+      ${review()}<div class="fg-row rq-reveal">${action('reveal',together?'Reveal lineups and cost':'See cost and sources','fg-solid')}</div>
+      <div class="rq-cost"></div><p class="fg-muted">The reading closes after 12 minutes or when the session ends. Closing the panel clears the results and ratings. The question stays in the editor.</p>`;
+    one('#rq-pick')?.addEventListener('change',()=>one('.rq-original').replaceChildren());
+    one('.rq-top').scrollIntoView({block:'start'});
+    one('iframe').focus({preventScroll:true})
+  }
+  function expand(r){
+    const frame=one('.rq-original'),idx=+one('#rq-pick').value,length=current.sources[idx].length;
+    frame.innerHTML=`<div class="fg-between"><span>${num(r.start+1)}–${num(r.end)} of ${num(length)} characters</span>
+      <div class="fg-row">${r.start?`<button class="fg-btn fg-small" data-private-run data-consult="source" data-window="${Math.max(0,r.start-2400)}">Previous</button>`:''}
+      ${r.end<length?`<button class="fg-btn fg-small" data-private-run data-consult="source" data-window="${r.end}">Next</button>`:''}
+      <button type="button" class="fg-btn fg-link" id="rq-hide">Hide</button></div></div>${view(r.url,'Original passage in context')}`;
+    one('#rq-hide').onclick=()=>{frame.replaceChildren();one('#rq-pick').focus()};
+    frame.scrollIntoView({block:'start'});frame.querySelector('iframe').focus({preventScroll:true})
+  }
+  function reveal(r){
+    const cost=one('.rq-cost');
+    const side=(row,i)=>{
+      const builds=q.teams[row.position].members,runs=row.members.map(m=>m.run).filter(m=>Number.isFinite(m?.input));
+      const total=k=>num(runs.reduce((n,a)=>n+a[k],0));
+      const result=m=>{
+        const p=m.run;
+        if(m.status!=='packed')return 'No passage delivered';
+        const checked=num(m.checked)+' checked · '+num(m.whole)+' whole';
+        if(!p)return checked;
+        return checked+(Number.isFinite(p.input)?' · '+num(p.citations)+' matched labels'+(p.unmatched?' · '+num(p.unmatched)+' unknown':''):' · No answer')
+      };
+      return `<section class="rq-side">
+        ${kicker((together?'Side '+(i+1)+' &nbsp; / &nbsp; ':'')+'Lineup '+(row.position?'B':'A'))}
+        ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
+          <div><b>${e(builds[j].name)}</b><small>Reader ${j+1} · ${e(role(m.who))} · ${fmt(m.bytes)} of ${fmt(m.budget)}</small>
+          <small>${result(m)}</small></div></div>`).join('')}
+        <p>${num(row.distinct)} distinct source records · ${fmt(row.bytes)} of ${fmt(row.budget)}</p>
+        ${runs.length?`<p><b>${total('input')} tokens in</b> · ${total('output')} out<br>${total('ms')} ms across ${runs.length} model call${runs.length>1?'s':''}</p>`:'<p>No model calls measured.</p>'}
+      </section>`
+    };
+    const marks=[...host.querySelectorAll('[data-rq-mark]')];
+    for(const m of marks)m.disabled=true;
+    one('.rq-reveal').hidden=true;
+    cost.innerHTML=`<h3 tabindex="-1">Where the context went</h3>
+      ${together?`<p>${num(r.overlap)} source records appeared on both sides. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
+      <div class="rq-grid">${r.sides.map(side).join('')}</div>
+      <p class="fg-muted">Bytes count the memory packets. Token counts cover each model’s instructions, question and selected passages. Timing excludes lookup and model loading. A matching label points to a passage. Read it to judge the answer.</p>`;
+    cost.scrollIntoView({block:'start'});cost.querySelector('h3').focus({preventScroll:true})
+  }
+  const errors={busy:'Finish the active job or open a fresh desk after eight jobs.',paused:'Local access is paused. Check the operator profile.',
+    expired:'This reading has expired. Close the panel and start a new reading.',
+    stopped:'Stopped. No new reading was kept.',gesture:'Use the button in this window to start a reading.',
+    private:'The session is unavailable. Reopen this question in a new local desk.'};
+  host.addEventListener('click',async event=>{
+    const button=event.target.closest('[data-consult]');
+    if(!button||active||!fresh())return;
+    const mode=button.dataset.consult,idx=+(one('#rq-pick')?.value??0);
+    if((mode==='source'||mode==='reveal')&&!current)return;
+    const payload=mode==='source'?{id:current.id,index:idx,position:button.dataset.window!==undefined?
+      +button.dataset.window:Math.max(0,current.sources[idx].start-600)}:mode==='reveal'?current.id:{question:q,options:options()};
+    const controls=[...host.querySelectorAll('select:enabled,button:enabled:not(#rq-stop)')];
+    active=true;stopped=false;
+    const msg=mode==='answer'?'Checking originals, then asking each Avatar locally…':mode==='reveal'?'Revealing…':'Verifying the original sources…';
+    wait.hidden=mode==='reveal';state.textContent=msg;
+    if(!wait.hidden){wait.scrollIntoView({block:'center'});one('#rq-stop').focus({preventScroll:true})}
+    try{
+      const pending=session.start(event,'consult',payload,mode,()=>{});
+      if(mode==='source')one('.rq-original').replaceChildren();
+      for(const b of controls)b.disabled=true;
+      const r=await pending;
+      if(!fresh())return;
+      if(stopped||r.error){
+        state.textContent=(stopped?errors.stopped:errors[r.error])||'No reading returned. Check the local profile and the pinned source edition.';
+        state.scrollIntoView({block:'center'});return
+      }
+      state.textContent=Number.isFinite(r.left)?r.left+' local jobs left in this session.':'';
+      if(mode==='source')expand(r.reading);
+      else if(mode==='reveal')reveal(r);
+      else display(r.reading,mode)
+    }catch{
+      if(fresh())state.textContent='Could not open this reading. Close the panel and check the local session.'
+    }finally{
+      active=false;wait.hidden=true;
+      for(const b of controls)if(!b.hasAttribute('data-rq-mark')||!one('.rq-reveal')?.hidden)b.disabled=false;
+      if(fresh()&&d.contains(document.activeElement)&&document.activeElement===one('#rq-stop'))button.focus()
+    }
+  })
+}

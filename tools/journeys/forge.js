@@ -3,9 +3,29 @@
 const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
-  const fieldSamples=/* FIELD_EXAMPLES */null;
-  const fieldRuns={initial:/* FIELD_INITIAL */null,short:/* FIELD_SHORT */null,cited:fieldSamples,relay:[.../* FIELD_RELAY */null,.../* FIELD_ROUNDS */null]};
-  const measured=/* CHAKRA_MEASURED */null;
+  let fieldSamples,fieldRuns,measured,decisions,observations,scouting,answerStudy,council,sweeps,studies;
+  // Load evidence only with the Forge, preserving the complete source reports.
+  async function loadForgeStudies(){
+    const {body,digest,size}=/* FORGE_STUDIES */null;
+    const data=await atlasDelivery.bytes(body);
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    if(bytes.byteLength!==size||[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')!==digest)
+      throw Error('Check the Forge study edition.');
+    const reports=JSON.parse(new TextDecoder().decode(bytes));
+    fieldSamples=/* FIELD_EXAMPLES */null;
+    fieldRuns={initial:/* FIELD_INITIAL */null,short:/* FIELD_SHORT */null,cited:fieldSamples,relay:[.../* FIELD_RELAY */null,.../* FIELD_ROUNDS */null]};
+    measured=/* CHAKRA_MEASURED */null;
+    decisions={first:/* DECISION_FIRST */null,repeat:/* DECISION_REPEAT */null,transfer:/* DECISION_TRANSFER */null};
+    observations=/* CHAKRA_FACT_RESULTS */null;
+    scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
+    answerStudy={questions:/* TOOL_TASKS */null,report:/* TOOL_STUDY */null};
+    council={questions:/* COUNCIL_CASES */null,report:/* COUNCIL_STUDY */null};
+    sweeps=/* CHAKRA_SWEEPS */null;
+    studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
+    pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
+  }
   const e=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
   const num=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'Unknown',fmt=n=>num(n)+' B';
   const money=n=>n==null?'Unknown':n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':fmt(n);
@@ -23,14 +43,6 @@ const chakraForge=(()=>{
   const roles={soul:'Memory',mind:'Identity',voice:'Communication',execution:'Orchestration',
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
-  const decisions={first:/* DECISION_FIRST */null,repeat:/* DECISION_REPEAT */null,transfer:/* DECISION_TRANSFER */null};
-  const observations=/* CHAKRA_FACT_RESULTS */null;
-  const scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
-  const answerStudy={questions:/* TOOL_TASKS */null,report:/* TOOL_STUDY */null};
-  const council={questions:/* COUNCIL_CASES */null,report:/* COUNCIL_STUDY */null};
-  const sweeps=/* CHAKRA_SWEEPS */null;
-  const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
-    pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
   const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['ask','Ask'],['trials','Trials'],['lab','Model lab']];
   const shapes={
     ask:'M21 4H3V18H7V22L12 18H21ZM7 9H17M7 13H13',book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
@@ -62,7 +74,7 @@ const chakraForge=(()=>{
   const head=(element,s)=>{element.style.setProperty('--fc',s.color);element.dataset.self=s.id};
   const role=id=>get(id).title,voice=k=>mapSounds.read(get(k||who).center+1,1);
   const init=()=>pending??=(async()=>{
-    const source=await originsReader.forForge();
+    const [source]=await Promise.all([originsReader.forForge(),loadForgeStudies()]);
     c=source;
     if(privateDesk.badge){
       const brand=document.querySelector('body>header .brand');

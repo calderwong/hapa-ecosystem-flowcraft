@@ -97,9 +97,10 @@ function makeForgeField(tools){
         <section class="fg-surface">
           ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
           ${t.length===1?btn('qa-choose:1',icon('plus')+' Compare with another side','fg-line'):''}
-          <div class="fg-row">${btn('qa-send','Prepare question '+icon('arrow'),'fg-solid')}
+          <div class="fg-row">${btn('qa-send','Use map evidence '+icon('arrow'),'fg-solid')}
+            ${btn('qa-consult',icon('book')+(window.forgeOperator?.canConsult?' Use Second Brain':' Plan with Second Brain'),'fg-line')}
             ${btn('qa-import','Open result','fg-link')}</div>
-          <p class="fg-muted">Only the local runner calls a model. It uses published evidence and the question and settings you provide. No private history is opened.</p>
+          <p class="fg-muted">Map evidence comes from the published directory and records. Second Brain can retrieve original conversations in a private local session. Both options show you the plan before anything runs.</p>
         </section>
       </div>${files()}
     </section>`
@@ -303,6 +304,7 @@ function makeForgeField(tools){
   function action(key,arg,target){
     remember();
     if(key==='qa-ref')return showSource(+arg,+target.dataset.row);
+    if(key==='qa-consult')return openConsult(tools,request());
     if(key==='qa-send')return explain();
     if(key==='qa-out')return download('question.json',opened?.spec||request());
     if(key==='qa-import'){
