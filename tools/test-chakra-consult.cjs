@@ -69,3 +69,15 @@ test('the installed command checks permissions and prints the same inert plan wi
     const rejected=call();assert.equal(rejected.status,1);assert.equal(rejected.stdout,'')
   }finally{fs.unlinkSync(file);fs.rmdirSync(folder)}
 });
+
+test('one budget for six originals on either side, including a team of three',async()=>{
+  const c=await catalog;
+  for(let n=1;n<=3;n++){
+    const t=T.party(c,['world','self','soul'].slice(0,n).map(who=>C.build(c,who,{budget:8192})),16384);
+    const q=F.design(c,'What changed?',[t]);
+    const side=Q.plan(Q.prepare(c,q,{limit:'six'})).teams[0];
+    assert.equal(side.perMember*n,6);
+    assert.equal(side.budget,16384);
+    assert.throws(()=>Q.prepare(c,q,{limit:6}))
+  }
+});

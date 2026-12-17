@@ -45,12 +45,12 @@ def validate(access, obj):
          and obj["edition"] == access.index["edition"] and obj["revision"] == access.plan["revision"],
          "wrong_memory_question")
     need(obj["layers"] in ("inputs", "replies", "notes") and obj["policy"] in ("standard", "protect", "balance")
-         and exact(obj["limit"], 1, 4) and type(obj["task"]) is str and 1 <= len(obj["task"]) <= 1500
+         and (exact(obj["limit"], 1, 4) or obj["limit"]=="six") and type(obj["task"]) is str and 1 <= len(obj["task"]) <= 1500
          and type(obj["teams"]) is list and 1 <= len(obj["teams"]) <= 2, "unknown_scope")
     seen = set()
     for t in obj["teams"]:
         need((fields(t, "budget members") or (fields(t, "budget members widen") and t["widen"] is True
-             and obj["limit"]>1 and type(t["members"]) is list and len(t["members"])>1))
+             and obj["limit"]!=1 and type(t["members"]) is list and len(t["members"])>1))
              and exact(t["budget"], 3072, 393216)
              and t["budget"] == obj["teams"][0]["budget"] and type(t["members"]) is list
              and 1 <= len(t["members"]) <= 3 and key(t) not in seen, "invalid_side")
@@ -152,6 +152,11 @@ def follow(access, obj, details):
     return result
 
 
+def per_member(limit, count):
+    need(exact(count,1,3) and (limit=="six" or exact(limit,1,4)),"invalid_coverage")
+    return 6//count if limit=="six" else limit
+
+
 def get_member(access, req, opts, covered=None):
     who = req["who"]
     s = identity(access,who)
@@ -189,11 +194,12 @@ def compute(access, request, work, harness, mode, details, deadline):
     rows, subjects, jobs, groups = [], set(), [], []
     for team in request["teams"]:
         members, used = [], set()
+        limits = dict(request, limit=per_member(request['limit'],len(team['members'])))
         for req in team["members"]:
             stop_if_held(access,work,deadline)
             who=req["who"]
             subjects.add(who)
-            member, quotes = get_member(access, req, request, frozenset(used) if team.get("widen") else None)
+            member, quotes = get_member(access, req, limits, frozenset(used) if team.get("widen") else None)
             if quotes:
                 used.update(q["ref"]["id"] for q in quotes)
                 if details:

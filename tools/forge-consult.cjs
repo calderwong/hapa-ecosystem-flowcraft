@@ -6,7 +6,7 @@ const fs=require('node:fs'),cp=require('node:child_process'),path=require('node:
 const {parseArgs}=require('node:util'),{load,input}=require('./selves.cjs');
 const S=require('./journeys/chakra-source.js'),{insist}=S;
 const {privateStat}=require('./forge-local.cjs');
-const {prepare,plan,shares,integer,schema}=require('./journeys/chakra-consult.js');
+const {prepare,plan,shares,integer,schema,perMember}=require('./journeys/chakra-consult.js');
 function processOne(bin,args,body,signal,ms=360000){
   return new Promise((resolve,reject)=>{
     if(signal.aborted)return reject(Error('stopped'));
@@ -66,7 +66,7 @@ async function run(c,slots,command,payload,signal,invoke=processOne,details=fals
       t.widen===payload.teams[i].widen&&integer(t.bytes,0,t.budget)&&t.members.length===payload.teams[i].members.length&&t.members.every((v,j)=>{
         const b=payload.teams[i].members[j];
         return v.who===b.who&&v.budget===b.budget&&['packed','no_match','no_original_fits','increase_context'].includes(v.status)
-          &&integer(v.bytes,0,b.budget)&&integer(v.returned,0,payload.limit)&&v.checked===v.returned&&
+          &&integer(v.bytes,0,b.budget)&&integer(v.returned,0,perMember(payload.limit,t.members.length))&&v.checked===v.returned&&
           (v.status==='packed')===(v.returned>0)
       })),'Mismatched owner evidence.')
   }
@@ -87,7 +87,7 @@ async function main(args){
     body=JSON.parse(Buffer.concat(parts).toString('utf8'))
   }else{
     privateStat(pos[0]);
-    body=prepare(c,input(pos[0],131072),{layers:v.layers??'inputs',policy:v.policy??'balance',partners:v.partners??'independent',limit:Number(v.limit??3)})
+    body=prepare(c,input(pos[0],131072),{layers:v.layers??'inputs',policy:v.policy??'balance',partners:v.partners??'independent',limit:v.limit==='six'?'six':Number(v.limit??3)})
   }
   if(cmd==='plan')return plan(body);
   insist(!v['private-output']||process.stdout.isTTY!==true,'Send private evidence only through a trusted pipe.');

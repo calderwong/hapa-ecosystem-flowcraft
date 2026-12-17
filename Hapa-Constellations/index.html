@@ -4820,6 +4820,50 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
 .fg .rq-strategy p{margin:0;color:#c8d8e9;font-size:14px}
 .fg .rq-strategy select{color:#a0eedc}
 @media(max-width:730px){.rq-strategy{display:block}.fg .rq-strategy p{margin-top:11px}}
+.fg .rq-max{display:block;color:#c4d3e7;font-size:13px;margin-top:4px}
+.fg .rq-panel #rq-total{margin-top:-4px}
+.fg .rq-controls{grid-template-columns:1.3fr .86fr 1fr}
+@media(max-width:730px){.fg .rq-controls{grid-template-columns:1fr}}
+@media(min-width:850px){
+ .rq-start .rq-side:only-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}
+ .rq-start .rq-side:only-child>:is(.fg-key,small){grid-column:1/-1}
+ .rq-start .rq-side:only-child .rq-seat{padding-bottom:0}
+}
+.fg .qp-choose{margin:0 0 24px;color:#c7d8ec}
+.qp-choose>.fg-between{min-height:36px}
+.qp-picks{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;margin:8px 0 0}
+.fg .qp-pick{display:flex;align-items:center;gap:18px;text-align:left;min-height:110px;line-height:1.35;
+ padding:15px 19px;border:1px solid var(--fg-line);border-radius:3px;background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--tone) 14%,transparent),transparent 75%),#0b1527d9;cursor:pointer;
+ color:var(--ivory);transition:border-color .3s,background-color .3s}
+.fg .qp-pick:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--tone);background-color:#213247}
+.fg .qp-pick[aria-pressed=true]{box-shadow:inset 0 -3px var(--tone)}
+.fg .qp-pick b{font:400 clamp(21px,1.6vw,28px)/1.1 var(--engrave);display:block}
+.fg .qp-choose small{font:14px/1.35 var(--hapa-font);color:#c2d5ed}
+.fg .qp-pick small{display:block;margin-top:6px}
+.qp-symbol{display:grid;place-items:center;position:relative;width:46px;height:46px;flex:none;border:1px solid var(--tone);color:var(--tone);
+ box-shadow:0 0 31px color-mix(in srgb,var(--tone) 18%,transparent);border-radius:50%}
+.qp-symbol:after{content:"";position:absolute;inset:2px;border:1px solid var(--tone);opacity:.55;transform:rotate(45deg);transition:transform .6s}
+.qp-pick:is(:hover,[aria-pressed=true]) .qp-symbol:after{transform:rotate(135deg)}
+.fg .qp-symbol .fg-i{height:21px;width:21px}
+.qp-owner .qa-setup{scroll-margin-top:168px}
+.fg .qp-owner .qa-setup>.fg-surface{padding:clamp(17px,1.65vw,26px)}
+.fg .qp-owner .qa-crew{padding:12px 16px}
+.fg .qp-owner .qa-crew .fg-mini{width:41px}
+.fg .qp-owner .qa-faces b{font-size:21px}
+.fg .qp-recorded{margin:48px 0 20px}
+@media(max-width:1120px){
+ .fg .qp-picks{grid-template-columns:1fr 1fr 1fr}
+ .fg .qp-pick{padding:14px;gap:10px}
+ .qp-symbol{width:32px;height:32px}
+ .fg .qp-symbol .fg-i{height:16px;width:16px}
+}
+@media(max-width:825px){
+ .fg .qp-picks{grid-template-columns:1fr;gap:8px}
+ .fg .qp-pick{min-height:80px;gap:16px}
+ .fg .qp-pick small{margin-top:4px}
+ .fg .qp-owner .qa-setup{scroll-margin-top:118px}
+}
+@media(prefers-reduced-motion:reduce){.fg .qp-pick,.qp-symbol:after{transition:none}}
 
 /* The local study always contrasts the costs of asking with the advantage
    of an existing source link. No percentage, level or XP substitutes for n. */
@@ -17839,12 +17883,15 @@ const ChakraConsult=((S,W,F)=>{
     }
     return give
   }
+  // The matched control reserves the same number of original selections
+  // per side regardless of its size. It never multiplies six by the team.
+  const perMember=(limit,n)=>limit==='six'?6/n:limit;
   function prepare(c,spec,options={}){
     const v=F.normalize(c,spec);
     insist(S.json(v)===S.json(spec),'Use an exact, current question.');
     const settings={layers:'inputs',policy:'balance',limit:3,partners:'independent',...options};
     insist(names(settings,'layers limit partners policy')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
-      &&integer(settings.limit,1,4),'Choose one to four original inputs, a layer and a memory policy.');
+      &&(integer(settings.limit,1,4)||settings.limit==='six'),'Choose one to four inputs per member or six per side, a layer and a memory policy.');
     const {partners,...filters}=settings;
     insist(['independent','widen','compare'].includes(partners),'Choose an available partner search.');
     const teams=v.teams.map(team=>{
@@ -17859,7 +17906,7 @@ const ChakraConsult=((S,W,F)=>{
       'Both sides receive the same context. Change a source, limit, strategy or member.');
     if(partners!=='independent'){
       const eligible=t=>t.members.slice(1).some(r=>!r.target&&r.mode!=='recent');
-      insist(filters.limit>1&&teams.some(eligible),'Choose two or more inputs and a second reader who can search by relevance.');
+      insist(filters.limit!==1&&teams.some(eligible),'Choose two or more inputs and a second reader who can search by relevance.');
       if(partners==='compare'){
         insist(teams.length===1,'Choose just one party to compare both searches.');
         teams.push({...teams[0],widen:true})
@@ -17869,10 +17916,10 @@ const ChakraConsult=((S,W,F)=>{
   }
   function plan(request){
     return {revision:request.revision,layers:request.layers,policy:request.policy,limit:request.limit,
-      teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,allocated:t.members.reduce((n,r)=>n+r.budget,0),
+      teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,perMember:perMember(request.limit,t.members.length),allocated:t.members.reduce((n,r)=>n+r.budget,0),
         members:t.members.map(r=>({who:r.who,mode:r.mode,bytes:r.budget,pinned:r.terms.length,project:r.target}))}))}
   }
-  return {schema,integer,shares,prepare,plan}
+  return {schema,integer,shares,perMember,prepare,plan}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-workshop.js'),
   require('./chakra-field.js')]:[ChakraSource,ChakraWorkshop,ChakraField]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraConsult;
@@ -18680,21 +18727,22 @@ function makeForgeAttribution({c,e,num,icon,kicker,btn,$q,paint,voice,say}){
 
 // The map can explain the whole allocation without being able to resolve a
 // memory. A private desk may additionally display one inert, isolated reading.
-function openConsult(tools,q){
+function openConsult(tools,q,preset){
   'use strict';
   const {c,pop,e,num,fmt,kicker,role,opt,$q,portrait,get,voice,icon}=tools;
   const Q=ChakraConsult,ready=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
   const action=(key,label,cl='fg-small')=>`<button type="button" class="fg-btn ${cl}" data-private-run data-consult="${key}">${label}</button>`;
-  const settings={layers:'inputs',limit:3,policy:'balance',partners:'independent'};
+  const settings={layers:'inputs',limit:preset==='matched'?'six':3,policy:'balance',partners:'independent'};
   const plan=Q.plan(Q.prepare(c,q,settings));
   let together=plan.teams.length===2;
   const canWiden=plan.teams.some(t=>t.members.slice(1).some(m=>!m.project&&m.mode!=='recent'));
   const controls=(field,label,values)=>`<label>${label}<select id="rq-${field}">${values.map(([k,v])=>opt(k,v,settings[field])).join('')}</select></label>`;
   const count=plan.teams.reduce((n,t)=>n+t.members.length,0);
+  if(canWiden&&preset==='widen'&&!together)settings.partners='compare';
   const team=(row,i)=>`<section class="rq-side">
-    ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}
+    ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}<small class="rq-max"></small>
     ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
-      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+' · '+m.pinned+' skills or pins'}</small></div>
+      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+(m.pinned?' · '+m.pinned+' equipped':'')}</small></div>
       <strong>${fmt(m.bytes)}</strong></div>`).join('')}</section>`;
   pop(ready?'Ask with Second Brain':'Plan a Second Brain question',`
     <div class="rq-panel">
@@ -18705,14 +18753,15 @@ function openConsult(tools,q){
         <p>Each Avatar reads its own evidence and answers separately. A party never passes private text between members. ${together?'You can compare both sets of answers before revealing the lineups.':''}</p>
         <div class="rq-controls">
         ${controls('layers','Include',[['inputs','Human inputs'],['replies','Inputs and replies'],['notes','Also earlier interpretations']])}
-        ${controls('limit','Inputs per reader',[1,2,3,4].map(n=>[n,'Up to '+n]))}
+        ${controls('limit','Original inputs',[...[1,2,3,4].map(n=>[n,n+' per reader']),['six','6 per side']])}
         ${controls('policy','Keep within the limit',[['balance','Balanced'],['protect','Originals first'],['standard','Standard']])}</div>
+        <p id="rq-total" class="fg-muted"></p>
         ${canWiden?`<div class="rq-strategy">
           ${controls('partners','Partner search',[['independent','Independent'],['widen','Look for different sources'],...(together?[]:[['compare','Compare both searches']])])}
           <p id="rq-method"></p></div>`:''}
-        <p class="fg-muted">Balanced spends spare room on exact wording. Originals first protects conditions in the human text before adding replies or notes. Standard uses the first excerpts that fit.</p>
+        <p class="fg-muted">Balanced fills spare room with exact wording. Originals first keeps possible conditions ahead of replies or notes. Standard takes the first excerpts that fit.</p>
         ${ready?`<div class="rq-notice"><b>Only on this Mac</b><p>Read the passages yourself or send each selection to local Qwen4 for a short answer with citations. This uses fixed source instructions in place of the map answer style. The review criteria stay with you.</p>
-          <p>Lookups can show personal text. This window forgets the reading when closed. No answer is added to memory. <span id="rq-calls">${count===1?'One model call':'Up to '+count+' model calls'}</span> for an answer.</p>
+          <p>Original passages may contain personal text. Closing this panel clears them. No answer is added to memory. <span id="rq-calls">${count===1?'One model call':'Up to '+count+' model calls'}</span> for an answer.</p>
           <div class="fg-row">${action('answer',icon('ask')+' Ask with memory','fg-solid')+action('read',icon('book')+' Read passages only','fg-line')}</div></div>`:`<p>The map can prepare settings without opening any conversations. To use original passages, save this question and run it with your local owner profile. Keep the exported file private.</p>
           <div class="fg-row"><button data-fg="qa-out" class="fg-btn fg-solid">Save question</button></div><pre class="rq-command"></pre>
           <p class="fg-muted">Add the operator profile flags from the guide. Use <b>--answer</b> instead of <b>--read</b> to include local model measurements.</p>
@@ -18723,7 +18772,18 @@ function openConsult(tools,q){
       <p class="rq-state" role="status"></p><div class="rq-result"></div>
     </div>`,'#rq-layers','fg-proof-window rq-window');
   const d=$q('dialog'),host=d.querySelector('.rq-panel'),one=t=>host.querySelector(t);
-  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:one('#rq-limit').value==='six'?'six':+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  const refreshLimits=()=>{
+    const totals=plan.teams.map((t,i)=>{
+      const n=t.members.length,k=Q.perMember(options().limit,n);
+      host.querySelectorAll('.rq-max')[i].textContent=`Up to ${n*k} originals${n>1?' · '+k+' per reader':''}`;
+      return n*k
+    });
+    one('#rq-total').textContent=new Set(totals).size>1?
+      'The lineups have different numbers of readers. Choose 6 per side to give both the same number of original inputs.':
+      options().limit==='six'?'Each side can select six inputs. Fewer may match or fit.':'Fewer records may match the task or fit the limit.'
+  };
+  one('#rq-limit').addEventListener('change',refreshLimits);refreshLimits();
   if(canWiden){
     const update=()=>{
       const field=one('#rq-partners');
@@ -18757,10 +18817,16 @@ function openConsult(tools,q){
     stop();removed=true;
     clearTimeout(timer);current=null;out.replaceChildren();
     window.removeEventListener('hashchange',remove);
-    d.removeEventListener('close',remove);
+    d.removeEventListener('forge-reset',remove);
+    d.removeEventListener('close',closed);
     void session.discard().catch(()=>{})
   }
-  d.addEventListener('close',remove);
+  // close is queued by the browser. A previous use of this same dialog can
+  // finish closing after the next use has already started. Discard the old
+  // content synchronously and never invalidate a still-open new reading.
+  function closed(){if(!d.open)remove()}
+  d.addEventListener('forge-reset',remove);
+  d.addEventListener('close',closed);
   window.addEventListener('hashchange',remove);
   one('#rq-stop').addEventListener('click',stop);
   const view=(url,title)=>`<iframe title="${title}" sandbox="" referrerpolicy="no-referrer" src="${e(url)}"></iframe>`;
@@ -18771,7 +18837,7 @@ function openConsult(tools,q){
   }
   function display(r,mode){
     start.hidden=true;current=r;
-    timer=setTimeout(()=>{if(fresh()){remove();d.close()}},Math.max(0,r.until-Date.now()));
+    timer=setTimeout(()=>{if(fresh()){remove();tools.close()}},Math.max(0,r.until-Date.now()));
     out.innerHTML=`<div class="rq-top">
       ${kicker((together?'Lineups hidden':'Private reading')+' &nbsp; / &nbsp; '+(mode==='answer'?'Qwen4':'No model used'))}
       <p class="rq-task">${e(q.task)}</p>
@@ -18821,7 +18887,7 @@ function openConsult(tools,q){
     for(const m of marks)m.disabled=true;
     one('.rq-reveal').hidden=true;
     cost.innerHTML=`<h3 tabindex="-1">Where the context went</h3>
-      ${together?`<p>${num(r.overlap)} source records appeared on both sides. Different sources can add evidence or distract from the question. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
+      ${together?`<p>${num(r.overlap)} records appeared on both sides. ${num(r.sides[0].distinct-r.overlap)} appeared only on Side 1 and ${num(r.sides[1].distinct-r.overlap)} only on Side 2. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
       <div class="rq-grid">${r.sides.map(side).join('')}</div>
       <p class="fg-muted">Bytes count the memory packets. Token counts cover each model’s instructions, question and selected passages. Timing excludes lookup and model loading. A matching label points to a passage. Read it to judge the answer.</p>`;
     cost.scrollIntoView({block:'start'});cost.querySelector('h3').focus({preventScroll:true})
@@ -18932,16 +18998,42 @@ function makeForgeField(tools){
   function files(){
     return `<input id="qa-in" aria-label="Saved question, result or assessment" data-ask="file" type="file" accept="application/json,.json" hidden>`
   }
+  function choices(){
+    return `<section class="qp-choose" aria-label="Starting comparisons">
+      <div class="fg-between">${kicker('Set up a comparison')}
+        ${work.before?btn('qa-revert','Restore my readers','fg-link'):'<small>Start here or choose your own readers below.</small>'}</div>
+      <div class="qp-picks">${[
+        ['limits','Does less context work?','Soul with 4 KiB or 16 KiB','soul','tune'],
+        ['matched','Does a partner help?','Soul alone or with Execution · six inputs per side','execution','team'],
+        ['widen','Do the sources overlap?','One party · two ways to find evidence','voice','find']
+      ].map(([key,title,description,tone,sign])=>`<button type="button" data-fg="qa-preset:${key}" aria-pressed="${work.preset===key}"
+            class="qp-pick" style="--tone:${get(tone).color}">
+            <span class="qp-symbol" aria-hidden="true">${icon(sign)}</span>
+            <span><b>${title}</b><small>${description}</small></span></button>`).join('')}</div>
+    </section>`
+  }
+  function setPreset(key){
+    if(key==='restore'){
+      if(!work.before)return;
+      work.teams=work.before;work.before=null;work.preset=''
+    }else{
+      const soul=n=>C.build(c,'soul',{budget:n*1024});
+      const party=(...members)=>T.party(c,members,16384);
+      const pair=party(soul(8),C.build(c,'execution',{budget:8192}));
+      work.before??=work.teams;
+      work.preset=key;
+      work.teams=key==='limits'?[party(soul(4)),party(soul(16))]:
+        key==='matched'?[party(soul(16)),pair]:[pair]
+    }
+    work.budget=work.teams[0].budget;
+    paint('#qa-task');voice('soul');
+    $q('.qa-setup').scrollIntoView({block:'start'});
+    say(key==='restore'?'Readers restored.':'Readers set. Edit the question and review the plan before running.')
+  }
   function home(){
     if(!work)start([T.party(c,[current()],8192)]);
-    const t=work.teams;
-    return `<section class="ar-page qa-page">
-      <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
-        <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
-        <p>Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.</p></div>
-        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
-          ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
-      <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
+    const t=work.teams, owner=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
+    const library=`      <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
       <details class="qa-more"><summary>Three more comparisons · games, project boards and interviews</summary>
         <div class="qa-samples">${fieldSamples.slice(3).map((x,i)=>selection(x,i+3)).join('')}</div></details>
       <details class="qa-more"><summary>Compare the same builds across three questions</summary>
@@ -18949,28 +19041,37 @@ function makeForgeField(tools){
         <div class="qa-rounds">${[['A solo operator or three specialists',['memory','change','portrait']],['Two limits for one operator',['progress','reopen','report']]].map(([title,ids])=>`<section class="fg-surface"><h2>${title}</h2>
           ${ids.map((id,j)=>`<a href="#forge/ask?question=${id}&format=relay" class="fg-link">${j+1} · ${e(fieldRuns.relay.find(x=>x.id===id).title)} ${icon('arrow')}</a>`).join('')}</section>`).join('')}</div>
       </details>
+`;
+    return `<section class="ar-page qa-page${owner?' qp-owner':''}">
+      <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
+        <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
+        <p>${owner?'Ask a private question on this Mac. Read the original words or compare answers before revealing the lineups.':'Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.'}</p></div>
+        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
+          ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
+      ${owner?choices():library}
       <div class="qa-setup">
         <section class="fg-surface">
           ${kicker('01 &nbsp; / &nbsp; Your question')}
-          <label for="qa-task">What would you like help with?</label>
+          <div class="fg-between"><label for="qa-task">What would you like help with?</label>${owner?btn('qa-example','Use example question','fg-link'):''}</div>
           <textarea id="qa-task" data-ask="task" rows="4" maxlength="1500" placeholder="Write a question or describe a goal.">${e(work.task)}</textarea>
           <label for="qa-rules">What makes a useful answer?</label>
           <textarea id="qa-rules" data-ask="criteria" rows="3" maxlength="904">${e(work.criteria)}</textarea>
           <p class="fg-muted">One criterion per line, up to five. These are for the reviewer. The model never sees them.</p>
           <label for="qa-budget">Context budget for each side</label>
           <select id="qa-budget" data-ask="budget">${budgetOptions(work.budget)}</select>
-          <label for="qa-format">Answer instructions</label>
+          <label for="qa-format">Answer instructions${owner?' for map evidence':''}</label>
           <select id="qa-format" data-ask="style">${[[F.schema,'Citations first'],[F.routed,'One record per partner'],[F.short,'Short paragraph'],[F.original,'Original · often cuts off']].map(x=>opt(...x,work.schema)).join('')}</select>
         </section>
         <section class="fg-surface">
           ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
           ${t.length===1?btn('qa-choose:1',icon('plus')+' Compare with another side','fg-line'):''}
-          <div class="fg-row">${btn('qa-send','Use map evidence '+icon('arrow'),'fg-solid')}
-            ${btn('qa-consult',icon('book')+(window.forgeOperator?.canConsult?' Use Second Brain':' Plan with Second Brain'),'fg-line')}
+          <div class="fg-row">${owner?btn('qa-consult',icon('book')+' Use Second Brain','fg-solid')+btn('qa-send','Use map evidence','fg-line'):
+            btn('qa-send','Use map evidence '+icon('arrow'),'fg-solid')+btn('qa-consult',icon('book')+' Plan with Second Brain','fg-line')}
             ${btn('qa-import','Open result','fg-link')}</div>
-          <p class="fg-muted">Map evidence comes from the published directory and records. Second Brain can retrieve original conversations in a private local session. Both options show you the plan before anything runs.</p>
+          <p class="fg-muted">${owner?'Second Brain opens a temporary reading. Map evidence uses published material and saves the question and result locally. Review either plan before it runs.':'Map evidence comes from the published directory and records. Second Brain can retrieve original conversations in a private local session. Both options show you the plan before anything runs.'}</p>
         </section>
       </div>${files()}
+      ${owner?`<h2 class="qp-recorded">Recorded comparisons</h2>${library}`:''}
     </section>`
   }
   function explain(){
@@ -19172,7 +19273,14 @@ function makeForgeField(tools){
   function action(key,arg,target){
     remember();
     if(key==='qa-ref')return showSource(+arg,+target.dataset.row);
-    if(key==='qa-consult')return openConsult(tools,request());
+    if(key==='qa-consult')return openConsult(tools,request(),work.preset);
+    if(key==='qa-preset')return setPreset(arg);
+    if(key==='qa-revert')return setPreset('restore');
+    if(key==='qa-example'){
+      const field=$q('#qa-task');
+      if(field.value.trim()){field.focus();say('Your question is still here. Clear it first to use the example.');return}
+      field.value=work.task='Which requests connected an Avatar to Second Brain memory?';field.focus();return
+    }
     if(key==='qa-send')return explain();
     if(key==='qa-out')return download('question.json',opened?.spec||request());
     if(key==='qa-import'){
@@ -19183,9 +19291,9 @@ function makeForgeField(tools){
     if(key==='qa-member'||key==='qa-load'){
       const t=key==='qa-member'?T.party(c,[builds.get(target.dataset.id)],work.budget):
         asParty(cache.items().find(x=>x.id===+target.dataset.id).entry,work.budget);
-      work.teams[+arg]=structuredClone(t);close();voice(t.members[0].who);paint('[data-fg="qa-choose:'+arg+'"]');return
+      work.preset='';work.teams[+arg]=structuredClone(t);close();voice(t.members[0].who);paint('[data-fg="qa-choose:'+arg+'"]');return
     }
-    if(key==='qa-remove'){work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
+    if(key==='qa-remove'){work.preset='';work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
     if(key==='qa-grade'||key==='qa-skip')return grade(key==='qa-skip');
     if(key==='qa-record')return download('assessment.json',assessment());
     if(key==='qa-add')return shelf.add(assessment());
@@ -19208,7 +19316,7 @@ function makeForgeField(tools){
     if(!opened)remember();
     if(k==='style')work.schema=t.value;
     if(k==='budget'){
-      work.budget=+t.value;
+      work.preset='';work.budget=+t.value;
       work.teams=work.teams.map(x=>T.party(c,x.members,work.budget));
       paint('#qa-budget')
     }
@@ -20640,6 +20748,7 @@ const chakraForge=(()=>{
     voice();return result
   }
   function pop(title,html,focus='',cl=''){
+    dialog.dispatchEvent(new Event('forge-reset'));
     if(!dialog.open)openedBy=document.activeElement;
     dialog.className='fg-window '+cl;
     dialog.innerHTML=`<div class="fg-windowbar"><h2 id="fg-dialog-title">${e(title)}</h2>${btn('close',icon('close'),'fg-square','aria-label="Close panel"')}</div>
@@ -20649,7 +20758,7 @@ const chakraForge=(()=>{
     (dialog.querySelector(focus||'.fg-square')||dialog.querySelector('button'))?.focus({preventScroll:true})
   }
   function close(){
-    if(dialog?.open)dialog.close();
+    if(dialog?.open){dialog.dispatchEvent(new Event('forge-reset'));dialog.close()}
     const target=openedBy?.isConnected?openedBy:root?.querySelector('[data-fg="library"]');
     if(target?.isConnected)target.focus({preventScroll:true});
     openedBy=null

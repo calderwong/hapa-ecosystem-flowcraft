@@ -1,20 +1,21 @@
 // The map can explain the whole allocation without being able to resolve a
 // memory. A private desk may additionally display one inert, isolated reading.
-function openConsult(tools,q){
+function openConsult(tools,q,preset){
   'use strict';
   const {c,pop,e,num,fmt,kicker,role,opt,$q,portrait,get,voice,icon}=tools;
   const Q=ChakraConsult,ready=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
   const action=(key,label,cl='fg-small')=>`<button type="button" class="fg-btn ${cl}" data-private-run data-consult="${key}">${label}</button>`;
-  const settings={layers:'inputs',limit:3,policy:'balance',partners:'independent'};
+  const settings={layers:'inputs',limit:preset==='matched'?'six':3,policy:'balance',partners:'independent'};
   const plan=Q.plan(Q.prepare(c,q,settings));
   let together=plan.teams.length===2;
   const canWiden=plan.teams.some(t=>t.members.slice(1).some(m=>!m.project&&m.mode!=='recent'));
   const controls=(field,label,values)=>`<label>${label}<select id="rq-${field}">${values.map(([k,v])=>opt(k,v,settings[field])).join('')}</select></label>`;
   const count=plan.teams.reduce((n,t)=>n+t.members.length,0);
+  if(canWiden&&preset==='widen'&&!together)settings.partners='compare';
   const team=(row,i)=>`<section class="rq-side">
-    ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}
+    ${kicker('Lineup '+(i?'B':'A')+' · '+fmt(row.allocated)+' allocated')}<small class="rq-max"></small>
     ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
-      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+' · '+m.pinned+' skills or pins'}</small></div>
+      <div><b>${e(q.teams[i].members[j].name)}</b><small>${m.project?'Exact project · '+e(m.project):e(ChakraContext.labels[m.mode])+(m.pinned?' · '+m.pinned+' equipped':'')}</small></div>
       <strong>${fmt(m.bytes)}</strong></div>`).join('')}</section>`;
   pop(ready?'Ask with Second Brain':'Plan a Second Brain question',`
     <div class="rq-panel">
@@ -25,14 +26,15 @@ function openConsult(tools,q){
         <p>Each Avatar reads its own evidence and answers separately. A party never passes private text between members. ${together?'You can compare both sets of answers before revealing the lineups.':''}</p>
         <div class="rq-controls">
         ${controls('layers','Include',[['inputs','Human inputs'],['replies','Inputs and replies'],['notes','Also earlier interpretations']])}
-        ${controls('limit','Inputs per reader',[1,2,3,4].map(n=>[n,'Up to '+n]))}
+        ${controls('limit','Original inputs',[...[1,2,3,4].map(n=>[n,n+' per reader']),['six','6 per side']])}
         ${controls('policy','Keep within the limit',[['balance','Balanced'],['protect','Originals first'],['standard','Standard']])}</div>
+        <p id="rq-total" class="fg-muted"></p>
         ${canWiden?`<div class="rq-strategy">
           ${controls('partners','Partner search',[['independent','Independent'],['widen','Look for different sources'],...(together?[]:[['compare','Compare both searches']])])}
           <p id="rq-method"></p></div>`:''}
-        <p class="fg-muted">Balanced spends spare room on exact wording. Originals first protects conditions in the human text before adding replies or notes. Standard uses the first excerpts that fit.</p>
+        <p class="fg-muted">Balanced fills spare room with exact wording. Originals first keeps possible conditions ahead of replies or notes. Standard takes the first excerpts that fit.</p>
         ${ready?`<div class="rq-notice"><b>Only on this Mac</b><p>Read the passages yourself or send each selection to local Qwen4 for a short answer with citations. This uses fixed source instructions in place of the map answer style. The review criteria stay with you.</p>
-          <p>Lookups can show personal text. This window forgets the reading when closed. No answer is added to memory. <span id="rq-calls">${count===1?'One model call':'Up to '+count+' model calls'}</span> for an answer.</p>
+          <p>Original passages may contain personal text. Closing this panel clears them. No answer is added to memory. <span id="rq-calls">${count===1?'One model call':'Up to '+count+' model calls'}</span> for an answer.</p>
           <div class="fg-row">${action('answer',icon('ask')+' Ask with memory','fg-solid')+action('read',icon('book')+' Read passages only','fg-line')}</div></div>`:`<p>The map can prepare settings without opening any conversations. To use original passages, save this question and run it with your local owner profile. Keep the exported file private.</p>
           <div class="fg-row"><button data-fg="qa-out" class="fg-btn fg-solid">Save question</button></div><pre class="rq-command"></pre>
           <p class="fg-muted">Add the operator profile flags from the guide. Use <b>--answer</b> instead of <b>--read</b> to include local model measurements.</p>
@@ -43,7 +45,18 @@ function openConsult(tools,q){
       <p class="rq-state" role="status"></p><div class="rq-result"></div>
     </div>`,'#rq-layers','fg-proof-window rq-window');
   const d=$q('dialog'),host=d.querySelector('.rq-panel'),one=t=>host.querySelector(t);
-  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:one('#rq-limit').value==='six'?'six':+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  const refreshLimits=()=>{
+    const totals=plan.teams.map((t,i)=>{
+      const n=t.members.length,k=Q.perMember(options().limit,n);
+      host.querySelectorAll('.rq-max')[i].textContent=`Up to ${n*k} originals${n>1?' · '+k+' per reader':''}`;
+      return n*k
+    });
+    one('#rq-total').textContent=new Set(totals).size>1?
+      'The lineups have different numbers of readers. Choose 6 per side to give both the same number of original inputs.':
+      options().limit==='six'?'Each side can select six inputs. Fewer may match or fit.':'Fewer records may match the task or fit the limit.'
+  };
+  one('#rq-limit').addEventListener('change',refreshLimits);refreshLimits();
   if(canWiden){
     const update=()=>{
       const field=one('#rq-partners');
@@ -77,10 +90,16 @@ function openConsult(tools,q){
     stop();removed=true;
     clearTimeout(timer);current=null;out.replaceChildren();
     window.removeEventListener('hashchange',remove);
-    d.removeEventListener('close',remove);
+    d.removeEventListener('forge-reset',remove);
+    d.removeEventListener('close',closed);
     void session.discard().catch(()=>{})
   }
-  d.addEventListener('close',remove);
+  // close is queued by the browser. A previous use of this same dialog can
+  // finish closing after the next use has already started. Discard the old
+  // content synchronously and never invalidate a still-open new reading.
+  function closed(){if(!d.open)remove()}
+  d.addEventListener('forge-reset',remove);
+  d.addEventListener('close',closed);
   window.addEventListener('hashchange',remove);
   one('#rq-stop').addEventListener('click',stop);
   const view=(url,title)=>`<iframe title="${title}" sandbox="" referrerpolicy="no-referrer" src="${e(url)}"></iframe>`;
@@ -91,7 +110,7 @@ function openConsult(tools,q){
   }
   function display(r,mode){
     start.hidden=true;current=r;
-    timer=setTimeout(()=>{if(fresh()){remove();d.close()}},Math.max(0,r.until-Date.now()));
+    timer=setTimeout(()=>{if(fresh()){remove();tools.close()}},Math.max(0,r.until-Date.now()));
     out.innerHTML=`<div class="rq-top">
       ${kicker((together?'Lineups hidden':'Private reading')+' &nbsp; / &nbsp; '+(mode==='answer'?'Qwen4':'No model used'))}
       <p class="rq-task">${e(q.task)}</p>
@@ -141,7 +160,7 @@ function openConsult(tools,q){
     for(const m of marks)m.disabled=true;
     one('.rq-reveal').hidden=true;
     cost.innerHTML=`<h3 tabindex="-1">Where the context went</h3>
-      ${together?`<p>${num(r.overlap)} source records appeared on both sides. Different sources can add evidence or distract from the question. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
+      ${together?`<p>${num(r.overlap)} records appeared on both sides. ${num(r.sides[0].distinct-r.overlap)} appeared only on Side 1 and ${num(r.sides[1].distinct-r.overlap)} only on Side 2. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
       <div class="rq-grid">${r.sides.map(side).join('')}</div>
       <p class="fg-muted">Bytes count the memory packets. Token counts cover each model’s instructions, question and selected passages. Timing excludes lookup and model loading. A matching label points to a passage. Read it to judge the answer.</p>`;
     cost.scrollIntoView({block:'start'});cost.querySelector('h3').focus({preventScroll:true})

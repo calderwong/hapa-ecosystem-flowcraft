@@ -420,7 +420,20 @@ node tools/forge-desk.cjs --profile "$profile" --check
 node tools/forge-desk.cjs --profile "$profile"
 ```
 
-The first command checks configuration only. In the window, choose **Ask → Prepare question → Run on this computer**. For a scored task choose **Trials → Local model**, select the evidence menu, then run. Check **What each member will read** on the question screen before using a sensitive prompt. Only enter a question that may be retained locally. All private files belong outside Git. Avatars use their published map context here. Owner lookups use a [separate authorized reader](CHAKRA_OWNER.md). The desk cannot read the owner database or change the registration.
+The first command checks configuration only. In the window, choose **Ask → Use map evidence → Run on this computer**. For a scored task choose **Trials → Local model**, select the evidence menu, then run. Check **What each member will read** on the question screen before using a sensitive prompt. Only enter a question that may be retained locally. All private files belong outside Git. That path uses published map context. The [authorized owner reader](CHAKRA_OWNER.md#run-a-question-on-local-originals) is optional and is available only with the additional profile. The desk cannot change the registration.
+
+To enable private questions, include the following flags on a configured machine.
+
+```sh
+node tools/forge-desk.cjs --profile "$profile" --memory-profile "$ownerProfile" \
+  --memory-python "$ownerPython" --private-questions --check
+node tools/forge-desk.cjs --profile "$profile" --memory-profile "$ownerProfile" \
+  --memory-python "$ownerPython" --private-questions
+```
+
+Choose **Use Second Brain** inside that session to retrieve originals. This operation runs a separate read-only worker, with up to six model calls, 3–128 KiB per member, up to 384 KiB per side and a 10,000 input token check for each model call. No private answers or sources enter the map journal. The reading is transient. The browser blocks network access. It intercepts single-use, short-lived display addresses under `reading.invalid` for a separate sandboxed frame. The map cannot read the body. Operator controls and the session end still apply.
+
+For **Use map evidence** and the scored trials, the following rules apply.
 
 - One gesture per job, one job at a time, eight jobs in a 45-minute session. Each job allows up to eight calls, 64 KiB per side, and six minutes plus a short shutdown grace period. Review questions and larger trials can still be exported. Start the batch runner separately for a larger study.
 - Close the panel or use **Stop** to cancel. Close the window to end the session. An operator's `STOP` file takes precedence. Completed requests stay in the locked journal and are verified before reuse. A result labeled reused is the original observation, including its original timing.

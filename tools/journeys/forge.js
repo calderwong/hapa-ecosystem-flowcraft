@@ -184,6 +184,7 @@ const chakraForge=(()=>{
     voice();return result
   }
   function pop(title,html,focus='',cl=''){
+    dialog.dispatchEvent(new Event('forge-reset'));
     if(!dialog.open)openedBy=document.activeElement;
     dialog.className='fg-window '+cl;
     dialog.innerHTML=`<div class="fg-windowbar"><h2 id="fg-dialog-title">${e(title)}</h2>${btn('close',icon('close'),'fg-square','aria-label="Close panel"')}</div>
@@ -193,7 +194,7 @@ const chakraForge=(()=>{
     (dialog.querySelector(focus||'.fg-square')||dialog.querySelector('button'))?.focus({preventScroll:true})
   }
   function close(){
-    if(dialog?.open)dialog.close();
+    if(dialog?.open){dialog.dispatchEvent(new Event('forge-reset'));dialog.close()}
     const target=openedBy?.isConnected?openedBy:root?.querySelector('[data-fg="library"]');
     if(target?.isConnected)target.focus({preventScroll:true});
     openedBy=null

@@ -64,16 +64,42 @@ function makeForgeField(tools){
   function files(){
     return `<input id="qa-in" aria-label="Saved question, result or assessment" data-ask="file" type="file" accept="application/json,.json" hidden>`
   }
+  function choices(){
+    return `<section class="qp-choose" aria-label="Starting comparisons">
+      <div class="fg-between">${kicker('Set up a comparison')}
+        ${work.before?btn('qa-revert','Restore my readers','fg-link'):'<small>Start here or choose your own readers below.</small>'}</div>
+      <div class="qp-picks">${[
+        ['limits','Does less context work?','Soul with 4 KiB or 16 KiB','soul','tune'],
+        ['matched','Does a partner help?','Soul alone or with Execution · six inputs per side','execution','team'],
+        ['widen','Do the sources overlap?','One party · two ways to find evidence','voice','find']
+      ].map(([key,title,description,tone,sign])=>`<button type="button" data-fg="qa-preset:${key}" aria-pressed="${work.preset===key}"
+            class="qp-pick" style="--tone:${get(tone).color}">
+            <span class="qp-symbol" aria-hidden="true">${icon(sign)}</span>
+            <span><b>${title}</b><small>${description}</small></span></button>`).join('')}</div>
+    </section>`
+  }
+  function setPreset(key){
+    if(key==='restore'){
+      if(!work.before)return;
+      work.teams=work.before;work.before=null;work.preset=''
+    }else{
+      const soul=n=>C.build(c,'soul',{budget:n*1024});
+      const party=(...members)=>T.party(c,members,16384);
+      const pair=party(soul(8),C.build(c,'execution',{budget:8192}));
+      work.before??=work.teams;
+      work.preset=key;
+      work.teams=key==='limits'?[party(soul(4)),party(soul(16))]:
+        key==='matched'?[party(soul(16)),pair]:[pair]
+    }
+    work.budget=work.teams[0].budget;
+    paint('#qa-task');voice('soul');
+    $q('.qa-setup').scrollIntoView({block:'start'});
+    say(key==='restore'?'Readers restored.':'Readers set. Edit the question and review the plan before running.')
+  }
   function home(){
     if(!work)start([T.party(c,[current()],8192)]);
-    const t=work.teams;
-    return `<section class="ar-page qa-page">
-      <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
-        <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
-        <p>Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.</p></div>
-        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
-          ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
-      <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
+    const t=work.teams, owner=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
+    const library=`      <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
       <details class="qa-more"><summary>Three more comparisons · games, project boards and interviews</summary>
         <div class="qa-samples">${fieldSamples.slice(3).map((x,i)=>selection(x,i+3)).join('')}</div></details>
       <details class="qa-more"><summary>Compare the same builds across three questions</summary>
@@ -81,28 +107,37 @@ function makeForgeField(tools){
         <div class="qa-rounds">${[['A solo operator or three specialists',['memory','change','portrait']],['Two limits for one operator',['progress','reopen','report']]].map(([title,ids])=>`<section class="fg-surface"><h2>${title}</h2>
           ${ids.map((id,j)=>`<a href="#forge/ask?question=${id}&format=relay" class="fg-link">${j+1} · ${e(fieldRuns.relay.find(x=>x.id===id).title)} ${icon('arrow')}</a>`).join('')}</section>`).join('')}</div>
       </details>
+`;
+    return `<section class="ar-page qa-page${owner?' qp-owner':''}">
+      <div class="ar-heading"><div>${kicker('Field questions &nbsp; / &nbsp; Open response')}
+        <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
+        <p>${owner?'Ask a private question on this Mac. Read the original words or compare answers before revealing the lineups.':'Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.'}</p></div>
+        <div class="fg-row"><a href="#forge/ask?reviews=1" class="fg-link">Comparisons${shelf.count()?' ('+shelf.count()+')':''} ${icon('arrow')}</a>
+          ${btn('qa-import',icon('open')+' Open file','fg-line')}</div></div>
+      ${owner?choices():library}
       <div class="qa-setup">
         <section class="fg-surface">
           ${kicker('01 &nbsp; / &nbsp; Your question')}
-          <label for="qa-task">What would you like help with?</label>
+          <div class="fg-between"><label for="qa-task">What would you like help with?</label>${owner?btn('qa-example','Use example question','fg-link'):''}</div>
           <textarea id="qa-task" data-ask="task" rows="4" maxlength="1500" placeholder="Write a question or describe a goal.">${e(work.task)}</textarea>
           <label for="qa-rules">What makes a useful answer?</label>
           <textarea id="qa-rules" data-ask="criteria" rows="3" maxlength="904">${e(work.criteria)}</textarea>
           <p class="fg-muted">One criterion per line, up to five. These are for the reviewer. The model never sees them.</p>
           <label for="qa-budget">Context budget for each side</label>
           <select id="qa-budget" data-ask="budget">${budgetOptions(work.budget)}</select>
-          <label for="qa-format">Answer instructions</label>
+          <label for="qa-format">Answer instructions${owner?' for map evidence':''}</label>
           <select id="qa-format" data-ask="style">${[[F.schema,'Citations first'],[F.routed,'One record per partner'],[F.short,'Short paragraph'],[F.original,'Original · often cuts off']].map(x=>opt(...x,work.schema)).join('')}</select>
         </section>
         <section class="fg-surface">
           ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
           ${t.length===1?btn('qa-choose:1',icon('plus')+' Compare with another side','fg-line'):''}
-          <div class="fg-row">${btn('qa-send','Use map evidence '+icon('arrow'),'fg-solid')}
-            ${btn('qa-consult',icon('book')+(window.forgeOperator?.canConsult?' Use Second Brain':' Plan with Second Brain'),'fg-line')}
+          <div class="fg-row">${owner?btn('qa-consult',icon('book')+' Use Second Brain','fg-solid')+btn('qa-send','Use map evidence','fg-line'):
+            btn('qa-send','Use map evidence '+icon('arrow'),'fg-solid')+btn('qa-consult',icon('book')+' Plan with Second Brain','fg-line')}
             ${btn('qa-import','Open result','fg-link')}</div>
-          <p class="fg-muted">Map evidence comes from the published directory and records. Second Brain can retrieve original conversations in a private local session. Both options show you the plan before anything runs.</p>
+          <p class="fg-muted">${owner?'Second Brain opens a temporary reading. Map evidence uses published material and saves the question and result locally. Review either plan before it runs.':'Map evidence comes from the published directory and records. Second Brain can retrieve original conversations in a private local session. Both options show you the plan before anything runs.'}</p>
         </section>
       </div>${files()}
+      ${owner?`<h2 class="qp-recorded">Recorded comparisons</h2>${library}`:''}
     </section>`
   }
   function explain(){
@@ -304,7 +339,14 @@ function makeForgeField(tools){
   function action(key,arg,target){
     remember();
     if(key==='qa-ref')return showSource(+arg,+target.dataset.row);
-    if(key==='qa-consult')return openConsult(tools,request());
+    if(key==='qa-consult')return openConsult(tools,request(),work.preset);
+    if(key==='qa-preset')return setPreset(arg);
+    if(key==='qa-revert')return setPreset('restore');
+    if(key==='qa-example'){
+      const field=$q('#qa-task');
+      if(field.value.trim()){field.focus();say('Your question is still here. Clear it first to use the example.');return}
+      field.value=work.task='Which requests connected an Avatar to Second Brain memory?';field.focus();return
+    }
     if(key==='qa-send')return explain();
     if(key==='qa-out')return download('question.json',opened?.spec||request());
     if(key==='qa-import'){
@@ -315,9 +357,9 @@ function makeForgeField(tools){
     if(key==='qa-member'||key==='qa-load'){
       const t=key==='qa-member'?T.party(c,[builds.get(target.dataset.id)],work.budget):
         asParty(cache.items().find(x=>x.id===+target.dataset.id).entry,work.budget);
-      work.teams[+arg]=structuredClone(t);close();voice(t.members[0].who);paint('[data-fg="qa-choose:'+arg+'"]');return
+      work.preset='';work.teams[+arg]=structuredClone(t);close();voice(t.members[0].who);paint('[data-fg="qa-choose:'+arg+'"]');return
     }
-    if(key==='qa-remove'){work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
+    if(key==='qa-remove'){work.preset='';work.teams.length=1;paint('[data-fg="qa-choose:1"]');return}
     if(key==='qa-grade'||key==='qa-skip')return grade(key==='qa-skip');
     if(key==='qa-record')return download('assessment.json',assessment());
     if(key==='qa-add')return shelf.add(assessment());
@@ -340,7 +382,7 @@ function makeForgeField(tools){
     if(!opened)remember();
     if(k==='style')work.schema=t.value;
     if(k==='budget'){
-      work.budget=+t.value;
+      work.preset='';work.budget=+t.value;
       work.teams=work.teams.map(x=>T.party(c,x.members,work.budget));
       paint('#qa-budget')
     }

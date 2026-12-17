@@ -9,9 +9,10 @@ const Q=require('./journeys/chakra-consult.js');
 const file={type:'string'},flag={type:'boolean'};
 let gate='operator';
 async function check(){
-  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag,compare:flag}});
+  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag,compare:flag,matched:flag}});
   assert.equal(+!!o.answer + +!!o.read,1);
-  const options=o.compare?{partners:'compare'}:{};
+  assert(!(o.compare&&o.matched));
+  const options=o.compare?{partners:'compare'}:o.matched?{limit:'six'}:{};
   const q=input(o.question,260*1024),plan=Q.plan(Q.prepare(await load(),q,options));
   assert.equal(plan.teams.length,2);
   const session=await desk.open({profile:o.profile,memoryProfile:o['memory-profile'],memoryPython:o['memory-python'],consult:true});
@@ -43,7 +44,23 @@ async function check(){
     gate='desk';
     assert.equal(await p.evaluate(()=>navigator.onLine),false);
     assert.equal(await p.evaluate(()=>window.forgeOperator.canConsult),true);
-    await at('#qa-in').setInputFiles(o.question);
+    if(o.matched){
+      const tap=key=>at('[data-fg="qa-'+key+'"]').press('Enter');
+      await at('#qa-task').fill('Keep the draft.');
+      await tap('example');assert.equal(await at('#qa-task').inputValue(),'Keep the draft.');
+      await at('#qa-task').fill('');
+      await tap('example');
+      await tap('preset:limits');await tap('consult');
+      assert.deepEqual(await p.locator('.rq-seat strong').allTextContents(),['4,096 B','16,384 B']);
+      await p.keyboard.press('Escape');
+      await tap('preset:widen');await tap('consult');
+      assert.equal(await at('#rq-partners').inputValue(),'compare');
+      await p.keyboard.press('Escape');await tap('revert');
+      assert.equal(await p.locator('.qa-crew').count(),1);
+      assert.equal(await at('#qa-task').inputValue(),q.task);
+      assert.equal(session.state().left,8);
+      await tap('preset:matched');
+    }else await at('#qa-in').setInputFiles(o.question);
     await p.waitForFunction(task=>document.querySelector('#qa-task')?.value===task,q.task);
     assert.equal(await at('#qa-task').inputValue(),q.task);
     assert.deepEqual(await p.evaluate(([spec,opts])=>window.hapaForge.memoryPlan(spec,opts),[q,options]),plan);
@@ -57,16 +74,24 @@ async function check(){
       assert.match(await at('#rq-method').textContent(),/same party/);
       assert.match(await at('#rq-calls').textContent(),new RegExp(String(2*q.teams[0].members.length)))
     }
+    if(o.matched){
+      assert.equal(await at('#rq-limit').inputValue(),'six');
+      assert.deepEqual(await p.locator('.rq-max').allTextContents(),['Up to 6 originals','Up to 6 originals · 3 per reader']);
+      assert.deepEqual(await p.locator('.rq-seat strong').allTextContents(),['16,384 B','8,192 B','8,192 B'])
+    }
     await fit();
     await p.setViewportSize({width:375,height:775});await fit();
     gate='gesture';
+    // Reuse of a dialog can deliver the previous queued close after showModal.
+    await p.evaluate(()=>document.querySelector('.rq-window').dispatchEvent(new Event('close')));
     await control('read').evaluate(b=>b.click());
-    await p.waitForFunction(()=>document.querySelector('.rq-wait').hidden);
+    await p.waitForFunction(()=>document.querySelector('.rq-wait').hidden&&document.querySelector('.rq-state').textContent.includes('button'));
     assert.equal(session.state().left,8);
     assert.equal(await p.locator('.rq-panel iframe').count(),0);
     gate=o.answer?'answer':'read';
     const began=Date.now();
     await control(gate).press('Enter');
+    await p.waitForFunction(()=>!document.querySelector('.rq-wait').hidden||document.querySelector('.rq-result iframe'),null,{timeout:3000});
     await p.waitForFunction(()=>document.querySelector('.rq-wait').hidden&&document.querySelector('.rq-result iframe,.rq-state:not(:empty)'),null,{timeout:405000});
     const ms=Date.now()-began;
     gate='presentation';
@@ -111,7 +136,7 @@ async function check(){
     assert(focus&&frames===1&&!errors.length&&deniedProbes<=2);
     assert.equal(p.context().serviceWorkers().length,0);
     console.log(JSON.stringify({mode:o.answer?'answer':'read',edition:plan.revision,readers:count,answers,passages:hits,
-      checkedOriginal:true,deniedProbes,ms,costs,widened,overlap,privateBodiesReturned:false,marked:0,closed:true}))
+      checkedOriginal:true,deniedProbes,ms,costs,widened,overlap,matched:!!o.matched,privateBodiesReturned:false,marked:0,closed:true}))
   }finally{await session.close()}
 }
 check().catch(e=>{console.error('Check stopped at '+gate+' ('+e.name+'). No private source or stack trace emitted.');process.exitCode=1});

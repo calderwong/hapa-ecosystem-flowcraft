@@ -23,12 +23,15 @@ const ChakraConsult=((S,W,F)=>{
     }
     return give
   }
+  // The matched control reserves the same number of original selections
+  // per side regardless of its size. It never multiplies six by the team.
+  const perMember=(limit,n)=>limit==='six'?6/n:limit;
   function prepare(c,spec,options={}){
     const v=F.normalize(c,spec);
     insist(S.json(v)===S.json(spec),'Use an exact, current question.');
     const settings={layers:'inputs',policy:'balance',limit:3,partners:'independent',...options};
     insist(names(settings,'layers limit partners policy')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
-      &&integer(settings.limit,1,4),'Choose one to four original inputs, a layer and a memory policy.');
+      &&(integer(settings.limit,1,4)||settings.limit==='six'),'Choose one to four inputs per member or six per side, a layer and a memory policy.');
     const {partners,...filters}=settings;
     insist(['independent','widen','compare'].includes(partners),'Choose an available partner search.');
     const teams=v.teams.map(team=>{
@@ -43,7 +46,7 @@ const ChakraConsult=((S,W,F)=>{
       'Both sides receive the same context. Change a source, limit, strategy or member.');
     if(partners!=='independent'){
       const eligible=t=>t.members.slice(1).some(r=>!r.target&&r.mode!=='recent');
-      insist(filters.limit>1&&teams.some(eligible),'Choose two or more inputs and a second reader who can search by relevance.');
+      insist(filters.limit!==1&&teams.some(eligible),'Choose two or more inputs and a second reader who can search by relevance.');
       if(partners==='compare'){
         insist(teams.length===1,'Choose just one party to compare both searches.');
         teams.push({...teams[0],widen:true})
@@ -53,10 +56,10 @@ const ChakraConsult=((S,W,F)=>{
   }
   function plan(request){
     return {revision:request.revision,layers:request.layers,policy:request.policy,limit:request.limit,
-      teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,allocated:t.members.reduce((n,r)=>n+r.budget,0),
+      teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,perMember:perMember(request.limit,t.members.length),allocated:t.members.reduce((n,r)=>n+r.budget,0),
         members:t.members.map(r=>({who:r.who,mode:r.mode,bytes:r.budget,pinned:r.terms.length,project:r.target}))}))}
   }
-  return {schema,integer,shares,prepare,plan}
+  return {schema,integer,shares,perMember,prepare,plan}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-workshop.js'),
   require('./chakra-field.js')]:[ChakraSource,ChakraWorkshop,ChakraField]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraConsult;

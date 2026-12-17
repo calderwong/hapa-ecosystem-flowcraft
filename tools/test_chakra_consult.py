@@ -16,6 +16,14 @@ class TestConsult(unittest.TestCase):
         self.source=dict(user=dict(text="red sail ⚓️",role="user"),replies=[{},dict(text="wind?",role="assistant")],
                          interpretations=[dict(lane="role",id="i",revision="ir",basis="whole",text="index")])
 
+    def test_six_across_one_to_three_readers(self):
+        for n in (1,2,3):
+            self.assertEqual(n*Q.per_member("six",n),6)
+            self.assertEqual(Q.per_member(3,n),3)
+        for limit, n in [(6,2),("six",0),("six",True),("six",4),("3",2)]:
+            with self.assertRaises(ValueError):
+                Q.per_member(limit,n)
+
     def test_offsets_channels_and_corrections(self):
         q=Q.references([self.ref],"world")
         self.assertEqual([x["label"] for x in q],["H1","H1.1","R1","N1"])
