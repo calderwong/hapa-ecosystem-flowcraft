@@ -299,3 +299,49 @@ Use **Model lab → Follow a correction → Versioned fields → Get setting** f
 - `node tools/selves.cjs decisions` and `await hapaForge.decisions()` expose all three studies. Downloading the results from the workshop uses the same records.
 
 [Written-log follow-up](../tools/journeys/chakra-settings-repeat.json) · [Versioned settings](../tools/journeys/chakra-settings-transfer.json) · [Source reader](../tools/journeys/chakra-state.js)
+
+## Does the choice of answer format travel to real Hapa tools?
+
+[These 12 questions](../tools/journeys/chakra-answers.json) use 18 target tools absent from the previous routing, relay and party selection answer keys. Six questions need one specialist. Six need two tools and use the same two specialists in both orders. Each team member searches its full Chakra index. Each question runs at two limits with three answer menus. This gives [108 observations over 180 model calls](../tools/journeys/chakra-answer-results.json).
+
+At a fixed limit the starting records stay the same across menus. **Tools** asks for tools but allows every supplied record. **IDs** and **Names** restrict choices to tool records with the ID or the name first. They retain other records as background material. The handoff depends on what the partner actually selected. A team has to name both tools, with no extras. Combining choices takes their distinct union. That is a separate scoring method.
+
+| Each side’s limit | Menu | Both records found | Both reached lead | Lead correct | Combined correct | Input tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 4,096 B | Tools | 10/12 | 9/12 | 0/12 | 9/12 | 12,896 |
+| 4,096 B | IDs | 10/12 | 8/12 | 0/12 | 7/12 | 12,854 |
+| 4,096 B | Names | 10/12 | 9/12 | 0/12 | 7/12 | 12,816 |
+| 8,192 B | Tools | 10/12 | 9/12 | 0/12 | 6/12 | 22,002 |
+| 8,192 B | IDs | 10/12 | 9/12 | 0/12 | 8/12 | 21,948 |
+| 8,192 B | Names | 10/12 | 9/12 | 0/12 | 8/12 | 21,914 |
+
+All six solo questions passed under each menu at both 1,536 and 4,096 bytes. The name-first advantage on the synthetic decision tasks did **not** transfer reliably to tool selection. A larger packet sometimes made performance worse. On the design question, the needed flowchart record was absent in both orders. Changing just the menu cannot restore missing evidence. Keep the choice between readers and score each configuration on the intended tasks.
+
+Read the table and individual choices with `node tools/selves.cjs tool-study` or `await hapaForge.toolStudy()`. Generate the blind input with `node tools/forge-answers.cjs prepare`. Use `node tools/forge-answers.cjs score JOURNAL` locally to grade matching observations.
+
+## Choose a limit for your own questions
+
+In **Forge → Trials**, **Compare limits** opens two worked comparisons. They use the name-first tool menu, a fixed assignment and equipment, and three questions each. These are exploratory demonstrations on known questions. They do not establish a safe limit for a new task.
+
+- **Soul** answered all three at 1,280 bytes and none at 1,024. The 1,280-byte runs consumed 1,476 input tokens across the set. The 4,096-byte reference consumed 3,375.
+- **Mind and Voice** needed 3,584 bytes together for all three combined answers with Mind leading (2,878 input tokens). With Voice leading the smallest tested success was 8,192 bytes (5,388 input tokens). At 3,584 this order missed two questions. The lead alone never delivered both tools. The comparison includes the consequences of order on allocation, selection and handoff.
+
+Choose a different trial and export it. In the configured operator directory, include the original limit and one to seven other limits, in bytes. For an 8,192-byte trial the following first previews cost and then runs it.
+
+```sh
+./forge-run trial.json --limits 2048,3072,4096,6144,8192 --names
+./forge-run trial.json --limits 2048,3072,4096,6144,8192 --names --run --output series.json
+```
+
+Omit `--names` for general evidence. The menu can also use `--nodes` for ID-first tools. The per-member ceiling stays fixed. Raising the total does not raise an individual's limit. The runner charges handoff bytes in both directions, removes identical requests before dispatch, reuses exact local observations and will not replace a result. Keep the original trial. Open it again under **Local model** and choose **Read model result** for the series. Exporting a tested limit gives a new trial. Using it changes the working trial and leaves saved builds alone.
+
+The [grader](../tools/journeys/chakra-sweep.js) checks each observation and reconstructs the choices. The [bundled trials and observations](../tools/journeys/chakra-sweeps.json) include no private journal. A failed allocation on either side skips the whole comparison at that limit. A tie in total score can hide a lost answer. The reader compares task IDs as well as totals, reports every loss and gain, and recommends no reduction based on an empty baseline. It shows the least input among fully correct valid runs, breaking ties on output tokens then bytes. If no limit passes everything, it separately identifies options that keep every original success. Scores apply to these reader versions and exact questions. Test on fresh questions before choosing defaults.
+
+```js
+const {spec,sweep} = await hapaForge.recording('limits-pair')
+const plan = await hapaForge.seriesPlan(spec, sweep.limits, sweep.decoder, sweep.focus)
+const comparison = await hapaForge.series(spec, sweep)
+console.table(comparison.sides[0].combined.byCap)
+```
+
+The file command `node tools/forge-run.cjs check trial.json series.json` returns the same comparison. A matching digest binds data to the trial. It does not attest to the file's author or the machine that ran it.

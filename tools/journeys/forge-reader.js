@@ -4,12 +4,14 @@ function makeForgeReader(tools){
   'use strict';
   const R=ChakraRun,{S,c,record,role,get,num,e,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
     $q,steps,spec,loadTrial,visible,voice,refresh}=tools;
-  const examples=/* CHAKRA_RUNS */null;
+  const G=ChakraSweep,limits=makeForgeLimits(tools);
+  const examples=(/* CHAKRA_RUNS */null).concat(tools.sweeps);
+  let series=null,active=0,grade='combined';
   let returned=[],current=0,index=0,epoch=0;
   function invalidate(){
-    returned=[];current=index=0;epoch++
+    series=null;returned=[];current=index=0;epoch++
   }
-  const slugs=['memory','island','stewards','research','search'];
+  const slugs=['memory','island','stewards','research','search',...tools.sweeps.map(x=>x.id)];
   function openReplay(slug){
     const index=slugs.indexOf(slug);
     if(index===-1){say('That recording is unavailable. Choose another matchup.');return}
@@ -18,7 +20,7 @@ function makeForgeReader(tools){
   function banner(){
     return `<div class="rc-launch">
       <div>${icon('lab')}<span><b>AI answers</b> Compare actual choices with the evidence check.</span></div>
-      <div class="fg-row">${btn('show-runs','Recorded matchups','fg-link')}${btn('local-run','Local model '+icon('arrow'),'fg-link')}</div>
+      <div class="fg-row">${btn('compare-limits','Compare limits','fg-link')}${btn('show-runs','Recorded matchups','fg-link')}${btn('local-run','Local model '+icon('arrow'),'fg-link')}</div>
       </div>`
   }
   function catalog(){
@@ -27,12 +29,12 @@ function makeForgeReader(tools){
         const teams=sample.spec.teams,lead=get(teams[0].members[0].who);
         return `<button type="button" data-fg="case:${i}" style="--tone:${lead.color}" class="fg-btn ar-recruit">
         ${portrait(lead.id,'fg-mini')}<span><small>${e(teams.map(t=>t.members.map(m=>role(m.who)).join(' + ')).join(' vs '))}</small>
-        <b>${e(sample.title)}</b><span>${e(sample.invite)}</span></span>${icon('arrow')}</button>`
+        <b>${e(sample.title)}${sample.sweep?' · seven limits':''}</b><span>${e(sample.invite)}</span></span>${icon('arrow')}</button>`
       }).join('')}</div><p class="fg-muted">These are Qwen4 runs, scored again on this device. The app never starts a model.</p>`)
   }
   function help(){
-    let advice='';
-    try{R.check(c,spec())}catch(err){advice=err.message}
+    let advice='',options=[];
+    try{R.check(c,spec());options=G.defaults(spec())}catch(err){advice=err.message}
     pop('Run a trial on your computer',`<p>Compare the AI’s actual selections with the browser’s evidence check. You’ll need an installed model and the local Forge runner.</p>
       <div class="rc-steps"><h3>1 · Keep the setup</h3>
       ${advice?`<p class="fg-refusal">${e(advice)}</p>`:`<p>Export this trial as <b>trial.json</b>. It keeps the tasks, expected records and both lineups together.</p>
@@ -40,6 +42,8 @@ function makeForgeReader(tools){
         <h3>2 · Run it locally</h3>
         <p>Use the operator directory and a new report name. The runner hides the answer key before it makes a model call.</p>
         <pre>./forge-run trial.json --run --output result.json</pre>
+        ${options.length>1?`<p>To compare limits instead, keep the original limit in the list. Each Avatar still respects its own ceiling.</p>
+        <pre>./forge-run trial.json --limits ${options.join(',')} --run --output series.json</pre>`:''}
         <p>Use <b>--tools</b> to ask for tool IDs. For two-tool questions, <b>--paired</b> also shows the lead a two-slot example. For a menu of tools only, choose <b>--names</b> or <b>--nodes</b> to put the name or ID first. Other records still cost space. Use one option at a time. <b>--free</b> lets the model write its own JSON with the original options.</p>`}
       <h3>3 · Compare the result</h3>
       <p>If you left the page, reopen the trial first. Add one or more matching model reports to compare the same setup under different instructions.</p>
@@ -48,9 +52,14 @@ function makeForgeReader(tools){
       <input id="rc-result" aria-label="Model report" type="file" accept=".json,application/json" hidden></div>
       <p class="fg-muted">Reading a file keeps its contents in this tab. The app cannot verify who operated a local model. Never open a private journal or a conversation here.</p>`)
   }
-  function apply(payload,values){
+  function apply(payload,values,grid=null){
     close();
     if(payload)loadTrial(payload);
+    if(grid||series){
+      series=grid;active=grid?grid.cells.findIndex(x=>x.cap===grid.anchor):0;
+      grade='combined';returned=[];current=0;
+      if(grid)values=[grid.cells[active].observed]
+    }
     for(const row of values){
       const pos=returned.findIndex(s=>s.digest===row.digest);
       if(pos<0){
@@ -64,7 +73,7 @@ function makeForgeReader(tools){
     if(!values.length)say('Trial restored. Choose Local model to add the result.')
   }
   function focusReport(){
-    const h=$q('#rc-result-title');
+    const h=$q(series?'#rc-compare':'#rc-result-title');
     h?.focus({preventScroll:true});h?.closest('section').scrollIntoView({block:'start',behavior:'instant'})
   }
   async function read(kind,file,direct=false){
@@ -77,6 +86,14 @@ function makeForgeReader(tools){
       if(!alive())return;
       const payload=sample?data.spec:load?data:null;
       if(payload)R.check(c,payload);
+      const grid=sample?data.sweep:(!load&&data?.schema===G.schema?data:null);
+      if(grid){
+        const verified=await G.verify(c,payload||spec(),grid);
+        verified.recorded=sample;
+        for(const cell of verified.cells)if(cell.observed)cell.observed.recorded=sample;
+        if(alive()){apply(payload,[],verified);voice()}
+        return
+      }
       const results=[];
       for(const row of sample?data.reports:load?[]:[data]){
         const result=await R.verify(c,payload||spec(),row);result.recorded=sample;
@@ -121,12 +138,12 @@ function makeForgeReader(tools){
       return btn('item',e(entry.name)+' '+icon('exit'),'fg-link','data-member="'+s.id+'" data-id="'+e(id)+'" data-context="trial"')
     }).join('');
     const repeated=x=>returned.filter(z=>name(z)===name(x)).length>1;
-    return `<section class="ar-report rc-result">
+    return `${series?limits.compare(series,active,grade):''}<section class="ar-report rc-result">
       <div class="ar-heading"><div>${kicker((row.recorded?'Recorded':'Imported')+' · Qwen4 35B A3B · 4-bit')}
-        <h2 id="rc-result-title" tabindex="-1">What the model chose</h2>
+        <h2 id="rc-result-title" tabindex="-1">What the model chose${series?' at '+fmt(series.cells[active].cap):''}</h2>
         <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
-      <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
+      ${series?`<div class="fg-between"><b>${e(name(row))}</b>${btn('back-limits','Compare limits ↑','fg-link')}</div>`:`<div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>`}
       ${['nodes','names'].includes(row.focus)?'<p>The menu contains tools. Other records stay in the context. The prompt asks for '+(row.focus==='names'?'names before IDs.':'IDs before names.')+'</p>':row.focus==='paired'?'<p>The lead sees an example with two answer slots. Its teammate sees the original single slot. Each can still decline or give a partial answer.</p>':row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
       <div class="ar-browse">${list.length===1?'':list.map((q,i)=>btn('run-part:'+i,`${i+1} · ${sides.map(x=>x.rows[i].lead?'✓':'×').join(' / ')}`,'fg-small',
         `aria-pressed="${i===index}" aria-label="Task ${i+1}"`)).join('')}</div>
@@ -140,6 +157,37 @@ function makeForgeReader(tools){
     </section>`
   }
   function action(k,arg){
+    if(k==='compare-limits')return pop('Compare recorded limits',`<p>These questions were run at seven limits. Choose a study to replace your current trial. Saved builds stay intact.</p>
+      <div class="fg-list">${tools.sweeps.map((s,i)=>{
+        const who=s.spec.teams[0].members[0].who;
+        return `<button type="button" data-fg="case:${slugs.indexOf(s.id)}" class="fg-btn ar-recruit" style="--tone:${get(who).color}">
+        ${portrait(who,'fg-mini')}<span><small>${i?'Two lead orders':'Solo'}</small><b>${e(s.title)}</b><span>${e(s.invite)}</span></span>${icon('arrow')}</button>`
+      }).join('')}</div><p>For your own questions, use Local model and add <b>--limits</b> to the command.</p>`);
+    if(k==='tool-data')return download('Hapa-tool-study.json',tools.answerStudy);
+    if(series){
+      if(k==='limit'||k==='grade'){
+        if(k==='grade')grade=arg;
+        else{
+          const next=series.cells[+arg];
+          if(!next?.observed)return;
+          active=+arg;returned=[next.observed]
+        }
+        paint('[data-fg="'+k+':'+arg+'"]');
+        say(k==='grade'?'Grading '+(grade==='lead'?'lead answers.':'combined choices.'):
+          fmt(series.cells[active].cap)+' selected. '+returned[0].sides.map(s=>(grade==='combined'?(s.summary.combined??s.summary.passed):s.summary.passed)+' of '+s.rows.length+' correct').join(' and '));
+        return
+      }
+      if(k==='inspect-part'){
+        index=+arg;paint('#rc-result-title');
+        $q('.rc-result').scrollIntoView({block:'start',behavior:'instant'});return
+      }
+      if(k==='back-limits')return focusReport();
+      if(k==='tuned')return download('Hapa-trial-'+series.cells[active].cap+'.json',series.cells[active].trial);
+      if(k==='adopt-limit'){
+        const cell=series.cells[active];
+        apply(cell.trial,[cell.observed]);say('Trials now uses '+fmt(cell.cap)+' per side. Saved builds are unchanged.');return
+      }
+    }
     if(k==='show-runs')return catalog();
     if(k==='case')return read('sample',arg);
     if(k==='local-run')return help();
@@ -156,5 +204,5 @@ function makeForgeReader(tools){
       return read(t.id==='rc-result'?'result':'trial',file)
     }
   }
-  return {banner,panel,invalidate,input,action,openReplay}
+  return {study:limits.study,banner,panel,invalidate,input,action,openReplay}
 }

@@ -24,6 +24,8 @@ const chakraForge=(()=>{
   const decisions={first:/* DECISION_FIRST */null,repeat:/* DECISION_REPEAT */null,transfer:/* DECISION_TRANSFER */null};
   const observations=/* CHAKRA_FACT_RESULTS */null;
   const scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
+  const answerStudy={questions:/* TOOL_TASKS */null,report:/* TOOL_STUDY */null};
+  const sweeps=/* CHAKRA_SWEEPS */null;
   const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
     pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
   const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['trials','Trials'],['lab','Model lab']];
@@ -83,6 +85,18 @@ const chakraForge=(()=>{
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
+    },
+    async toolStudy(){await init();return {current:answerStudy.report.edition===c.revision,...structuredClone(answerStudy)}},
+    async series(spec,receipt){await init();return ChakraSweep.verify(c,spec,receipt)},
+    async seriesPlan(spec,limits,decoder,focus){
+      await init();const p=await ChakraSweep.prepare(c,spec,limits,decoder,focus);
+      return {trial:p.trial,limits:p.caps,anchor:p.anchor,refused:p.cells.filter(x=>x.reason),
+        requests:p.batch.requests.length,calls:p.batch.requests.reduce((n,r)=>n+r.parts.length,0)}
+    },
+    async recording(id){
+      await init();const v=sweeps.find(t=>t.id===id);
+      S.insist(v,'Choose limits-solo or limits-pair.');
+      return structuredClone(v)
     },
     async modelReport(spec,result){await init();return ChakraRun.verify(c,spec,result)},
     async modelPlan(spec,decoder,focus){
@@ -521,7 +535,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,sweeps,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }

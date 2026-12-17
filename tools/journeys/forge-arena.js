@@ -24,7 +24,7 @@ function makeChakraArena(dependencies){
   const optionsOf=()=>cache.items().filter(i=>i.entry.kind==='build');
   const currentView=()=>document.querySelector('.fg')?.dataset.tab;
   const go=(url,msg)=>{if($q('dialog')?.open)close();jump(url,msg)};
-  const measuredRun=makeForgeReader({c,S,e,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
+  const measuredRun=makeForgeReader({c,S,e,answerStudy:dependencies.answerStudy,sweeps:dependencies.sweeps,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
     $q,steps:()=>steps(),spec:()=>spec(),loadTrial,visible:()=>currentView()==='trials',voice});
   let undo=null,fromParty=false;
   const labelTeam=t=>t.members.map(m=>role(m.who)).join(' + ');
@@ -472,7 +472,8 @@ function makeChakraArena(dependencies){
       <div><h3>Where to check</h3><p>Qwen4 35B A3B · 4-bit · ${e(source.through.slice(0,10))} UTC<br>Source ${e(measured.edition.slice(0,12))} · MLX</p>
       <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div>
       ${auto.study()}
-      ${handoffStudy()}</section>`
+      ${handoffStudy()}
+      ${measuredRun.study()}</section>`
   }
   function render(tab){
     if(tab==='team')return teamView();
