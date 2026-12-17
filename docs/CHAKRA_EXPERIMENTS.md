@@ -75,3 +75,46 @@ node tools/chakra-report.cjs "$work/free.private.jsonl" "$work/menu.private.json
 ```
 
 Create a file named `STOP` beside the journals to halt the worker. Preserve partial journals. After an intentional stop has been cleared by the operator, the same command verifies and skips completed requests. A truncated record requires explicit inspection. Never append a guessed result. Receipt hashes detect changes but do not authenticate the operator. A new run will produce different timestamps and can change timing or outcomes. Keep the recorded baseline intact. The public report has no raw model responses or personal source turns.
+
+## From the workbench to a real run
+
+The [trial room](../Hapa-Constellations/index.html#forge/trials) measures evidence delivery immediately. That check uses a deterministic relay. **Recorded matchups** opens five examples scored from actual model runs, including a solo search, a skill comparison, two parties, and a party against a single specialist. In these runs the model chooses what to send. In both paths the first party member is the lead.
+
+For an operator with the pinned installation, make an owner-only working directory. Outside the repo, create a mode-0600 `profile.json` with just three absolute paths. Set `python` to the approved interpreter, `harness` to the Harness checkout and `working` to the private mode-0700 directory for stop control and journals. The installed `forge-run` shortcut may supply the profile. Otherwise run the following from the checkout with your own path variables and the **Export trial** file.
+
+```sh
+node tools/forge-run.cjs plan "$trial"
+node tools/forge-local.cjs "$trial" --profile "$profile"
+node tools/forge-local.cjs "$trial" --profile "$profile" --run --output "$work/result.json"
+node tools/forge-run.cjs check "$trial" "$work/result.json"
+```
+
+Choose **Local model → Open trial**, then **Local model → Read model result** in the same edition. Compare instructions with `--tools` on tool questions only. Choose `--free` to remove the answer menu. Pick a new output filename for each condition. Reuse the same journals. Task wording, evidence, membership, character configuration, budgets, source, model and instructions govern reuse. Answer keys travel with the setup for grading but never with the model request. Inspect custom wording and equipment for hints before calling it a blind trial.
+
+A custom model question expects one record or two nodes for a question starting with “Which two tools ”. The browser evidence check permits up to seven required records. One trial file allows 1–35 tasks, one or two sides, equal side limits and up to three members per side. Model requests have a 10,240-token ceiling, 112 output tokens per member and a bounded prompt batch. A byte cap does not guarantee tokenizer fit. The operator command makes no service calls. It never opens the private memory reader. The app imports positions and costs and recalculates the grade, rejecting mismatched tasks, stale editions and incomplete reports. A digest detects changes. It does not prove who ran the model.
+
+## Does the lead use its teammates’ evidence?
+
+In the first study a specialist searched only mapped tool entries. In this extension it searches **all kinds of record** in its own index. A project name can match a question just as well as the app itself. We held the evidence strategy, question, size and assignments fixed while changing one instruction. The open prompt allowed any record kind. The tool prompt explicitly requested node IDs and asked the lead to include distinct teammate selections. Both used the menu reader, which still allowed project names and abstention. Both used an 8,192-byte team limit including the return trip. We assigned the two correct specialist areas in advance. This isolates selection and handoff, without testing party discovery.
+
+| Question set and prompt | Both sources in team | Both at lead | Exact lead answer | Combined choices | Input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 14 prior pairs, open | 28/28 | 18/28 | 0/28 | 12/28 | 48,592 |
+| 14 prior pairs, tools | 28/28 | 27/28 | 0/28 | 26/28 | 51,597 |
+| 7 new pairs, open | 14/14 | 11/14 | 0/14 | 9/14 | 23,965 |
+| 7 new pairs, tools | 14/14 | 12/14 | 0/14 | 10/14 | 25,498 |
+
+Each question ran with each specialist leading, so each pair contributes twice per condition. The new set froze 14 different tool IDs before scoring. The relevant sample sizes are **14 and 7 questions**. Combining choices means deduplicating validated selections from the very same calls, with no extra selection or repair using the expected answer. An extra wrong tool still fails. The two conditions change more than one phrase, so this evidence cannot isolate the effect of the ID prefix. The lead also saw a one-pair example in the return format. Test that separately before generalizing a weakness of this protocol to the model. On the new set, the instruction gained both orders of [the music question](../Hapa-Constellations/index.html#forge/trials?replay=island) and lost one order of [the stewardship question](../Hapa-Constellations/index.html#forge/trials?replay=stewards).
+
+[Original pairs](../tools/journeys/chakra-handoff.json) and [new pairs](../tools/journeys/chakra-held.json) include scenario counts, per-order results and exact trial and result digests. Each order lists source coverage, lead coverage, lead correctness, combined correctness, input tokens, output tokens, handoff bytes and team bytes. There are 84 distinct requests and 168 model calls across the two files. The replay examples reuse observations. Do not add replays to the call total.
+
+```sh
+node tools/forge-study.cjs prepare > "$work/pairs.json"
+node tools/forge-study.cjs reserve > "$work/new-pairs.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/pairs.json" "$work/new-pairs.json"
+node tools/forge-study.cjs score "$work/menu.private.jsonl"
+node tools/forge-study.cjs held "$work/menu.private.jsonl"
+node --test tools/test-chakra-run.cjs
+```
+
+The example pack also requires the separate solo and control runs. The checked-in [replays](../tools/journeys/chakra-runs.json) need no operator installation.

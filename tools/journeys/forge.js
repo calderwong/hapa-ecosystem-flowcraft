@@ -20,6 +20,7 @@ const chakraForge=(()=>{
   const roles={soul:'Memory',mind:'Identity',voice:'Communication',execution:'Orchestration',
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
+  const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null};
   const tabs=[['craft','Craft'],['team','Party'],['trials','Trials'],['lab','Model lab']];
   const shapes={
     book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
@@ -76,6 +77,7 @@ const chakraForge=(()=>{
       await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
       return {trial:x.trial,requests:x.batch.requests.length,calls:x.batch.requests.reduce((n,r)=>n+r.parts.length,0)}
     },
+    async handoffs(){await init();return {current:Object.values(studies).every(s=>s.edition===c.revision),data:structuredClone(studies)}},
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
   Object.defineProperty(window,'hapaForge',{value:service});
@@ -437,7 +439,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
@@ -500,6 +502,10 @@ const chakraForge=(()=>{
       if(target===heading)target.tabIndex=-1;target.focus({preventScroll:true})
     }
     if(tab==='craft'&&step===who&&route.includes('/'))voice();
+    if(tab==='trials'){
+      const replay=new URLSearchParams(route.split('?')[1]||'').get('replay');
+      if(replay)arena().openReplay(replay)
+    }
     if(focus){
       if(record(who,focus))inspect(focus);
       else say('That record is unavailable for this Chakra. Your build is unchanged.')

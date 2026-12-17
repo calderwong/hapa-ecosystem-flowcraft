@@ -57,6 +57,7 @@ def edition(css, js, art):
     js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
         'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','chakra-run.js','forge-reader.js','forge.js','forge-arena.js'])
     for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
+                             ('chakra-handoff.json','CHAKRA_HANDOFF'), ('chakra-held.json','CHAKRA_HELD'),
                              ('chakra-runs.json','CHAKRA_RUNS'), ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())

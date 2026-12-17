@@ -9,9 +9,15 @@ function makeForgeReader(tools){
   function invalidate(){
     returned=[];current=index=0;epoch++
   }
+  const slugs=['memory','island','stewards','research','search'];
+  function openReplay(slug){
+    const index=slugs.indexOf(slug);
+    if(index===-1){say('That recording is unavailable. Choose another matchup.');return}
+    return read('sample',index,true)
+  }
   function banner(){
     return `<div class="rc-launch">
-      <div>${icon('lab')}<span><b>How does a model answer?</b> Try a recorded matchup or bring back a local result.</span></div>
+      <div>${icon('lab')}<span><b>AI answers</b> Compare actual choices with the evidence check.</span></div>
       <div class="fg-row">${btn('show-runs','Recorded matchups','fg-link')}${btn('local-run','Local model '+icon('arrow'),'fg-link')}</div>
       </div>`
   }
@@ -61,9 +67,9 @@ function makeForgeReader(tools){
     const h=$q('#rc-result-title');
     h?.focus({preventScroll:true});h?.closest('section').scrollIntoView({block:'start',behavior:'instant'})
   }
-  async function read(kind,file){
+  async function read(kind,file,direct=false){
     const at=++epoch,here=$q('dialog');
-    const alive=()=>at===epoch&&here?.isConnected&&here.open&&visible();
+    const alive=()=>at===epoch&&here?.isConnected&&(direct?!here.open:here.open)&&visible();
     try{
       const load=kind==='trial',sample=kind==='sample';
       if(!sample)S.insist(file.size<=(load?131072:524288),'Choose a small trial or summary file.');
@@ -78,6 +84,7 @@ function makeForgeReader(tools){
       }
       if(alive()){apply(payload,results);voice()}
     }catch(err){
+      if(alive()&&direct){say(err.message);return}
       if(alive())here.querySelector('.fg-alert').textContent=err instanceof SyntaxError?'Use a JSON file from the workshop.':err.message
     }
   }
@@ -85,7 +92,7 @@ function makeForgeReader(tools){
     (r.decoder==='free'?' · free JSON':' · evidence menu');
   function verdict(r){
     return r.invalid?'Invalid format':r.unsupported?'Unsupported choice':r.lead?'Correct':!r.individually?
-      'Source absent from the packets':!r.complete?'Lost in the handoff':!r.slots.at(-1).selected.length?'No answer':'Wrong selection'
+      'Source absent from the packets':!r.complete?'Lost in the handoff':!r.slots.at(-1).selected.length?'No answer':'Incomplete or wrong answer'
   }
   const metric=(text,n,d)=>`<span><small>${text}</small><b>${n}/${d}</b></span>`;
   function answer(side,n){
@@ -94,15 +101,16 @@ function makeForgeReader(tools){
     return `<section class="rc-team" style="--tone:${color}">
       ${kicker((n?'B':'A')+' · '+e(team.members.map(m=>role(m.who)).join(' + ')))}
       <h3 class="${r.lead?'is-yes':'is-no'}">${verdict(r)}</h3>
-      <div class="rc-counts">${metric('In packets',x.individual,x.n)}${metric('At lead',x.ready,x.n)}${metric('Correct',x.passed,x.n)}</div>
+      <div class="rc-counts">${metric('Sources found',x.individual,x.n)}${metric('Lead received',x.ready,x.n)}${metric(x.combined===null?'Correct':'Lead correct',x.passed,x.n)}
+        ${x.combined===null?'':metric('Combined',x.combined,x.n)}</div>
       <div class="ar-reasons">${r.slots.map(slot=>{
         const s=get(slot.who);
         const names=slot.selected.map(id=>c.selves.map(t=>record(t.id,id)).find(Boolean)).filter(Boolean);
         return `<div class="ar-route" style="--tone:${s.color}">${portrait(s.id,'fg-mini')}
           <div><b>${s.title} · ${slot.lead?'final answer':'sent to lead'}</b><p>${slot.format?'Invalid format':slot.unsupported?'Unverified choice':names.map(k=>e(k.name)+' ('+e(k.kind)+')').join(' + ')||'No selection'}</p></div></div>`
       }).join('')}</div>
-      <p>${fmt(r.bytes)} context · ${fmt(r.handoff)} handoff · ${num(r.input)} in + ${num(r.output)} out · ${num(r.ms)} ms</p>
-      ${x.combined!==null?`<p>Combining validated selections from all members would give <b>${x.combined}/${x.n}</b> correct on this set.</p>`:''}
+      <p>${fmt(r.bytes)} context · ${fmt(r.handoff)} handoff · ${num(r.input)} in + ${num(r.output)} out (tokens) · ${num(r.ms)} ms</p>
+      ${x.combined!==null?`<p>${r.combined&&!r.lead?'Together the specialists found the right evidence. The lead left part of the answer out.':r.combined?'Combining the specialists’ choices also gave the expected answer.':'Combining the specialists’ choices still missed the exact answer.'}</p>`:''}
     </section>`
   }
   function panel(){
@@ -112,20 +120,20 @@ function makeForgeReader(tools){
       const s=c.selves.find(i=>record(i.id,id)),entry=record(s.id,id);
       return btn('item',e(entry.name)+' '+icon('exit'),'fg-link','data-member="'+s.id+'" data-id="'+e(id)+'" data-context="trial"')
     }).join('');
-    const alt=returned.filter(x=>x!==row);
+    const repeated=x=>returned.filter(z=>name(z)===name(x)).length>1;
     return `<section class="ar-report rc-result">
       <div class="ar-heading"><div>${kicker((row.recorded?'Recorded':'Imported')+' · Qwen4 35B A3B · 4-bit')}
         <h2 id="rc-result-title" tabindex="-1">What the model chose</h2>
-        <p>${row.calls} actual calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
+        <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
-      <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(alt.some(a=>name(a)===name(x))?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
+      <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
       ${row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
       <div class="ar-browse">${list.length===1?'':list.map((q,i)=>btn('run-part:'+i,`${i+1} · ${sides.map(x=>x.rows[i].lead?'✓':'×').join(' / ')}`,'fg-small',
         `aria-pressed="${i===index}" aria-label="Task ${i+1}"`)).join('')}</div>
       <p class="ar-quote">${e(q.question)}</p>
       <div class="fg-row"><span>Expected</span>${target}</div>
       <div class="ar-columns">${sides.map(answer).join('')}</div>
-      <p class="fg-muted">The counts show how many tasks had all the required records across the party, how many reached the lead, and how many the lead answered correctly. Charges include both copies of a handoff. The token and time figures describe the selected question.</p>
+      <p class="fg-muted">Counts cover the whole set. A combined score uses the distinct choices all members actually made. It counts only an exact match. Costs below each answer cover this question and both copies of each handoff.</p>
       <details><summary>Model and trial details</summary><p>Each participant searched its full Chakra index under its own limit. The model supplied the handoffs. The browser scores evidence delivery separately using ranked extracts. The two answer methods can differ.</p>
         <p>${row.recorded?'Recorded with this source edition.':'This file matches the saved trial. Its origin is unverified.'} Identical requests share one recorded run. Replaying a file makes no new model calls.</p>
         <code>Trial ${row.trial}</code><code>Result ${row.digest}</code></details>
@@ -148,5 +156,5 @@ function makeForgeReader(tools){
       return read(t.id==='rc-result'?'result':'trial',file)
     }
   }
-  return {banner,panel,invalidate,input,action}
+  return {banner,panel,invalidate,input,action,openReplay}
 }

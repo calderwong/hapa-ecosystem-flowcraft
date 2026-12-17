@@ -1,7 +1,7 @@
 // The live evidence trial has no model and no network. Measured model answers have their own page.
 function makeChakraArena(dependencies){
   'use strict';
-  const {c,C,S,T,W,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+  const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
   const presets=[
@@ -32,8 +32,9 @@ function makeChakraArena(dependencies){
     const [a,b]=lineups;
     sides=[a,b||{name:'Role only',members:[{...a.members[0],mode:'bare',skills:[],pins:[]}]}];
     cap=trial.teams[0].budget;
-    match=b?'duel':'solo';imported=questions;
-    question=questions.length===1&&questions[0].split!=='custom'?questions[0].id:'imported';
+    match=b?'duel':'solo';
+    imported=questions.length===1&&questions[0].split!=='custom'?null:questions;
+    question=imported?'imported':questions[0].id;
     blankResult()
   }
   function solo(b){
@@ -333,8 +334,9 @@ function makeChakraArena(dependencies){
         ${btn('sweep','Find a smaller budget','fg-line')}
         ${btn('trial-spec',icon('open')+' Export trial','fg-link')}
       </div>
+      ${measuredRun.banner()}
       <div class="ar-sides ${match==='solo'?'ar-alone':''}">${sideCard(0)}
-        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${measuredRun.banner()}${measuredRun.panel()}${result()}${scanned()}
+        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${measuredRun.panel()}${result()}${scanned()}
       <details class="ar-faq"><summary>How to read a trial</summary><p>Every question has required evidence. Each side sees the task, and each specialist searches only its own part of the map. The first member combines its own records with up to three relevant extracts from each partner. Sending and receiving both use space.</p>
       <p>Trials measure delivery on this browser’s index. The separate Model lab shows answers from real offline model calls with fixed task sets. Export a trial to repeat the evidence check with the command line. The local model runner accepts a task with one source, or a two-tool challenge. Choose Local model to see the steps.</p></details>
     </section>`
@@ -371,6 +373,31 @@ function makeChakraArena(dependencies){
           </div><div><b class="${outcome==='pass'?'is-yes':'is-no'}">${states[outcome]}</b><small>${num(input)} + ${num(out)}</small></div></div>`
       }).join('')}</div>`)
   }
+  function handoffStudy(){
+    const sum=s=>s.totals.filter(r=>r.order==='both'&&['both','new'].includes(r.split));
+    const panel=(s,title)=>{
+      const data=sum(s);
+      return `<section class="fg-surface rc-study">
+        ${kicker(title)}<p>${data[0].n/2} questions × 2 lead orders per instruction</p>
+        <div class="rc-data rc-legend"><small>Instruction</small><small>Reached lead</small><small>Lead correct</small><small>Combined</small></div>
+        ${data.map(x=>`<div class="rc-data" style="--tone:${x.focus==='open'?'#97cafa':'#71e5b2'}">
+          <div><b>${x.focus==='open'?'Open':'Tools only'}</b><small>${num(x.input)} input tokens</small></div>
+          ${['lead','correct','combined'].map(key=>`<span>${x[key]}/${x.n}<span class="ar-line"><i style="width:${100*x[key]/x.n}%"></i></span></span>`).join('')}
+        </div>`).join('')}</section>`
+    };
+    return `<section class="rc-lab"><div class="ar-heading">
+      <div>${kicker('Full index &nbsp; / &nbsp; '+num(studies.known.calls+studies.fresh.calls)+' calls')}
+      <h2>Where did the second answer go?</h2>
+      <p>Each challenge needed two tools. We assigned one specialist for each tool. Both records turned up somewhere on the team every time, but the lead never returned both. We scored the same answers a second way by keeping every distinct, supported selection.</p></div>
+      ${btn('handoffs',icon('open')+' Team data','fg-line')}</div>
+      ${Object.values(studies).some(s=>s.edition!==c.revision)?'<p class="fg-refusal">These runs use an earlier edition.</p>':''}
+      <p>In the open runs, a project could be mistaken for a tool. Asking for tool IDs helped on the first set. We then tested the same rule on 14 different tools.</p>
+      <div class="ar-columns">${panel(studies.known,'First set') }${panel(studies.fresh,'New tools')}</div>
+      <div class="rc-links">${['island','stewards'].map((id,i)=>`<a href="#forge/trials?replay=${id}">
+        ${portrait(i?'execution':'world','fg-mini')}<span>${kicker(i?'Lost one correct answer':'Gained two correct answers')}
+        <b>${i?'Compare project stewardship':'Explore music in a game'}</b><small>Replay both lead orders</small></span>${icon('arrow')}</a>`).join('')}</div>
+      <p class="fg-muted">Both members searched their own Chakra with a shared 8,192-byte limit. Only the instructions changed across each comparison. Partner assignments were provided in advance. A correct combined result requires all expected tools and no extra choices.</p></section>`
+  }
   function lab(){
     const source=measured[reader],group=modelSet(),route=labSet==='route',safe=labSet==='safety',menu=reader==='menu';
     const a=group.byName,principal=a[route?'fold-1536':safe?'revision':'mixed'],b=a['full-32000'];
@@ -382,7 +409,7 @@ function makeChakraArena(dependencies){
       safe?['revision']:['mixed','reverse','first only','second only','alternate'];
     const v=group.duels[0];
     return `<section class="ar-page"><div class="ar-heading"><div>${kicker('IV &nbsp; / &nbsp; Recorded model trials')}
-      <h1>Model lab</h1><p>One local Qwen4 model ran 47 distinct tasks under different settings. These are recorded answers scored against sources. Changes you make in Craft don’t alter these measurements.</p></div>
+      <h1>Model lab</h1><p>Explore 47 tasks from the first study. Then see how teams handle a larger search across the whole index. Each answer came from a local Qwen4 model.</p></div>
       ${btn('measurements',icon('open')+' Get the data','fg-line')}</div>
       ${measured.edition===c.revision?'':'<p class="fg-refusal">The source has changed since this run. This report describes an earlier edition.</p>'}
       <div class="ar-tools ar-labmenu">
@@ -409,7 +436,8 @@ function makeChakraArena(dependencies){
       <div class="ar-notes"><div><h3>What the model could return</h3><p>${menu?'A selection from the records in view, or an empty answer. A valid choice can still be wrong or violate an access rule.':'The model wrote its own response. Explanations, broken JSON and incomplete answers failed the exact format check.'}</p></div>
       <div><h3>What we counted</h3><p>Each reader made ${num(source.totals.calls)} calls over ${num(source.totals.n)} scenarios. Input tokens include instructions and formatting. The timing is a median per task, excluding model load.</p></div>
       <div><h3>Where to check</h3><p>Qwen4 35B A3B · 4-bit · ${e(source.through.slice(0,10))} UTC<br>Source ${e(measured.edition.slice(0,12))} · MLX</p>
-      <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div></section>`
+      <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div>
+      ${handoffStudy()}</section>`
   }
   function render(tab){
     if(tab==='team')return teamView();
@@ -463,6 +491,7 @@ function makeChakraArena(dependencies){
       case 'trace':return inspectDelivered(n);
       case 'trial-spec':return download('Hapa-trial.json',spec());
       case 'export-results':return download('Hapa-trial-result.json',{spec:spec(),report,explore});
+      case 'handoffs':return download('Hapa-handoffs.json',studies);
       case 'measurements':return download('Hapa-model-lab.json',measured);
       case 'measured':return details(arg);
       default:return measuredRun.action(key,arg)
@@ -499,5 +528,5 @@ function makeChakraArena(dependencies){
     }
     blankResult();paint(focus)
   }
-  return {render,solo,join,restore,command,change}
+  return {render,solo,join,restore,command,change,openReplay:measuredRun.openReplay}
 }

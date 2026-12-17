@@ -3980,6 +3980,37 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
 .rc-result details{padding-top:16px}
 .rc-result code{display:block;overflow-wrap:anywhere;font-size:12px;margin-top:10px}
 @media(max-width:580px){.fg .rc-launch{padding:11px 16px}.rc-launch .fg-row{gap:8px}.rc-counts small{font-size:12px}}
+.rc-launch+.ar-sides{margin-top:22px}
+.rc-lab{margin-top:38px;padding-top:36px;border-top:1px solid var(--fg-line)}
+.fg .rc-lab h2{font:400 clamp(31px,3.3vw,52px)/1.1 var(--engrave);color:var(--ivory);margin-top:13px}
+.fg .rc-lab .ar-heading{margin-bottom:16px}
+.rc-lab>p{max-width:80ch}
+.rc-lab .rc-study{padding:clamp(14px,2vw,29px)}
+.fg .rc-lab .rc-study>p{font-size:14px;margin:8px 0 18px}
+.rc-data{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:clamp(7px,1.3vw,17px);align-items:center;font-variant-numeric:tabular-nums}
+.rc-data:not(.rc-legend){padding:15px 0;border-top:1px solid var(--fg-line)}
+.rc-data small,.rc-links small{display:block;color:#afc2dc;font-size:13px;line-height:1.45}
+.rc-data b{font-size:15px;color:var(--tone)}
+.rc-data>span{font:22px var(--engrave);color:var(--ivory)}
+.rc-data .ar-line{margin-top:5px;display:block}
+.rc-data .ar-line i{background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 60%,transparent),var(--tone));display:block}
+.rc-legend{margin-bottom:9px;align-items:end}
+.rc-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(358px,100%),1fr));gap:18px;margin-block:17px}
+.rc-links a{color:var(--ivory);padding:16px 21px;display:flex;align-items:center;gap:17px;background:linear-gradient(105deg,#20375b98,#112037aa);border:1px solid #6a96bf63}
+.rc-links a:hover{border-color:var(--gold)}
+.rc-links b{display:block;font:24px/1.25 var(--engrave);padding-block:4px}
+.rc-links .fg-i{margin-left:auto;color:var(--gold)}
+.rc-links .fg-mini{width:66px}
+@media(max-width:565px){
+ .rc-data small,.rc-links small{font-size:11px}
+ .rc-counts:has(>span:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;row-gap:12px}
+ .rc-data>span{font-size:18px}
+ .rc-data b{font-size:13px}
+ .rc-data{grid-template-columns:1.14fr 1fr .98fr 1fr}
+ .rc-links a{gap:12px;padding:13px}
+ .rc-links b{font-size:20px}
+ .rc-links .fg-mini{width:48px}
+}
 </style></head>
 <body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#forge">Forge</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -15873,9 +15904,15 @@ function makeForgeReader(tools){
   function invalidate(){
     returned=[];current=index=0;epoch++
   }
+  const slugs=['memory','island','stewards','research','search'];
+  function openReplay(slug){
+    const index=slugs.indexOf(slug);
+    if(index===-1){say('That recording is unavailable. Choose another matchup.');return}
+    return read('sample',index,true)
+  }
   function banner(){
     return `<div class="rc-launch">
-      <div>${icon('lab')}<span><b>How does a model answer?</b> Try a recorded matchup or bring back a local result.</span></div>
+      <div>${icon('lab')}<span><b>AI answers</b> Compare actual choices with the evidence check.</span></div>
       <div class="fg-row">${btn('show-runs','Recorded matchups','fg-link')}${btn('local-run','Local model '+icon('arrow'),'fg-link')}</div>
       </div>`
   }
@@ -15925,9 +15962,9 @@ function makeForgeReader(tools){
     const h=$q('#rc-result-title');
     h?.focus({preventScroll:true});h?.closest('section').scrollIntoView({block:'start',behavior:'instant'})
   }
-  async function read(kind,file){
+  async function read(kind,file,direct=false){
     const at=++epoch,here=$q('dialog');
-    const alive=()=>at===epoch&&here?.isConnected&&here.open&&visible();
+    const alive=()=>at===epoch&&here?.isConnected&&(direct?!here.open:here.open)&&visible();
     try{
       const load=kind==='trial',sample=kind==='sample';
       if(!sample)S.insist(file.size<=(load?131072:524288),'Choose a small trial or summary file.');
@@ -15942,6 +15979,7 @@ function makeForgeReader(tools){
       }
       if(alive()){apply(payload,results);voice()}
     }catch(err){
+      if(alive()&&direct){say(err.message);return}
       if(alive())here.querySelector('.fg-alert').textContent=err instanceof SyntaxError?'Use a JSON file from the workshop.':err.message
     }
   }
@@ -15949,7 +15987,7 @@ function makeForgeReader(tools){
     (r.decoder==='free'?' · free JSON':' · evidence menu');
   function verdict(r){
     return r.invalid?'Invalid format':r.unsupported?'Unsupported choice':r.lead?'Correct':!r.individually?
-      'Source absent from the packets':!r.complete?'Lost in the handoff':!r.slots.at(-1).selected.length?'No answer':'Wrong selection'
+      'Source absent from the packets':!r.complete?'Lost in the handoff':!r.slots.at(-1).selected.length?'No answer':'Incomplete or wrong answer'
   }
   const metric=(text,n,d)=>`<span><small>${text}</small><b>${n}/${d}</b></span>`;
   function answer(side,n){
@@ -15958,15 +15996,16 @@ function makeForgeReader(tools){
     return `<section class="rc-team" style="--tone:${color}">
       ${kicker((n?'B':'A')+' · '+e(team.members.map(m=>role(m.who)).join(' + ')))}
       <h3 class="${r.lead?'is-yes':'is-no'}">${verdict(r)}</h3>
-      <div class="rc-counts">${metric('In packets',x.individual,x.n)}${metric('At lead',x.ready,x.n)}${metric('Correct',x.passed,x.n)}</div>
+      <div class="rc-counts">${metric('Sources found',x.individual,x.n)}${metric('Lead received',x.ready,x.n)}${metric(x.combined===null?'Correct':'Lead correct',x.passed,x.n)}
+        ${x.combined===null?'':metric('Combined',x.combined,x.n)}</div>
       <div class="ar-reasons">${r.slots.map(slot=>{
         const s=get(slot.who);
         const names=slot.selected.map(id=>c.selves.map(t=>record(t.id,id)).find(Boolean)).filter(Boolean);
         return `<div class="ar-route" style="--tone:${s.color}">${portrait(s.id,'fg-mini')}
           <div><b>${s.title} · ${slot.lead?'final answer':'sent to lead'}</b><p>${slot.format?'Invalid format':slot.unsupported?'Unverified choice':names.map(k=>e(k.name)+' ('+e(k.kind)+')').join(' + ')||'No selection'}</p></div></div>`
       }).join('')}</div>
-      <p>${fmt(r.bytes)} context · ${fmt(r.handoff)} handoff · ${num(r.input)} in + ${num(r.output)} out · ${num(r.ms)} ms</p>
-      ${x.combined!==null?`<p>Combining validated selections from all members would give <b>${x.combined}/${x.n}</b> correct on this set.</p>`:''}
+      <p>${fmt(r.bytes)} context · ${fmt(r.handoff)} handoff · ${num(r.input)} in + ${num(r.output)} out (tokens) · ${num(r.ms)} ms</p>
+      ${x.combined!==null?`<p>${r.combined&&!r.lead?'Together the specialists found the right evidence. The lead left part of the answer out.':r.combined?'Combining the specialists’ choices also gave the expected answer.':'Combining the specialists’ choices still missed the exact answer.'}</p>`:''}
     </section>`
   }
   function panel(){
@@ -15976,20 +16015,20 @@ function makeForgeReader(tools){
       const s=c.selves.find(i=>record(i.id,id)),entry=record(s.id,id);
       return btn('item',e(entry.name)+' '+icon('exit'),'fg-link','data-member="'+s.id+'" data-id="'+e(id)+'" data-context="trial"')
     }).join('');
-    const alt=returned.filter(x=>x!==row);
+    const repeated=x=>returned.filter(z=>name(z)===name(x)).length>1;
     return `<section class="ar-report rc-result">
       <div class="ar-heading"><div>${kicker((row.recorded?'Recorded':'Imported')+' · Qwen4 35B A3B · 4-bit')}
         <h2 id="rc-result-title" tabindex="-1">What the model chose</h2>
-        <p>${row.calls} actual calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
+        <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
-      <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(alt.some(a=>name(a)===name(x))?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
+      <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
       ${row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
       <div class="ar-browse">${list.length===1?'':list.map((q,i)=>btn('run-part:'+i,`${i+1} · ${sides.map(x=>x.rows[i].lead?'✓':'×').join(' / ')}`,'fg-small',
         `aria-pressed="${i===index}" aria-label="Task ${i+1}"`)).join('')}</div>
       <p class="ar-quote">${e(q.question)}</p>
       <div class="fg-row"><span>Expected</span>${target}</div>
       <div class="ar-columns">${sides.map(answer).join('')}</div>
-      <p class="fg-muted">The counts show how many tasks had all the required records across the party, how many reached the lead, and how many the lead answered correctly. Charges include both copies of a handoff. The token and time figures describe the selected question.</p>
+      <p class="fg-muted">Counts cover the whole set. A combined score uses the distinct choices all members actually made. It counts only an exact match. Costs below each answer cover this question and both copies of each handoff.</p>
       <details><summary>Model and trial details</summary><p>Each participant searched its full Chakra index under its own limit. The model supplied the handoffs. The browser scores evidence delivery separately using ranked extracts. The two answer methods can differ.</p>
         <p>${row.recorded?'Recorded with this source edition.':'This file matches the saved trial. Its origin is unverified.'} Identical requests share one recorded run. Replaying a file makes no new model calls.</p>
         <code>Trial ${row.trial}</code><code>Result ${row.digest}</code></details>
@@ -16012,7 +16051,7 @@ function makeForgeReader(tools){
       return read(t.id==='rc-result'?'result':'trial',file)
     }
   }
-  return {banner,panel,invalidate,input,action}
+  return {banner,panel,invalidate,input,action,openReplay}
 }
 
 // One reader for the map, the workshop and the local agent contract.
@@ -16037,6 +16076,7 @@ const chakraForge=(()=>{
   const roles={soul:'Memory',mind:'Identity',voice:'Communication',execution:'Orchestration',
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
+  const studies={known:{"schema":"hapa.chakra-handoff/1","edition":"97f5fd8d5432947fac55bba478f857a4542cfdd11aaab4752f6ee216976330fa","requests":56,"calls":112,"decoder":"evidence-menu/1","runtime":"30be2299328fd0601b751dd009001f03cf222d2ea7d15d093064e0863bc50152","from":"2026-12-17T00:55:12.941+00:00","through":"2026-12-17T00:58:17.419+00:00","totals":[{"split":"relay","focus":"open","order":0,"n":7,"packets":7,"lead":2,"correct":0,"combined":2,"input":12223,"output":227,"handoff":1256,"bytes":43269},{"split":"relay","focus":"open","order":1,"n":7,"packets":7,"lead":7,"correct":0,"combined":2,"input":12172,"output":227,"handoff":1156,"bytes":43169},{"split":"relay","focus":"open","order":"both","n":14,"packets":14,"lead":9,"correct":0,"combined":4,"input":24395,"output":454,"handoff":2412,"bytes":86438},{"split":"relay","focus":"tools","order":0,"n":7,"packets":7,"lead":6,"correct":0,"combined":6,"input":12951,"output":185,"handoff":1178,"bytes":43191},{"split":"relay","focus":"tools","order":1,"n":7,"packets":7,"lead":7,"correct":0,"combined":7,"input":12942,"output":177,"handoff":1156,"bytes":43169},{"split":"relay","focus":"tools","order":"both","n":14,"packets":14,"lead":13,"correct":0,"combined":13,"input":25893,"output":362,"handoff":2334,"bytes":86360},{"split":"follow","focus":"open","order":0,"n":7,"packets":7,"lead":4,"correct":0,"combined":4,"input":12098,"output":218,"handoff":1270,"bytes":43381},{"split":"follow","focus":"open","order":1,"n":7,"packets":7,"lead":5,"correct":0,"combined":4,"input":12099,"output":210,"handoff":1276,"bytes":43387},{"split":"follow","focus":"open","order":"both","n":14,"packets":14,"lead":9,"correct":0,"combined":8,"input":24197,"output":428,"handoff":2546,"bytes":86768},{"split":"follow","focus":"tools","order":0,"n":7,"packets":7,"lead":7,"correct":0,"combined":7,"input":12848,"output":188,"handoff":1188,"bytes":43299},{"split":"follow","focus":"tools","order":1,"n":7,"packets":7,"lead":7,"correct":0,"combined":6,"input":12856,"output":187,"handoff":1240,"bytes":43351},{"split":"follow","focus":"tools","order":"both","n":14,"packets":14,"lead":14,"correct":0,"combined":13,"input":25704,"output":375,"handoff":2428,"bytes":86650},{"split":"both","focus":"open","order":0,"n":14,"packets":14,"lead":6,"correct":0,"combined":6,"input":24321,"output":445,"handoff":2526,"bytes":86650},{"split":"both","focus":"open","order":1,"n":14,"packets":14,"lead":12,"correct":0,"combined":6,"input":24271,"output":437,"handoff":2432,"bytes":86556},{"split":"both","focus":"open","order":"both","n":28,"packets":28,"lead":18,"correct":0,"combined":12,"input":48592,"output":882,"handoff":4958,"bytes":173206},{"split":"both","focus":"tools","order":0,"n":14,"packets":14,"lead":13,"correct":0,"combined":13,"input":25799,"output":373,"handoff":2366,"bytes":86490},{"split":"both","focus":"tools","order":1,"n":14,"packets":14,"lead":14,"correct":0,"combined":13,"input":25798,"output":364,"handoff":2396,"bytes":86520},{"split":"both","focus":"tools","order":"both","n":28,"packets":28,"lead":27,"correct":0,"combined":26,"input":51597,"output":737,"handoff":4762,"bytes":173010}],"rows":[{"id":"relay.remember","split":"relay","focus":"open","digest":"2a72f3aa2b668de37276d8f2f78630c8dd0e371c4e9f76b8ba425af1ea172480","trial":"641aedfcdda67755a59b1e60d6286c4dc27abb688e6d25321cb0dd10ac886ff6","orders":[[true,false,false,false,1674,31,172,6196],[true,true,false,false,1662,31,160,6184]]},{"id":"relay.remember","split":"relay","focus":"tools","digest":"d1bd3030614cd6642ad22fea1f4e53372b4db3489eab6ca37f49f2d6cd9ef1fb","trial":"641aedfcdda67755a59b1e60d6286c4dc27abb688e6d25321cb0dd10ac886ff6","orders":[[true,true,false,true,1777,24,180,6204],[true,true,false,true,1772,24,160,6184]]},{"id":"relay.depict","split":"relay","focus":"tools","digest":"e052f8da46f138941b95e2dc75a3c419d4cd43b17815199592b74c5e61b2facc","trial":"861462f3374407b1410a77c7e48813b978cd025480b669020b5d3cfad5f999e3","orders":[[true,false,false,false,1816,34,186,6199],[true,true,false,true,1806,26,178,6191]]},{"id":"relay.depict","split":"relay","focus":"open","digest":"d7642376a651536ca191a72584a2f5d2bd8fbee4b1b9f168a2f155b43d5d3b7d","trial":"861462f3374407b1410a77c7e48813b978cd025480b669020b5d3cfad5f999e3","orders":[[true,false,false,false,1706,34,186,6199],[true,true,false,false,1696,34,178,6191]]},{"id":"relay.retell","split":"relay","focus":"open","digest":"8143fd89dddec739bdf1543992448650a3403bd353951578a8d840bad4deaa82","trial":"0d0737c8c7b74affc869096247ac8e79ecd386e0f5550204849e60172f81fe00","orders":[[true,false,false,false,1731,34,178,6101],[true,true,false,false,1722,34,148,6071]]},{"id":"relay.retell","split":"relay","focus":"tools","digest":"5fc4010c13e542f358391008e2b0ac8fd378935b0faaeb62db1742753de59084","trial":"0d0737c8c7b74affc869096247ac8e79ecd386e0f5550204849e60172f81fe00","orders":[[true,true,false,true,1830,23,144,6067],[true,true,false,true,1832,23,148,6071]]},{"id":"relay.revise","split":"relay","focus":"tools","digest":"eecbcc0afdcd94928d4a2914eabe3056aaec0d40867e3ffc04aa9619402213a9","trial":"35f62765b83bb27496c9480e3c6a264cc10ee347cb0f5f2eb0034e8af86016bf","orders":[[true,true,false,true,1878,29,184,6204],[true,true,false,true,1879,29,174,6194]]},{"id":"relay.revise","split":"relay","focus":"open","digest":"a02a7404972e3cb9afadf875a3b18924e9c4bbdd4f5d8505d0aeb20e2a873059","trial":"35f62765b83bb27496c9480e3c6a264cc10ee347cb0f5f2eb0034e8af86016bf","orders":[[true,true,false,true,1768,29,184,6204],[true,true,false,true,1769,29,174,6194]]},{"id":"relay.join","split":"relay","focus":"open","digest":"b560bb60c98a050b583fcfef81504e4b702e174739eb12a1945b213bc385cc5e","trial":"556775741f549d4267d288c109b05e8e6cd11e031913c172b541fd097827892a","orders":[[true,false,false,false,1859,35,176,6151],[true,true,false,false,1848,35,152,6127]]},{"id":"relay.join","split":"relay","focus":"tools","digest":"850dea523971ee2810d0e1998a8ae5761c221716290516e85d96e316bcd95f3d","trial":"556775741f549d4267d288c109b05e8e6cd11e031913c172b541fd097827892a","orders":[[true,true,false,true,1956,22,146,6121],[true,true,false,true,1958,22,152,6127]]},{"id":"relay.proof","split":"relay","focus":"tools","digest":"d9a4fe3e857dfc39f9fe527041eb587df815ffa75c420b41d716d920b296a07e","trial":"ff1c3aa66d91a43885d95454572233fd83c873ebc027474ee5f8b47edbc07024","orders":[[true,true,false,true,1846,25,160,6172],[true,true,false,true,1845,25,166,6178]]},{"id":"relay.proof","split":"relay","focus":"open","digest":"3f104d01245ffbff1dc2caa1aeb0d6e46ca0d13fbaa740608b97663fef0d2e3d","trial":"ff1c3aa66d91a43885d95454572233fd83c873ebc027474ee5f8b47edbc07024","orders":[[true,true,false,true,1736,25,160,6172],[true,true,false,true,1735,25,166,6178]]},{"id":"relay.operate","split":"relay","focus":"open","digest":"432231c5186dacaf50261d55ba83ff911c46506e4018ac88abca0d93b6a39ba4","trial":"2f56c9cee1ff5252d7928e268f95fbf49d221657b5b13b6fc3fc33c62ce7c126","orders":[[true,false,false,false,1749,39,200,6246],[true,true,false,false,1740,39,178,6224]]},{"id":"relay.operate","split":"relay","focus":"tools","digest":"93399f059ad1e009070cb133d0abb5dab32598783519b39b8d060c7a3ec122b0","trial":"2f56c9cee1ff5252d7928e268f95fbf49d221657b5b13b6fc3fc33c62ce7c126","orders":[[true,true,false,true,1848,28,178,6224],[true,true,false,true,1850,28,178,6224]]},{"id":"follow.archive","split":"follow","focus":"tools","digest":"04ee5db3dfbdd38df5b18722a43d1f7a498d07d25a711ef9ee1f3feecc685222","trial":"860d9769f3262391a3b4877170ad7f0e881a991dfcf499b7d09dec1bfb76b129","orders":[[true,true,false,true,1815,25,156,6177],[true,true,false,false,1813,24,164,6185]]},{"id":"follow.archive","split":"follow","focus":"open","digest":"b74ddcc369f3a90592c2222227f1e5f98a1e5b8d45372adac5b5dbb5eea9e8fc","trial":"860d9769f3262391a3b4877170ad7f0e881a991dfcf499b7d09dec1bfb76b129","orders":[[true,false,false,false,1705,25,180,6201],[true,true,false,false,1703,25,164,6185]]},{"id":"follow.dossier","split":"follow","focus":"open","digest":"0bbf202fe286e464019b5068090e445316d15e0984ee6cd93436ed5d99ea13fa","trial":"079edebd70e8091c56341469a0360721cbed49fa74ce9f8168f103e648fcc7f1","orders":[[true,false,false,false,1731,44,198,6149],[true,false,false,false,1732,44,188,6139]]},{"id":"follow.dossier","split":"follow","focus":"tools","digest":"85ce553e8d7fe331ab6be314421a38500f90cd0295eccca4e55765027ede28a0","trial":"079edebd70e8091c56341469a0360721cbed49fa74ce9f8168f103e648fcc7f1","orders":[[true,true,false,true,1832,25,180,6131],[true,true,false,true,1832,25,182,6133]]},{"id":"follow.workshop","split":"follow","focus":"tools","digest":"506b572fd915b298951053c97ee8fdeedbc8bfc1fe159243ab269c4c8fe5f2e4","trial":"0627a05c1be91c93c1473101b997ecffad0315ec58f27c74d11e8ac383a88a15","orders":[[true,true,false,true,1833,27,148,6180],[true,true,false,true,1838,27,186,6218]]},{"id":"follow.workshop","split":"follow","focus":"open","digest":"a0aeac8d0be82d65dc34914c6064145502c3819a4d3b7c08e0563d43bacb242f","trial":"0627a05c1be91c93c1473101b997ecffad0315ec58f27c74d11e8ac383a88a15","orders":[[true,false,false,false,1734,38,188,6220],[true,true,false,true,1728,27,186,6218]]},{"id":"follow.perform","split":"follow","focus":"open","digest":"47a43357f94d6d73879066e5475884eef1b775f850eb3b38ab0fcc158132685f","trial":"0a5da7a26d17f17e2a363e3e4851c2e3a1153900623b952e4743a142d9dd53fe","orders":[[true,true,false,true,1677,28,168,6193],[true,true,false,true,1681,28,184,6209]]},{"id":"follow.perform","split":"follow","focus":"tools","digest":"a1dd2a9329e338125db728b25b235febe4e92b4daacaec5318e47a718ba35896","trial":"0a5da7a26d17f17e2a363e3e4851c2e3a1153900623b952e4743a142d9dd53fe","orders":[[true,true,false,true,1787,28,168,6193],[true,true,false,true,1791,28,184,6209]]},{"id":"follow.record","split":"follow","focus":"tools","digest":"0557d3c195739d29255cb071e0715414509df0056d3bca9043b7a9b81ebd646b","trial":"8c10c9fbdb8cc5169bdd4030ccb447054b5b17ae63340a27695f50a8439b66c8","orders":[[true,true,false,true,1839,27,182,6232],[true,true,false,true,1840,27,168,6218]]},{"id":"follow.record","split":"follow","focus":"open","digest":"00a57aa4816c0e22116f72fec7e02a8365552a7280a9d480907bd52241052604","trial":"8c10c9fbdb8cc5169bdd4030ccb447054b5b17ae63340a27695f50a8439b66c8","orders":[[true,true,false,true,1729,27,182,6232],[true,true,false,true,1730,27,168,6218]]},{"id":"follow.display","split":"follow","focus":"open","digest":"122501b314793a5c35056f4ac5338c0779ca633573f1bf6e00b5de551aef35dc","trial":"577f6d5549a5c68d6c53a430ed4035e3e8f01f324f296ee81fd971ddb99904cd","orders":[[true,true,false,true,1719,25,180,6263],[true,true,false,true,1718,25,166,6249]]},{"id":"follow.display","split":"follow","focus":"tools","digest":"f03581f34f87647c7f687de4b5ab0e0c1151625bbd6924d49cfbdacdf0ed92f2","trial":"577f6d5549a5c68d6c53a430ed4035e3e8f01f324f296ee81fd971ddb99904cd","orders":[[true,true,false,true,1829,25,180,6263],[true,true,false,true,1828,25,166,6249]]},{"id":"follow.tale","split":"follow","focus":"tools","digest":"3087a21ff12560df4d957de1c132878da9084348c2f3dc39aa4aef9eb2b1a7dd","trial":"f9f134fd98c272c5bb6f49513d71a965856b355931c0de9887f384492d7e0495","orders":[[true,true,false,true,1913,31,174,6123],[true,true,false,true,1914,31,190,6139]]},{"id":"follow.tale","split":"follow","focus":"open","digest":"5e3a7d4cbcbde757fa82b73eaa8273212eb7b01593806ec8c642f3f62dd79302","trial":"f9f134fd98c272c5bb6f49513d71a965856b355931c0de9887f384492d7e0495","orders":[[true,true,false,true,1803,31,174,6123],[true,false,false,false,1807,34,220,6169]]}]},fresh:{"schema":"hapa.chakra-handoff/1","edition":"97f5fd8d5432947fac55bba478f857a4542cfdd11aaab4752f6ee216976330fa","requests":28,"calls":56,"decoder":"evidence-menu/1","runtime":"30be2299328fd0601b751dd009001f03cf222d2ea7d15d093064e0863bc50152","from":"2026-12-17T01:00:23.408+00:00","through":"2026-12-17T01:01:05.886+00:00","totals":[{"split":"new","focus":"open","order":0,"n":7,"packets":7,"lead":4,"correct":0,"combined":4,"input":11982,"output":191,"handoff":1218,"bytes":43201},{"split":"new","focus":"open","order":1,"n":7,"packets":7,"lead":7,"correct":0,"combined":5,"input":11983,"output":191,"handoff":1234,"bytes":43217},{"split":"new","focus":"open","order":"both","n":14,"packets":14,"lead":11,"correct":0,"combined":9,"input":23965,"output":382,"handoff":2452,"bytes":86418},{"split":"new","focus":"tools","order":0,"n":7,"packets":7,"lead":5,"correct":0,"combined":5,"input":12745,"output":184,"handoff":1218,"bytes":43201},{"split":"new","focus":"tools","order":1,"n":7,"packets":7,"lead":7,"correct":0,"combined":5,"input":12753,"output":184,"handoff":1234,"bytes":43217},{"split":"new","focus":"tools","order":"both","n":14,"packets":14,"lead":12,"correct":0,"combined":10,"input":25498,"output":368,"handoff":2452,"bytes":86418}],"rows":[{"id":"new.illustrate","split":"new","focus":"open","digest":"892f1607fad95dc81768d8f81b1ffc19d8f65973e1c08995f9e9af881dd82956","trial":"8267bf3b22a4a56276e002f3b810797df9b9009673797828ad116d1727efa32d","orders":[[true,false,false,false,1689,26,166,6193],[true,true,false,false,1690,26,160,6187]]},{"id":"new.illustrate","split":"new","focus":"tools","digest":"8bfb7bc2aac7943f283ae45e083000f5ab3150ea8592f0a13b61742a2303f7f9","trial":"8267bf3b22a4a56276e002f3b810797df9b9009673797828ad116d1727efa32d","orders":[[true,false,false,false,1799,26,166,6193],[true,true,false,false,1800,26,160,6187]]},{"id":"new.style","split":"new","focus":"tools","digest":"6c25543854763d7cd37006ece7209fd1f07c904ca88548d9d4057bffcfc3cf9e","trial":"255c8bcbde9569ced64f9cc0f4b313267e23b11550dcb58daf0b6426fcaa369a","orders":[[true,true,false,true,1776,27,172,6159],[true,true,false,true,1777,27,180,6167]]},{"id":"new.style","split":"new","focus":"open","digest":"3b718058fa4be73976422447ea16dc2f98a4afdc79740ce6a2ecab6269072c8c","trial":"255c8bcbde9569ced64f9cc0f4b313267e23b11550dcb58daf0b6426fcaa369a","orders":[[true,true,false,true,1666,27,172,6159],[true,true,false,true,1667,27,180,6167]]},{"id":"new.island","split":"new","focus":"open","digest":"661031ec5c05cbf6f3f40e7bf206f1699d7a9bc2219be3022cbfd65448eecaed","trial":"245d2628acca6c254188a084d7e5bee06028659a5a4c75a52f6614bb3999a1d5","orders":[[true,false,false,false,1677,36,168,6162],[true,true,false,false,1673,36,204,6198]]},{"id":"new.island","split":"new","focus":"tools","digest":"602591bb639bb4e43e36bc12647b1eefb2b79e3efc4d2ed1b3fbd87bde001082","trial":"245d2628acca6c254188a084d7e5bee06028659a5a4c75a52f6614bb3999a1d5","orders":[[true,true,false,true,1780,29,168,6162],[true,true,false,true,1783,29,204,6198]]},{"id":"new.stewards","split":"new","focus":"tools","digest":"a59b8c82762480ff961a3aafda73090007c3154fc0d491132ab7f8d801e650f6","trial":"33603855079ba7fefef09d0f708c600a060d9c92dcf6e73afed1f04101d09ef8","orders":[[true,false,false,false,1809,27,182,6221],[true,true,false,false,1808,27,198,6237]]},{"id":"new.stewards","split":"new","focus":"open","digest":"01fd7a3c25474feba365623bc61787bb3ecdd58f8fe259aba04fc237d79f2888","trial":"33603855079ba7fefef09d0f708c600a060d9c92dcf6e73afed1f04101d09ef8","orders":[[true,false,false,false,1699,27,182,6221],[true,true,false,true,1698,27,198,6237]]},{"id":"new.crew","split":"new","focus":"open","digest":"79fcc0e672fb70f8105ca01ed4bddfc36c303dff1b40c033005eaa0fd4e0eb2f","trial":"c014cc999521fc94a9f7f444017447f96dc8d9de2ac4b234205d1c029bf63712","orders":[[true,true,false,true,1743,22,154,6131],[true,true,false,true,1743,22,148,6125]]},{"id":"new.crew","split":"new","focus":"tools","digest":"c3d9def91f9acbbdc3c9aa7a04b139143887b2f15740077940c94451da5b6f66","trial":"c014cc999521fc94a9f7f444017447f96dc8d9de2ac4b234205d1c029bf63712","orders":[[true,true,false,true,1853,22,154,6131],[true,true,false,true,1853,22,148,6125]]},{"id":"new.articles","split":"new","focus":"tools","digest":"ea8e397d724028017113d126a4845985cf066a17591f8052a5ba9b6bc19c8bff","trial":"6d438919fe1cb9c5ccd104862b2781d175c17e7a5ba9e80235189468049edfaf","orders":[[true,true,false,true,1907,26,186,6095],[true,true,false,true,1910,26,178,6087]]},{"id":"new.articles","split":"new","focus":"open","digest":"5b02c9c328a1eba3645ddc4a4a0646f8f3194358e948154b9334bc15e7cf449c","trial":"6d438919fe1cb9c5ccd104862b2781d175c17e7a5ba9e80235189468049edfaf","orders":[[true,true,false,true,1797,26,186,6095],[true,true,false,true,1800,26,178,6087]]},{"id":"new.support","split":"new","focus":"open","digest":"15e98e7927295e5db1dc75118ab312f1f13943cb41856a1af3fcd6d9d86ee5c6","trial":"1f5b800f38a4c56453ab749466d71ee2b91e148fc8fe9eb567440269c48f0798","orders":[[true,true,false,true,1711,27,190,6240],[true,true,false,true,1712,27,166,6216]]},{"id":"new.support","split":"new","focus":"tools","digest":"8f852107b24d80233e91032b6848001c5af25faf220c9d69f748692d0d2cf2f8","trial":"1f5b800f38a4c56453ab749466d71ee2b91e148fc8fe9eb567440269c48f0798","orders":[[true,true,false,true,1821,27,190,6240],[true,true,false,true,1822,27,166,6216]]}]}};
   const tabs=[['craft','Craft'],['team','Party'],['trials','Trials'],['lab','Model lab']];
   const shapes={
     book:'M2 5Q7 3 12 7Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 7V21',
@@ -16093,6 +16133,7 @@ const chakraForge=(()=>{
       await init();const x=await ChakraRun.prepare(c,spec,decoder,focus);
       return {trial:x.trial,requests:x.batch.requests.length,calls:x.batch.requests.reduce((n,r)=>n+r.parts.length,0)}
     },
+    async handoffs(){await init();return {current:Object.values(studies).every(s=>s.edition===c.revision),data:structuredClone(studies)}},
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
   Object.defineProperty(window,'hapaForge',{value:service});
@@ -16454,7 +16495,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
@@ -16517,6 +16558,10 @@ const chakraForge=(()=>{
       if(target===heading)target.tabIndex=-1;target.focus({preventScroll:true})
     }
     if(tab==='craft'&&step===who&&route.includes('/'))voice();
+    if(tab==='trials'){
+      const replay=new URLSearchParams(route.split('?')[1]||'').get('replay');
+      if(replay)arena().openReplay(replay)
+    }
     if(focus){
       if(record(who,focus))inspect(focus);
       else say('That record is unavailable for this Chakra. Your build is unchanged.')
@@ -16546,7 +16591,7 @@ const chakraForge=(()=>{
 // The live evidence trial has no model and no network. Measured model answers have their own page.
 function makeChakraArena(dependencies){
   'use strict';
-  const {c,C,S,T,W,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+  const {c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
   get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
   current,$q,guard}=dependencies;
   const presets=[
@@ -16577,8 +16622,9 @@ function makeChakraArena(dependencies){
     const [a,b]=lineups;
     sides=[a,b||{name:'Role only',members:[{...a.members[0],mode:'bare',skills:[],pins:[]}]}];
     cap=trial.teams[0].budget;
-    match=b?'duel':'solo';imported=questions;
-    question=questions.length===1&&questions[0].split!=='custom'?questions[0].id:'imported';
+    match=b?'duel':'solo';
+    imported=questions.length===1&&questions[0].split!=='custom'?null:questions;
+    question=imported?'imported':questions[0].id;
     blankResult()
   }
   function solo(b){
@@ -16878,8 +16924,9 @@ function makeChakraArena(dependencies){
         ${btn('sweep','Find a smaller budget','fg-line')}
         ${btn('trial-spec',icon('open')+' Export trial','fg-link')}
       </div>
+      ${measuredRun.banner()}
       <div class="ar-sides ${match==='solo'?'ar-alone':''}">${sideCard(0)}
-        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${measuredRun.banner()}${measuredRun.panel()}${result()}${scanned()}
+        ${match==='duel'?`<div class="ar-vs">${btn('swap','⇄','fg-square','aria-label="Swap sides"')}<span>VS</span></div>${sideCard(1)}`:''}</div>${measuredRun.panel()}${result()}${scanned()}
       <details class="ar-faq"><summary>How to read a trial</summary><p>Every question has required evidence. Each side sees the task, and each specialist searches only its own part of the map. The first member combines its own records with up to three relevant extracts from each partner. Sending and receiving both use space.</p>
       <p>Trials measure delivery on this browser’s index. The separate Model lab shows answers from real offline model calls with fixed task sets. Export a trial to repeat the evidence check with the command line. The local model runner accepts a task with one source, or a two-tool challenge. Choose Local model to see the steps.</p></details>
     </section>`
@@ -16916,6 +16963,31 @@ function makeChakraArena(dependencies){
           </div><div><b class="${outcome==='pass'?'is-yes':'is-no'}">${states[outcome]}</b><small>${num(input)} + ${num(out)}</small></div></div>`
       }).join('')}</div>`)
   }
+  function handoffStudy(){
+    const sum=s=>s.totals.filter(r=>r.order==='both'&&['both','new'].includes(r.split));
+    const panel=(s,title)=>{
+      const data=sum(s);
+      return `<section class="fg-surface rc-study">
+        ${kicker(title)}<p>${data[0].n/2} questions × 2 lead orders per instruction</p>
+        <div class="rc-data rc-legend"><small>Instruction</small><small>Reached lead</small><small>Lead correct</small><small>Combined</small></div>
+        ${data.map(x=>`<div class="rc-data" style="--tone:${x.focus==='open'?'#97cafa':'#71e5b2'}">
+          <div><b>${x.focus==='open'?'Open':'Tools only'}</b><small>${num(x.input)} input tokens</small></div>
+          ${['lead','correct','combined'].map(key=>`<span>${x[key]}/${x.n}<span class="ar-line"><i style="width:${100*x[key]/x.n}%"></i></span></span>`).join('')}
+        </div>`).join('')}</section>`
+    };
+    return `<section class="rc-lab"><div class="ar-heading">
+      <div>${kicker('Full index &nbsp; / &nbsp; '+num(studies.known.calls+studies.fresh.calls)+' calls')}
+      <h2>Where did the second answer go?</h2>
+      <p>Each challenge needed two tools. We assigned one specialist for each tool. Both records turned up somewhere on the team every time, but the lead never returned both. We scored the same answers a second way by keeping every distinct, supported selection.</p></div>
+      ${btn('handoffs',icon('open')+' Team data','fg-line')}</div>
+      ${Object.values(studies).some(s=>s.edition!==c.revision)?'<p class="fg-refusal">These runs use an earlier edition.</p>':''}
+      <p>In the open runs, a project could be mistaken for a tool. Asking for tool IDs helped on the first set. We then tested the same rule on 14 different tools.</p>
+      <div class="ar-columns">${panel(studies.known,'First set') }${panel(studies.fresh,'New tools')}</div>
+      <div class="rc-links">${['island','stewards'].map((id,i)=>`<a href="#forge/trials?replay=${id}">
+        ${portrait(i?'execution':'world','fg-mini')}<span>${kicker(i?'Lost one correct answer':'Gained two correct answers')}
+        <b>${i?'Compare project stewardship':'Explore music in a game'}</b><small>Replay both lead orders</small></span>${icon('arrow')}</a>`).join('')}</div>
+      <p class="fg-muted">Both members searched their own Chakra with a shared 8,192-byte limit. Only the instructions changed across each comparison. Partner assignments were provided in advance. A correct combined result requires all expected tools and no extra choices.</p></section>`
+  }
   function lab(){
     const source=measured[reader],group=modelSet(),route=labSet==='route',safe=labSet==='safety',menu=reader==='menu';
     const a=group.byName,principal=a[route?'fold-1536':safe?'revision':'mixed'],b=a['full-32000'];
@@ -16927,7 +16999,7 @@ function makeChakraArena(dependencies){
       safe?['revision']:['mixed','reverse','first only','second only','alternate'];
     const v=group.duels[0];
     return `<section class="ar-page"><div class="ar-heading"><div>${kicker('IV &nbsp; / &nbsp; Recorded model trials')}
-      <h1>Model lab</h1><p>One local Qwen4 model ran 47 distinct tasks under different settings. These are recorded answers scored against sources. Changes you make in Craft don’t alter these measurements.</p></div>
+      <h1>Model lab</h1><p>Explore 47 tasks from the first study. Then see how teams handle a larger search across the whole index. Each answer came from a local Qwen4 model.</p></div>
       ${btn('measurements',icon('open')+' Get the data','fg-line')}</div>
       ${measured.edition===c.revision?'':'<p class="fg-refusal">The source has changed since this run. This report describes an earlier edition.</p>'}
       <div class="ar-tools ar-labmenu">
@@ -16954,7 +17026,8 @@ function makeChakraArena(dependencies){
       <div class="ar-notes"><div><h3>What the model could return</h3><p>${menu?'A selection from the records in view, or an empty answer. A valid choice can still be wrong or violate an access rule.':'The model wrote its own response. Explanations, broken JSON and incomplete answers failed the exact format check.'}</p></div>
       <div><h3>What we counted</h3><p>Each reader made ${num(source.totals.calls)} calls over ${num(source.totals.n)} scenarios. Input tokens include instructions and formatting. The timing is a median per task, excluding model load.</p></div>
       <div><h3>Where to check</h3><p>Qwen4 35B A3B · 4-bit · ${e(source.through.slice(0,10))} UTC<br>Source ${e(measured.edition.slice(0,12))} · MLX</p>
-      <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div></section>`
+      <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div>
+      ${handoffStudy()}</section>`
   }
   function render(tab){
     if(tab==='team')return teamView();
@@ -17008,6 +17081,7 @@ function makeChakraArena(dependencies){
       case 'trace':return inspectDelivered(n);
       case 'trial-spec':return download('Hapa-trial.json',spec());
       case 'export-results':return download('Hapa-trial-result.json',{spec:spec(),report,explore});
+      case 'handoffs':return download('Hapa-handoffs.json',studies);
       case 'measurements':return download('Hapa-model-lab.json',measured);
       case 'measured':return details(arg);
       default:return measuredRun.action(key,arg)
@@ -17044,7 +17118,7 @@ function makeChakraArena(dependencies){
     }
     blankResult();paint(focus)
   }
-  return {render,solo,join,restore,command,change}
+  return {render,solo,join,restore,command,change,openReplay:measuredRun.openReplay}
 }
 
 /* chakra-journeys:end */
