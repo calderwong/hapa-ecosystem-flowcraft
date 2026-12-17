@@ -34,6 +34,11 @@ async function run([command='catalog',...args]){
   if(command==='controls'&&!args.length)return {kind:'synthetic policy probes',checks:T.policyTests()};
   if(command==='trial'&&args.length===1)return W.run(c,input(args[0]));
   if(command==='sweep'&&args.length===1)return W.sweep(c,input(args[0]),[1024,1536,2048,3072,4096,8192,16384,32768,65536]);
+  if(command==='owner-request'&&args.length>=1&&args.length<=2){
+    const entry=W.parse(c,JSON.stringify(input(args[0])));
+    S.insist(entry.kind==='build','Owner recall is scoped to one Self at a time.');
+    return W.request(c,entry.value,args[1])
+  }
   if(command==='setup'&&args.length===1)return W.parse(c,JSON.stringify(input(args[0])));
   if(command==='study'&&!args.length)return study(c);
   if(command==='build'&&args.length>=1&&args.length<=2)return C.build(c,args[0],args[1]?input(args[1]):{});
@@ -45,7 +50,7 @@ async function run([command='catalog',...args]){
   if(command==='self'&&args.length===1)return S.choose(c,args[0]);
   if(command==='records'&&args.length===1)return {revision:c.revision,rows:c.view(args[0])};
   if(command==='resolve'&&args.length===3)return c.resolve({who:args[0],id:args[1],atRevision:args[2]});
-  throw Error('Use catalog | cases | controls | trial JSON | sweep JSON | setup JSON | study | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | open BUILD RECORD REVISION | owner-plan | self ID | records ID | resolve ID RECORD REVISION')
+  throw Error('Use catalog | cases | controls | trial JSON | sweep JSON | setup JSON | study | build ID [CONFIG] | pack BUILD [QUERY] | search BUILD QUERY | open BUILD RECORD REVISION | owner-plan | owner-request BUILD [QUERY] | self ID | records ID | resolve ID RECORD REVISION')
 }
 function study(c){
   const qs=T.cases(c).filter(q=>q.split==='practice'),rows=[];

@@ -57,3 +57,25 @@ test('A private custom trial requires explicit expected evidence and cannot inje
   assert.throws(()=>run(['node:fake']));assert.throws(()=>run([...q.need,...q.need]));
   assert.throws(()=>W.run(c,{revision:'earlier',teams:[team],questions:['route.recover']}))
 });
+
+test('An owner report carries no quotes, matches the exact build and does not authorize a lookup',async()=>{
+  const S=require('./journeys/chakra-source.js'),b=C.build(c,'soul',{skills:['skill:knowledge.research'],budget:4096});
+  const req=W.request(c,b);
+  assert.equal(req.lookups.length,1);
+  assert.throws(()=>W.request(c,{...b,budget:512}));
+  assert.throws(()=>W.request(c,{...b,mode:'bare'}));
+  const value={schema:'hapa.chakra-recall-proof/1',at:'2026-01-01T10:00:00+00:00',
+    self:b.who,revision:b.revision,edition:c.edition.activity,budget:b.budget,bytes:3800,mode:b.mode,
+    returned:1,verified:2,wholeInputs:1,responsesIncluded:0,notesIncluded:1,distinctConversations:1,
+    reopened:{human:1,response:0,interpretation:1},selectedFilters:1,equippedFilters:1,selectedInputProjects:0,
+    selectedReplyOnlyProjects:0,equippedProjects:0,buildSHA256:await S.sha(S.json(b)),
+    recipeSHA256:await S.sha(JSON.stringify(req)),packetSHA256:'1'.repeat(64)};
+  const sign=async o=>({...o,digest:await S.sha(S.json(o))});
+  const sealed=await sign(value);
+  assert.equal((await W.ownerProof(c,b,sealed)).returned,1);
+  await assert.rejects(W.ownerProof(c,b,{...sealed,notesIncluded:2}));
+  await assert.rejects(W.ownerProof(c,b,await sign({...value,packet:{}})));
+  await assert.rejects(W.ownerProof(c,b,await sign({...value,bytes:b.budget+1})));
+  await assert.rejects(W.ownerProof(c,b,await sign({...value,returned:2})));
+  await assert.rejects(W.ownerProof(c,{...b,name:'Another version'},sealed))
+})

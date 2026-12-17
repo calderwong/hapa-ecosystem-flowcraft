@@ -70,6 +70,7 @@ const chakraForge=(()=>{
     async run(spec){await init();return W.run(c,spec)},
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
+    async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
   Object.defineProperty(window,'hapaForge',{value:service});
@@ -282,6 +283,51 @@ const chakraForge=(()=>{
       <div class="fg-row fg-foot-actions">${btn('join',icon('team')+' Add to party','fg-link')}${btn('settings',icon('open')+' Export','fg-link')}${btn('reset','Reset','fg-link')}</div>
     </div>`
   }
+  const ownerReports=new Map();
+  function ownerBox(b){
+    const key=S.json(b),proof=ownerReports.get(key);
+    return `<div class="fg-owner-card">
+      ${kicker('Second Brain · Private lookup')}
+      <h3>Check the original conversation</h3>
+      <p>The map can show the pattern. The person who owns the memory can also check the exact wording, who replied and what an earlier summary left out.</p>
+      ${proof?`<div class="fg-return" role="status"><b>${num(proof.returned)} inputs reopened · ${fmt(proof.bytes)} total</b>
+        <p>${proof.wholeInputs} whole · ${proof.returned-proof.wholeInputs} excerpts · ${proof.responsesIncluded} reply excerpts · ${proof.notesIncluded} earlier interpretations</p>
+        <p>${proof.equippedFilters?'Skills or activities represented · '+proof.selectedFilters+' of '+proof.equippedFilters+'. ':''}${proof.equippedProjects?'Pinned projects mentioned in inputs · '+proof.selectedInputProjects+' of '+proof.equippedProjects+'. In replies only · '+proof.selectedReplyOnlyProjects+'.':''}</p>
+        <small>Imported from a local run · ${e(proof.at.slice(0,16).replace('T',' '))} UTC. The report matches this build. Its operator is not authenticated by this page.</small>
+        ${btn('forget-owner','Remove from tab','fg-link')}</div>`:''}
+      <div class="fg-row">${btn('owner-help',icon('book')+' How to look up originals','fg-link')}
+        ${btn('owner-choose',icon('plus')+' Read a report','fg-link')}</div>
+      <input hidden type="file" accept=".json,application/json" id="fg-proof" aria-label="Open an owner lookup report">
+      <p class="fg-alert" role="alert" id="fg-proof-error"></p></div>`
+  }
+  function ownerGuide(){
+    const b=current();
+    let advice='';
+    try{W.request(c,b)}catch(err){advice=err.message}
+    pop('From a skill to an original',`<p>On a machine with a Second Brain owner profile, a separate reader can retrieve real examples for this assignment. It checks the source edition and current access on each run.</p>
+      ${advice?`<p class="fg-refusal">${e(advice)}</p>`:`<p>1. Save this build. Export its settings as <b>build.json</b>.</p>
+      <div class="fg-row">${btn('settings','Export this build','fg-small')}</div>
+      <p>2. Run the local helper from its configured directory. The report contains counts, dates and checksums. Choose a fresh file name.</p>
+      <pre>./forge-owner --self ${who} --build build.json \\
+  --replies --notes --prove --report &gt; report.json</pre>
+      <p>3. Return to this build and choose <b>Read a report</b>. The report stays in this tab. The browser checks the settings and source version. No transcript is needed.</p>`}
+      <p>The local reader fits the published evidence and private excerpts within one budget. It uses your build’s assignment, not the preview question.</p>
+      <p>Without access, use <b>Inspect packet</b> to follow the public sources instead.</p>`)
+  }
+  function loadOwner(input){
+    const b=current(),file=input.files[0],place=root;
+    input.value='';
+    if(!file)return;
+    const active=()=>place===root&&tab==='craft'&&b===current();
+    const fail=message=>{if(active())$q('#fg-proof-error').textContent=message};
+    if(file.size>8192)return fail('Choose a lookup summary under 8 KiB. The workshop does not need the source text.');
+    file.text().then(async txt=>{
+      const value=await W.ownerProof(c,b,JSON.parse(txt));
+      if(!active())return;
+      if(ownerReports.size>=24)ownerReports.delete(ownerReports.keys().next().value);
+      ownerReports.set(S.json(b),value);paint('[data-fg="owner-choose"]');voice()
+    }).catch(err=>fail(err instanceof SyntaxError?'Choose a JSON summary from the local reader.':err.message))
+  }
   function evidence(){
     const s=get(who),p=chunk(),b=current();
     return `<div class="fg-bottom" id="fg-contents">
@@ -295,6 +341,7 @@ const chakraForge=(()=>{
         <div class="fg-list">${p.status==='packed'?p.ids.slice(0,5).map(id=>contextItem(record(who,id))).join('')||
           '<p>No evidence selected. Choose a broader task or a different strategy.</p>':e(p.reason)}</div>
         ${p.status==='packed'?btn('packet','Inspect packet · '+num(p.ids.length)+' records '+icon('arrow'),'fg-link'):''}
+        ${ownerBox(b)}
       </section>
       <aside class="fg-provenance">${kicker(s.name+' · Source coverage')}<h2>${num(s.records)} records</h2>
         <p>${num(s.inputs)} tagged human inputs across ${num(s.conversations)} conversations inform this Chakra. One input can support several skills.</p>
@@ -339,6 +386,9 @@ const chakraForge=(()=>{
       case 'reset':return pop('Reset working copy?',`<p>Return ${get(who).name} to its starting settings? Saved versions and parties stay intact.</p>
         <div class="fg-row">${btn('close','Keep editing')}${btn('restart','Reset working copy','fg-line')}</div>`);
       case 'restart':prompts.delete(who);back.delete(who);return update(C.build(c,who),'[data-fg=reset]','Starting settings restored.');
+      case 'owner-help':return ownerGuide();
+      case 'owner-choose':return $q('#fg-proof').click();
+      case 'forget-owner':ownerReports.delete(S.json(b));return paint('[data-fg="owner-choose"]');
       case 'packet':return packet();
       case 'export-packet':return download('Hapa-context-'+who+'.json',chunk());
       case 'item':return inspect(id,target.dataset.member||who,target.dataset.context||'craft');
@@ -413,6 +463,7 @@ const chakraForge=(()=>{
     });
     root.addEventListener('change',ev=>{
       const t=ev.target;
+      if(t.id==='fg-proof')return loadOwner(t);
       if(t.id==='fg-file'&&t.files?.[0]){
         const file=t.files[0],active=root;t.value='';
         if(file.size>131072)return guard(()=>{throw Error('The file exceeds 128 KiB.')});

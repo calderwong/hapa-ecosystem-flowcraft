@@ -577,3 +577,12 @@
  .ar-form>h2{font-size:25px}
  .ar-form .ar-allocation>div{padding-block:4px}
 }
+
+.fg-owner-card{padding:22px 23px 15px;margin:28px 0 0;border:1px solid var(--fg-line);border-left:2px solid var(--fc);
+ background:linear-gradient(135deg,var(--fg-soft),transparent)}
+.fg-owner-card h3{font:25px/1.1 var(--engrave);color:var(--ivory)}
+.fg-owner-card p{margin:8px 0;font-size:14px}
+.fg-return{margin-top:17px;border-block:1px solid var(--fg-line);padding-block:14px 5px}
+.fg-return b,.fg-return small{display:block}
+.fg-return b{color:var(--fc)}
+.fg-window pre{overflow-wrap:anywhere;white-space:pre-wrap}

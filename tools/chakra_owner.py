@@ -277,6 +277,8 @@ def turn(api, cfg, index, s, args):
                args.project in (set(row["projects"]) | set(row["replyProjects"]))) if args.project else (
                api.find.select_tags(row,area=s["name"]))
     need(row["id"] == args.turn and allowed, "outside_area")
+    if getattr(args, "turn_revision", None):
+        need(row["revision"] == args.turn_revision, "changed_turn_revision")
     result = api.resolve_many(cfg,index,[args.turn],replies=args.replies,notes=args.notes)
     need(result["edition"] == index["edition"] and result["id"] == row["id"] and
          result["revision"] == row["revision"], "changed_record")
@@ -308,7 +310,21 @@ def run(args):
     b = binding(m, args.bindings, s)
     before = read_index(m,args.db,b,s,v["edition"])
     need(before[0] and before[1]["digest"] == args.watermark, "unverified_or_stale_watermark")
-    if args.action == "find":
+    if args.action == "recall":
+        from importlib.util import spec_from_file_location, module_from_spec
+        spec = spec_from_file_location("chakra_recall", Path(__file__).resolve().with_name("chakra_recall.py"))
+        recall = module_from_spec(spec)
+        spec.loader.exec_module(recall)
+        # Take one inert recipe. It cannot set the source, actor or audience.
+        need(not any((args.turn,args.project,args.selection,args.query,args.offset)), "extra_recall_selectors")
+        raw = sys.stdin.buffer.read(262145)
+        need(0 < len(raw) <= 262144, "oversize_recipe")
+        out = recall.pack(api,cfg,idx,head,s,json.loads(raw),args.watermark,args.limit,
+                          replies=args.replies,notes=args.notes,private_output=args.private_output,prove=args.prove)
+        api.inv.approved(cfg,idx["report"]["sources"])
+        need(api.inv.current(cfg)[1] == head, "activity_generation_changed")
+        api.ready(cfg)
+    elif args.action == "find":
         out = find_turns(api,cfg,idx,head,s,args)
     else:
         out = turn(api,cfg,idx,s,args)
@@ -321,7 +337,7 @@ def run(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn"))
+    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall"))
     for key in ("owner","db","bindings","plan","reader","config"):
         parser.add_argument("--"+key,type=Path,required=key=="plan")
     parser.add_argument("--self",dest="who",choices=SLUGS)
@@ -329,16 +345,20 @@ def main():
         parser.add_argument("--"+key)
     parser.add_argument("--limit",type=int,default=10)
     parser.add_argument("--offset",type=int,default=0)
+    parser.add_argument("--prove", action="store_true", help="Reopen included originals independently and check all spans.")
+    parser.add_argument("--turn-revision")
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
     parser.add_argument("--private-output",action="store_true",
-                        help="Send one authorized turn to trusted local stdout. Keep out of logs and version control.")
+                        help="Send authorized original material to trusted local stdout. Keep out of logs and version control.")
     args=parser.parse_args()
     try:
         need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
         need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
-        need(args.action not in ("coverage","find","turn") or (args.reader and args.config), "reader_and_config_required")
+        need(args.action not in ("coverage","find","turn","recall") or (args.reader and args.config), "reader_and_config_required")
         need(args.action!="turn" or args.turn, "turn_id_required")
+        need(not args.prove or args.action=="recall", "unexpected_reopen")
+        need(not args.turn_revision or args.action=="turn","unexpected_turn_revision")
         need(not args.query or len(args.query)<=2048,"query_too_large")
         out=json.dumps(dict(ok=True, **run(args)), ensure_ascii=False, separators=(",",":"))
         need(len(out.encode())<=(32*1024**2 if args.private_output else 524288), "output_limit")
