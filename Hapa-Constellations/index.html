@@ -4740,6 +4740,10 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
 .fg .dg-files{margin-top:18px}
 .fg .dg-state:empty{margin:0}
 
+.fg .dg-compare{margin-top:12px;width:100%}
+.fg .dg-bar a{color:#94ede2;margin-inline:8px;text-underline-offset:3px}
+.fg .dg-bar a:is(:hover,:focus-visible){color:var(--gilt);text-decoration:underline}
+
 /* The local study always contrasts the costs of asking with the advantage
    of an existing source link. No percentage, level or XP substitutes for n. */
 .fg .mg-page{--study:#87ebdf}
@@ -17921,7 +17925,7 @@ function forgeDesk(){
   if(!session)return {badge:'',hint:'',more:'',end:'',mount(){}};
   const until=new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   document.documentElement.classList.add('private-forge');
-  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
+  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.canCompare?' <a class="dg-memory" href="#forge/soul">Check Second Brain ↗</a>':''}${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
   const hint=`<div class="dg-host"></div>`;
   function mount(kind,tools,spec,read){
     const {S,c,$q,fmt,e,role,kicker}=tools;
@@ -17947,6 +17951,29 @@ function forgeDesk(){
         <div class="dg-state" role="status"></div>`:
       '<p>Use the batch command below. Interactive runs allow eight calls and up to 64 KiB per side.</p>'}`;
     if(!fits)return;
+    attach(kind,tools,spec,read,host,dialog,input,label)
+  }
+  function recall(tools,spec,read){
+    const {W,c,$q,e,num,fmt,kicker}=tools;
+    const input=spec(),plans=W.ownerPlan(c,input).plans;
+    const dialog=$q('dialog'),host=dialog?.querySelector('.dg-host');
+    if(!session.canCompare||!host)return;
+    host.innerHTML=`${kicker('Second Brain &nbsp; / &nbsp; Read only')}
+      <p class="dg-task">${e(input.mission)}</p>
+      <p>${e(input.name)} · ${fmt(input.budget)}. Compare three ways to make room for the original wording at ${plans.length} limits. The same selection is checked twice.</p>
+      <label>Which sources should the local reader check?<select>
+        <option value="inputs">Human inputs only</option>
+        <option value="replies">Inputs and replies</option>
+        <option value="notes">Inputs, replies and earlier interpretations</option></select></label>
+      <p>Up to three matches for this build. The reader returns counts and checksums here. No conversation text goes to the model or the page.</p>
+      <div class="fg-row"><button type="button" data-private-run class="fg-btn fg-solid">Compare memory limits</button>
+        <button type="button" data-private-stop class="fg-btn fg-line" hidden>Stop</button></div>
+      <div class="dg-meter" hidden><i></i></div>
+      <div class="dg-state" role="status"></div>`;
+    attach('recall',tools,spec,read,host,dialog,input)
+  }
+  function attach(kind,{S},spec,read,host,dialog,input,label){
+    const memory=kind==='recall',ask=kind==='ask';
     const get=sel=>host.querySelector(sel),start=get('[data-private-run]'),stop=get('[data-private-stop]'),
       state=get('.dg-state'),select=get('select'),meter=get('.dg-meter');
     let active=false,stopping=false;
@@ -17954,7 +17981,7 @@ function forgeDesk(){
     const cancel=()=>{
       if(!active||stopping)return;
       stopping=true;stop.disabled=true;
-      state.textContent='Stopping. Completed requests stay in the local journal.';
+      state.textContent=memory?'Stopping the read…':'Stopping. Completed requests stay in the local journal.';
       void session.stop().catch(()=>{})
     };
     const progress=stat=>{
@@ -17972,25 +17999,27 @@ function forgeDesk(){
       meter.hidden=false;
       dialog.addEventListener('close',cancel);
       window.addEventListener('hashchange',cancel);
-      state.textContent='Preparing the local reader…';
+      state.textContent=memory?'Checking access and reopening the matching records…':'Preparing the local reader…';
       try{
         const r=await session.start(event,kind,input,ask?'answer':select.value,progress);
         if(!fresh())return;
-        if(stopping||r.error==='stopped'){state.textContent='Stopped. Completed requests can be reused.';return}
+        if(stopping||r.error==='stopped'){state.textContent=memory?'Stopped. No comparison applied.':'Stopped. Completed requests can be reused.';return}
         if(r.error){
           state.textContent=({busy:'Session busy or eight jobs reached. Let the current run finish or open another session later.',
             space:'The private desk folder is full. Move earlier files before continuing.',
+            no_match:'No original matched these filters. Try a broader skill or project.',
+            invalid:memory?'No verified comparison. Check the profile, source edition and registration in the operator guide.':null,
             paused:'The operator paused this runner or its profile changed.'})[r.error]||
             'The local reader could not finish. Check the operator setup or try a smaller packet. The journal is intact.';
           return
         }
-        if(S.json(spec())!==S.json(input)||await ChakraRun.keyOf(input)!==r.trial)
+        if(S.json(spec())!==S.json(input)||(!memory&&await ChakraRun.keyOf(input)!==r.trial))
           throw Error();
         if(!fresh()||stopping)return;
         active=false;
-        const origin=label(r.stats)+' · '+r.left+' runs left';
+        const origin=(memory?'Originals checked':label(r.stats))+' · '+r.left+' runs left';
         await read(r.data,origin)
-      }catch{state.textContent='No result was applied. Check the saved files in the desk folder.'}
+      }catch{state.textContent=memory?'The comparison did not match this build. No result applied.':'No result was applied. Check the saved files in the desk folder.'}
       finally{
         active=false;
         dialog.removeEventListener('close',cancel);
@@ -18002,7 +18031,7 @@ function forgeDesk(){
       }
     })
   }
-  return {badge,hint,mount,more:'<details class="dg-files"><summary>Use files or the batch command instead</summary>',end:'</details>'}
+  return {badge,hint,mount,recall,canCompare:session.canCompare,more:'<details class="dg-files"><summary>Use files or the batch command instead</summary>',end:'</details>'}
 }
 const privateDesk=forgeDesk();
 
@@ -19919,10 +19948,31 @@ const chakraForge=(()=>{
       <p class="fg-tip">${e(tips[b.mode])}</p>
       <div class="fg-stats">${rowsOf(p)}</div>
       <div class="fg-actions">${btn('save',icon('save')+' Save build','fg-solid')}${btn('test','Try in Trials '+icon('arrow'),'fg-line',p.status==='packed'?'':'disabled')}</div>
+      ${privateDesk.canCompare?btn('owner-live',icon('book')+' Check with Second Brain','fg-small dg-compare'):''}
       <div class="fg-row fg-foot-actions">${btn('join',icon('team')+' Add to party','fg-link')}${btn('qa-solo',icon('ask')+' Ask','fg-link')}${btn('settings',icon('open')+' Export','fg-link')}${btn('reset','Reset','fg-link')}</div>
     </div>`
   }
   const ownerReports=new Map();
+  function retainOwner(b,value){
+    const key=S.json(b);
+    ownerReports.delete(key);
+    if(ownerReports.size>=24)ownerReports.delete(ownerReports.keys().next().value);
+    ownerReports.set(key,value)
+  }
+  function liveOwner(){
+    if(!privateDesk.canCompare)return;
+    const b=current();
+    try{W.ownerPlan(c,b)}catch(err){
+      return pop('Choose a different limit',`<p>${e(err.message)} Try 8,192 B in Craft.</p>`)
+    }
+    pop(get(b.who).name+' · Check the source',privateDesk.hint);
+    const d=dialog,host=d.querySelector('.dg-host');
+    privateDesk.recall({c,W,S,$q,e,fmt,num,kicker},current,async (report,label)=>{
+      const value=await W.ownerProof(c,b,report);
+      if(dialog!==d||!d.open||!host.isConnected||S.json(b)!==S.json(current()))return;
+      retainOwner(b,value);paint();compareOwner();say(label);voice()
+    })
+  }
   function recallSummary(v){
     const rows=v.trials.filter(t=>t.budget===v.budget);
     return `<div class="fg-return" role="status"><b>${v.verified} original inputs · ${num(v.trials.length)} comparisons</b>
@@ -19948,6 +19998,7 @@ const chakraForge=(()=>{
       <p>A cue is a sentence that may contain a condition or a correction. Standard fits selected inputs before replies and notes. Balanced uses the remaining space for verbatim sentences and whole inputs. Originals first uses that space before adding replies or notes.</p>
       <label>Show strategy<select id="fg-proof-policy">${Object.entries(W.policyNames).map(([k,label])=>opt(k,label,'balance')).join('')}</select></label>
       <div id="fg-proof-list"></div>
+      <div class="fg-row">${btn('owner-export','Save count report','fg-small')}${btn('settings','Save matching build','fg-link')}</div>
       <p class="fg-muted">A sentence containing a possible constraint counts once and only if every character survives. This English word check can miss other ways of setting a condition. Only the owner can recheck a source or decide what it means.</p></div>`,
       '#fg-proof-policy','fg-proof-window');
     const selection=$q('#fg-proof-policy');
@@ -20017,8 +20068,7 @@ const chakraForge=(()=>{
     file.text().then(async txt=>{
       const value=await W.ownerProof(c,b,JSON.parse(txt));
       if(!active())return;
-      if(ownerReports.size>=24)ownerReports.delete(ownerReports.keys().next().value);
-      ownerReports.set(S.json(b),value);paint('[data-fg="owner-choose"]');voice()
+      retainOwner(b,value);paint('[data-fg="owner-choose"]');voice()
     }).catch(err=>fail(err instanceof SyntaxError?'Choose a JSON summary from the local reader.':err.message))
   }
   function evidence(){
@@ -20080,6 +20130,11 @@ const chakraForge=(()=>{
       case 'reset':return pop('Reset working copy?',`<p>Return ${get(who).name} to its starting settings? Saved versions and parties stay intact.</p>
         <div class="fg-row">${btn('close','Keep editing')}${btn('restart','Reset working copy','fg-line')}</div>`);
       case 'restart':prompts.delete(who);back.delete(who);return update(C.build(c,who),'[data-fg=reset]','Starting settings restored.');
+      case 'owner-live':return liveOwner();
+      case 'owner-export':{
+        const v=ownerReports.get(S.json(b));S.insist(W.isSweep(v),'Choose a comparison.');
+        return download('Hapa-'+b.who+'-counts-'+v.digest.slice(0,8)+'.json',v)
+      }
       case 'owner-help':return ownerGuide();
       case 'owner-table':return compareOwner();
       case 'fit-owner':return getOwnerBuild(+arg);

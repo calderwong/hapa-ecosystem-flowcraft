@@ -356,10 +356,31 @@ const chakraForge=(()=>{
       <p class="fg-tip">${e(tips[b.mode])}</p>
       <div class="fg-stats">${rowsOf(p)}</div>
       <div class="fg-actions">${btn('save',icon('save')+' Save build','fg-solid')}${btn('test','Try in Trials '+icon('arrow'),'fg-line',p.status==='packed'?'':'disabled')}</div>
+      ${privateDesk.canCompare?btn('owner-live',icon('book')+' Check with Second Brain','fg-small dg-compare'):''}
       <div class="fg-row fg-foot-actions">${btn('join',icon('team')+' Add to party','fg-link')}${btn('qa-solo',icon('ask')+' Ask','fg-link')}${btn('settings',icon('open')+' Export','fg-link')}${btn('reset','Reset','fg-link')}</div>
     </div>`
   }
   const ownerReports=new Map();
+  function retainOwner(b,value){
+    const key=S.json(b);
+    ownerReports.delete(key);
+    if(ownerReports.size>=24)ownerReports.delete(ownerReports.keys().next().value);
+    ownerReports.set(key,value)
+  }
+  function liveOwner(){
+    if(!privateDesk.canCompare)return;
+    const b=current();
+    try{W.ownerPlan(c,b)}catch(err){
+      return pop('Choose a different limit',`<p>${e(err.message)} Try 8,192 B in Craft.</p>`)
+    }
+    pop(get(b.who).name+' · Check the source',privateDesk.hint);
+    const d=dialog,host=d.querySelector('.dg-host');
+    privateDesk.recall({c,W,S,$q,e,fmt,num,kicker},current,async (report,label)=>{
+      const value=await W.ownerProof(c,b,report);
+      if(dialog!==d||!d.open||!host.isConnected||S.json(b)!==S.json(current()))return;
+      retainOwner(b,value);paint();compareOwner();say(label);voice()
+    })
+  }
   function recallSummary(v){
     const rows=v.trials.filter(t=>t.budget===v.budget);
     return `<div class="fg-return" role="status"><b>${v.verified} original inputs · ${num(v.trials.length)} comparisons</b>
@@ -385,6 +406,7 @@ const chakraForge=(()=>{
       <p>A cue is a sentence that may contain a condition or a correction. Standard fits selected inputs before replies and notes. Balanced uses the remaining space for verbatim sentences and whole inputs. Originals first uses that space before adding replies or notes.</p>
       <label>Show strategy<select id="fg-proof-policy">${Object.entries(W.policyNames).map(([k,label])=>opt(k,label,'balance')).join('')}</select></label>
       <div id="fg-proof-list"></div>
+      <div class="fg-row">${btn('owner-export','Save count report','fg-small')}${btn('settings','Save matching build','fg-link')}</div>
       <p class="fg-muted">A sentence containing a possible constraint counts once and only if every character survives. This English word check can miss other ways of setting a condition. Only the owner can recheck a source or decide what it means.</p></div>`,
       '#fg-proof-policy','fg-proof-window');
     const selection=$q('#fg-proof-policy');
@@ -454,8 +476,7 @@ const chakraForge=(()=>{
     file.text().then(async txt=>{
       const value=await W.ownerProof(c,b,JSON.parse(txt));
       if(!active())return;
-      if(ownerReports.size>=24)ownerReports.delete(ownerReports.keys().next().value);
-      ownerReports.set(S.json(b),value);paint('[data-fg="owner-choose"]');voice()
+      retainOwner(b,value);paint('[data-fg="owner-choose"]');voice()
     }).catch(err=>fail(err instanceof SyntaxError?'Choose a JSON summary from the local reader.':err.message))
   }
   function evidence(){
@@ -517,6 +538,11 @@ const chakraForge=(()=>{
       case 'reset':return pop('Reset working copy?',`<p>Return ${get(who).name} to its starting settings? Saved versions and parties stay intact.</p>
         <div class="fg-row">${btn('close','Keep editing')}${btn('restart','Reset working copy','fg-line')}</div>`);
       case 'restart':prompts.delete(who);back.delete(who);return update(C.build(c,who),'[data-fg=reset]','Starting settings restored.');
+      case 'owner-live':return liveOwner();
+      case 'owner-export':{
+        const v=ownerReports.get(S.json(b));S.insist(W.isSweep(v),'Choose a comparison.');
+        return download('Hapa-'+b.who+'-counts-'+v.digest.slice(0,8)+'.json',v)
+      }
       case 'owner-help':return ownerGuide();
       case 'owner-table':return compareOwner();
       case 'fit-owner':return getOwnerBuild(+arg);

@@ -5,8 +5,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('./forge-desk.cjs'),{parseArgs}=require('node:util');
 async function check(){
-  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},preview:{type:'string'}}});
-  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study});
+  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},compare:{type:'boolean'},'memory-profile':{type:'string'},'memory-python':{type:'string'},preview:{type:'string'}}});
+  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study,...(v.compare?
+    {memoryProfile:v['memory-profile'],memoryPython:v['memory-python']}: {})});
   const errors=[],p=session.page;
   p.setDefaultTimeout(9000);
   const first=s=>p.locator(s).first(),hit=k=>first('[data-fg="'+k+'"]').click();
@@ -54,6 +55,50 @@ async function check(){
       assert(fs.readdirSync(cfg.dir).every(n=>!(fs.statSync(path.join(cfg.dir,n)).mode&0o077)));
       console.log(JSON.stringify({question:true,shared:/1 reused/i.test(note),replay:true,trial:true,stopped:true}))
     }
+    if(v.compare){
+      if(await first('dialog').isVisible())await p.keyboard.press('Escape');
+      const before=session.state().left;
+      await first('.dg-memory').click();
+      await first('#fg-budget').selectOption('8192');
+      await hit('edit');
+      const intent='How can we check an earlier design decision against its source?';
+      await first('#fg-mission').fill(intent);await hit('apply');
+      await hit('owner-live');await run.waitFor();
+      assert.equal(await first('.dg-task').innerText(),intent);
+      assert.equal(await first('.dg-host select').inputValue(),'inputs');
+      await run.evaluate(b=>b.click());
+      assert.equal(session.state().left,before);
+      await press();await first('[data-private-stop]').click();
+      await first('.dg-state').filter({hasText:/Stopped\./}).waitFor();
+      assert(!session.state().active);assert(!await p.locator('#fg-proof-list').count());
+      await first('.dg-host select').selectOption('notes');
+      await press();await wait('#fg-proof-list');
+      assert.equal(session.state().left,before-2);
+      for(const key of ['standard','balance','protect']){
+        await first('#fg-proof-policy').selectOption(key);
+        assert.equal(await p.locator('#fg-proof-list tbody tr').count(),9)
+      }
+      const file=p.waitForEvent('download');
+      await hit('owner-export');
+      const f=await file;
+      const report=JSON.parse(fs.readFileSync(await f.path(),'utf8'));
+      assert.equal(report.trials.length,27);assert.equal(report.self,'soul');
+      assert(report.replies&&report.notes);
+      const serial=JSON.stringify(report);
+      assert(!serial.includes(intent));assert(serial.length<24576);
+      if(v.preview){
+        const jpg=await p.screenshot({type:'jpeg',quality:80});
+        assert(jpg.length<=500*1024);
+        fs.writeFileSync(v.preview+'.compare.jpg',jpg,{flag:'wx',mode:0o600})
+      }
+      await p.keyboard.press('Escape');await hit('forget-owner');
+      await first('#fg-proof').setInputFiles({name:'comparison.json',mimeType:'application/json',buffer:Buffer.from(serial)});
+      await hit('owner-table');await first('#fg-proof-list').waitFor();
+      await p.keyboard.press('Escape');
+      await first('#fg-budget').selectOption('4096');
+      assert(!await p.locator('[data-fg=owner-table]').count());
+      console.log(JSON.stringify({edited:true,stopped:true,imported:true,verified:report.verified,comparisons:report.trials.length,digest:report.digest}))
+    }
     if(v.study){
       if(await first('dialog').isVisible())await p.keyboard.press('Escape');
       const H=require('./journeys/chakra-history.js'),data=await require('./forge-history.cjs').check(v.study);
@@ -74,7 +119,7 @@ async function check(){
         assert(jpg.length<=500*1024);
         fs.writeFileSync(v.preview+'.'+name+'.jpg',jpg,{flag:'wx',mode:0o600})
       };
-      await first('.dg-bar a').click();
+      await first('.dg-bar a[href*=context]').click();
       await checked('all');
       await preview('wide');
       for(const id of data.areas.map(x=>x.study.self)){

@@ -172,3 +172,7 @@
 .fg .dg-host select{margin-block:6px 14px}
 .fg .dg-files{margin-top:18px}
 .fg .dg-state:empty{margin:0}
+
+.fg .dg-compare{margin-top:12px;width:100%}
+.fg .dg-bar a{color:#94ede2;margin-inline:8px;text-underline-offset:3px}
+.fg .dg-bar a:is(:hover,:focus-visible){color:var(--gilt);text-decoration:underline}
