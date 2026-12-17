@@ -135,7 +135,36 @@ const ChakraTrials=((S,C)=>{
     return [...C.unfold(JSON.parse(p.wire).evidence),...(p.followup?JSON.parse(p.followup).records:[])]
   }
   function outcome(c,team,q,scope){
-    const packets=allocate(c,team,q,scope);
+    return deliver(c,team,q,allocate(c,team,q,scope),priorities)
+  }
+  // Reuse identical single-member packets within one question only. The lead,
+  // remaining space and previously delivered IDs still vary by formation.
+  function* heat(c,teams,q){
+    insist(Array.isArray(teams)&&teams.length>0&&teams.length<=400,'Choose up to 400 formations');
+    const packets=new Map(),ranking=new WeakMap();
+    function cached(p){
+      if(!ranking.has(p))ranking.set(p,priorities(c,p,q));
+      return ranking.get(p)
+    }
+    for(const input of teams){
+      insist(input.schema==='hapa.chakra-party/1'&&input.revision===c.revision&&input.budget===teams[0].budget,
+        'Use the same edition and limit for each lineup.');
+      const team=party(c,input.members,input.budget);
+      const loaded=team.members.map((b,i)=>{
+        const next={...b,budget:Math.max(1,workLimit(team,i))},key=JSON.stringify(next);
+        if(!packets.has(key))packets.set(key,C.pack(c,next,q));
+        return packets.get(key)
+      });
+      yield deliver(c,team,q,loaded,(_,p)=>cached(p))
+    }
+  }
+  function priorities(c,p,q){
+    const seen=new Set(p.ids),extracts=new Map(evidence(p).map(row=>[row[0],row[2]]));
+    const available=c.view(p.who).filter(r=>seen.has(r.id))
+      .map(r=>p.mode==='facts'?{...r,line:extracts.get(r.id)}:r);
+    return C.search(available,q,24)
+  }
+  function deliver(c,team,q,packets,rank){
     const members=packets.map((p,i)=>({who:p.who,initial:p.initialBytes??null,extra:p.expansionBytes??null,
       allocation:workLimit(team,i),seen:p.ids?.length??null,selected:p.selected??[],expanded:p.expansions??[],
       supplied:[],status:p.status,required:p.required??null,reason:p.reason??null}));
@@ -147,12 +176,8 @@ const ChakraTrials=((S,C)=>{
     members[0].supplied=[...delivered];
     let transfer=0;
     for(let i=1;i<packets.length;i++){
-      const p=packets[i],seen=new Set(p.ids);
       // Only pass extracts already visible to this member. No owner payloads.
-      const extracts=new Map(evidence(p).map(row=>[row[0],row[2]]));
-      const available=c.view(p.who).filter(r=>seen.has(r.id))
-        .map(r=>p.mode==='facts'?{...r,line:extracts.get(r.id)}:r);
-      const items=C.search(available,q,24),limit=Math.floor((team.budget-used)/(2*(packets.length-1)));
+      const p=packets[i],items=rank(c,p,q),limit=Math.floor((team.budget-used)/(2*(packets.length-1)));
       const note={from:p.who,to:packets[0].who,revision:c.revision,records:[]};
       for(const {row} of items){
         if(note.records.length===3)break;
@@ -245,6 +270,6 @@ const ChakraTrials=((S,C)=>{
     return qs
   }
   const all=c=>[...cases(c),...followCases(c),...freshCases(c)];
-  return {schema,cases,followCases,freshCases,all,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,grade,summarize,compareRows,run}
+  return {schema,cases,followCases,freshCases,all,eligible,policyTests,party,reserve,workLimit,allocate,evidence,outcome,heat,grade,summarize,compareRows,run}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js')]:[ChakraSource,ChakraContext]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraTrials;

@@ -97,7 +97,7 @@ const ChakraContext=((S)=>{
     }
     const quoted=(query.toLowerCase().match(/[\w:.-]+/g)||[]);
     for(const candidate of quoted){
-      const row=idKey.get(candidate)||idKey.get('node:'+candidate);
+      const row=idKey.get(candidate)||(!options.prose&&idKey.get('node:'+candidate));
       if(row)scores.set(row,200)
     }
     for(const [key,weight] of weights){
@@ -125,7 +125,7 @@ const ChakraContext=((S)=>{
         if(row.kind==='project'&&/\bproject\b/i.test(q))mult*=1.85
       }
       if(row.kind==='exchange'&&/\b(to|between|sends?|feed|receive|exchange|connection)\b/i.test(q))mult*=1.25;
-      const name=row.name.toLowerCase(),verbatim=name.length>=4&&q.includes(name);
+      const name=row.name.toLowerCase(),verbatim=name.length>=4&&q.includes(name)&&(!options.prose||q===name||name.includes(' '));
       const score=(n+(verbatim?32:0))*mult*(1+Math.min(.45,.085*marks.length));
       ranked.push({row,score,hits:marks})
     }
