@@ -4,6 +4,7 @@ const chakraForge=(()=>{
   'use strict';
   const S=ChakraSource,C=ChakraContext,T=ChakraTrials,W=ChakraWorkshop;
   const fieldSamples=/* FIELD_EXAMPLES */null;
+  const fieldRuns={initial:/* FIELD_INITIAL */null,short:/* FIELD_SHORT */null,cited:fieldSamples};
   const measured=/* CHAKRA_MEASURED */null;
   const e=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
   const num=n=>Number.isFinite(n)?n.toLocaleString('en-US'):'Unknown',fmt=n=>num(n)+' B';
@@ -99,10 +100,10 @@ const chakraForge=(()=>{
     async masked(spec,raw,bit){await init();return ChakraField.blind(c,spec,raw,bit)},
     async assess(spec,raw,bit,marks){await init();return ChakraField.assess(c,spec,raw,bit,marks)},
     async confirm(spec,raw,choice){await init();return ChakraField.checkVote(c,spec,raw,choice)},
-    async fieldSample(id){
+    async fieldSample(id,version='cited'){
       await init();
-      const v=fieldSamples.find(x=>x.id===id);
-      S.insist(v,'Choose memory, music or practice.');
+      const v=Object.hasOwn(fieldRuns,version)&&fieldRuns[version].find(x=>x.id===id);
+      S.insist(v,'Choose a recorded question for this version.');
       return structuredClone(v)
     },
     async toolStudy(){await init();return {current:answerStudy.report.edition===c.revision,...structuredClone(answerStudy)}},
@@ -558,7 +559,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,council,sweeps,fieldSamples,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,decisions,answerStudy,council,sweeps,fieldSamples,fieldRuns,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
@@ -628,7 +629,7 @@ const chakraForge=(()=>{
     if(tab==='craft'&&step===who&&route.includes('/'))voice();
     if(tab==='ask'){
       const sample=new URLSearchParams(route.split('?')[1]||'').get('question');
-      if(sample)arena().field.read(sample)
+      if(sample)arena().field.read(sample,null,new URLSearchParams(route.split('?')[1]).get('format')||'cited')
     }
     if(tab==='trials'){
       const replay=new URLSearchParams(route.split('?')[1]||'').get('replay');

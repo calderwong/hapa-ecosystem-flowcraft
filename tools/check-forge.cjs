@@ -256,6 +256,55 @@ const comparison=await p.evaluate(g=>hapaForge.series(g.spec,g.sweep),soloGrid);
 assert.equal(comparison.sides[0].lead.complete,1280);
 assert.match(await select('.rc-grid').textContent(),/File origin is unverified/);
 assert.equal(await act('limit:0').isDisabled(),true);
+// Open-ended questions have no key. Show sources before a grade and keep
+// identities, budgets, exact handoff and timings behind the reveal.
+const qfile=async input=>{
+  await p.locator('#qa-in').setInputFiles({name:'question.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(input))});
+  await tick(135)
+};
+const fieldExample=require('./journeys/chakra-field-examples.json')[0];
+await nav('#forge/ask');await select('.qa-samples a').waitFor();await checkWidth();
+assert.equal(await p.locator('.qa-samples a').count(),6);
+assert.deepEqual(await p.evaluate(()=>hapaForge.fieldSample('memory')),fieldExample);
+assert.deepEqual(await p.evaluate(()=>hapaForge.fieldSample('memory','initial')),require('./journeys/chakra-field-original.json')[0]);
+await select('.qa-samples a').press('Enter');await select('.qa-answer').waitFor();
+assert.equal(await p.locator('.qa-answer .fg-mini,.qa-cost').count(),0);
+assert.equal(await p.locator('select[data-ask=mark]').count(),6);
+await select('.qa-ref').press('Enter');await select('dialog[open] .qa-source').waitFor();
+assert(await select('.qa-source code').textContent());await p.keyboard.press('Escape');
+await hit('qa-grade');await tick(60);assert.match(await select('.fg-toast').textContent(),/Assess each/);
+for(const k of await p.locator('select[data-ask=mark]').all())await k.selectOption('partial');
+await hit('qa-grade');await select('.qa-cost').waitFor();
+assert.equal(await select('#qa-heading').textContent(),'Your scores tied');
+assert.equal(await p.locator('.qa-answer .fg-mini').count(),2);
+const vote=await exported('qa-record');
+assert.deepEqual(vote.verdict,await p.evaluate(x=>hapaForge.confirm(x.spec,x.answer,x.verdict),vote));
+assert.equal(vote.verdict.finding,'tie');
+await select('.qa-diffs a').click();await select('.qa-warn').waitFor();
+await hit('qa-skip');await select('.qa-cost').waitFor();
+assert.match(await select('#qa-heading').textContent(),/No complete score/);
+await hit('qa-new');await qfile(vote);await select('.qa-cost').waitFor();
+assert.equal(await select('#qa-heading').textContent(),'Your scores tied');
+await hit('qa-copy');await select('#qa-task').waitFor();
+assert.equal(await select('#qa-task').inputValue(),vote.spec.task);
+await select('#qa-task').fill('A different question?');await qfile(vote.answer);
+assert.match(await select('.fg-toast').textContent(),/matching question/);
+await qfile(vote.spec);await hit('qa-send');await select('dialog[open] .fg-dialog-body>pre').waitFor();
+assert.deepEqual(await exported('qa-out'),vote.spec);await p.keyboard.press('Escape');
+await qfile(vote.answer);await select('.qa-answer').waitFor();
+await hit('qa-skip');await select('.qa-cost').waitFor();await hit('qa-try:0');
+assert.equal(await p.locator('.qa-crew').count(),1);
+await hit('qa-choose:1');await act('qa-load:1').click();
+assert.equal(await p.locator('.qa-crew').count(),2);
+await select('#qa-budget').selectOption('4096');await checkWidth();
+await nav('#forge/team');await hit('qa-party');await select('#qa-task').waitFor();
+assert.ok(await p.locator('.qa-faces .fg-mini').count()>1);
+await select('#qa-task').fill('Which tools store the conversation?');
+await hit('qa-send');await select('dialog[open] .fg-dialog-body>pre').waitFor();
+assert.equal((await exported('qa-out')).teams.length,1);
+await p.keyboard.press('Escape');
+await nav('#forge/soul');await hit('qa-solo');await select('#qa-task').waitFor();
+assert.equal(await p.locator('.qa-faces .fg-mini').count(),1);
 await start({viewport:{width:360,height:780},hasTouch:true,isMobile:true});
 await p.goto(local+'#forge/world');await select('.fg-stage').waitFor();await checkWidth();
 await act('flip').tap();await act('save').tap();await act('join').tap();await select('.ar-bench').waitFor();await checkWidth();
@@ -279,6 +328,13 @@ await nav('#forge/trials?replay=limits-pair');await select('#rc-compare').waitFo
 await act('limit:1').tap();await act('grade:lead').tap();await checkWidth();
 await nav('#forge/trials');await act('fd-league').tap();await select('.fd-board').waitFor();await checkWidth();
 await act('fd-filter:3').tap();await act('close').tap();
+await nav('#forge/ask');await checkWidth();
+await select('.qa-more summary').tap();await select('a[href*="question=progress"]').tap();
+await select('.qa-answer').waitFor();await checkWidth();
+await act('qa-skip').tap();await select('.qa-cost').waitFor();await checkWidth();
+await act('qa-new').tap();await select('a[href*="question=music"]').tap();
+await select('.qa-answer').waitFor();await checkWidth();
+await act('qa-skip').tap();await select('.qa-diffs').waitFor();await checkWidth();
 console.log('One source edition · keyboard, touch, two saved versions, source links, party, trials, rejections and recorded lab');
 
 assert.deepEqual(errs,[]);console.log('PASS')})().catch(e=>{console.error(e.stack.slice(0,592));process.exitCode=1}).finally(async()=>{clearTimeout(alarm);await browser?.close()})

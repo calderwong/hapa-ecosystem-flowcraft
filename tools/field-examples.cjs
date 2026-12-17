@@ -26,8 +26,34 @@ function scenarios(c){
         ['Distinguishes the skill from the whole area','Uses the correct input counts','Avoids treating requests as demonstrations'])}
   ]
 }
-async function study(c,journal){
-  const v=scenarios(c),requests=new Map();
+// Set once before running the third prompt. These are separate from the development questions.
+function transfer(c){
+  const solo=(id,pins,budget=4096)=>C.build(c,id,{budget,pins:pins.map(k=>'node:'+k)});
+  const team=(...a)=>T.party(c,a,8192);
+  const cast=solo('self',['role-npc']),arena=solo('world',['verseus-prototype']);
+  const work=['overwatch-kanban','quest-keeper','telemetry-node'];
+  const clip=solo('voice',['transcribe']),archive=solo('soul',['memvid-node']);
+  return [
+    {id:'player',title:'Place a character in a game',desc:'A game specialist or a pair',
+     spec:F.design(c,'Where would I play a card battle and where would I assign a character a part for that game? Can these records prove that the character made a legal move?',
+       [team(arena),team(arena,cast)],['Names a playable game','Distinguishes the role from the game','Avoids claiming a verified move'])},
+    {id:'progress',title:'Check project progress',desc:'One operator, two context limits',
+     spec:F.design(c,'Which tool preserves earlier task moves, which lets me check several boards, and can either tell me if a service is running now?',
+       [team(solo('execution',work,2048)),team(solo('execution',work))],['Distinguishes a project history from the overview','Explains a way to check service status','Does not infer live status'])},
+    {id:'recording',title:'Recover an interview',desc:'Two partners take turns leading',
+     spec:F.design(c,'How could I turn a recording into searchable text, then check that a backup of the record can be recovered? What can these records tell me about who said the final word in my last interview?',
+       [team(archive,clip),team(clip,archive)],['Identifies the transcription step','Explains how to test recovery','Leaves the actual speaker unknown'])}
+  ]
+}
+function cases(c,group){
+  if(group==='initial'||group==='short')return scenarios(c).map(x=>({...x,spec:{...x.spec,schema:group==='short'?F.short:F.original}}));
+  if(group==='transfer')return transfer(c);
+  if(group==='development')return scenarios(c);
+  S.insist(group==='all','Unknown example set');
+  return [...scenarios(c),...transfer(c)]
+}
+async function study(c,journal,group='all'){
+  const v=cases(c,group),requests=new Map();
   for(const x of v){
     const p=await F.prepare(c,x.spec);
     for(const q of p.batch.requests)requests.set(q.key,q);
@@ -36,8 +62,9 @@ async function study(c,journal){
   return journal?v:{edition:c.revision,method:F.method,requests:[...requests.values()]}
 }
 if(require.main===module)(async()=>{
-  const [action,file]=process.argv.slice(2);
+  const [action,...args]=process.argv.slice(2);
+  const file=action==='score'?args.shift():null;
   S.insist(['prepare','score'].includes(action),'Use prepare or score JOURNAL');
-  console.log(JSON.stringify(await study(await load(),action==='score'?L.readResponses(file):null)))
+  console.log(JSON.stringify(await study(await load(),action==='score'?L.readResponses(file):null,args[0])))
 })().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={scenarios,study};
+module.exports={scenarios,transfer,cases,study};

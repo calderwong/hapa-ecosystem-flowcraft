@@ -5,7 +5,12 @@ const {load,input}=require('./selves.cjs'),W=require('./journeys/chakra-workshop
   T=require('./journeys/chakra-trials.js'),F=require('./journeys/chakra-field.js');
 async function run([mode,a,b,d]){
   const c=await load();
-  if(mode==='sample'&&a)return require('./journeys/chakra-field-examples.json').find(x=>x.id===a)??bad();
+  if(mode==='sample'&&a){
+    const samples=b==='initial'?require('./journeys/chakra-field-original.json'):
+      b==='short'?require('./journeys/chakra-field-short.json'):(!b||b==='cited')?
+        require('./journeys/chakra-field-examples.json'):bad();
+    return samples.find(x=>x.id===a)??bad()
+  }
   const task=input(a);
   if(mode==='ask'){
     const teams=[b,d].filter(Boolean).map(path=>{
@@ -29,7 +34,7 @@ async function run([mode,a,b,d]){
   bad()
 }
 function bad(){
-  throw Error('Use sample ID | ask BRIEF BUILD_OR_PARTY [OPPONENT] | plan QUESTION | prepare QUESTION | return QUESTION JOURNAL | check QUESTION REPORT | blind QUESTION REPORT 0_OR_1 | judge QUESTION REPORT MARKS | review QUESTION REPORT VOTE')
+  throw Error('Use sample ID [initial|short|cited] | ask BRIEF BUILD_OR_PARTY [OPPONENT] | plan QUESTION | prepare QUESTION | return QUESTION JOURNAL | check QUESTION REPORT | blind QUESTION REPORT 0_OR_1 | judge QUESTION REPORT MARKS | review QUESTION REPORT VOTE')
 }
 if(require.main===module)run(process.argv.slice(2)).then(v=>console.log(JSON.stringify(v)))
   .catch(e=>{console.error(e instanceof SyntaxError?'Use a valid JSON file.':e.message);process.exitCode=1});

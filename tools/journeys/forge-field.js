@@ -2,15 +2,15 @@
 function makeForgeField(tools){
   'use strict';
   const {c,S,C,T,W,num,e,fmt,icon,btn,kicker,portrait,opt,budgetOptions,cache,builds,current,
-    get,role,record,pop,close,say,paint,voice,$q,val,fieldSamples,visible,jump}=tools;
+    get,role,record,pop,close,say,paint,voice,$q,val,fieldSamples,fieldRuns,visible,jump}=tools;
   const F=ChakraField;
   let work=null,opened=null,sequence=0;
   const lineup=members=>members.map(x=>role(x.who)).join(' + ');
   const asParty=(item,cap)=>T.party(c,item.kind==='build'?[item.value]:item.value.members,cap);
   const defaults=()=>F.design(c,'What can these tools help me do?', [T.party(c,[current()],8192)]).criteria;
-  function start(teams,task='',criteria=defaults()){
+  function start(teams,task='',criteria=defaults(),schema=F.schema){
     sequence++;opened=null;
-    work={teams:structuredClone(teams),task,criteria:criteria.join('\n'),budget:teams[0].budget};
+    work={schema,teams:structuredClone(teams),task,criteria:criteria.join('\n'),budget:teams[0].budget};
   }
   function take(teams,task){
     start(teams,task);
@@ -23,13 +23,16 @@ function makeForgeField(tools){
   }
   function request(){
     remember();
-    return F.design(c,work.task.trim(),work.teams,work.criteria.split('\n').map(x=>x.trim()).filter(Boolean))
+    return {...F.design(c,work.task.trim(),work.teams,work.criteria.split('\n').map(x=>x.trim()).filter(Boolean)),schema:work.schema}
   }
   function resetFocus(){
     paint('#qa-heading');
     rootTop()
   }
-  function rootTop(){$q('.qa-page')?.scrollIntoView({block:'start',behavior:'instant'})}
+  function rootTop(){
+    window.scrollTo({top:0,behavior:'instant'});
+    document.title=($q('#qa-heading')?.textContent||'Ask')+' · Avatar Forge · Hapa'
+  }
   const label=i=>'Answer '+(i+1);
   function teamUnit(t,i){
     const tone=get(t.members[0].who).color;
@@ -63,12 +66,9 @@ function makeForgeField(tools){
         <h1 id="qa-heading" tabindex="-1">Ask your Avatars</h1>
         <p>Give an Avatar or party a question in your own words. Compare two answers before you see who wrote them. Open a recorded task here, or use a local model for your own.</p></div>
         ${btn('qa-import',icon('open')+' Open file','fg-line')}</div>
-      <div class="qa-samples">${fieldSamples.map((x,i)=>{
-        const t=x.spec.teams[1],lead=get(t.members[0].who),second=get(t.members.at(-1).who);
-        return `<a href="#forge/ask?question=${x.id}" style="--tone:${lead.color};--peer:${second.color}">
-          <div class="qa-relic" aria-hidden="true">${portrait(lead.id,'qa-cover')}${portrait(second.id,'qa-cover')}</div>
-          <div>${kicker('Recorded · 0'+(i+1))}<h2>${e(x.title)}</h2><small>${e(x.desc)}</small></div>${icon('arrow')}</a>`
-      }).join('')}</div>
+      <div class="qa-samples">${fieldSamples.slice(0,3).map(selection).join('')}</div>
+      <details class="qa-more"><summary>Three more comparisons · games, project boards and interviews</summary>
+        <div class="qa-samples">${fieldSamples.slice(3).map((x,i)=>selection(x,i+3)).join('')}</div></details>
       <div class="qa-setup">
         <section class="fg-surface">
           ${kicker('01 &nbsp; / &nbsp; Your question')}
@@ -77,8 +77,10 @@ function makeForgeField(tools){
           <label for="qa-rules">What makes a useful answer?</label>
           <textarea id="qa-rules" data-ask="criteria" rows="3" maxlength="904">${e(work.criteria)}</textarea>
           <p class="fg-muted">One criterion per line, up to five. These are for the reviewer. The model never sees them.</p>
-          <label for="qa-budget">Shared limit per side</label>
+          <label for="qa-budget">Context budget for each side</label>
           <select id="qa-budget" data-ask="budget">${budgetOptions(work.budget)}</select>
+          <label for="qa-format">Answer instructions</label>
+          <select id="qa-format" data-ask="style">${[[F.schema,'Citations first'],[F.short,'Short paragraph'],[F.original,'Original · often cuts off']].map(x=>opt(...x,work.schema)).join('')}</select>
         </section>
         <section class="fg-surface">
           ${kicker('02 &nbsp; / &nbsp; Who should answer?')}${t.map(teamUnit).join('')}
@@ -92,7 +94,7 @@ function makeForgeField(tools){
   }
   function explain(){
     const input=request(),sides=F.parts(c,input);
-    pop('Run an open question',`<p>Each member reads its own records. Only cited records that fit the handoff reach the lead. The lead writes the answer.</p>
+    pop('Run an open question',`<p>Each member reads its own records. The lead gets the first two cited records that fit from each partner with a complete answer. The lead writes the final answer.</p>
       ${sides.map((side,i)=>`<div class="fg-inset">${kicker((i?'B':'A')+' · '+e(lineup(input.teams[i].members)))}
         <p>${side.length} model ${side.length===1?'call':'calls'} · ${fmt(side.reduce((n,p)=>n+p.bytes,0))} in context · ${fmt(T.reserve(input.teams[i]))} reserved for handoffs</p>
         <details><summary>What each member will read</summary>${side.map(p=>`<h3>${role(p.who)}</h3><pre>${e(JSON.stringify(p.body.split('\n').map(t=>JSON.parse(t)),null,2))}</pre>`).join('')}</details></div>`).join('')}
@@ -102,14 +104,77 @@ function makeForgeField(tools){
       <p>Choose <b>Open result</b> in this tab. If you left the page, open the saved question first. Keep personal questions and answers on your own machine.</p>
       ${btn('qa-import','Open result','fg-line')}`)
   }
+  // The only interactive content we create from an answer is a link to
+  // an exact ID present in this member's packet. Never render model HTML.
+  function present(v,i){
+    if(!v.text.trim())return '<p>No output</p>';
+    const keys=new Map(v.support.map((row,k)=>[row[0],k]));
+    function inline(line){
+      return line.split(/(\[[A-Za-z][A-Za-z0-9_-]{0,29}:[A-Za-z0-9_.:%/@+-]{1,180}\])/g).map((part,n)=>{
+        if(!(n%2))return e(part).replace(/\*\*([^*\n]{1,280})\*\*/g,'<strong>$1</strong>');
+        const key=part.slice(1,-1),k=keys.get(key);
+        if(k==null)return `<span class="qa-unknown" title="No matching record">${e(part)}</span>`;
+        const row=v.support[k];
+        return btn('qa-ref:'+i,String(k+1),'qa-ref',`data-row="${k}" title="${e(row[1])}" aria-label="Source ${k+1} · ${e(row[1])}"`)
+      }).join('')
+    }
+    // Just the conventions in the captured samples. Unrecognized markup
+    // remains text. The exact unformatted answer is available underneath.
+    const lines=v.text.trim().split(/\n/),out=[];
+    for(let j=0;j<lines.length;j++){
+      const l=lines[j].trim();
+      if(!l||l==='---')continue;
+      if(/^\|.+\|$/.test(l)&&/^\|(?:[| :\-]+)\|$/.test(lines[j+1]||'')){
+        const cols=r=>r.slice(1,-1).split('|').map(x=>inline(x.trim()));
+        const headers=cols(l),body=[];
+        j++;
+        while(j+1<lines.length&&/^\|.+\|$/.test(lines[j+1])){
+          const vals=cols(lines[++j]);
+          body.push('<tr>'+vals.map(x=>'<td>'+x+'</td>').join('')+'</tr>')
+        }
+        out.push(`<div class="qa-table"><table><thead><tr>${headers.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div>`);
+      }else if(/^#{1,4} /.test(l))out.push('<h3>'+inline(l.replace(/^#{1,4} /,''))+'</h3>');
+      else out.push('<p>'+inline(l)+'</p>')
+    }
+    return out.join('')
+  }
+  function showSource(i,k){
+    const v=opened.blind.answers[i],row=v.support[k];
+    pop('Source '+(k+1)+' · '+row[1],`<div class="fg-inset qa-source"><code>${e(row[0])}</code>
+      <p>${e(row[2])}</p></div>
+      <p>This is the text the model could read. Check whether it supports what the answer says.</p>
+      <details><summary>Read the exact response</summary><p class="qa-plain">${e(v.text)}</p></details>`)
+  }
+  const captions={initial:'Original',short:'Short paragraph',cited:'Citations first'};
+  function variations(){
+    const {sample,version}=opened;
+    return !sample||!fieldRuns.initial.some(x=>x.id===sample)?'':`<section class="qa-versions fg-surface">
+      <div>${kicker('Same question, different instructions')}<h2>What fits in one answer?</h2>
+      <p>Both lineups kept their original context and token limits. Changing the instructions can change which records reach the lead. Open another run to judge it separately.</p></div>
+      <div class="qa-diffs">${Object.entries(fieldRuns).map(([mode,values])=>{
+        const {answer}=values.find(x=>x.id===sample);
+        const calls=answer.runs.flatMap(r=>r.calls),finished=calls.filter(x=>!x.truncated&&x.text.trim()).length;
+        const n=calls.reduce((s,r)=>s+r.output,0);
+        return `<a href="#forge/ask?question=${sample}&format=${mode}" ${mode===version?'aria-current="page"':''}>
+          <b>${captions[mode]} ${mode===version?' · here':'↗'}</b><span>${finished} of ${calls.length} calls finished</span><small>${num(n)} output tokens</small></a>`
+      }).join('')}</div>
+    </section>`
+  }
+  function selection(x,i){
+    const t=x.spec.teams[1],lead=get(t.members[0].who),second=get(t.members.at(-1).who);
+    return `<a href="#forge/ask?question=${x.id}" style="--tone:${lead.color};--peer:${second.color}">
+      <div class="qa-relic" aria-hidden="true">${portrait(lead.id,'qa-cover')}${portrait(second.id,'qa-cover')}</div>
+      <div>${kicker('Recorded · 0'+(i+1))}<h2>${e(x.title)}</h2><small>${e(x.desc)}</small></div>${icon('arrow')}</a>`
+  }
   function feedback(v){
-    return `<div class="qa-notes">${v.status==='references found'?'References present · check the claims below':
+    return `<div class="qa-notes">${v.status==='references found'?'References present · open a number to check a claim':
       v.status==='unknown citations'?'Some citations were absent from the packet':v.status==='truncated'?'Output cut short':
       v.status==='empty'?'No answer returned':'No matching references'}
       ${v.missing.length?' · '+e(v.missing.join(', ')):''}</div>
       <details><summary>What the cited records say (${v.support.length})</summary>
-      ${v.support.map(r=>`<div class="qa-source"><b>${e(r[1])}</b> <code>${e(r[0])}</code><p>${e(r[2])}</p></div>`).join('')||
-        '<p>A source could not be matched. Read the answer with that limitation in mind.</p>'}</details>`
+      ${v.support.map(r=>`<div class="qa-source"><b>${v.support.indexOf(r)+1} · ${e(r[1])}</b> <code>${e(r[0])}</code><p>${e(r[2])}</p></div>`).join('')||
+        '<p>A source could not be matched. Read the answer with that limitation in mind.</p>'}</details>
+      <details><summary>Exact response</summary><p class="qa-plain">${e(v.text)}</p></details>`
   }
   function view(v,i){
     const {spec,marks,checked,order,verdict}=opened,shown=!!verdict;
@@ -117,9 +182,10 @@ function makeForgeField(tools){
     const vote=verdict?.reviews[i];
     return `<section class="fg-surface qa-answer" style="--tone:${shown?lead.color:i?'#f6c886':'#9ecbec'}">
       <div class="qa-byline">${shown?portrait(lead.id,'fg-mini'):`<span class="qa-seal">${i?'II':'I'}</span>`}
-        <div>${kicker(label(i)+' &nbsp; / &nbsp; '+(shown?'Revealed':'Lineup hidden'))}
-        <h2>${shown?e(lineup(t.members)):i?'Second response':'First response'}</h2></div></div>
-      <div class="qa-prose">${e(v.text)||'No output'}</div>
+        <div>${kicker(shown?label(i)+' &nbsp; / &nbsp; Revealed':'Lineup hidden')}
+        <h2>${shown?e(lineup(t.members)):'Answer '+(i+1)}</h2></div></div>
+      ${v.status==='truncated'?'<p class="qa-warn">The answer reached the output limit. Read the fragment, or try another setting.</p>':''}
+      <div class="qa-prose">${present(v,i)}</div>
       ${feedback(v)}
       <div class="qa-marks">${spec.criteria.map((criterion,j)=>`<label>
         <span>${e(criterion)}</span>
@@ -130,11 +196,12 @@ function makeForgeField(tools){
         <p><b>${vote.points===null?'No grade':vote.points+' / '+2*vote.assessed+' points'}</b> · ${vote.assessed} of ${spec.criteria.length} criteria assessed</p>
         <p>${num(r.input)} input + ${num(r.output)} output tokens · ${num(r.ms)} ms</p>
         <p>${fmt(r.bytes)} of ${fmt(t.budget)} · ${fmt(r.transfer)} in handoffs</p></div>
+        ${r.calls.some(x=>x.truncated&&!x.lead)?'<p class="qa-warn">A partner ran out of space and sent no records.</p>':''}
         ${r.calls.map(x=>{
           const profile=t.members.find(b=>b.who===x.who);
           return `<details><summary>${role(x.who)} · ${x.lead?'Final sources':'Partner’s handoff'}</summary>
             <p>${e(profile.name)} · ${e(C.labels[profile.mode])} · ${x.available} records in view</p>
-            ${x.lead?'':`<p class="qa-prose">${e(x.text)}</p>`}
+            ${x.lead?'':`<p class="qa-plain">${e(x.text)}</p>`}
             ${x.citations.map(({record:r,who})=>`<div>${btn('item',e(r[1])+' '+icon('exit'),'fg-link',`data-context="trial" data-member="${who}" data-id="${e(r[0])}"`)}
               <small>${x.lead?'From '+role(who):x.sent.includes(r[0])?'Sent to lead':'Not sent'}</small></div>`).join('')}
             <p>${num(x.input)} in + ${num(x.output)} out</p></details>`
@@ -162,25 +229,25 @@ function makeForgeField(tools){
       ${v?`<details><summary>Run and review details</summary>
         <p>${opened.checked.calls} calls · ${opened.checked.requests} distinct requests. The same request can reuse an observation. Time is the sum of individual calls without model start-up.</p>
         <p>Decisions belong to the reviewer. An imported file may have been authored elsewhere. This check cannot authenticate a reviewer or the model operator.</p>
-        <code>Question ${v.trial}</code><code>Answer ${v.answer}</code><code>Review ${v.digest}</code></details>`:''}
+        <code>Question ${v.trial}</code><code>Answer ${v.answer}</code><code>Review ${v.digest}</code></details>${variations()}`:''}
     </section>`
   }
   function active(epoch){return visible()&&epoch===sequence}
   function error(err,epoch){if(active(epoch))say(err instanceof SyntaxError?'Open a valid JSON file.':err.message)}
-  async function read(sample,file){
+  async function read(sample,file,version='cited'){
     const epoch=++sequence;
     try{
       let spec,answer,verdict,bit;
       if(sample){
-        const pick=fieldSamples.find(x=>x.id===sample);
+        const pick=Object.hasOwn(fieldRuns,version)&&fieldRuns[version].find(x=>x.id===sample);
         S.insist(pick,'Unknown recorded question.');
         ({spec,answer}=pick)
       }else{
         S.insist(file.size<=260*1024,'Choose a question, answer or review under 260 KiB.');
         const input=JSON.parse(await file.text());
         if(!active(epoch))return;
-        if(input.schema===F.schema){
-          const x=F.normalize(c,input);close();start(x.teams,x.task,x.criteria);
+        if([F.schema,F.original,F.short].includes(input.schema)){
+          const x=F.normalize(c,input);close();start(x.teams,x.task,x.criteria,x.schema);
           resetFocus();say('Question restored. Open its answer file next.');return
         }
         if(input.schema==='hapa.chakra-review/1'){
@@ -195,7 +262,7 @@ function makeForgeField(tools){
       if(!active(epoch))return;
       close();
       const order=F.arrange(blind.answers.length,bit),marks=order.map((_,i)=>verdict?.reviews[i].marks||spec.criteria.map(()=>''));
-      opened={sample,spec,answer,blind,checked,verdict,bit,marks,order};
+      opened={sample,version,spec,answer,blind,checked,verdict,bit,marks,order};
       resetFocus()
     }catch(err){error(err,epoch)}
   }
@@ -203,7 +270,7 @@ function makeForgeField(tools){
     const epoch=++sequence;
     try{
       const {spec,answer,bit,marks}=opened;
-      const chosen=skip?marks.map(r=>r.map(()=>'unsure')):marks;
+      const chosen=skip?marks.map(r=>r.map(()=>'unsure')):structuredClone(marks);
       const v=await F.assess(c,spec,answer,bit,chosen);
       if(!active(epoch))return;
       opened.verdict=v;opened.marks=v.reviews.map(k=>k.marks);
@@ -212,6 +279,7 @@ function makeForgeField(tools){
   }
   function action(key,arg,target){
     remember();
+    if(key==='qa-ref')return showSource(+arg,+target.dataset.row);
     if(key==='qa-send')return explain();
     if(key==='qa-out')return download('question.json',opened?.spec||request());
     if(key==='qa-import'){
@@ -242,6 +310,7 @@ function makeForgeField(tools){
     if(k==='file'&&t.files[0]){const f=t.files[0];t.value='';return read('',f)}
     if(k==='mark')opened.marks[+t.dataset.v][+t.dataset.m]=t.value;
     if(!opened)remember();
+    if(k==='style')work.schema=t.value;
     if(k==='budget'){
       work.budget=+t.value;
       work.teams=work.teams.map(x=>T.party(c,x.members,work.budget));

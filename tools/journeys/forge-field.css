@@ -87,3 +87,31 @@
  .fg .qa-samples a,.fg .qa-cover{transition:none}
 }
 .fg:has(.qa-page) .qa-page .qa-byline{min-height:56px}
+
+.fg .qa-more{margin:0 0 18px}
+.fg .qa-more summary{color:var(--gilt);font-size:14px}
+.fg .qa-plain{white-space:pre-wrap;overflow-wrap:anywhere}
+.fg .qa-page .qa-prose{white-space:normal}
+.fg .qa-page .qa-prose>p{font:inherit;color:inherit;margin:0 0 .45em;line-height:1.68}
+.fg .qa-page .qa-prose h3{font:500 21px/1.24 var(--engrave);color:var(--ivory);margin:1.2em 0 .6em}
+.fg .qa-table{max-width:100%;overflow:auto;font-size:14px;line-height:1.36}
+.fg .qa-table table{border-collapse:collapse;width:100%;margin:10px 0}
+.fg .qa-table :is(td,th){border:1px solid var(--fg-line);padding:7px;text-align:left;min-width:min(60px,16vw)}
+.fg .qa-table th{color:var(--tone)}
+.fg .qa-answer .qa-ref{display:inline-grid;place-items:center;color:var(--tone);min-height:26px;min-width:26px;
+ font:600 12px/1.2 var(--mono);border-radius:5px;padding:4px;background:color-mix(in srgb,var(--tone) 13%,#03081d);
+ border:1px solid color-mix(in srgb,var(--tone) 54%,#0e1e35);margin:1px 5px 1px 1px;vertical-align:.1em}
+.fg .qa-answer .qa-ref:is(:hover,:focus-visible){background:var(--tone);color:#080c17}
+.fg .qa-warn,.fg .qa-unknown{color:#ffbf95;overflow-wrap:anywhere}
+.fg .qa-answer .qa-warn{border-left:2px solid #f79b6d;margin:0 0 1em;padding:8px 13px;color:#ffcca3;font-size:14px}
+.fg .qa-versions{margin:24px 0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:25px}
+.fg .qa-versions p{font-size:15px;margin-top:8px}
+.fg .qa-diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fg .qa-diffs a{padding:16px;display:flex;flex-direction:column;gap:9px;border:1px solid var(--fg-line);font-size:14px}
+.fg .qa-diffs a[aria-current],.fg .qa-diffs a:hover{border-color:var(--gilt);background:#ffcf8320}
+.fg .qa-diffs a b{color:var(--gilt)}
+.fg .qa-diffs a small{color:#b9c9dd;font-size:13px}
+.fg .qa-answer .qa-prose .qa-ref{white-space:normal}
+@media(max-width:1100px){.fg .qa-versions{grid-template-columns:1fr}}
+@media(max-width:620px){.fg .qa-diffs{grid-template-columns:1fr}.fg .qa-diffs a{gap:6px}.fg .qa-source code{display:block;overflow-wrap:anywhere}}
+:root[data-still] .fg .qa-cover,:root[data-still] .fg .qa-samples a{transition:none}
