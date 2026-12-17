@@ -97,6 +97,7 @@ const chakraForge=(()=>{
     async sourceStudy(team,task,reports){await init();return ChakraFormation.study(c,team,task,reports)},
     async readStudy(report){await init();return ChakraFormation.verify(c,report)},
     async attribution(report,area){await init();return ChakraAttribution.compare(await ChakraAttribution.verify(c,report),area)},
+    async memoryPlan(question,options){await init();return ChakraConsult.plan(ChakraConsult.prepare(c,question,options))},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)

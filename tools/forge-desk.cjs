@@ -7,7 +7,7 @@ const crypto=require('node:crypto'),{parseArgs}=require('node:util');
 const {load,input}=require('./selves.cjs'),local=require('./forge-local.cjs');
 const S=require('./journeys/chakra-source.js'),R=require('./journeys/chakra-run.js'),F=require('./journeys/chakra-field.js');
 const {insist}=S;
-const owner=require('./forge-compare.cjs');
+const owner=require('./forge-compare.cjs'),reader=require('./forge-private.cjs'),Q=require('./forge-consult.cjs');
 const root=path.resolve(__dirname,'../Hapa-Constellations'),pageUrl='https://forge.invalid/';
 const quota=8*1024*1024,maxCalls=8,maxJobs=8,lifetime=45*60*1000;
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
@@ -81,7 +81,7 @@ function execute(signal,progress){
     })
   })
 }
-function operator(c,cfg,progress,run=local.run,memory=null){
+function operator(c,cfg,progress,run=local.run,memory=null,room=null){
   const dir=privateDir(cfg.dir);
   let current=null,used=0,closed=false;
   const state=()=>({active:!!current,left:maxJobs-used,closed});
@@ -94,6 +94,13 @@ function operator(c,cfg,progress,run=local.run,memory=null){
     current=token;
     token.done=(async()=>{
       try{
+        if(message?.kind==='consult'){
+          if(!room||!memory||config(cfg.profile).pin!==cfg.pin||fs.existsSync(cfg.stop))return {error:'paused'};
+          used++;
+          const result=await room.run(message.spec,message.mode,controller.signal);
+          if(controller.signal.aborted||fs.existsSync(cfg.stop)){room.clear();return {error:'stopped'}}
+          return {reading:result}
+        }
         if(message?.kind==='recall'){
           if(!memory||config(cfg.profile).pin!==cfg.pin||fs.existsSync(cfg.stop))return {error:'paused'};
           used++;
@@ -128,13 +135,13 @@ function operator(c,cfg,progress,run=local.run,memory=null){
     current=null;
     return {...result,...state()}
   }
-  async function close(){closed=true;await stop()}
+  async function close(){closed=true;room?.clear();await stop()}
   return {submit,state,stop,close}
 }
 
 // Runs in the disposable browser and captures the binding secret before
 // document scripts execute. No ambient handler for messages from other sites.
-function activate({origin,secret,expires,study,attribution,canCompare}){
+function activate({origin,secret,expires,study,attribution,canCompare,canConsult}){
   if(window!==window.top||location.href.split('#')[0]!==origin)return;
   const send=window._forgeControl;
   let notify=()=>{};
@@ -144,10 +151,16 @@ function activate({origin,secret,expires,study,attribution,canCompare}){
     if(slot)slot.textContent=message
   };
   Object.defineProperty(window,'forgeOperator',{value:Object.freeze({
-    expires,study,attribution,canCompare,progress:data=>notify(data),announce,
+    expires,study,attribution,canCompare,canConsult,progress:data=>notify(data),announce,
+    discard:()=>send(secret,'discard'),
     async start(event,kind,spec,mode,progress){
       if(!restricted()||window.event!==event||!event?.isTrusted||event.type!=='click'||
         !event.target.closest('dialog[open] [data-private-run]'))return {error:'gesture'};
+      const control=event.target.closest('dialog[open] [data-private-run]');
+      if(kind==='consult'){
+        if(!canConsult||control.dataset.consult!==mode)return {error:'gesture'};
+        if(mode==='reveal')return send(secret,'reveal',spec)
+      }else if(control.hasAttribute('data-consult'))return {error:'gesture'};
       notify=progress;
       try{return await send(secret,'run',{kind,spec,mode})}finally{notify=()=>{}}
     },
@@ -162,14 +175,17 @@ function activate({origin,secret,expires,study,attribution,canCompare}){
     announce('The private session stays in Avatar Forge. Open the full map separately.')
   },true);
   window.addEventListener('hashchange',()=>{
+    if(canConsult)void send(secret,'discard').catch(()=>{});
     if(!restricted())location.replace('#forge/ask')
   });
   window.addEventListener('pagehide',()=>void send(secret,'stop').catch(()=>{}))
 }
-async function open({profile,studyFile,attributionFile,memoryProfile,memoryPython,headless=true,browserBin=process.env.CHROME_BIN}){
+async function open({profile,studyFile,attributionFile,memoryProfile,memoryPython,consult=false,headless=true,browserBin=process.env.CHROME_BIN}){
   process.umask(0o077);
   const cfg=config(profile),c=await load();
   const memory=await owner.config(c,memoryProfile,memoryPython);
+  insist(!consult||memory,'Private questions require the operator memory profile.');
+  const room=consult?reader.view(c,await Q.session(c,cfg.profile,memory)):null;
   const attribution=attributionFile?await require('./forge-attribution.cjs').check(attributionFile,c):null;
   const study=studyFile?await require('./forge-history.cjs').check(studyFile,c):null;
   insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
@@ -203,12 +219,18 @@ async function open({profile,studyFile,attributionFile,memoryProfile,memoryPytho
     const loadErrors=[];
     page.on('pageerror',err=>{if(loadErrors.length<3)loadErrors.push(err.name)});
     const show=msg=>page.evaluate(text=>window.forgeOperator?.announce(text),msg).catch(()=>{});
-    ops=operator(c,cfg,data=>void page.evaluate(s=>window.forgeOperator?.progress(s),data).catch(()=>{}),local.run,memory);
+    ops=operator(c,cfg,data=>void page.evaluate(s=>window.forgeOperator?.progress(s),data).catch(()=>{}),local.run,memory,room);
     await context.route('**/*',route=>{
       const req=route.request();
+      if(room&&req.url().startsWith(reader.origin)&&req.resourceType()==='document'&&
+        req.frame().parentFrame()===page.mainFrame()&&page.url().split('?')[0]===pageUrl+'#forge/ask'){
+        const body=room.take(req.url());
+        if(body)return route.fulfill({status:200,contentType:'text/html; charset=utf-8',headers:reader.headers,body});
+        return route.abort('blockedbyclient')
+      }
       if(req.url()===pageUrl&&req.resourceType()==='document'&&req.frame()===page.mainFrame()){
         return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:index,headers:{
-          'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline' 'self'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline' 'self'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"+(room?"; frame-src https://reading.invalid":"")
         }})
       }
       // A linked, signed data block contains the same résumé used by the
@@ -227,9 +249,16 @@ async function open({profile,studyFile,attributionFile,memoryProfile,memoryPytho
     await page.exposeBinding('_forgeControl',async(src,nonce,op,message)=>{
       if(src.page!==page||src.frame!==page.mainFrame()||nonce!==secret)return {error:'private'};
       if(op==='stop'){await ops.stop();return {ok:true}}
-      if(op!=='run'||Date.now()>=expires)return {error:'private'};
+      if(op==='discard'&&room){room.clear();return {ok:true}}
+      if(!['run','reveal'].includes(op)||Date.now()>=expires)return {error:'private'};
       const hash=page.url().slice(pageUrl.length).split('?')[0];
-      if(message?.kind==='recall'){
+      if(op==='reveal'){
+        if(!room||hash!=='#forge/ask')return {error:'private'};
+        try{return room.reveal(message)}catch{return {error:'expired'}}
+      }
+      if(message?.kind==='consult'){
+        if(!room||hash!=='#forge/ask'||!['read','answer','source'].includes(message.mode))return {error:'private'}
+      }else if(message?.kind==='recall'){
         if(!memory||!(hash==='#forge'||hash==='#forge/team'||hash==='#forge/'+message.spec?.who))return {error:'private'}
       }else if(hash!=='#forge/'+message?.kind)return {error:'private'};
       return ops.submit(message)
@@ -249,7 +278,7 @@ async function open({profile,studyFile,attributionFile,memoryProfile,memoryPytho
     });
     const expires=Date.now()+lifetime;
     expiry=setTimeout(close,lifetime);
-    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study,attribution,canCompare:!!memory});
+    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study,attribution,canCompare:!!memory,canConsult:!!room});
     await page.goto(pageUrl+'#forge/ask',{waitUntil:'domcontentloaded',timeout:24000});
     await page.locator('#qa-task').waitFor({timeout:9000}).catch(()=>{throw Error('Desk did not load. Check the signed data blocks. '+loadErrors.join(', '))});
     insist(await page.evaluate(()=>Boolean(window.forgeOperator&&window.hapaForge)),'The Forge panel did not load.');
@@ -257,9 +286,9 @@ async function open({profile,studyFile,attributionFile,memoryProfile,memoryPytho
   }catch(e){await close();throw e}
 }
 async function main(argv){
-  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},attribution:{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},check:{type:'boolean'}}});
+  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},attribution:{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},'private-questions':{type:'boolean'},check:{type:'boolean'}}});
   insist(v.profile,'Specify --profile PROFILE [--study REPORT] [--memory-profile FILE --memory-python BIN] [--check].');
-  const memoryArgs={attributionFile:v.attribution,memoryProfile:v['memory-profile'],memoryPython:v['memory-python']};
+  const memoryArgs={consult:!!v['private-questions'],attributionFile:v.attribution,memoryProfile:v['memory-profile'],memoryPython:v['memory-python']};
   if(v.check){
     const cfg=config(v.profile);
     insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
@@ -268,7 +297,11 @@ async function main(argv){
     if(v.study)await require('./forge-history.cjs').check(v.study);
     if(v.attribution)await require('./forge-attribution.cjs').check(v.attribution);
     const memory=await owner.config(await load(),memoryArgs.memoryProfile,memoryArgs.memoryPython);
-    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,attribution:!!v.attribution,memory:!!memory,started:false}));return
+    if(memoryArgs.consult){
+      insist(memory,'Provide a memory profile.');
+      await Q.session(await load(),v.profile,memory)
+    }
+    console.log(JSON.stringify({configured:true,privateQuestions:memoryArgs.consult,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,attribution:!!v.attribution,memory:!!memory,started:false}));return
   }
   const session=await open({profile:v.profile,headless:false,studyFile:v.study,...memoryArgs});
   await session.finish
