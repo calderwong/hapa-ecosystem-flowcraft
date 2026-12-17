@@ -25,6 +25,32 @@ function makeChakraArena(dependencies){
   const go=(url,msg)=>{if($q('dialog')?.open)close();jump(url,msg)};
   const measuredRun=makeForgeReader({c,S,e,record,get,role,num,fmt,icon,btn,kicker,portrait,pop,close,say,paint,
     $q,steps:()=>steps(),spec:()=>spec(),loadTrial,visible:()=>currentView()==='trials',voice});
+  let undo=null,fromParty=false;
+  const labelTeam=t=>t.members.map(m=>role(m.who)).join(' + ');
+  const auto=makeForgeDraft(dependencies,{
+    current(){
+      const entries=draft.members.length?[W.wrap(c,toTeam(draft),'Current party')]:[];
+      for(const b of builds.values())if(S.json(b)!==S.json(C.build(c,b.who)))entries.push(W.wrap(c,b));
+      return {entries,goal:draft.goal,cap:draft.budget}
+    },
+    trial(){
+      const setup=spec();
+      return {spec:setup,entries:setup.teams.map((t,i)=>W.wrap(c,t,'Side '+(i?'B':'A')))}
+    },
+    adopt(team,goal,hints){
+      undo={draft:copy(draft),preset,task};
+      draft={members:team.members,budget:team.budget,name:labelTeam(team),goal,hints,changed:true};
+      edited();voice(draft.members[0].who);paint('[data-fg="challenge"]');
+      say('Lineup updated. Choose required evidence for your task or save the party.')
+    },
+    compare(teams){
+      sides=teams.map(t=>({name:labelTeam(t),members:t.members}));
+      match='duel';blankResult();run()
+    },
+    load(teams,q){
+      loadTrial(W.inspect(c,teams,[q]));go('#forge/trials','The study lineups are ready for an evidence check.')
+    }
+  });
   function blankResult(){report=null;explore=null;detail=0;measuredRun.invalidate()}
   function loadTrial(input){
     const {spec:trial,questions}=ChakraRun.check(c,input);
@@ -68,13 +94,14 @@ function makeChakraArena(dependencies){
     draft={name,members:members(ids),budget:8192};task=goal;
     voice(ids[0]);paint('#fg-preset')
   }
-  function challenge(){
+  function challenge(defined=false){
+    if(draft.goal&&!defined)return ask(draft.goal);
     S.insist(draft.members.length,'Add a member first.');
     const first=copy(draft.members[0]);
     cap=draft.budget;
     sides=[copy(draft),{name:draft.members.length===1?'Role only':'Lead alone',
       members:[draft.members.length===1?{...first,mode:'bare',skills:[],pins:[]}:{...first,budget:cap}]}];
-    match='duel';question=task;blankResult();go('#forge/trials')
+    match='duel';question=defined?'custom':task;blankResult();go('#forge/trials')
   }
   const single=(who,check)=>quests.filter(q=>q.home===who&&(!check||q.split!=='skills'));
   const steps=()=>question==='imported'?imported:question==='custom'&&custom?[custom]:question.startsWith('area.')?
@@ -104,22 +131,24 @@ function makeChakraArena(dependencies){
   }
   function teamView(){
     const t=draft.members.length?toTeam(draft):null;
-    const detail=preset>=0?presets[preset][3]:'Choose up to three different Chakras. Give the lead the job of collecting evidence.';
+    const detail=draft.goal||(preset>=0?presets[preset][3]:'Choose up to three different Chakras. Give the lead the job of collecting evidence.');
     return `<section class="ar-page"><div class="ar-heading"><div>${kicker('II &nbsp; / &nbsp; Assemble specialists')}
       <h1>Build a party</h1><p>${e(detail)}</p></div>
+      <div class="fd-launch">${btn('fd-open',icon('find')+' Suggest by goal','fg-line')}
       <label>Start from a task<select id="fg-preset" data-arena="preset">
-        ${opt(-1,'Custom party',preset)}${presets.map(([name],i)=>opt(i,name,preset)).join('')}</select></label></div>
+        ${opt(-1,'Custom party',preset)}${presets.map(([name],i)=>opt(i,name,preset)).join('')}</select></label></div></div>
       <div class="ar-bench"><div class="ar-seats">${[0,1,2].map(i=>partyCard(draft.members[i],i)).join('')}</div>
       <section class="fg-surface ar-form">${kicker('Formation')}<h2>${draft.members.length} of 3 seats</h2>
         <label>Party name<input id="fg-team-name" maxlength="64" data-arena="name" value="${e(draft.name)}" required></label>
         <label>Shared context limit<select id="fg-team-budget" data-arena="budget">${budgetOptions(draft.budget)}</select></label>
         <p>${t&&t.members.length>1?'The lead collects evidence. '+fmt(T.reserve(t))+' reserved for sending and receiving notes.':'A solo Avatar has no handoff cost.'}</p>
         <div class="ar-allocation">${t?t.members.map((m,i)=>`<div><b style="color:${get(m.who).color}">${role(m.who)}</b><span>${fmt(T.workLimit(t,i))}</span></div>`).join(''):''}</div>
-        <p class="fg-muted">Saving keeps this lineup and each member’s settings.</p>
-        ${btn('challenge','Take to Trials '+icon('arrow'),'fg-solid',!t?'disabled':'')}
+        <p class="fg-muted">Saving keeps this lineup and each member’s settings.${draft.goal?' Export a trial to keep the question.':''}</p>
+        ${btn('challenge',(draft.goal?'Set required evidence':'Take to Trials')+' '+icon('arrow'),'fg-solid',!t?'disabled':'')}
         <div class="fg-between">${btn('team-save',icon('save')+' Save party','fg-link',!t?'disabled':'')}
           ${btn('team-out',icon('open')+' Export','fg-link',!t?'disabled':'')}</div>
       </section></div>
+      ${undo?btn('fd-undo','Restore previous party','fg-link'):''}
       <div class="ar-party-tip">${icon('root')}<p>Trying a new combination? Compare it with the same lead alone, then change the opponent to another saved party. Both sides get the same overall budget.</p></div></section>`
   }
   function roster(value,where){
@@ -196,11 +225,12 @@ function makeChakraArena(dependencies){
       <div class="ar-prompt"><span>${icon('root')}</span><p>${e(set[0].q)}${set.length>1?` <small>+ ${set.length-1} more</small>`:''}</p>${btn('custom','My own task','fg-link')}</div></div>`
   }
   let chosen=[];
-  function ask(){
-    chosen=custom?custom.need.slice():[];
+  function ask(goal=''){
+    fromParty=Boolean(goal);
+    chosen=custom&&(!goal||goal===custom.q)?custom.need.slice():[];
     const catalog=new Map(c.selves.flatMap(s=>rows(s.id).map(r=>[r.id,r])));
     pop('Create an evidence check',`<p>Describe a task. Then mark one to seven records that an answer should draw on. The search engine sees only the task.</p>
-      <label>Task<textarea rows="3" id="fg-custom" maxlength="1800">${e(custom?.q||'')}</textarea></label>
+      <label>Task<textarea rows="3" id="fg-custom" maxlength="1800">${e(goal||custom?.q||'')}</textarea></label>
       <div id="fg-custom-keys"></div>
       <div class="fg-row"><input type="search" id="fg-expected" aria-label="Search for required evidence" placeholder="Find expected tools, skills or other records"></div>
       <div id="fg-expected-list"></div><div class="fg-row">${btn('accept','Use this task','fg-solid')}${btn('close','Cancel')}</div>`,'#fg-custom');
@@ -208,20 +238,21 @@ function makeChakraArena(dependencies){
     function show(){
       $q('#fg-custom-keys').innerHTML=chosen.map(id=>btn('unchoose',e(catalog.get(id).name)+' ×','fg-small','data-id="'+e(id)+'"')).join('');
       const term=input.value.trim().toLowerCase();
-      const hits=[];
+      const hits=[],proposed=new Set(!term&&goal&&val('#fg-custom')===goal?(draft.hints||[]).map(x=>x.id):[]);
       for(const [id,r] of catalog){
         const name=r.name.toLowerCase(),key=id.toLowerCase();
-        if(chosen.includes(id)||!(term?name.includes(term)||key.includes(term):r.kind==='node'))continue;
+        if(chosen.includes(id)||!(term?name.includes(term)||key.includes(term):proposed.size?proposed.has(id):r.kind==='node'))continue;
         const rank=key===term?0:name===term?1:key.endsWith(':'+term)?2:name.startsWith(term)?3:r.kind==='node'?4:5;
         hits.push({id,r,rank})
       }
       hits.sort((a,b)=>a.rank-b.rank||a.r.name.length-b.r.name.length||S.compare(a.id,b.id));
       const fits=hits.slice(0,8).map(({id,r})=>btn('choose',icon('plus')+e(r.name)+' · '+e(kindsFor(r.kind)),'fg-link',
         'data-id="'+e(id)+'"'+(chosen.length>=7?' disabled':'')));
-      $q('#fg-expected-list').innerHTML=(fits.join('')||'<p>No match in this edition.</p>')+
+      $q('#fg-expected-list').innerHTML=(proposed.size?'<small>Goal matches · Select only the sources you require. Search above for anything else.</small>':'')+(fits.join('')||(proposed.size?'':'<p>No match in this edition.</p>'))+
         (hits.length>8?'<p class="fg-muted">Top 8 of '+num(hits.length)+' matches. Refine the name or paste a record ID.</p>':'')
     }
     input.oninput=show;
+    $q('#fg-custom').oninput=show;
     $q('#fg-expected-list').onclick=ev=>{
       const el=ev.target.closest('[data-id]');if(el&&chosen.length<7){chosen.push(el.dataset.id);show();input.focus()}
     };
@@ -331,6 +362,7 @@ function makeChakraArena(dependencies){
       ${stage()}
       <div class="ar-run">
         ${btn('run',icon('trials')+' Check evidence','fg-solid')}
+        ${btn('fd-league',icon('team')+' Compare all lineups','fg-line')}
         ${btn('sweep','Find a smaller budget','fg-line')}
         ${btn('trial-spec',icon('open')+' Export trial','fg-link')}
       </div>
@@ -438,6 +470,7 @@ function makeChakraArena(dependencies){
       <div><h3>What we counted</h3><p>Each reader made ${num(source.totals.calls)} calls over ${num(source.totals.n)} scenarios. Input tokens include instructions and formatting. The timing is a median per task, excluding model load.</p></div>
       <div><h3>Where to check</h3><p>Qwen4 35B A3B · 4-bit · ${e(source.through.slice(0,10))} UTC<br>Source ${e(measured.edition.slice(0,12))} · MLX</p>
       <a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/96de61344f3180c7ef3ab987d0b93982e963645d/docs/CHAKRA_EXPERIMENTS.md" target="_blank" rel="noopener">Method and limits ${icon('exit')}</a></div></div>
+      ${auto.study()}
       ${handoffStudy()}</section>`
   }
   function render(tab){
@@ -456,6 +489,10 @@ function makeChakraArena(dependencies){
   }
   function command(key,arg,target){
     const n=Number(arg),id=target.dataset.choice;
+    if(key==='fd-undo'&&undo){
+      ({draft,preset,task}=undo);undo=null;paint('#fg-team-name');return say('Previous party restored.')
+    }
+    if(key.startsWith('fd-'))return auto.action(key,arg,target);
     switch(key){
       case 'recruit':return pop('Choose a specialist',`<p>Choose a working build or one of your saved versions. Each Chakra can take one seat.</p>
         ${roster(draft.members.filter((m,i)=>i!==n),'enlist:'+n)}`);
@@ -483,7 +520,9 @@ function makeChakraArena(dependencies){
       case 'custom':return ask();
       case 'accept':{
         const candidate={id:'custom.home',split:'custom',q:val('#fg-custom'),need:chosen.slice()};
-        W.inspect(c,[teamFor(0)],[candidate]);custom=candidate;question='custom';blankResult();close();return paint('#fg-challenge')
+        W.inspect(c,[fromParty?toTeam(draft):teamFor(0)],[candidate]);custom=candidate;
+        if(fromParty){fromParty=false;draft.goal=candidate.q;close();return challenge(true)}
+        question='custom';blankResult();close();return paint('#fg-challenge')
       }
       case 'run':return run();
       case 'sweep':return run(true);

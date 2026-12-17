@@ -182,3 +182,42 @@ node tools/forge-results.cjs "$work/free.private.jsonl" "$work/numbers.private.j
 ```
 
 To replay the comparison on this edition without inference, run `node --test tools/test-chakra-fit.cjs`. The test reconstructs both prompt batches and checks their digests and totals. It cannot attest a remote user's local model or prove that unseen questions will behave the same way.
+## Who belongs on a team?
+
+**Party → Suggest by goal** takes a description without a list of expected answers. It ranks likely sources once over the published map, then tests which specialists can put those records in front of the lead. The same record gets one vote even if several people can access it. The search favors coverage of high-ranked records, then fewer people and lower byte cost. The app shows where each suggestion came from and where words in the request did not match directly. You can accept a lineup, return to the previous one, define your own required sources, or export just the search. A suggestion confers no evidence of skill or authority.
+
+**Trials → Compare all lineups** scores the actual requirements you chose, after retrieval. Seven individual areas, 42 ordered pairs and 210 ordered trios make 259 standard entries. Swapping the lead can change which records arrive. The search also includes your current sides and, optionally, saved builds or parties. Identical settings share one result. We retain a smaller personal cap while setting the same total budget for every lineup. The first sort key is whether every trial ran, followed by complete questions, total required sources delivered, fewer members, then fewer bytes. Held and partially run lineups cannot win. This ranking answers a question about evidence delivery. A later model can still choose the wrong source or add a wrong answer.
+
+For an agent, pass the same setup file exported in the app to `lineups`. The returned `input` has the original parameters. Use lineup IDs from its `rank` list, including zero. A league can produce a graded trial. An ungraded suggestion has no answer key. The league supports up to 64 tasks and 65,536 bytes per side per question. Individual trials and builds support larger budgets.
+
+```sh
+node tools/selves.cjs draft 'Make a recurring character and edit a music video to the beat.' 8192
+node tools/selves.cjs league relay.remember,follow.archive 8192
+node tools/selves.cjs lineups Hapa-party-search.json
+node tools/selves.cjs match Hapa-party-search.json "$A" "$B" > "$work/trial.json"
+node tools/selves.cjs trial "$work/trial.json"
+```
+
+### From an unmarked request to actual choices
+
+We used 21 earlier two-tool questions in development. Initially 17 gave the lead both records. Bare action words could act as exact tool IDs. We made that shortcut require explicit IDs in the draft, compared tool questions over the same node set and favored complementary matches. The tuned result was 21/21. Those cases helped us design the rule.
+
+We then pinned the selector at [ad77100](https://github.com/calderwong/hapa-ecosystem-flowcraft/commit/ad771006d86ae580b317efa91991670afc854d20) and wrote [seven new questions](../tools/journeys/chakra-scout.json). Each uses two distinct tool IDs absent from the previous target lists. The author knew the map and the algorithm. These are structured tasks, not observations of independent users. The party selector received the question alone. It chose a pair every time. We also measured the top solo and trio per question. Each formation had an 8,192-byte limit. The run rotated the order of the three sizes, used the same tool instruction and menu reader, and withheld expected sources from every model prompt.
+
+| Best suggestion of each size | Browser delivered both | Both in AI team packets | Both available to AI lead | Both in lead answer | Exact set of all choices | Total input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Solo | 0/7 | 0/7 | 0/7 | 0/7 | 0/7 | 14,863 |
+| Pair | 7/7 | 7/7 | 6/7 | 0/7 | 6/7 | 12,765 |
+| Trio | 7/7 | 7/7 | 7/7 | 0/7 | 1/7 | 13,418 |
+
+The browser uses short ranked extracts. The AI instead sends the records it selects. The extra person in a trio could supply unrelated evidence. All six failed trios had both right answers plus a wrong selection. The one failed pair sent a different project in place of the expected sailing tool. Larger teams can also have different leaders, per-person context and ordering. This comparison cannot attribute the difference to team size alone. Each task required two areas by construction, so the solo control could never have both sources. No result here demonstrates general reasoning, independent agents with different weights, or permission to read another Avatar’s memory.
+
+[Per-member choices and costs](../tools/journeys/chakra-scout-results.json) cover 21 requests and 42 model calls. The `pick` total is a view of the chosen entries. It counts no additional calls. Later changes to ordinary multi-clause descriptions preserve the original two-tool inputs. Regrading the journal reproduced the exact report.
+
+```sh
+node tools/forge-scout.cjs prepare > "$work/party.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/party.json"
+node tools/forge-scout.cjs score "$work/menu.private.jsonl"
+node tools/forge-scout.cjs replay "$work/menu.private.jsonl" custom.motion 2
+node --test tools/test-chakra-draft.cjs
+```

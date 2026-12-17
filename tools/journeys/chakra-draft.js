@@ -12,10 +12,13 @@ const ChakraDraft=((S,C,T,W)=>{
     insist(typeof goal==='string'&&goal.length<=1800&&goal.trim()&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(goal),
       'Describe the work in up to 1,800 characters.');
     const q=goal.trim(),two=/^which two tools /i.test(q),tools=two||/\b(?:which|what) (?:hapa )?(?:tools?|apps?|nodes?)\b/i.test(q);
-    const keep=two?2:tools?1:4;
+    const single=tools&&/\b(?:which|what) (?:hapa )?(?:tool|app|node)\b/i.test(q);
+    const keep=two?2:single?1:4;
+    const byAction=!two&&!single&&!/\b(?:skill|memory|history|protocol|evidence|research|request|activity|exchange|discussion|book|example|reading|record|practice|project)s?\b/i.test(q);
+    const clauses=byAction?q.split(/[,;.!\n]|\b(?:and|then|followed by|before)\b/i).map(x=>x.trim()).filter(x=>C.terms(x).length>=2).slice(0,4):[];
     // Search a common index once. A record shared between areas gets one vote.
-    if(tools&&!nodes.has(c))nodes.set(c,inventory(c).filter(r=>r.kind==='node'));
-    const pool=tools?nodes.get(c):inventory(c),tokens=[...new Set(C.terms(q))];
+    if((tools||clauses.length>1)&&!nodes.has(c))nodes.set(c,inventory(c).filter(r=>r.kind==='node'));
+    const pool=(tools||clauses.length>1)?nodes.get(c):inventory(c),tokens=[...new Set(C.terms(q))];
     const remaining=C.search(pool,q,24,{prose:true})
       .filter(x=>x.hits.length||q.toLowerCase().includes(x.row.id.toLowerCase()));
     // Reward complementary functions. A long shared word root in the actual
@@ -29,10 +32,19 @@ const ChakraDraft=((S,C,T,W)=>{
     }
     const seen=new Set(),picked=[];
     const merit=x=>x.score*(1-.45*x.hits.filter(t=>seen.has(t)).length/Math.max(1,x.hits.length));
+    if(clauses.length>1)for(const part of clauses){
+      const hit=C.search(pool,part,5,{prose:true}).find(h=>h.hits.length>=2||part.toLowerCase().includes(h.row.id));
+      if(!hit||picked.some(h=>h.row.id===hit.row.id))continue;
+      const pos=remaining.findIndex(x=>x.row.id===hit.row.id);
+      const best=pos<0?hit:remaining.splice(pos,1)[0];
+      picked.push(best);
+      best.hits.forEach(w=>seen.add(w))
+    }
     while(remaining.length&&picked.length<keep){
       remaining.sort((a,b)=>merit(b)-merit(a)||S.compare(a.row.id,b.row.id));
       const item=remaining.shift();
-      if(picked.length&&!two&&merit(item)<.4*picked[0].score)break;
+      if(picked.length&&!two&&merit(item)<.4*Math.max(...picked.map(x=>x.score)))break;
+      if(clauses.length>1&&picked.length&&!item.hits.some(t=>!seen.has(t)))continue;
       picked.push(item);
       item.hits.forEach(word=>seen.add(word))
     }
@@ -65,7 +77,7 @@ const ChakraDraft=((S,C,T,W)=>{
     return {saved,teams}
   }
   const order=(a,b)=>Number(!!a.refused)-Number(!!b.refused)||a.refused-b.refused||
-    b.completeSupport-a.completeSupport||b.matched-a.matched||a.bytes-b.bytes||a.size-b.size||a.id-b.id;
+    b.completeSupport-a.completeSupport||b.matched-a.matched||a.size-b.size||a.bytes-b.bytes||a.id-b.id;
   const suggested=(a,b)=>Number(!!a.refused)-Number(!!b.refused)||b.weight-a.weight||
     b.matched-a.matched||a.size-b.size||a.bytes-b.bytes||a.id-b.id;
   function request(c,mode,value,budget=8192,entries=[]){

@@ -63,3 +63,44 @@ test('an action word is prose unless an explicit ID is supplied',()=>{
   assert.deepEqual(new Set(D.shortlist(c,q.q).map(h=>h.id)),new Set(q.need));
   assert.equal(D.shortlist(c,'Which tool is node:transcribe?')[0].id,'node:transcribe')
 });
+
+test('a multi-step goal can recover multiple capabilities without naming a tool',()=>{
+  const m=D.shortlist(c,'Design a recurring character and make a music video that cuts on the beat.');
+  assert.deepEqual(m.map(v=>v.id),['node:avatar-builder','node:video']);
+  assert.equal(D.shortlist(c,'Which tool designs a recurring character?').length,1)
+});
+test('every recorded scouting result matches selection, costs, trial IDs and actual choices',async()=>{
+  const {choose}=require('./forge-scout.cjs'),cases=require('./journeys/chakra-scout.json');
+  const r=require('./journeys/chakra-scout-results.json'),R=require('./journeys/chakra-run.js');
+  const seen=new Set(T.all(c).flatMap(q=>q.need));
+  const requests=new Set();
+  assert.equal(r.edition,c.revision);
+  assert.equal(r.runtime,R.runtimes[r.decoder]);
+  for(const [i,q] of cases.entries()){
+    for(const id of q.need){assert(!seen.has(id));seen.add(id)}
+    const row=r.rows[i],{teams,ids,suggestions,pick}=choose(c,q.q);
+    assert.deepEqual([row.id,row.suggestions,row.pick],[q.id,suggestions,pick]);
+    for(const item of row.orders){
+      const team=teams[item.size-1],spec=W.inspect(c,[team],[q]);
+      assert.deepEqual(item.members,team.members.map(b=>b.who));
+      assert.equal(item.id,ids[item.size-1]);
+      const prepared=await R.prepare(c,spec,r.decoder,r.focus);
+      requests.add(prepared.batch.requests[0].key);
+      assert.equal(item.trial,prepared.trial);
+      assert.equal(item.delivery,W.run(c,spec).sides[0].rows[0].passed);
+      assert.deepEqual(item.slots.map(slot=>slot.who).sort(),item.members.slice().sort());
+      assert.equal(item.exact,require('node:util').isDeepStrictEqual(
+        new Set(item.slots.flatMap(slot=>slot.selected)),new Set(q.need)));
+      assert(item.bytes<=r.budget);
+      assert.equal(item.handoff+prepared.jobs[0].request.parts.reduce((n,x)=>n+x.bytes,0),item.bytes)
+    }
+  }
+  assert.equal(r.requests,requests.size);
+  assert.equal(r.calls,r.rows.flatMap(v=>v.orders).reduce((n,item)=>n+item.size,0));
+  for(const t of r.totals){
+    const rows=r.rows.map(u=>u.orders.find(x=>x.size===(t.size==='pick'?u.pick:t.size)));
+    for(const key of ['delivery','individually','complete','lead','exact','input','output','bytes','handoff']){
+      assert.equal(t[key],rows.reduce((n,v)=>n+Number(v[key]),0))
+    }
+  }
+});

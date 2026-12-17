@@ -1,0 +1,9 @@
+[
+  {"id":"custom.trace","split":"custom","q":"Which two tools help reconstruct when an interpretation diverged from the original conversation and why a finished task was reopened?","need":["node:chronicle","node:overwatch-kanban"]},
+  {"id":"custom.table","split":"custom","q":"Which two tools let a game designer inspect the evidence for a proposed link between fictional Cards and play a strategy game with a smaller grid inside each Tarot piece?","need":["node:card-relationship-lab","node:tarot-edh"]},
+  {"id":"custom.cut","split":"custom","q":"Which two tools can cut Card footage to the vocal track and bring back a light effect at the same point in every performance?","need":["node:video","node:music-viz"]},
+  {"id":"custom.reuse","split":"custom","q":"Which two tools can hold reusable procedures for humans and assistants and refresh an edited Card in a research notebook without leaving a duplicate?","need":["node:skills-app","node:open-notebook"]},
+  {"id":"custom.controls","split":"custom","q":"Which two tools could a designer study to distinguish virtual payment cards from debit cards and use gestures on a phone to control a separate display?","need":["node:cardappprototype","node:motion-controller-agent"]},
+  {"id":"custom.outage","split":"custom","q":"Which two tools would help an operator tell if a scheduled refresh ever started and whether participants in a shared room can still reach one another?","need":["node:maintenance-console","node:muse-bridge"]},
+  {"id":"custom.motion","split":"custom","q":"Which two tools show how a rigged drawing bends when its character walks and how the heading of a boat responds to wind in a duel?","need":["node:assetfurnace","node:sailing-duel"]}
+]

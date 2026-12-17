@@ -22,6 +22,7 @@ const chakraForge=(()=>{
     self:'Point of view',creation:'Making things',world:'Simulation'};
   const art=['soul','mind','voice','execution','self','creation','world','court'];
   const observations=/* CHAKRA_FACT_RESULTS */null;
+  const scouting={tasks:/* PARTY_REQUESTS */null,report:/* PARTY_REPORT */null};
   const studies={known:/* CHAKRA_HANDOFF */null,fresh:/* CHAKRA_HELD */null,
     pairInitial:/* CHAKRA_PAIR_INITIAL */null,pairFresh:/* CHAKRA_PAIR_FRESH */null};
   const tabs=[['craft','Craft'],['context','Context'],['team','Party'],['trials','Trials'],['lab','Model lab']];
@@ -72,6 +73,9 @@ const chakraForge=(()=>{
     async open(b,key,revision,max){await init();return C.expand(c,b,key,revision,max)},
     async team(members,budget){await init();return W.party(c,T.party(c,members,budget))},
     async cases(){await init();return list()},
+    async draft(goal,budget,entries){await init();return ChakraDraft.run(c,ChakraDraft.request(c,'draft',goal,budget,entries))},
+    async league(tasks,budget,entries){await init();return ChakraDraft.run(c,ChakraDraft.request(c,'league',tasks,budget,entries))},
+    async compare(input,ids){await init();return ChakraDraft.trial(c,input,ids)},
     async run(spec){await init();return W.run(c,spec)},
     async diagnose(spec,n=0){await init();return W.run(c,spec).sides.map(side=>W.diagnose(c,side,n))},
     async sweep(spec,limits=caps){await init();return W.sweep(c,spec,limits)},
@@ -89,6 +93,7 @@ const chakraForge=(()=>{
       return ChakraFit.tune(c,q,b||C.build(c,q.who),limits)
     },
     async countStudy(){await init();return {current:observations.edition===c.revision,data:structuredClone(observations)}},
+    async partyStudy(){await init();return {current:scouting.report.edition===c.revision,...structuredClone(scouting)}},
     async handoffs(){await init();return {current:Object.values(studies).every(s=>s.edition===c.revision),data:structuredClone(studies)}},
     async measurements(){await init();return {current:measured.edition===c.revision,data:structuredClone(measured)}}
   });
@@ -455,7 +460,7 @@ const chakraForge=(()=>{
     $q('.fg-count').textContent=cache.info().count
   }
   function arena(){
-    return panel??=makeChakraArena({c,C,S,T,W,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
+    return panel??=makeChakraArena({c,C,S,T,W,scouting,studies,measured,num,e,fmt,money,icon,btn,kicker,portrait,glyph,opt,cache,caps,
       get,rows,role,record,list,contextItem,builds,modeOptions,budgetOptions,pop,close,voice,say,save,jump,paint,val,
       current,$q,guard})
   }
