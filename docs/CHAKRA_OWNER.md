@@ -303,3 +303,25 @@ node tools/forge-consult.cjs "$private/question.json" --profile "$profile" \
 - To verify a source again, pass an object with `schema`, `revision`, `edition`, the exact quote's `ref` and a zero-based character `position` on stdin to the same operator with `--source` in place of the question file and `--answer`. A new authorized read verifies the scope, revision, speaker, part and original excerpt digest. The frame is at most 2,400 Unicode code points. Add `--private-output` only for a trusted consumer. These reads do not call the model or amend its earlier answer.
 
 A reference that exists can still be the wrong evidence. Check the original before acting. A previous request, assistant suggestion or prediction by a model confers no new authority.
+
+### Look beyond the first reader’s sources
+
+A partner may find the same input as the first reader. In the private question panel each reader normally searches independently. Choose **Look for different sources** to let the operator use earlier selections within a side to avoid a repeat. With one party, **Compare both searches** will run both methods at the same budget. CLI equivalents are `--partners independent`, `--partners widen` and `--partners compare`. Use at least two inputs and a partner who can search by relevance.
+
+The coordinator sees the original IDs that the owner can already open. Each candidate must qualify within the current reader’s own scope. No other member’s IDs or text go into its prompt. The first choice, explicit targets, choices with equipped matches and chronological search stay intact. For later repeats the coordinator looks only in that reader’s top 12. A replacement must score at least 80% of the repeated match and have human-side query terms. Priority goes to another conversation. If there is no qualifying alternative, the repeat stays. The byte limit still applies. The measured outcome is how much useful information reaches the reader. A new ID alone need not help.
+
+The following comparison uses only the authorized index. It does not open original text or run a model. Run in the same private operator environment as the [search test](#compare-search-methods-on-your-own-installation).
+
+```sh
+set -o pipefail
+set -C
+umask 077
+node tools/selves.cjs ranking-questions |
+  "$ownerPython" -I -B tools/forge_partners.py --profile "$ownerProfile" --split pilot > "$private/partners-pilot.json"
+node tools/selves.cjs ranking-questions |
+  "$ownerPython" -I -B tools/forge_partners.py --profile "$ownerProfile" --split holdout > "$private/partners-holdout.json"
+```
+
+The two reports have the same catalog, source edition, scorer and selector pins. They reuse the earlier project split. The second group is reserved for comparison of this selection rule and has been seen in earlier search studies. The primary Self sees just the public project title. A fixed hash of the project ID determines a different partner before the query. Nobody sees the target ID as a query hint. Four conditions compare the lead’s first three choices, the lead’s first six, two independent readers with three each and those same readers avoiding repeats.
+
+Read `Found` as questions with any matching record, `Linked` as distinct matching originals summed across questions and `Repeated` as duplicate positions. The known association is a human-side project mention where one exists. A reply-only association counts only in its own group. Exclude absent cases from recall and keep them visible as occasions for irrelevant suggestions. `recovered` and `lost` compare the two parties. `beatSolo6` and `missedSolo6` compare the wider party with six choices by the lead. Each query has the same maximum number of choices in these last three conditions. The study measures selection before byte limits, inference or judgments. Inspect the actual reading to see what fit.
