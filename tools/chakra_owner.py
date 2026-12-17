@@ -538,6 +538,19 @@ def run(args):
                               replies=args.replies,notes=args.notes,private_output=args.private_output,
                               prove=args.prove,protect=args.protect,balance=args.balance)
         api.inv.approved(cfg,idx["report"]["sources"])
+    elif args.action == "shelf":
+        from importlib.util import spec_from_file_location, module_from_spec
+        mod = spec_from_file_location("chakra_shelf", Path(__file__).resolve().with_name("chakra_shelf.py"))
+        book = module_from_spec(mod)
+        mod.loader.exec_module(book)
+        cursor = None
+        if args.resume:
+            raw = sys.stdin.buffer.read(129)
+            need(0 < len(raw) <= 128, "invalid_shelf_cursor")
+            cursor = raw.decode("ascii").strip()
+        out = book.shelf(api, cfg, idx, head, s, args.watermark, limit=args.limit, cursor=cursor,
+                         private=args.private_output, walk=args.walk, prove=args.prove)
+        api.inv.approved(cfg, idx["report"]["sources"])
     elif args.action == "check-filters":
         raw=sys.stdin.buffer.read(262145)
         need(len(raw)<=262144,"filter_table_too_large")
@@ -558,7 +571,7 @@ def run(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall","check-filters"))
+    parser.add_argument("action",choices=("fingerprint","preview","register","verify","coverage","find","turn","recall","check-filters","shelf"))
     for key in ("owner","db","bindings","plan","reader","config"):
         parser.add_argument("--"+key,type=Path,required=key=="plan")
     parser.add_argument("--self",dest="who",choices=SLUGS)
@@ -573,6 +586,8 @@ def main():
     parser.add_argument("--turn-revision")
     parser.add_argument("--project-totals",nargs=2,type=int,help="Require the public text-only inputs and reply-only counts")
     parser.add_argument("--query-stdin",action="store_true",help="Find terms passed through a private pipe")
+    parser.add_argument("--resume", action="store_true", help="Read a shelf cursor on stdin")
+    parser.add_argument("--walk", action="store_true", help="Traverse all metadata pages without opening bodies")
     parser.add_argument("--locator",action="store_true",help="Take an exact locator from stdin")
     parser.add_argument("--window",type=int,help="Unicode start in the exact human input")
     parser.add_argument("--bytes",type=int,help="Limit for a single serialized source frame")
@@ -586,7 +601,7 @@ def main():
     try:
         need(args.action=="fingerprint" or (args.owner and args.db), "owner_and_db_required")
         need(args.action in ("fingerprint","coverage") or args.bindings, "local_bindings_required")
-        need(args.action not in ("coverage","find","turn","recall","check-filters") or (args.reader and args.config), "reader_and_config_required")
+        need(args.action not in ("coverage","find","turn","recall","check-filters","shelf") or (args.reader and args.config), "reader_and_config_required")
         if args.locator:
             need(args.action=="turn" and not any((args.turn,args.turn_revision,args.project)), "mixed_locator")
             raw = sys.stdin.buffer.read(4097)
@@ -608,7 +623,11 @@ def main():
         if args.window is not None or args.near is not None:
             need(args.action=="turn" and args.turn_revision and not args.replies and not args.notes,
                  "human_window_requires_revision")
-        need(not args.prove or args.action=="recall" or args.window is not None, "unexpected_reopen")
+        need(not (args.walk or args.resume) or args.action=="shelf", "shelf_required")
+        if args.action=="shelf":
+            need(not any((args.query,args.selection,args.turn,args.project,args.offset,args.replies,args.notes)),
+                 "mixed_shelf_request")
+        need(not args.prove or args.action in ("recall","shelf") or args.window is not None, "unexpected_reopen")
         need(not args.sweep or (args.action=="recall" and args.prove and not args.private_output and not args.protect and not args.balance), "sweep_needs_proof_and_counts_only")
         need(not (args.protect or args.balance) or args.action=="recall","unexpected_context_policy")
         need(not args.turn_revision or args.action=="turn","unexpected_turn_revision")

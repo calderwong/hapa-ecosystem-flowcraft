@@ -45,6 +45,35 @@ Without an exported filter, `--find` selects the Self's area. Pipe a plain searc
 
 **Coverage.** `node tools/selves.cjs filters soul` and `await hapaForge.filters('soul')` list the exact public filters. `./forge-owner --self soul --check-filters` compares those counts against the matching Second Brain edition in one metadata pass. The December 16 source passed all 956 checks across the seven Selves (668 skill filters, 84 activities and 204 primary projects). There were 38 non-text project links across 17 projects. Those are associations, not 38 distinct human turns. The count checks do not read every original or judge the classification. Missing lookups, mismatched editions and changed totals require reconciliation.
 
+## Traverse all the links for one Self
+
+A skill search can miss a project mentioned only in a reply. `--shelf` enumerates the complete union in this edition. Each occurrence gets one primary route, using the first applicable rule.
+
+1. **Practice** means a human text input carries a qualifying activity in this Chakra.
+2. **Context** means it carries another tag from this area.
+3. **Input project** means a human input names a primary project of this Self.
+4. **Reply project** means only the reply connects this exchange to a primary project.
+
+The last two routes apply when neither tag route matches. A reply-only association says nothing about what a person demonstrated. Separate link counts retain all qualifying paths, including projects on already tagged inputs. Count distinct occurrences before combining areas. Each page orders known UTC times first, breaks ties by exact ID and puts undated entries last. Interval estimates retain their original time basis.
+
+```sh
+./forge-owner --self soul --shelf --walk --limit 79
+./forge-owner --self soul --shelf --limit 12 --prove
+```
+
+The first command checks every metadata page against the direct enumeration. The second opens precisely the first twelve originals without printing their text. An unchecked count of verified originals is null. Use up to 100 metadata entries per page or 24 exact originals with `--prove`. There is no automatic escalation from a metadata walk to a bulk read.
+
+For an agent, take `next` from the previous JSON response and pass just that token on standard input with `--resume`. Stop when `next` is null. A new page size is fine. Refuse an unexpected offset, changed edition, membership, owner head or identity. A cursor binds a page boundary and grants no access. Each call rechecks authorization. A changed source requires a new walk.
+
+```sh
+printf '%s' "$cursor" | ./forge-owner --self soul --shelf --resume --limit 12
+set -o pipefail
+./forge-owner --self soul --shelf --limit 12 --private-output --locate 1 |
+  ./forge-owner --self soul --locator
+```
+
+The last pipeline checks one original by its full locator. Add `--private-output` to a local shelf request only for a trusted consumer that needs the exact references. It exposes link metadata and IDs. It skips source bodies. Never send locators or cursors to a public page. A subsequent `--locator` call can retrieve a selected original using the same owner and access checks as above.
+
 ## How much context do I need?
 
 Use the same export and the same channel switches throughout. From an owner directory with a private file mask, run one comparison.
