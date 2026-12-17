@@ -49,7 +49,9 @@ def validate(access, obj):
          and type(obj["teams"]) is list and 1 <= len(obj["teams"]) <= 2, "unknown_scope")
     seen = set()
     for t in obj["teams"]:
-        need(fields(t, "budget members") and exact(t["budget"], 3072, 393216)
+        need((fields(t, "budget members") or (fields(t, "budget members widen") and t["widen"] is True
+             and obj["limit"]>1 and type(t["members"]) is list and len(t["members"])>1))
+             and exact(t["budget"], 3072, 393216)
              and t["budget"] == obj["teams"][0]["budget"] and type(t["members"]) is list
              and 1 <= len(t["members"]) <= 3 and key(t) not in seen, "invalid_side")
         seen.add(key(t))
@@ -150,7 +152,7 @@ def follow(access, obj, details):
     return result
 
 
-def get_member(access, req, opts):
+def get_member(access, req, opts, covered=None):
     who = req["who"]
     s = identity(access,who)
     wm = access.v["watermarks"][who]
@@ -161,7 +163,7 @@ def get_member(access, req, opts):
             return dict(empty,status="increase_context"), None
         packet = R.pack(access.api,access.cfg,access.index,access.head,s,req,wm,opts["limit"],
             replies=opts["layers"] in ("replies","notes"),notes=opts["layers"]=="notes",
-            private_output=True,prove=True,protect=policy=="protect",balance=policy=="balance")
+            private_output=True,prove=True,protect=policy=="protect",balance=policy=="balance",covered=covered)
     if packet["status"] != "packed":
         need(packet["status"] in ("no_match","no_original_fits"), "bad_state")
         return dict(empty,status=packet["status"]), None
@@ -191,7 +193,7 @@ def compute(access, request, work, harness, mode, details, deadline):
             stop_if_held(access,work,deadline)
             who=req["who"]
             subjects.add(who)
-            member, quotes = get_member(access, req, request)
+            member, quotes = get_member(access, req, request, frozenset(used) if team.get("widen") else None)
             if quotes:
                 used.update(q["ref"]["id"] for q in quotes)
                 if details:
@@ -200,6 +202,7 @@ def compute(access, request, work, harness, mode, details, deadline):
                     jobs.append((req,quotes,member))
             members.append(member)
         rows.append(dict(members=members,budget=team["budget"],distinct=len(used),
+                         **({"widen":True} if team.get("widen") else {}),
                          bytes=sum(m["bytes"] for m in members)))
         groups.append(used)
     if jobs:

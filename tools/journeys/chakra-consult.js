@@ -26,9 +26,11 @@ const ChakraConsult=((S,W,F)=>{
   function prepare(c,spec,options={}){
     const v=F.normalize(c,spec);
     insist(S.json(v)===S.json(spec),'Use an exact, current question.');
-    const settings={layers:'inputs',policy:'balance',limit:3,...options};
-    insist(names(settings,'layers limit policy')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
+    const settings={layers:'inputs',policy:'balance',limit:3,partners:'independent',...options};
+    insist(names(settings,'layers limit partners policy')&&policy.includes(settings.policy)&&layers.includes(settings.layers)
       &&integer(settings.limit,1,4),'Choose one to four original inputs, a layer and a memory policy.');
+    const {partners,...filters}=settings;
+    insist(['independent','widen','compare'].includes(partners),'Choose an available partner search.');
     const teams=v.teams.map(team=>{
       insist(team.budget<=limit*3,'Choose at most 384 KiB for a private question.');
       const bytes=shares(team);
@@ -39,11 +41,19 @@ const ChakraConsult=((S,W,F)=>{
     });
     insist(new Set(teams.map(S.json)).size===teams.length,
       'Both sides receive the same context. Change a source, limit, strategy or member.');
-    return {schema,revision:c.revision,edition:c.edition.activity,task:v.task,...settings,teams}
+    if(partners!=='independent'){
+      const eligible=t=>t.members.slice(1).some(r=>!r.target&&r.mode!=='recent');
+      insist(filters.limit>1&&teams.some(eligible),'Choose two or more inputs and a second reader who can search by relevance.');
+      if(partners==='compare'){
+        insist(teams.length===1,'Choose just one party to compare both searches.');
+        teams.push({...teams[0],widen:true})
+      }else for(const team of teams)if(eligible(team))team.widen=true
+    }
+    return {schema,revision:c.revision,edition:c.edition.activity,task:v.task,...filters,teams}
   }
   function plan(request){
     return {revision:request.revision,layers:request.layers,policy:request.policy,limit:request.limit,
-      teams:request.teams.map(t=>({budget:t.budget,allocated:t.members.reduce((n,r)=>n+r.budget,0),
+      teams:request.teams.map(t=>({budget:t.budget,widen:!!t.widen,allocated:t.members.reduce((n,r)=>n+r.budget,0),
         members:t.members.map(r=>({who:r.who,mode:r.mode,bytes:r.budget,pinned:r.terms.length,project:r.target}))}))}
   }
   return {schema,integer,shares,prepare,plan}

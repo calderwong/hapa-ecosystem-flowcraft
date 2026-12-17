@@ -43,6 +43,24 @@ class RecallTest(unittest.TestCase):
     def pack(self,**options):
         return R.pack(self.api,None,self.index,None,self.s,self.request,"TEST",3,**options)
 
+    def test_widen_uses_only_this_pool_and_keeps_first_hit_equipment_and_weak_alternatives(self):
+        def hit(i, score, count=2):
+            return dict(row=dict(id=str(i),conversation=str(i)),score=score,lanes=dict(human=count),
+                        skills=[],inputProjects=[],replyProjects=[])
+        pool=[hit(1,120),hit(2,100),hit(3,98),hit(4,90,1),hit(5,80),hit(6,72)]
+        original=pool[:3]
+        ids=lambda rows:[x["row"]["id"] for x in rows]
+        covered={"1","2","3","7"}
+        self.assertEqual(ids(R.widen(pool,original,covered)),["1","5","3"])
+        self.assertEqual(ids(R.widen(pool,original,covered|{"5"})),ids(original))
+        for choice in [dict(target="p"),dict(mode="recent")]:
+            self.assertEqual(R.widen(pool,original,covered,**choice),original)
+        for slot in ["skills","inputProjects","replyProjects"]:
+            protected=[{**row,slot:["keep"]} for row in original]
+            self.assertEqual(R.widen(pool,protected,covered),protected)
+        self.assertEqual(R.widen(pool,original,{"another"}),original)
+        self.assertEqual(ids(original),["1","2","3"])
+
     def test_focused_search_retains_long_evidence_and_respects_exact_projects(self):
         for i,r in enumerate(self.rows):
             r.update(words=24833 if i==2 else 70,replyWords=103)

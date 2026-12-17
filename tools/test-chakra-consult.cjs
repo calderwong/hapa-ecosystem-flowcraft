@@ -36,3 +36,36 @@ test('one exact question, no rubric or option injection, independent per-Self ev
   const off=F.design(c,task,[T.party(c,[{...a,mode:'bare',skills:[]}],8192)]);
   assert.throws(()=>Q.prepare(c,off),/strategy/);
 });
+
+test('the owner can compare searches within one lineup at the identical cap',async()=>{
+  const c=await catalog,a=C.build(c,'soul',{budget:8192}),b=C.build(c,'execution',{budget:8192});
+  const q=F.design(c,'Check an original decision.',[T.party(c,[a,b],16384)]);
+  const baseline=Q.prepare(c,q);
+  const both=Q.prepare(c,q,{partners:'compare'});
+  assert.deepEqual(both.teams[0],baseline.teams[0]);
+  assert.deepEqual(both.teams[1],{...baseline.teams[0],widen:true});
+  assert.deepEqual(Q.plan(both).teams.map(t=>t.allocated),[16384,16384]);
+  assert.deepEqual(Q.plan(both).teams.map(t=>t.widen),[false,true]);
+  assert.deepEqual(Q.prepare(c,q,{partners:'widen'}).teams,[both.teams[1]]);
+  const alone=F.design(c,q.task,[T.party(c,[a],16384)]);
+  assert.throws(()=>Q.prepare(c,q,{partners:'compare',limit:1}));
+  assert.throws(()=>Q.prepare(c,alone,{partners:'widen'}));
+  assert.throws(()=>Q.prepare(c,q,{partners:'outside'}));
+  assert.throws(()=>Q.prepare(c,F.design(c,q.task,[...q.teams,...alone.teams]),{partners:'compare'}))
+});
+
+test('the installed command checks permissions and prints the same inert plan without a memory profile',async()=>{
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process');
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'forge-test-')),file=path.join(folder,'input.json');
+  const c=await catalog,a=C.build(c,'soul',{budget:8192}),b=C.build(c,'execution',{budget:8192});
+  const q=F.design(c,'Check one original.',[T.party(c,[a,b],16384)]);
+  fs.writeFileSync(file,JSON.stringify(q),{mode:0o600,flag:'wx'});
+  const call=()=>cp.spawnSync(process.execPath,[require.resolve('./forge-consult.cjs'),file,'--partners','compare'],
+    {timeout:10000,maxBuffer:8192,encoding:'utf8'});
+  try{
+    const body=call();assert.equal(body.status,0);
+    assert.deepEqual(JSON.parse(body.stdout),Q.plan(Q.prepare(c,q,{partners:'compare'})));
+    fs.chmodSync(file,0o644);
+    const rejected=call();assert.equal(rejected.status,1);assert.equal(rejected.stdout,'')
+  }finally{fs.unlinkSync(file);fs.rmdirSync(folder)}
+});

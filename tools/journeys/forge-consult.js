@@ -5,8 +5,10 @@ function openConsult(tools,q){
   const {c,pop,e,num,fmt,kicker,role,opt,$q,portrait,get,voice,icon}=tools;
   const Q=ChakraConsult,ready=location.origin==='https://forge.invalid'&&window.forgeOperator?.canConsult;
   const action=(key,label,cl='fg-small')=>`<button type="button" class="fg-btn ${cl}" data-private-run data-consult="${key}">${label}</button>`;
-  const settings={layers:'inputs',limit:3,policy:'balance'};
-  const plan=Q.plan(Q.prepare(c,q,settings)),together=plan.teams.length===2;
+  const settings={layers:'inputs',limit:3,policy:'balance',partners:'independent'};
+  const plan=Q.plan(Q.prepare(c,q,settings));
+  let together=plan.teams.length===2;
+  const canWiden=plan.teams.some(t=>t.members.slice(1).some(m=>!m.project&&m.mode!=='recent'));
   const controls=(field,label,values)=>`<label>${label}<select id="rq-${field}">${values.map(([k,v])=>opt(k,v,settings[field])).join('')}</select></label>`;
   const count=plan.teams.reduce((n,t)=>n+t.members.length,0);
   const team=(row,i)=>`<section class="rq-side">
@@ -25,9 +27,12 @@ function openConsult(tools,q){
         ${controls('layers','Include',[['inputs','Human inputs'],['replies','Inputs and replies'],['notes','Also earlier interpretations']])}
         ${controls('limit','Inputs per reader',[1,2,3,4].map(n=>[n,'Up to '+n]))}
         ${controls('policy','Keep within the limit',[['balance','Balanced'],['protect','Originals first'],['standard','Standard']])}</div>
+        ${canWiden?`<div class="rq-strategy">
+          ${controls('partners','Partner search',[['independent','Independent'],['widen','Look for different sources'],...(together?[]:[['compare','Compare both searches']])])}
+          <p id="rq-method"></p></div>`:''}
         <p class="fg-muted">Balanced spends spare room on exact wording. Originals first protects conditions in the human text before adding replies or notes. Standard uses the first excerpts that fit.</p>
         ${ready?`<div class="rq-notice"><b>Only on this Mac</b><p>Read the passages yourself or send each selection to local Qwen4 for a short answer with citations. This uses fixed source instructions in place of the map answer style. The review criteria stay with you.</p>
-          <p>Lookups can show personal text. This window forgets the reading when closed. No answer is added to memory. ${count===1?'One model call':'Up to '+count+' model calls'} for an answer.</p>
+          <p>Lookups can show personal text. This window forgets the reading when closed. No answer is added to memory. <span id="rq-calls">${count===1?'One model call':'Up to '+count+' model calls'}</span> for an answer.</p>
           <div class="fg-row">${action('answer',icon('ask')+' Ask with memory','fg-solid')+action('read',icon('book')+' Read passages only','fg-line')}</div></div>`:`<p>The map can prepare settings without opening any conversations. To use original passages, save this question and run it with your local owner profile. Keep the exported file private.</p>
           <div class="fg-row"><button data-fg="qa-out" class="fg-btn fg-solid">Save question</button></div><pre class="rq-command"></pre>
           <p class="fg-muted">Add the operator profile flags from the guide. Use <b>--answer</b> instead of <b>--read</b> to include local model measurements.</p>
@@ -38,11 +43,26 @@ function openConsult(tools,q){
       <p class="rq-state" role="status"></p><div class="rq-result"></div>
     </div>`,'#rq-layers','fg-proof-window rq-window');
   const d=$q('dialog'),host=d.querySelector('.rq-panel'),one=t=>host.querySelector(t);
-  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:+one('#rq-limit').value});
+  const options=()=>({layers:one('#rq-layers').value,policy:one('#rq-policy').value,limit:+one('#rq-limit').value,partners:one('#rq-partners')?.value||'independent'});
+  if(canWiden){
+    const update=()=>{
+      const field=one('#rq-partners');
+      field.disabled=+one('#rq-limit').value===1;
+      if(field.disabled)field.value='independent';
+      const compare=field.value==='compare';
+      together=plan.teams.length===2||compare;
+      const method=field.disabled?'Choose at least two inputs to look for different sources.':field.value==='independent'?
+        'Each Avatar picks its best matches. Two can choose the same source.':
+        'Keep the first match. If another member already found a later source, look for a close match in this reader’s own records. Keep pinned, recent and exact searches intact.';
+      one('#rq-method').textContent=(compare?'Read twice with this same party and budget. Judge the results before revealing which search was used. ':'')+method;
+      if(ready)one('#rq-calls').textContent='Up to '+count*(compare?2:1)+' model calls'
+    };
+    host.addEventListener('change',event=>{if(event.target.matches('#rq-partners,#rq-limit'))update()});update()
+  }
   if(!ready){
     const command=()=>{
       const v=options();
-      one('.rq-command').textContent='node tools/forge-consult.cjs question.json --read --layers '+v.layers+' --limit '+v.limit+' --policy '+v.policy
+      one('.rq-command').textContent='node tools/forge-consult.cjs question.json --read --layers '+v.layers+' --limit '+v.limit+' --policy '+v.policy+' --partners '+v.partners
     };
     host.addEventListener('change',command);command();return
   }
@@ -98,7 +118,7 @@ function openConsult(tools,q){
   function reveal(r){
     const cost=one('.rq-cost');
     const side=(row,i)=>{
-      const builds=q.teams[row.position].members,runs=row.members.map(m=>m.run).filter(m=>Number.isFinite(m?.input));
+      const builds=(q.teams[row.position]||q.teams[0]).members,runs=row.members.map(m=>m.run).filter(m=>Number.isFinite(m?.input));
       const total=k=>num(runs.reduce((n,a)=>n+a[k],0));
       const result=m=>{
         const p=m.run;
@@ -108,11 +128,12 @@ function openConsult(tools,q){
         return checked+(Number.isFinite(p.input)?' · '+num(p.citations)+' matched labels'+(p.unmatched?' · '+num(p.unmatched)+' unknown':''):' · No answer')
       };
       return `<section class="rq-side">
-        ${kicker((together?'Side '+(i+1)+' &nbsp; / &nbsp; ':'')+'Lineup '+(row.position?'B':'A'))}
+        ${kicker((together?'Side '+(i+1)+' &nbsp; / &nbsp; ':'')+((row.position&&q.teams.length>1)?'Lineup B':'Lineup A'))}
+        ${builds.length>1?`<p><b>${row.widen?'Look for different sources':'Independent search'}</b></p>`:''}
         ${row.members.map((m,j)=>`<div class="rq-seat" style="--tone:${get(m.who).color}">${portrait(m.who,'fg-mini')}
           <div><b>${e(builds[j].name)}</b><small>Reader ${j+1} · ${e(role(m.who))} · ${fmt(m.bytes)} of ${fmt(m.budget)}</small>
           <small>${result(m)}</small></div></div>`).join('')}
-        <p>${num(row.distinct)} distinct source records · ${fmt(row.bytes)} of ${fmt(row.budget)}</p>
+        <p>${num(row.distinct)} distinct source records${builds.length>1?' across '+num(row.members.reduce((v,m)=>v+m.checked,0))+' selections':''}<br>${fmt(row.bytes)} of ${fmt(row.budget)}</p>
         ${runs.length?`<p><b>${total('input')} tokens in</b> · ${total('output')} out<br>${total('ms')} ms across ${runs.length} model call${runs.length>1?'s':''}</p>`:'<p>No model calls measured.</p>'}
       </section>`
     };
@@ -120,7 +141,7 @@ function openConsult(tools,q){
     for(const m of marks)m.disabled=true;
     one('.rq-reveal').hidden=true;
     cost.innerHTML=`<h3 tabindex="-1">Where the context went</h3>
-      ${together?`<p>${num(r.overlap)} source records appeared on both sides. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
+      ${together?`<p>${num(r.overlap)} source records appeared on both sides. Different sources can add evidence or distract from the question. You scored ${marks.filter(m=>m.value).length} of ${marks.length} criteria. Your choices are above.</p>`:''}
       <div class="rq-grid">${r.sides.map(side).join('')}</div>
       <p class="fg-muted">Bytes count the memory packets. Token counts cover each model’s instructions, question and selected passages. Timing excludes lookup and model loading. A matching label points to a passage. Read it to judge the answer.</p>`;
     cost.scrollIntoView({block:'start'});cost.querySelector('h3').focus({preventScroll:true})

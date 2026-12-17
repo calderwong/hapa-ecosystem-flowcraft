@@ -88,7 +88,7 @@ function reading(data,order){
       }
       return {who,budget,bytes,status,checked,kept,cues,whole,run}
     });
-    sides.push({position:i,budget:t.budget,bytes:t.bytes,distinct:t.distinct,members});
+    sides.push({position:i,budget:t.budget,widen:!!t.widen,bytes:t.bytes,distinct:t.distinct,members});
     return '<section><small>Side '+(index+1)+'</small><h1>'+(answer?'Answers and sources':'Original passages')+'</h1>'+
       t.members.map((row,j)=>section(row,j,index+1,answer,refs)).join('')+'</section>'
   }).join(''));

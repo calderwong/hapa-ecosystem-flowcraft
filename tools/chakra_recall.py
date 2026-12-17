@@ -388,10 +388,40 @@ def coverage(rows, spans):
     return kept
 
 
-def load_selection(api,cfg,index,head,s,request,limit,replies,notes):
+def widen(pool, selection, covered, mode="fold", *, target=None):
+    """A coordinator may avoid earlier returned IDs on THIS side only.
+
+    Every candidate is taken from the current Self's own authorized pool.
+    Never feed another Self's IDs or response into an Avatar or its prompt.
+    Keep the first hit. Exact, recent and equipped choices take priority.
+    """
+    if not covered or len(selection)<2 or target or mode=="recent":
+        return selection
+    chosen=list(selection)
+    used={p["row"]["id"] for p in chosen}
+    conversations={p["row"]["conversation"] for p in chosen}
+    for pos, old in enumerate(selection[1:],1):
+        if old["row"]["id"] not in covered or old["skills"] or old["inputProjects"] or old["replyProjects"]:
+            continue
+        # Scope the substitution to a near match with words from the
+        # question in the human input. No invented match from a guide term.
+        floor=max(1,min(2,old["lanes"].get("human",0)))
+        unseen=[p for p in pool[:12] if p["row"]["id"] not in used|covered
+                and p["lanes"].get("human",0)>=floor and p["score"]>=.8*old["score"]]
+        if not unseen:
+            continue
+        pick=max(unseen,key=lambda p:(p["row"]["conversation"] not in conversations,p["score"]))
+        chosen[pos]=pick
+        used.add(pick["row"]["id"])
+        conversations.add(pick["row"]["conversation"])
+    return chosen
+
+
+def load_selection(api,cfg,index,head,s,request,limit,replies,notes,covered=None):
     terms=api.find.term_file(cfg,index,head)
     pool,counts,root,words=profile(api,index,s,request,terms)
     selection=choose(pool,limit,request["mode"],replies,target=request.get("target"))
+    selection=widen(pool,selection,covered,request["mode"],target=request.get("target"))
     api.ready(cfg)
     originals=[]
     if selection:
@@ -404,12 +434,12 @@ def load_selection(api,cfg,index,head,s,request,limit,replies,notes):
 
 
 def pack(api, cfg, index, head, s, request, watermark, limit, *, replies=False, notes=False,
-         private_output=False, prove=False, protect=False, balance=False):
+         private_output=False, prove=False, protect=False, balance=False, covered=None):
     need(not (protect and balance),"conflicting_policies")
     intent(api,index,s,request)
     packet=header(index,s,request,watermark,protect)
     need(request["budget"]>size(packet)+120,"increase_context_budget")
-    snapshot=load_selection(api,cfg,index,head,s,request,limit,replies,notes)
+    snapshot=load_selection(api,cfg,index,head,s,request,limit,replies,notes,covered)
     result=render(api,cfg,index,s,request,watermark,snapshot,replies,notes,protect,balance)
     if result["status"]=="packed":
         packet=result.pop("packet")

@@ -9,9 +9,10 @@ const Q=require('./journeys/chakra-consult.js');
 const file={type:'string'},flag={type:'boolean'};
 let gate='operator';
 async function check(){
-  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag}});
+  const {values:o}=parseArgs({options:{profile:file,'memory-profile':file,'memory-python':file,question:file,answer:flag,read:flag,compare:flag}});
   assert.equal(+!!o.answer + +!!o.read,1);
-  const q=input(o.question,260*1024),plan=Q.plan(Q.prepare(await load(),q));
+  const options=o.compare?{partners:'compare'}:{};
+  const q=input(o.question,260*1024),plan=Q.plan(Q.prepare(await load(),q,options));
   assert.equal(plan.teams.length,2);
   const session=await desk.open({profile:o.profile,memoryProfile:o['memory-profile'],memoryPython:o['memory-python'],consult:true});
   const p=session.page,errors=[];
@@ -43,13 +44,19 @@ async function check(){
     assert.equal(await p.evaluate(()=>navigator.onLine),false);
     assert.equal(await p.evaluate(()=>window.forgeOperator.canConsult),true);
     await at('#qa-in').setInputFiles(o.question);
-    await p.locator('.qa-crew').nth(1).waitFor();
+    await p.waitForFunction(task=>document.querySelector('#qa-task')?.value===task,q.task);
     assert.equal(await at('#qa-task').inputValue(),q.task);
-    assert.deepEqual(await p.evaluate(spec=>window.hapaForge.memoryPlan(spec),q),plan);
+    assert.deepEqual(await p.evaluate(([spec,opts])=>window.hapaForge.memoryPlan(spec,opts),[q,options]),plan);
     gate='plan';
     await at('[data-fg="qa-consult"]').press('Enter');
     await at('.rq-controls').waitFor();
-    assert.equal(await p.locator('.rq-seat').count(),plan.teams.reduce((n,k)=>n+k.members.length,0));
+    assert.equal(await p.locator('.rq-seat').count(),q.teams.reduce((n,k)=>n+k.members.length,0));
+    if(o.compare){
+      await at('#rq-limit').selectOption('1');assert(await at('#rq-partners').isDisabled());
+      await at('#rq-limit').selectOption('3');await at('#rq-partners').selectOption('compare');
+      assert.match(await at('#rq-method').textContent(),/same party/);
+      assert.match(await at('#rq-calls').textContent(),new RegExp(String(2*q.teams[0].members.length)))
+    }
     await fit();
     await p.setViewportSize({width:375,height:775});await fit();
     gate='gesture';
@@ -88,6 +95,8 @@ async function check(){
     await at('.rq-cost .rq-seat').waitFor();await fit();
     assert.equal(await p.locator('.rq-cost .rq-seat').count(),count);
     assert.equal(await p.locator('.rq-cost .rq-side').count(),2);
+    const widened=await p.locator('.rq-cost .rq-side').evaluateAll(rows=>rows.map(r=>r.textContent.includes('Look for different sources')));
+    assert.equal(widened.filter(Boolean).length,Number(!!o.compare));
     const costs=await p.locator('.rq-cost .rq-side').evaluateAll(rows=>rows.map(row=>
       [...row.querySelectorAll('p')].map(p=>p.textContent.replaceAll(',','').match(/\d+/g)?.map(Number)||[])));
     const overlap=Number((await at('.rq-cost>p').textContent()).match(/^\d+/)[0]);
@@ -102,7 +111,7 @@ async function check(){
     assert(focus&&frames===1&&!errors.length&&deniedProbes<=2);
     assert.equal(p.context().serviceWorkers().length,0);
     console.log(JSON.stringify({mode:o.answer?'answer':'read',edition:plan.revision,readers:count,answers,passages:hits,
-      checkedOriginal:true,deniedProbes,ms,costs,overlap,privateBodiesReturned:false,marked:0,closed:true}))
+      checkedOriginal:true,deniedProbes,ms,costs,widened,overlap,privateBodiesReturned:false,marked:0,closed:true}))
   }finally{await session.close()}
 }
 check().catch(e=>{console.error('Check stopped at '+gate+' ('+e.name+'). No private source or stack trace emitted.');process.exitCode=1});
