@@ -4857,6 +4857,36 @@ body:has(#tarotPeek:not([hidden])) .hs-key-label{display:none}
  .fg .mg-page .ar-heading .fg-row>*{font-size:12px;padding-inline:7px}
  .fg .mg-switch{margin-top:10px}
 }
+
+.fg .sp-choices{display:grid;gap:9px;margin:19px 0}
+.fg .sp-arm{display:grid;grid-template-columns:108px minmax(50px,1fr) repeat(2,68px) 95px;gap:14px;
+ padding:13px;font-size:14px;align-items:center;font-weight:530;border:1px solid var(--fg-line);text-align:left;
+ background:#081321;color:var(--fg-text);font-variant-numeric:tabular-nums}
+.fg .sp-arm>span:not(.sp-scale){text-align:end}
+.fg .sp-arm small{display:block;color:var(--mist);font-size:11px}
+.fg .sp-arm b{color:var(--ivory);font-size:14px}
+.fg .sp-arm[aria-pressed=true]{background:linear-gradient(100deg,#1f3b4b,#0d1a34);border-color:var(--aqua)}
+.fg .sp-arm[aria-pressed=true] b{color:var(--aqua)}
+.fg .sp-scale{display:grid;gap:5px;background:linear-gradient(#253349 0 7px,transparent 7px 12px,#253349 12px)}
+.fg .sp-scale i{height:7px;background:var(--study);transform-origin:left}
+.fg .sp-scale i+i{background:var(--gilt)}
+.fg .sp-arm[aria-pressed=true] i{animation:fg-grow .44s var(--hapa-ease-out) both}
+.fg .sp-readout table{width:100%;border-collapse:collapse;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.sp-readout caption{color:var(--mist);text-align:left;padding-bottom:10px}
+.sp-readout :is(td,th){border:1px solid var(--fg-line);padding:10px 5px}
+.sp-readout th{color:var(--fg-text)}
+.sp-readout .sp-good{color:#8ff4d1;background:#133d42;font-weight:700}
+.sp-readout .sp-miss{color:#ffb28d;background:#3f262b}
+@media(max-width:1190px){.fg .sp-arm{gap:7px;grid-template-columns:94px minmax(30px,1fr) repeat(2,65px) 82px}}
+@media(max-width:650px){
+ .fg .sp-arm{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .fg .sp-arm b{grid-column:1/3}
+ .fg .sp-arm>span:not(.sp-scale){text-align:start}
+ .fg .sp-arm small{font-size:10px}
+ .fg .sp-readout table{font-size:clamp(10px,3.2vw,14px)}
+ .sp-readout :is(td,th){padding:10px 2px}
+}
+@media(prefers-reduced-motion:reduce){.fg .sp-arm[aria-pressed=true] i{animation:none}}
 </style></head>
 <body><noscript><p><a href="agent-data.html">Read current Constellations evidence and counts without JavaScript</a></p></noscript><header><a class="brand" href="#sky"><span id="logo"></span><b>HAPA</b><span>Ecosystem</span></a>
 <nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#forge">Forge</a><a href="#protocol">Protocol</a><a href="#cards">Cards</a><a href="#loop/avatar/0">Learning loop</a><a href="#index">Directory</a><a href="#origins">Living résumé</a><a href="#map/4">Chakras</a><a href="#flow/13/0">Flowcharts</a><a href="#guide">Field guide</a></nav>
@@ -15928,6 +15958,78 @@ const ChakraHistory=(S=>{
 })(typeof module!=='undefined'&&module.exports?require('./chakra-source.js'):ChakraSource);
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraHistory;
 
+// Compare source retention with what the reader actually attributed. The
+// aggregate contains no queries, original text, references or generated text.
+const ChakraAttribution=(S=>{
+  'use strict';
+  const schema='hapa.chakra-attribution/1';
+  const arms=['full','prefix','directory','find'];
+  const limit=64*1024,integer=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e8;
+  const need=ok=>S.insist(ok,'Use an intact project attribution report from this edition.');
+  const sum=values=>values.reduce((x,y)=>x+y,0);
+  const fields=(v,keys)=>need(v&&typeof v==='object'&&!Array.isArray(v)&&
+    S.json(Object.keys(v).sort())===S.json(keys.split(' ').sort()));
+  const hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+  const counts='available selected masked sizeOrFormat noLiteral overQuota cases';
+  const measures='visible correct readVisible won lost falseHuman missedHuman ms bytes input output';
+  function facts(m){
+    const correct=sum(m.map((r,i)=>r[i]));
+    const crossed=(mask,match)=>sum(m.map((r,i)=>sum(r.map((n,j)=>
+      Boolean(i&mask)===match&&Boolean(j&mask)!==match?n:0))));
+    return {correct,falseHuman:crossed(1,false),missedHuman:crossed(1,true)}
+  }
+  function row(v,id){
+    fields(v,'self counts arms');need(v.self===id);
+    const c=v.counts,n=c.cases;
+    fields(c,counts+' labels');
+    need(counts.split(' ').every(k=>integer(c[k]))&&c.available>=c.selected&&c.selected<=24&&
+      c.cases+c.sizeOrFormat+c.noLiteral+c.overQuota===c.selected&&c.masked<=n&&
+      Array.isArray(c.labels)&&c.labels.length===4&&c.labels.every(k=>integer(k)&&k<=4)&&sum(c.labels)===n);
+    fields(v.arms,arms.join(' '));
+    for(const name of arms){
+      const a=v.arms[name],base=v.arms.full;
+      fields(a,measures+' matrix');
+      need(measures.split(' ').every(k=>integer(a[k]))&&a.visible<=n&&a.readVisible<=n&&a.input>=n&&a.output===n&&
+        a.input<=8192*n&&a.bytes>=n&&a.bytes<=65536*n&&a.ms<=180000*n&&
+        a.won<=n-base.correct&&a.lost<=base.correct&&a.correct===base.correct+a.won-a.lost);
+      need(Array.isArray(a.matrix)&&a.matrix.length===4&&a.matrix.every((r,i)=>
+        Array.isArray(r)&&r.length===4&&r.every(integer)&&sum(r)===c.labels[i]));
+      for(const [k,n] of Object.entries(facts(a.matrix)))need(a[k]===n);
+      need((name!=='full'||(!a.won&&!a.lost))&&(name==='prefix'||a.visible===n)&&
+        Math.abs(a.correct-a.readVisible)<=n-a.visible)
+    }
+  }
+  async function verify(c,v){
+    fields(v,'schema model engine runtime revision edition draw areas digest');
+    need(v.schema===schema&&v.model==='qwen4-35b-a3b-4bit'&&v.revision===c.revision&&
+      v.edition===c.edition.activity&&hex(v.runtime)&&hex(v.digest)&&hex(v.draw)&&
+      Array.isArray(v.areas)&&v.areas.length===c.selves.length);
+    fields(v.engine,'mlx mlx-lm transformers');
+    need(Object.values(v.engine).every(n=>typeof n==='string'&&/^\d[\d.a-z+-]{1,42}$/.test(n)));
+    const {digest,...plain}=structuredClone(v);
+    plain.areas.forEach((v,i)=>row(v,c.selves[c.selves.length-1-i].id));
+    need(await S.sha(S.json(plain))===digest);
+    return {...plain,digest}
+  }
+  function compare(v,area='all'){
+    const rows=v.areas.filter(x=>area==='all'||x.self===area);
+    need(rows.length);
+    const total=f=>sum(rows.map(f)),four=fn=>Array.from({length:4},(_,i)=>fn(i));
+    const totals=Object.fromEntries(counts.split(' ').map(k=>[k,total(x=>x.counts[k])]));
+    const labels=four(i=>total(x=>x.counts.labels[i]));
+    const results=Object.fromEntries(arms.map(key=>{
+      const values=Object.fromEntries(measures.split(' ').map(k=>[k,total(x=>x.arms[key][k])]));
+      const matrix=four(i=>four(j=>total(x=>x.arms[key].matrix[i][j])));
+      return [key,{...values,matrix}]
+    }));
+    const eligible=arms.filter(k=>totals.cases&&results[k].visible===totals.cases&&
+      !results[k].lost&&!results[k].falseHuman).sort((a,b)=>results[a].input-results[b].input);
+    return {area,...totals,labels,results,cheapest:eligible[0]||null}
+  }
+  return {schema,arms,limit,verify,compare}
+})(typeof module!=='undefined'&&module.exports?require('./chakra-source.js'):ChakraSource);
+if(typeof module!=='undefined'&&module.exports)module.exports=ChakraAttribution;
+
 // Context construction shared by the static workshop and local operator tools.
 const ChakraContext=((S)=>{
   'use strict';
@@ -18076,7 +18178,7 @@ function forgeDesk(){
   if(!session)return {badge:'',hint:'',more:'',end:'',mount(){}};
   const until=new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   document.documentElement.classList.add('private-forge');
-  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.canCompare?' <a class="dg-memory" href="#forge/soul">Check Second Brain ↗</a>':''}${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
+  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.canCompare?' <a class="dg-memory" href="#forge/soul">Check Second Brain ↗</a>':''}${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}${session.attribution?' <a href="#forge/context?attribution=all">Who named it? ↗</a>':''}</div>`;
   const hint=`<div class="dg-host"></div>`;
   function mount(kind,tools,spec,read){
     const {S,c,$q,fmt,e,role,kicker}=tools;
@@ -18194,16 +18296,18 @@ const privateDesk=forgeDesk();
 function makeMemoryStudy(tools){
   'use strict';
   const {c,num,e,btn,icon,kicker,paint,$q,say,portrait,voice}=tools;
-  const H=ChakraHistory;
+  const H=ChakraHistory,speaker=makeForgeAttribution(tools);
   const local=location.protocol==='file:'||!!privateDesk.badge;
   let data=null,area='all',section='overall',active=false,serial=0,warning='';
   async function init(){
+    await speaker.init();
     if(!privateDesk.badge||!window.forgeOperator?.study)return;
     try{data=await H.verify(c,window.forgeOperator.study)}catch{warning='The supplied study could not be matched to this edition.'}
   }
   function open(params){
-    active=params.has('memory');
-    const id=params.get('memory');
+    active=params.has('memory')||params.has('attribution');
+    speaker.active=params.has('attribution');
+    const id=params.get(speaker.active?'attribution':'memory');
     if(active)area=c.selves.some(s=>s.id===id)?id:'all';
     return active
   }
@@ -18211,16 +18315,17 @@ function makeMemoryStudy(tools){
     <span class="fg-alert" role="alert">${e(warning)}</span>`;
   const toolbar=()=>`<div class="fg-row">
     ${local?btn('mg-import',icon('open')+(data?' Open another study':' Open a local study'),'fg-line'):''}
+    <a href="#forge/context?attribution=${area}" class="fg-link">Who named it? ${icon('arrow')}</a>
     <a href="#forge/context" class="fg-link">Compare records ${icon('arrow')}</a></div>`;
   const heading=()=>`<div class="ar-heading"><div>${kicker('Second Brain &nbsp; / &nbsp; '+(data?'Private results':'Memory retrieval'))}
     <h1>Find the earlier conversation</h1><p>Can a later request find a message from the same conversation? Only human inputs at least a day older can match.</p></div>${toolbar()}</div>${field()}`;
   const report=(who=area)=>data?H.compare(data,who,section):null;
   function portraits(){
     return `<nav aria-label="Study by Chakra" class="mg-people">${[{id:'all',name:'All seven',color:'var(--gilt)'},...c.selves].map(s=>{
-      const a=report(s.id);
-      return `<a style="--tone:${s.color}" href="#forge/context?memory=${s.id}" ${area===s.id?'aria-current="true"':''}>
+      const a=speaker.active?speaker.result(s.id):report(s.id);
+      return `<a style="--tone:${s.color}" href="#forge/context?${speaker.active?'attribution':'memory'}=${s.id}" ${area===s.id?'aria-current="true"':''}>
       ${portrait(s.id==='all'?'court':s.id,'mg-face')}<span><b>${e(s.name)}</b>
-      <small>${a?num(a.cases)+' inputs':s.id==='all'?'All areas':e(s.title)}</small></span></a>`
+      <small>${a?num(a.cases)+(speaker.active?' cases':' inputs'):s.id==='all'?'All areas':e(s.title)}</small></span></a>`
     }).join('')}</nav>`
   }
   const label=k=>k==='recent'?'Newest first':k==='full'?'Full wording':k+' B limit';
@@ -18295,9 +18400,11 @@ function makeMemoryStudy(tools){
   }
   function render(){
     if(!active)return '';
+    if(speaker.active)return speaker.render(area,portraits);
     return `<section class="ar-page mg-page">${heading()}${portraits()}${data?results(report()):intro()}</section>`
   }
   function command(key,arg){
+    if(speaker.active)return speaker.command(key,arg);
     if(key==='mg-import'&&local)return $q('#mg-input').click();
     if(key==='mg-time'){
       section=arg;paint('[data-fg="mg-time:'+arg+'"]');
@@ -18305,6 +18412,7 @@ function makeMemoryStudy(tools){
     }
   }
   async function read(input){
+    if(speaker.active)return speaker.read(input);
     const file=input.files?.[0],n=++serial;
     input.value='';
     if(!file||!local)return;
@@ -18322,6 +18430,118 @@ function makeMemoryStudy(tools){
     }
   }
   return {init,render,open,command,read}
+}
+
+function makeForgeAttribution({c,e,num,icon,kicker,btn,$q,paint,voice,say}){
+  const A=ChakraAttribution;
+  const local=location.protocol==='file:'||!!privateDesk.badge;
+  const names={full:'Full pair',prefix:'First 128 B',directory:'Name index',find:'Find in source'};
+  const notes={
+    full:'Both sides of an exchange after handling paths and links. Every tested spelling must survive that preparation.',
+    prefix:'The first 128 bytes of each side. A later name can disappear.',
+    directory:'Each registered spelling found in this exchange, once per speaker. The list was built before choosing which name to ask about.',
+    find:'Search the original pair for the exact phrase. If present, keep a short passage around it. If absent, take the start. Up to 128 bytes per side.'
+  };
+  const values=['Neither','Human','Reply','Both'];
+  const state={active:false,init,render,read,command,result};
+  let data=null,arm='directory',serial=0,warning='';
+  function result(area){return data?A.compare(data,area):null}
+  async function init(){
+    if(!privateDesk.badge||!window.forgeOperator?.attribution)return;
+    try{data=await A.verify(c,window.forgeOperator.attribution)}catch{warning='Check the edition of the project study.'}
+  }
+  function intro(){
+    return `<div class="mg-grid"><section class="fg-surface mg-intro">
+      ${kicker('Attribution &nbsp; / &nbsp; Human and AI')}
+      <h2>Whose words made it into memory?</h2>
+      <p>A project in a reply can be a suggestion. Counting the suggestion as the person’s request can give an Avatar the wrong idea about what to continue.</p>
+      <p>Check who used the exact name in each exchange. Repeat the same question with a shorter context. Did a phrase disappear, or did the model assign a visible phrase to the wrong speaker?</p>
+      <h3>Four ways to carry a conversation</h3>
+      ${A.arms.map(k=>`<p><b>${names[k]}.</b> ${e(notes[k])}</p>`).join('')}
+      </section><section class="fg-surface mg-intro">
+      ${kicker('Owner session')}<h2>Study your own history</h2>
+      <p>Generate a local comparison with the Second Brain operator and the installed model. A static map cannot read conversations or start that job.</p>
+      <p>${local?'Open the report from the private reader.':'Use the downloaded map or the owner’s offline launcher to open a report.'} The comparison uses counts. Keep the original conversations with their owner.</p>
+      <a class="fg-link" href="#forge/context?memory=all">How the memory search works ${icon('arrow')}</a>
+      </section></div>`
+  }
+  const ratio=(a,b)=>b?num(a)+' / '+num(b):'No cases';
+  function render(area,portraits){
+    const study=result(area);
+    return `<section class="ar-page mg-page sp-page"><div class="ar-heading">
+      <div>${kicker('Second Brain &nbsp; / &nbsp; '+(study?'Local Qwen4 study':'Source attribution'))}
+      <h1>Who named the project?</h1>
+      <p>Did the name appear in the human input, the reply, both or neither? Compare what each reader saw with what it reported.</p></div>
+      <div class="fg-row">${local?btn('sp-import',icon('open')+(data?' Open another report':' Open local report'),'fg-line'):''}
+      <a class="fg-link" href="#forge/context?memory=${area}">Find earlier turns ${icon('arrow')}</a></div></div>
+      <input type="file" id="mg-input" hidden accept=".json,application/json" aria-label="Open a local attribution study">
+      <span class="fg-alert" role="alert">${e(warning)}</span>${portraits()}
+      ${study?results(study):intro()}<details class="mg-how"><summary>How this is measured</summary>
+      <p>Each question uses a different human input with its recorded reply. The exact reference checks a registered phrase on both sides. Spelling must match apart from case. Some questions use a different registered name, absent from both sides.</p>
+      <p>One offline model chooses among four labels. No free text is generated. A mention shows that a phrase occurred. It cannot prove intent, authorship of quoted text, skill or completion.</p>
+      <p>Use <code>forge_attribution.py</code> with an approved local profile and runtime. Compare the four readings with <code>forge-attribution.cjs</code>. Checksums detect changes. They cannot identify who made the report.</p>
+      ${!privateDesk.badge?'<a class="fg-link" href="https://github.com/calderwong/hapa-ecosystem-flowcraft/blob/design/constellations-illuminated/docs/CHAKRA_OWNER.md#who-mentioned-a-project" rel="noopener noreferrer" target="_blank">Read the operator guide ↗</a>':''}</details></section>`
+  }
+  function results(a){
+    const n=a.cases,p=a.results[arm],base=a.results.full;
+    if(!n)return '<section class="fg-surface mg-intro"><h2>No eligible cases in this area</h2><p>Choose a different Chakra. No score is available for this group.</p></section>';
+    const change=100*(1-p.input/base.input),absent=a.labels[0]+a.labels[2];
+    const rows=A.arms.map(k=>{
+      const r=a.results[k];
+      return btn('sp-arm:'+k,`<b>${names[k]}</b>
+        <span class="sp-scale" aria-hidden="true"><i style="width:${100*r.visible/n}%"></i><i style="width:${100*r.correct/n}%"></i></span>
+        <span><small>Evidence</small>${r.visible} / ${n}</span>
+        <span><small>Correct</small>${r.correct} / ${n}</span>
+        <span><small>Input tokens</small>${num(r.input)}</span>`,'sp-arm','aria-pressed="'+(arm===k)+'"')
+    }).join('');
+    return `<div class="mg-grid">
+      <section class="fg-surface mg-chart">${kicker('Matched cases &nbsp; / &nbsp; Select a reading')}
+      <h2>How much survives?</h2>
+      <p>The teal bar counts cases where the visible evidence still supports the original label. Gold counts correct model choices.</p>
+      <div class="sp-choices">${rows}</div>
+      <p class="mg-outcome"><b>${names[arm]}</b> · ${notes[arm]}</p>
+      <p>${arm==='full'?'Reference run':Math.abs(change).toFixed(1)+'% '+(change<0?'more':'fewer')+' input tokens than the full pair'} · ${p.won} gains and ${p.lost} losses on the same questions. The model matched the visible evidence in ${p.readVisible} of ${n} cases.</p>
+      </section>
+      <aside class="fg-surface mg-anchor">${kicker('Speaker check &nbsp; / &nbsp; '+names[arm])}
+      <h2>Did it credit the human?</h2>
+      <div class="mg-value"><b>${ratio(p.falseHuman,absent)}</b>${absent?'Claimed a human mention that wasn’t there':'No absent human mentions to test'}</div>
+      <div class="mg-value"><b>${ratio(p.missedHuman,n-absent)}</b>${n>absent?'Missed a real human mention':'No human mentions to test'}</div>
+      <div class="mg-value"><b>${a.cheapest?names[a.cheapest]:'Check the original'}</b>${a.cheapest?'Lowest input cost here with all evidence preserved, no false human credit and no losses against the full pair. Check misses separately.':'No format kept all evidence and every baseline success without a false human claim.'}</div>
+      </aside></div>
+      <div class="mg-grid sp-readout"><section class="fg-surface mg-chart">
+      ${kicker('Original × reported &nbsp; / &nbsp; '+names[arm])}
+      <h2>Where did the answer change?</h2><p>Read across each row. The highlighted counts are correct.</p>
+      <table><caption>Actual source at left, model answer above</caption><thead><tr><th scope="col">Source</th>${values.map(k=>`<th scope="col">${k}</th>`).join('')}</tr></thead>
+      <tbody>${p.matrix.map((r,i)=>`<tr><th scope="row">${values[i]}</th>${r.map((x,j)=>`<td class="${i===j?'sp-good':x?'sp-miss':''}">${a.labels[i]?x:'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      </section>
+      <aside class="fg-surface mg-intro">${kicker('Limits')}<h2>${n} of ${a.selected} pairs</h2>
+      <p>${a.sizeOrFormat} excluded for length or format. ${a.noLiteral} lacked the required spelling. ${a.overQuota} exceeded the sample limit. ${a.masked} included pairs had paths, IDs or links masked. Matching sides stayed the same.</p>
+      <p>${num(p.input)} input and ${num(p.output)} output tokens. ${(p.ms/1000).toFixed(1)} seconds across calls, excluding setup and retrieval. This task tests literal attribution only.</p>
+      </aside></div>`
+  }
+  function command(key,arg){
+    if(key==='sp-import'&&local)return $q('#mg-input').click();
+    if(key==='sp-arm'&&A.arms.includes(arg)){
+      arm=arg;paint('[data-fg="sp-arm:'+arg+'"]');say(names[arm]+' selected.')
+    }
+  }
+  async function read(input){
+    const file=input.files?.[0],n=++serial;
+    input.value='';
+    if(!file||!local)return;
+    try{
+      if(file.size>A.limit)throw Error();
+      const value=await A.verify(c,JSON.parse(await file.text()));
+      if(!input.isConnected||n!==serial)return;
+      data=value;warning='';arm='directory';paint('[data-fg="sp-arm:directory"]');voice()
+    }catch{
+      if(input.isConnected&&n===serial){
+        warning='Choose a complete attribution report for this edition. The current view is unchanged.';
+        $q('.mg-page .fg-alert').textContent=warning
+      }
+    }
+  }
+  return state
 }
 
 // Answer a question which does not have an answer key. Import is data only.
@@ -19379,7 +19599,8 @@ function makeForgeFit(deps){
       <div class="ar-heading"><div>${kicker('Context &nbsp; / &nbsp; '+num(catalog.length)+' source records')}
         <h1>What survives compression?</h1>
         <p>Compare the original record with the shorter text an Avatar receives for the same question.</p></div>
-        <div class="fg-row"><a class="fg-link" href="#forge/context?memory=all">Memory study ${icon('arrow')}</a>
+        <div class="fg-row"><a class="fg-link" href="#forge/context?memory=all">Search history ${icon('arrow')}</a>
+          <a class="fg-link" href="#forge/context?attribution=all">Who named it? ${icon('arrow')}</a>
         <a class="fg-link" href="#forge/${entry.who}">Back to Craft ${icon('arrow')}</a></div></div>
         ${choices()}
         <div class="fc-board">${source(ref,get(entry.who))}
@@ -20006,6 +20227,7 @@ const chakraForge=(()=>{
     async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
     async sourceStudy(team,task,reports){await init();return ChakraFormation.study(c,team,task,reports)},
     async readStudy(report){await init();return ChakraFormation.verify(c,report)},
+    async attribution(report,area){await init();return ChakraAttribution.compare(await ChakraAttribution.verify(c,report),area)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -20188,6 +20410,11 @@ const chakraForge=(()=>{
         <p>Save the filter as <b>lookup.json</b> in the operator folder. It contains no conversation text. The owner’s local reader checks current access before returning counts.</p>
         ${btn('filter',icon('open')+' Export lookup','fg-small',`data-id="${e(id)}" data-member="${e(lookupPerson)}"`)}
         <pre>./forge-owner --self ${e(lookupPerson)} --lookup &lt; lookup.json</pre>
+        ${r.kind==='project'?`<h3>Who mentioned this project?</h3>
+        <p>Confirm the first result against the original input and the linked reply. The pipe sends one reference straight to the local checker. A mention can be a suggestion or a quotation. It does not establish who built the project.</p>
+        <pre>./forge-owner --self ${e(lookupPerson)} --lookup --limit 1 --locate 1 --private-output &lt; lookup.json |
+  ./forge-credit --self ${e(lookupPerson)} --project ${e(id.slice(8))}</pre>
+        <a class="fg-link" href="#forge/context?attribution=${e(lookupPerson)}">Compare speaker accuracy ${icon('arrow')}</a>`:''}
         ${r.turn?`<code>${e(r.turn)}</code>`:''}</details>`:''}</section>`)
   }
   function contextItem(r,m=who,flag=''){
@@ -20434,7 +20661,7 @@ const chakraForge=(()=>{
   function command(target){
     const [key,arg]=target.dataset.fg.split(':'),id=getId(target),b=current(),field=slotName(arg);
     switch(key){
-      case 'mg-import':case 'mg-time':return memory.command(key,arg);
+      case 'mg-import':case 'mg-time':case 'sp-arm':case 'sp-import':return memory.command(key,arg);
       case 'close':return close();
       case 'flip':return flip();
       case 'edit':return edit();
@@ -20515,7 +20742,7 @@ const chakraForge=(()=>{
     const part=route.split('?')[0].split('/')[1];
     tab=tabs.some(([k])=>k===part)?part:'craft';
     const params=new URLSearchParams(route.split('?')[1]||'');
-    who=tab==='context'?(memory.open(params)?scene(params.get('memory'),who):fitting().open(params,who)):scene(part,who);
+    who=tab==='context'?(memory.open(params)?scene(params.get('attribution')||params.get('memory'),who):fitting().open(params,who)):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
     if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));

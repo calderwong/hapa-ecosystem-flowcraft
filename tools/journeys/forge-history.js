@@ -3,16 +3,18 @@
 function makeMemoryStudy(tools){
   'use strict';
   const {c,num,e,btn,icon,kicker,paint,$q,say,portrait,voice}=tools;
-  const H=ChakraHistory;
+  const H=ChakraHistory,speaker=makeForgeAttribution(tools);
   const local=location.protocol==='file:'||!!privateDesk.badge;
   let data=null,area='all',section='overall',active=false,serial=0,warning='';
   async function init(){
+    await speaker.init();
     if(!privateDesk.badge||!window.forgeOperator?.study)return;
     try{data=await H.verify(c,window.forgeOperator.study)}catch{warning='The supplied study could not be matched to this edition.'}
   }
   function open(params){
-    active=params.has('memory');
-    const id=params.get('memory');
+    active=params.has('memory')||params.has('attribution');
+    speaker.active=params.has('attribution');
+    const id=params.get(speaker.active?'attribution':'memory');
     if(active)area=c.selves.some(s=>s.id===id)?id:'all';
     return active
   }
@@ -20,16 +22,17 @@ function makeMemoryStudy(tools){
     <span class="fg-alert" role="alert">${e(warning)}</span>`;
   const toolbar=()=>`<div class="fg-row">
     ${local?btn('mg-import',icon('open')+(data?' Open another study':' Open a local study'),'fg-line'):''}
+    <a href="#forge/context?attribution=${area}" class="fg-link">Who named it? ${icon('arrow')}</a>
     <a href="#forge/context" class="fg-link">Compare records ${icon('arrow')}</a></div>`;
   const heading=()=>`<div class="ar-heading"><div>${kicker('Second Brain &nbsp; / &nbsp; '+(data?'Private results':'Memory retrieval'))}
     <h1>Find the earlier conversation</h1><p>Can a later request find a message from the same conversation? Only human inputs at least a day older can match.</p></div>${toolbar()}</div>${field()}`;
   const report=(who=area)=>data?H.compare(data,who,section):null;
   function portraits(){
     return `<nav aria-label="Study by Chakra" class="mg-people">${[{id:'all',name:'All seven',color:'var(--gilt)'},...c.selves].map(s=>{
-      const a=report(s.id);
-      return `<a style="--tone:${s.color}" href="#forge/context?memory=${s.id}" ${area===s.id?'aria-current="true"':''}>
+      const a=speaker.active?speaker.result(s.id):report(s.id);
+      return `<a style="--tone:${s.color}" href="#forge/context?${speaker.active?'attribution':'memory'}=${s.id}" ${area===s.id?'aria-current="true"':''}>
       ${portrait(s.id==='all'?'court':s.id,'mg-face')}<span><b>${e(s.name)}</b>
-      <small>${a?num(a.cases)+' inputs':s.id==='all'?'All areas':e(s.title)}</small></span></a>`
+      <small>${a?num(a.cases)+(speaker.active?' cases':' inputs'):s.id==='all'?'All areas':e(s.title)}</small></span></a>`
     }).join('')}</nav>`
   }
   const label=k=>k==='recent'?'Newest first':k==='full'?'Full wording':k+' B limit';
@@ -104,9 +107,11 @@ function makeMemoryStudy(tools){
   }
   function render(){
     if(!active)return '';
+    if(speaker.active)return speaker.render(area,portraits);
     return `<section class="ar-page mg-page">${heading()}${portraits()}${data?results(report()):intro()}</section>`
   }
   function command(key,arg){
+    if(speaker.active)return speaker.command(key,arg);
     if(key==='mg-import'&&local)return $q('#mg-input').click();
     if(key==='mg-time'){
       section=arg;paint('[data-fg="mg-time:'+arg+'"]');
@@ -114,6 +119,7 @@ function makeMemoryStudy(tools){
     }
   }
   async function read(input){
+    if(speaker.active)return speaker.read(input);
     const file=input.files?.[0],n=++serial;
     input.value='';
     if(!file||!local)return;

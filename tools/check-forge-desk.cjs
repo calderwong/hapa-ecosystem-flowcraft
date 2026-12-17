@@ -5,8 +5,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('./forge-desk.cjs'),{parseArgs}=require('node:util');
 async function check(){
-  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},measure:{type:'boolean'},compare:{type:'boolean'},party:{type:'boolean'},'from-party':{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},preview:{type:'string'}}});
-  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study,...(v.compare||v.party?
+  const {values:v}=parseArgs({options:{profile:{type:'string'},study:{type:'string'},attribution:{type:'string'},measure:{type:'boolean'},compare:{type:'boolean'},party:{type:'boolean'},'from-party':{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},preview:{type:'string'}}});
+  const cfg=D.config(v.profile),session=await D.open({profile:v.profile,studyFile:v.study,attributionFile:v.attribution,...(v.compare||v.party?
     {memoryProfile:v['memory-profile'],memoryPython:v['memory-python']}: {})});
   const errors=[],p=session.page;
   p.setDefaultTimeout(9000);
@@ -162,7 +162,7 @@ async function check(){
         assert(jpg.length<=500*1024);
         fs.writeFileSync(v.preview+'.'+name+'.jpg',jpg,{flag:'wx',mode:0o600})
       };
-      await first('.dg-bar a[href*=context]').click();
+      await first('.dg-bar a[href*="memory="]').click();
       await checked('all');
       await preview('wide');
       for(const id of data.areas.map(x=>x.study.self)){
@@ -175,6 +175,46 @@ async function check(){
       await first('.mg-people a[href$="=all"]').click();await first('.mg-people a[aria-current][href$="=all"]').waitFor();
       await checked('all','later');await preview('small');
       console.log('Seven areas and aggregate in the private UI match the agent API and CLI. Desktop and phone widths.')
+    }
+    if(v.attribution){
+      if(await first('dialog').isVisible())await p.keyboard.press('Escape');
+      await p.setViewportSize({width:1380,height:955});
+      const cli=require('./forge-attribution.cjs'),data=await cli.check(v.attribution);
+      const capture=async name=>{
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+          [...document.querySelectorAll('.sp-page :is(a,button,table)')].every(el=>el.getBoundingClientRect().right<=innerWidth+1)));
+        if(!v.preview)return;
+        const jpg=await p.screenshot({type:'jpeg',quality:81});
+        assert(jpg.length<=500*1024);
+        fs.writeFileSync(v.preview+'.'+name+'.jpg',jpg,{flag:'wx',mode:0o600})
+      };
+      await first('.dg-bar a[href*="attribution="]').click();
+      await first('.sp-choices').waitFor();
+      await capture('sources');
+      for(const area of ['all',...data.areas.map(r=>r.self)]){
+        if(area!=='all'){
+          await first('.mg-people a[href$="='+area+'"]').click();
+          await first('.mg-people a[aria-current][href$="='+area+'"]').waitFor()
+        }
+        const result=await p.evaluate(({d,area})=>window.hapaForge.attribution(d,area),{d:data,area});
+        const expected=await cli.run([v.attribution,area]);
+        assert.deepEqual(result,expected);
+        for(const k of Object.keys(expected.results)){
+          const label=await p.locator('[data-fg="sp-arm:'+k+'"] span').nth(2).textContent();
+          assert(label.endsWith(expected.results[k].correct+' / '+expected.cases))
+        }
+      }
+      await first('[data-fg="sp-arm:full"]').press('Space');
+      await first('[data-fg="sp-arm:full"][aria-pressed=true]').waitFor();
+      await p.setViewportSize({width:360,height:790});
+      await first('.mg-people a[href$="=all"]').click();await first('.mg-people a[aria-current][href$="=all"]').waitFor();
+      await capture('phone');
+      await first('.sp-readout table').scrollIntoViewIfNeeded();
+      await capture('grid');
+      const provide=async msg=>first('#mg-input').setInputFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(msg))});
+      await provide({...data,text:'invalid'});await first('.mg-page .fg-alert:not(:empty)').waitFor();
+      await provide(data);await first('[data-fg="sp-arm:directory"][aria-pressed=true]').waitFor();
+      console.log('Attribution report and matrix, seven areas and total, phone, keyboard, rejected extra field, import and operator parity.')
     }
     assert.deepEqual(errors,[]);
     assert.equal(p.context().pages().length,1)

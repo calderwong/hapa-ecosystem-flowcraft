@@ -6,7 +6,7 @@ function forgeDesk(){
   if(!session)return {badge:'',hint:'',more:'',end:'',mount(){}};
   const until=new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   document.documentElement.classList.add('private-forge');
-  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.canCompare?' <a class="dg-memory" href="#forge/soul">Check Second Brain ↗</a>':''}${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}</div>`;
+  const badge=`<div class="dg-bar"><span>Offline · Qwen4</span> Closes at ${until}. Save builds before closing.${session.canCompare?' <a class="dg-memory" href="#forge/soul">Check Second Brain ↗</a>':''}${session.study?' <a href="#forge/context?memory=all">Memory study ↗</a>':''}${session.attribution?' <a href="#forge/context?attribution=all">Who named it? ↗</a>':''}</div>`;
   const hint=`<div class="dg-host"></div>`;
   function mount(kind,tools,spec,read){
     const {S,c,$q,fmt,e,role,kicker}=tools;

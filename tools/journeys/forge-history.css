@@ -80,3 +80,33 @@
  .fg .mg-page .ar-heading .fg-row>*{font-size:12px;padding-inline:7px}
  .fg .mg-switch{margin-top:10px}
 }
+
+.fg .sp-choices{display:grid;gap:9px;margin:19px 0}
+.fg .sp-arm{display:grid;grid-template-columns:108px minmax(50px,1fr) repeat(2,68px) 95px;gap:14px;
+ padding:13px;font-size:14px;align-items:center;font-weight:530;border:1px solid var(--fg-line);text-align:left;
+ background:#081321;color:var(--fg-text);font-variant-numeric:tabular-nums}
+.fg .sp-arm>span:not(.sp-scale){text-align:end}
+.fg .sp-arm small{display:block;color:var(--mist);font-size:11px}
+.fg .sp-arm b{color:var(--ivory);font-size:14px}
+.fg .sp-arm[aria-pressed=true]{background:linear-gradient(100deg,#1f3b4b,#0d1a34);border-color:var(--aqua)}
+.fg .sp-arm[aria-pressed=true] b{color:var(--aqua)}
+.fg .sp-scale{display:grid;gap:5px;background:linear-gradient(#253349 0 7px,transparent 7px 12px,#253349 12px)}
+.fg .sp-scale i{height:7px;background:var(--study);transform-origin:left}
+.fg .sp-scale i+i{background:var(--gilt)}
+.fg .sp-arm[aria-pressed=true] i{animation:fg-grow .44s var(--hapa-ease-out) both}
+.fg .sp-readout table{width:100%;border-collapse:collapse;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.sp-readout caption{color:var(--mist);text-align:left;padding-bottom:10px}
+.sp-readout :is(td,th){border:1px solid var(--fg-line);padding:10px 5px}
+.sp-readout th{color:var(--fg-text)}
+.sp-readout .sp-good{color:#8ff4d1;background:#133d42;font-weight:700}
+.sp-readout .sp-miss{color:#ffb28d;background:#3f262b}
+@media(max-width:1190px){.fg .sp-arm{gap:7px;grid-template-columns:94px minmax(30px,1fr) repeat(2,65px) 82px}}
+@media(max-width:650px){
+ .fg .sp-arm{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .fg .sp-arm b{grid-column:1/3}
+ .fg .sp-arm>span:not(.sp-scale){text-align:start}
+ .fg .sp-arm small{font-size:10px}
+ .fg .sp-readout table{font-size:clamp(10px,3.2vw,14px)}
+ .sp-readout :is(td,th){padding:10px 2px}
+}
+@media(prefers-reduced-motion:reduce){.fg .sp-arm[aria-pressed=true] i{animation:none}}

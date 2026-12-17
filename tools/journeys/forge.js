@@ -96,6 +96,7 @@ const chakraForge=(()=>{
     async history(report,area,period){await init();return ChakraHistory.compare(await ChakraHistory.verify(c,report),area,period)},
     async sourceStudy(team,task,reports){await init();return ChakraFormation.study(c,team,task,reports)},
     async readStudy(report){await init();return ChakraFormation.verify(c,report)},
+    async attribution(report,area){await init();return ChakraAttribution.compare(await ChakraAttribution.verify(c,report),area)},
     async checkRecall(build,receipt){await init();return W.ownerProof(c,build,receipt)},
     async recallFit(build,receipt,goal='links'){
       await init();return W.smallest(await W.ownerProof(c,build,receipt),goal)
@@ -278,6 +279,11 @@ const chakraForge=(()=>{
         <p>Save the filter as <b>lookup.json</b> in the operator folder. It contains no conversation text. The owner’s local reader checks current access before returning counts.</p>
         ${btn('filter',icon('open')+' Export lookup','fg-small',`data-id="${e(id)}" data-member="${e(lookupPerson)}"`)}
         <pre>./forge-owner --self ${e(lookupPerson)} --lookup &lt; lookup.json</pre>
+        ${r.kind==='project'?`<h3>Who mentioned this project?</h3>
+        <p>Confirm the first result against the original input and the linked reply. The pipe sends one reference straight to the local checker. A mention can be a suggestion or a quotation. It does not establish who built the project.</p>
+        <pre>./forge-owner --self ${e(lookupPerson)} --lookup --limit 1 --locate 1 --private-output &lt; lookup.json |
+  ./forge-credit --self ${e(lookupPerson)} --project ${e(id.slice(8))}</pre>
+        <a class="fg-link" href="#forge/context?attribution=${e(lookupPerson)}">Compare speaker accuracy ${icon('arrow')}</a>`:''}
         ${r.turn?`<code>${e(r.turn)}</code>`:''}</details>`:''}</section>`)
   }
   function contextItem(r,m=who,flag=''){
@@ -524,7 +530,7 @@ const chakraForge=(()=>{
   function command(target){
     const [key,arg]=target.dataset.fg.split(':'),id=getId(target),b=current(),field=slotName(arg);
     switch(key){
-      case 'mg-import':case 'mg-time':return memory.command(key,arg);
+      case 'mg-import':case 'mg-time':case 'sp-arm':case 'sp-import':return memory.command(key,arg);
       case 'close':return close();
       case 'flip':return flip();
       case 'edit':return edit();
@@ -605,7 +611,7 @@ const chakraForge=(()=>{
     const part=route.split('?')[0].split('/')[1];
     tab=tabs.some(([k])=>k===part)?part:'craft';
     const params=new URLSearchParams(route.split('?')[1]||'');
-    who=tab==='context'?(memory.open(params)?scene(params.get('memory'),who):fitting().open(params,who)):scene(part,who);
+    who=tab==='context'?(memory.open(params)?scene(params.get('attribution')||params.get('memory'),who):fitting().open(params,who)):scene(part,who);
     const focus=tab==='craft'&&new URLSearchParams(route.split('?')[1]||'').get('focus');
     const step=tab==='craft'?who:tab;
     if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));

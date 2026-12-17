@@ -134,7 +134,7 @@ function operator(c,cfg,progress,run=local.run,memory=null){
 
 // Runs in the disposable browser and captures the binding secret before
 // document scripts execute. No ambient handler for messages from other sites.
-function activate({origin,secret,expires,study,canCompare}){
+function activate({origin,secret,expires,study,attribution,canCompare}){
   if(window!==window.top||location.href.split('#')[0]!==origin)return;
   const send=window._forgeControl;
   let notify=()=>{};
@@ -144,7 +144,7 @@ function activate({origin,secret,expires,study,canCompare}){
     if(slot)slot.textContent=message
   };
   Object.defineProperty(window,'forgeOperator',{value:Object.freeze({
-    expires,study,canCompare,progress:data=>notify(data),announce,
+    expires,study,attribution,canCompare,progress:data=>notify(data),announce,
     async start(event,kind,spec,mode,progress){
       if(!restricted()||window.event!==event||!event?.isTrusted||event.type!=='click'||
         !event.target.closest('dialog[open] [data-private-run]'))return {error:'gesture'};
@@ -166,10 +166,11 @@ function activate({origin,secret,expires,study,canCompare}){
   });
   window.addEventListener('pagehide',()=>void send(secret,'stop').catch(()=>{}))
 }
-async function open({profile,studyFile,memoryProfile,memoryPython,headless=true,browserBin=process.env.CHROME_BIN}){
+async function open({profile,studyFile,attributionFile,memoryProfile,memoryPython,headless=true,browserBin=process.env.CHROME_BIN}){
   process.umask(0o077);
   const cfg=config(profile),c=await load();
   const memory=await owner.config(c,memoryProfile,memoryPython);
+  const attribution=attributionFile?await require('./forge-attribution.cjs').check(attributionFile,c):null;
   const study=studyFile?await require('./forge-history.cjs').check(studyFile,c):null;
   insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
   insist(browserBin&&path.isAbsolute(browserBin),'Set CHROME_BIN to a trusted local Chromium executable.');
@@ -248,7 +249,7 @@ async function open({profile,studyFile,memoryProfile,memoryPython,headless=true,
     });
     const expires=Date.now()+lifetime;
     expiry=setTimeout(close,lifetime);
-    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study,canCompare:!!memory});
+    await page.addInitScript(activate,{origin:pageUrl,secret,expires,study,attribution,canCompare:!!memory});
     await page.goto(pageUrl+'#forge/ask',{waitUntil:'domcontentloaded',timeout:24000});
     await page.locator('#qa-task').waitFor({timeout:9000}).catch(()=>{throw Error('Desk did not load. Check the signed data blocks. '+loadErrors.join(', '))});
     insist(await page.evaluate(()=>Boolean(window.forgeOperator&&window.hapaForge)),'The Forge panel did not load.');
@@ -256,17 +257,18 @@ async function open({profile,studyFile,memoryProfile,memoryPython,headless=true,
   }catch(e){await close();throw e}
 }
 async function main(argv){
-  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},check:{type:'boolean'}}});
+  const {values:v}=parseArgs({args:argv,options:{profile:{type:'string'},study:{type:'string'},attribution:{type:'string'},'memory-profile':{type:'string'},'memory-python':{type:'string'},check:{type:'boolean'}}});
   insist(v.profile,'Specify --profile PROFILE [--study REPORT] [--memory-profile FILE --memory-python BIN] [--check].');
-  const memoryArgs={memoryProfile:v['memory-profile'],memoryPython:v['memory-python']};
+  const memoryArgs={attributionFile:v.attribution,memoryProfile:v['memory-profile'],memoryPython:v['memory-python']};
   if(v.check){
     const cfg=config(v.profile);
     insist(!fs.existsSync(cfg.stop),'The operator has paused the runner.');
     fs.accessSync(process.env.CHROME_BIN,fs.constants.X_OK);
     require.resolve('playwright-core');
     if(v.study)await require('./forge-history.cjs').check(v.study);
+    if(v.attribution)await require('./forge-attribution.cjs').check(v.attribution);
     const memory=await owner.config(await load(),memoryArgs.memoryProfile,memoryArgs.memoryPython);
-    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,memory:!!memory,started:false}));return
+    console.log(JSON.stringify({configured:true,revision:(await load()).revision,maxJobs,maxCalls,study:!!v.study,attribution:!!v.attribution,memory:!!memory,started:false}));return
   }
   const session=await open({profile:v.profile,headless:false,studyFile:v.study,...memoryArgs});
   await session.finish

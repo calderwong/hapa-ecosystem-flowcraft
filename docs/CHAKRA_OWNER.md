@@ -192,3 +192,70 @@ Run `python3 -I -B tools/forge_owner.py --profile PATH` followed by the same swi
 Keep the profile and plan owner-only with mode 0600. Use a mode 0700 directory outside the repository. Pass trusted paths, never paths provided by an imported build. Do not transfer profiles as part of an Avatar. Exit 0 indicates delivery, 2 signals a selection or budget miss and 1 indicates a refused request. Check the reported status before reading an output.
 
 For independent operators, `node tools/selves.cjs owner-request BUILD` writes the inert request for `chakra_owner.py recall` on stdin. Use the same read-only profile values as named flags plus `--self` and `--watermark`. The authorized interface and owner-side approval checks are mandatory. The isolated reader's own stop marker remains effective.
+
+## Check an edited Avatar or a whole party
+
+The [private desktop session](CHAKRA_EXPERIMENTS.md#run-inside-the-private-desktop-session) can compare a build directly. Add both `--memory-profile "$ownerProfile"` and `--memory-python "$ownerPython"` to `node tools/forge-desk.cjs`. The trusted owner interpreter and the inference interpreter can be different. The normal website has no connection to either.
+
+- In **Craft**, edit the assignment and choose **Check with Second Brain**. Start with human inputs. Add replies or earlier interpretations only when needed. Select **Compare memory limits** to read at most three matching inputs and check the same sources across three policies and nine limits. A custom current limit adds a tenth when needed. Save the matching build with the count report. Changing the assignment or equipment changes the selection.
+- In **Party**, select **Fit original memories** and edit the shared task. Each member uses that task, its own sources, equipment and reference limit. **Check originals** runs one member at a time. Choose the same source layers and selection limit for the whole group. Without the launcher, export each **Reference build**, use the sweep command above and select **Load report**. The planner tells you which seats are missing or incompatible. **Save study** keeps the task, builds, checked counts and the choices together. It contains no private excerpts. Keep this file private because you wrote its assignment.
+- Change the shared limit in the study to reuse measurements. **Keep each source** means at least an excerpt with its reference for each selected input. **Keep possible conditions** also keeps every sentence flagged by the wording check. **Keep whole inputs** retains the original human text. Each goal preserves at least the reply and interpretation counts of each member’s standard reference packet. This does not guarantee the same passages or meanings.
+- **Protect each member** maximizes the lowest fraction of marked sentences retained by any member. Ties favor more whole inputs, then more marked sentences, more human wording, smaller seat limits and fewer packed bytes. Members with no marked sentences have no additional condition to satisfy. Compare with the same three policies inside equal shares of the same total. The search can suggest changing a saved limit but leaves the actual party untouched. The displayed minimum includes the handoff reserve. A link count covers each reader independently, even if two can access the same original.
+- **Get this setting** returns one member’s build and the exact command. Reopen it with the specified flags and compare the resulting packet digest. Stop on a mismatch. Every read checks the current owner separately. A suggested allocation is evidence about source retention. It does not send material across scopes, run a team or establish answer quality.
+
+### Repeat a party comparison on the command line
+
+From a private working directory use `$tools` for the absolute path to this checkout’s `tools` directory. Start with the exported Memory keepers party containing Execution and Soul. Use new names for the files. An operator may stop after either seat and resume from the last saved study.
+
+```sh
+set -C
+umask 077
+node "$tools/forge-formation.cjs" start party.json \
+  --task 'Pair the tool that runs an Avatar turn with the one that keeps the memory.' > start.json
+node "$tools/forge-formation.cjs" build start.json --seat execution > lead.json
+node "$tools/forge-formation.cjs" build start.json --seat soul > partner.json
+./forge-owner --self execution --build lead.json --limit 3 --replies --notes --sweep --prove --report > lead-counts.json
+./forge-owner --self soul --build partner.json --limit 3 --replies --notes --sweep --prove --report > partner-counts.json
+node "$tools/forge-formation.cjs" update start.json --report lead-counts.json --report partner-counts.json --budget 32768 > fit.json
+node "$tools/forge-formation.cjs" result fit.json
+node "$tools/forge-formation.cjs" build fit.json --seat soul --choice best > next-soul.json
+```
+
+The returned member settings require the strategy printed in the chosen seat. Use no extra flag for `standard`, `--balance` for `balance`, and `--protect` for `protect`. A formation contains evidence collected at stated times. Rechecking the report does not refresh any records. The browser equivalents are `hapaForge.sourceStudy(team, task, reports)` and `hapaForge.readStudy(fileObject)`. Supply one sweep receipt or `null` for each seat in roster order.
+
+## Who mentioned a project?
+
+A project may appear only in an AI reply. Before attributing it to a person, check the original human input and the linked answer separately.
+
+In **Craft**, choose a project, expand **Find original turns** and save the project lookup. The reference command in the panel uses that project's primary Self and exact project ID. Below, the optional spelling check uses the current Second Brain project. The earlier interface is a distinct project.
+
+```sh
+node "$tools/selves.cjs" lookup soul project:1305251138 |
+  ./forge-owner --self soul --lookup --limit 1 --locate 1 --private-output |
+  python3 -I -B "$tools/forge_credit.py" --profile "$ownerProfile" \
+    --self soul --project 1305251138 --phrase 'Second Brain'
+```
+
+The middle step sends **one private reference** through the pipe. Never print it to a shared terminal. Select another item with an offset on the middle step. The `forge-credit` launcher uses the same isolated interpreter and preconfigured owner profile. It accepts no raw transcript, searches no other conversation and calls no model. A reading is refused if the binding, edition, project, owner head or source revision no longer matches.
+
+- `registered` uses the approved aliases, human text cleaning and longest match rules of the original owner index. A result of `both` counts once in the index under human mentions. The separate reply-only count excludes these overlaps.
+- With `--phrase`, the chosen unambiguous catalog spelling is also checked literally, ignoring case, on the two original sides. A variant, a quotation, or a removed scaffold can change this answer. A missing reply yields `null` and `reply_unavailable`. Do not turn it into a negative observation.
+- The result omits bodies and exact source locators. It can support a statement about where a string appeared. It cannot establish a person's intent, skill, decision or contribution without additional evidence.
+
+### Compare the four memory representations
+
+This is a separate local benchmark. It never runs on visiting the map. Use the trusted MLX Python from the installed profile. The approved reader and decoder, exact source edition and Seven Self registrations must be available on that same machine. Verify the program and model pins, place both profiles outside Git, and respect both stop markers. The operator can run the first two commands without loading weights. Use the reviewed draw digest printed by `--plan` as `$draw`.
+
+```sh
+"$modelPython" -I -B "$tools/forge_attribution.py" --profile "$ownerProfile" --runtime "$profile" --plan
+"$modelPython" -I -B "$tools/forge_attribution.py" --profile "$ownerProfile" --runtime "$profile" --draw "$draw" --check
+"$modelPython" -I -B "$tools/forge_attribution.py" --profile "$ownerProfile" --runtime "$profile" --draw "$draw" --measure --seconds 890
+"$modelPython" -I -B "$tools/forge_attribution.py" --profile "$ownerProfile" --runtime "$profile" --draw "$draw" --report > speaker.json
+node "$tools/forge-attribution.cjs" speaker.json all
+```
+
+The check and measurement commands open the selected originals. The measurement runs greedy constrained inference on eligible prepared pairs on the owner's machine. The four versions use the same source and question. The full pair has sensitive paths and long identifiers masked where detected. The short version keeps the first 128 bytes per side. The name index holds distinct matched spellings per side without knowing the question. The targeted search uses the requested spelling to center up to 128 bytes per side. For the three non-prefix versions the literal side must remain identical to the original.
+
+The source check uses the normal owner reader with its pinned local decompressor before inference. Profile, source and authorization checks surround each scope. During inference the model cannot call tools, spawn workers or use a network connection through the runner. Output is restricted to one of four labels. The owner-only journal holds choice codes, counts, commitments and measured costs, never the original words. Stop or resume with the same draw, pins and command. The journal atomically accounts for completed four-reading questions. Recheck the latest complete entry after interruption. No public study or disclosure follows from running this tool.
+
+Open **Context → Who named it?** in the file viewer, or add `--attribution "$file"` to the private launcher. The CLI and `hapaForge.attribution(report, area)` return the same counts. Compare full-pair successes retained, false human credit, missed human mentions, and actual token cost. Each case contributes one output token per representation. The name lookup is an exact-string control. Its score does not extend to paraphrases or referents. A direct source check is the appropriate way to resolve an actual disputed mention.

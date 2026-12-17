@@ -99,7 +99,8 @@ function makeForgeFit(deps){
       <div class="ar-heading"><div>${kicker('Context &nbsp; / &nbsp; '+num(catalog.length)+' source records')}
         <h1>What survives compression?</h1>
         <p>Compare the original record with the shorter text an Avatar receives for the same question.</p></div>
-        <div class="fg-row"><a class="fg-link" href="#forge/context?memory=all">Memory study ${icon('arrow')}</a>
+        <div class="fg-row"><a class="fg-link" href="#forge/context?memory=all">Search history ${icon('arrow')}</a>
+          <a class="fg-link" href="#forge/context?attribution=all">Who named it? ${icon('arrow')}</a>
         <a class="fg-link" href="#forge/${entry.who}">Back to Craft ${icon('arrow')}</a></div></div>
         ${choices()}
         <div class="fc-board">${source(ref,get(entry.who))}
