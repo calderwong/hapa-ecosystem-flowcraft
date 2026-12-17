@@ -61,6 +61,9 @@ const atlasCompass=(()=>{
     ['#map/4','Chakras','Who owns each step'],['#flow/13/0','Flowcharts','Walk through a process'],
     ['#guide','Field guide','How to read the map'],['#origins','Living résumé','Calder’s work and decisions'],
     ['#origins/projects','Project history','Local and published projects'],['#origins/agents','For agents','Source data and context'],
+    ['#forge','Avatar Forge','Create a Chakra Self and equip it with evidence'],
+    ['#forge/team','Parties','Assemble a team of Avatars'],['#forge/trials','Trials','Compare how teams find evidence'],
+    ['#forge/lab','Model lab','Measured answers and context costs'],
     ['#io/recall','I/O library','Inputs and boundaries'],['#trace/0/0','Handoffs','Follow who sends what'],
     ['#sound/0','Music and memory','Resonance story study'],['#origins/nodes','Node history','Where each app appears in the work'],
     ['#origins/proof','Proof Map','Learning, practice and projects'],['#origins/library','Sources','Search the records']

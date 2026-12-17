@@ -39,6 +39,7 @@ def edition(css, js, art):
     # receives the same illustration via its existing data-only asset path.
     values = []
     landscapes = ('observatory','archive','valley','study')
+    landscapes += ('court-upper','court-lower')
     for name in (*landscapes,'turn-language-garden','skill-four-count-reading',
                  'capability-novel-wisdom','protocol-raw-turn-lineage'):
         sky = name in landscapes
@@ -52,9 +53,10 @@ def edition(css, js, art):
     css += '\n:root{'+';'.join(values)+'}\n'
     files = lambda keys: '\n'.join((art/k).read_text() for k in keys)
     palette = files(['palette.css','exhibits.css'])
-    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css'])
-    js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js'])
-    for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'),
+    css += palette+'\n'+files(['sky.css','reference.css','journal.css','selection.css','wayfinding.css','learning.css','brief.css','forge.css'])
+    js += '\n'+files(['delivery.js','compass.js','sky-picker.js','learning.js','directory.js','atlas.js','plates.js','pathways.js','journal.js','talents.js','exhibits.js','skill-edition.js','skill-sheet.js','selection.js',
+        'chakra-source.js','chakra-context.js','chakra-trials.js','chakra-workshop.js','forge.js','forge-arena.js'])
+    for filename, marker in (('plates.json','PLATES_DATA'), ('brief.json','BRIEF_GUIDE'), ('chakra-measured.json','CHAKRA_MEASURED'),
                              ('activity-subjects.json','SKILL_SUBJECTS'),
                              ('disciplines.json','SKILL_DISCIPLINES'), ('connections.json','EDGE_NOTES')):
         payload = json.loads((art/filename).read_text())
@@ -159,6 +161,13 @@ function renderAtlasRoute(route){''')
         page = page.replace('Filtering does not remove data from this private file. ',
                             'Filters change what you see. The complete published directory stays available offline. ')
         page = page.replace('Ecosystem Flowcraft evidence · private','Ecosystem Flowcraft evidence')
+    if 'if(chakraForge.draw(route))return;' not in page:
+        page=once(page,'if(originsReader.draw(route))return;',
+                  'if(originsReader.draw(route))return;if(chakraForge.draw(route))return;')
+        page=once(page,'function titleOf(hash){','function titleOf(hash){\n if(chakraForge.owns(hash))return "Avatar Forge";')
+    if '<a href="#forge">Forge</a>' not in page:
+        page=once(page, '<nav aria-label="Atlas"><a href="#sky">Star map</a>',
+                  '<nav aria-label="Atlas"><a href="#sky">Star map</a><a href="#forge">Forge</a>')
     if 'atlasPaths.explain(e)' not in page:
         page = once(page,'<p>${esc(e.what)}</p><small>${esc(e.reference)}</small></a>',
                     '<p>${esc(atlasPaths.explain(e)||e.what)}</p><small>${esc(e.reference)}</small></a>${atlasPaths.original(e)}')

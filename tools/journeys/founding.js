@@ -400,6 +400,7 @@
       }else if(m.type==='skillGo'){
         const x=talentModel().skills.find(x=>x.id===m.skill);
         if(m.target==='record'&&x)location.hash=x.route+(['q','d','r'].includes(m.role)?'?role='+m.role:'');
+        if(m.target==='forge'&&x?.evidence)location.hash='#forge/'+x.chakra.toLowerCase()+'?focus='+encodeURIComponent('skill:'+x.id);
         if(m.target==='reading'&&x){
           const subject=talentModel().subjects.find(t=>t.id===x.subject);
           if(subject?.reading)location.hash=O+'/learning?skill='+encodeURIComponent(subject.topic)

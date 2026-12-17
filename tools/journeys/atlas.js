@@ -28,6 +28,7 @@ const atlasDesign=(()=>{
   let changed=true;
   let directoryEvents;
   function enter(route){
+    if(!chakraForge.owns(route))chakraForge.leave();
     directoryEvents?.abort();directoryEvents=null;
     skyPicker.clear();
     atlasSelection.off();
@@ -58,7 +59,14 @@ const atlasDesign=(()=>{
     if(view==='star'){
       const last=app.querySelector('.backsky a:last-child');
       const node=getStar(root.dataset.leaf);
-      app.querySelector('.starData .repoLinks')?.insertAdjacentHTML('afterend',atlasPaths.item(node))
+      const links=app.querySelector('.starData .repoLinks');
+      links?.insertAdjacentHTML('afterend',atlasPaths.item(node));
+      if(node&&!node.staged&&links&&!links.querySelector('.fg-use')){
+        const area=C(node.center).term,craft=document.createElement('a');
+        craft.className='fg-use';craft.textContent='Use in '+area+' Avatar ↗';
+        craft.href='#forge/'+area.toLowerCase()+'?focus='+encodeURIComponent((node.layer==='capability'?'node:':'role:')+node.id);
+        links.append(craft)
+      }
       if(last){last.href='#index';last.innerHTML='Directory <span aria-hidden="true">↗</span>'}
     }
     if(changed&&!['loop','sound','intro','origins','cluster','sky','star'].includes(view)){

@@ -33,7 +33,7 @@ async function run([command='catalog',...args]){
   if(command==='cases'&&!args.length)return {revision:c.revision,questions:[...T.cases(c),...T.followCases(c)]};
   if(command==='controls'&&!args.length)return {kind:'synthetic policy probes',checks:T.policyTests()};
   if(command==='trial'&&args.length===1)return W.run(c,input(args[0]));
-  if(command==='sweep'&&args.length===1)return W.sweep(c,input(args[0]),[1024,1536,2048,3072,4096,8192,16384,32768]);
+  if(command==='sweep'&&args.length===1)return W.sweep(c,input(args[0]),[1024,1536,2048,3072,4096,8192,16384,32768,65536]);
   if(command==='setup'&&args.length===1)return W.parse(c,JSON.stringify(input(args[0])));
   if(command==='study'&&!args.length)return study(c);
   if(command==='build'&&args.length>=1&&args.length<=2)return C.build(c,args[0],args[1]?input(args[1]):{});

@@ -999,6 +999,7 @@ function mountSkillSheet(options){
         journal.tabIndex=-1;journal.scrollIntoView({block:'start',behavior:'instant'});focus(journal)
       });
       const foot=div('sk-ctas',equipButton(x.id),linked,record);
+      if(x.evidence)foot.append(button('Use in Avatar Forge ↗','sk-text',()=>send('skillGo',{target:'forge',skill:x.id})));
       if(subject.reading)foot.append(button(how(subject.reading,'title')+' ↗','sk-text',()=>send('skillGo',{target:'reading',skill:x.id})));
       if(paths.available(x.id)){
         const b=traceButton(x.id);b.classList.add('sp-short');foot.append(b)

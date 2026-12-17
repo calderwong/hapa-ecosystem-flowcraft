@@ -959,5 +959,13 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     }
     return true
   }
-  return Object.freeze({owns,draw,links,door,art,caseLink,principle})
+  async function forForge(){
+    await load();
+    return ChakraSource.collect({
+      sky:JSON.parse(document.getElementById('atlas-data').textContent).sky,packet,
+      tree:talentModel(),primer:JSON.parse(document.getElementById('hapa-primer').textContent),
+      turnFilter:atlasTalents.turnFilter
+    })
+  }
+  return Object.freeze({owns,draw,links,door,art,caseLink,principle,forForge})
 })();

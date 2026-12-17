@@ -173,3 +173,11 @@ node tools/check-journeys.cjs .atlas-work/tour local .
 The first command writes the local presentation. It checks the map data, protocol, reading archive and embedded Flowcraft shell, and caps the individual entry page at 25 MiB. Keep new artwork small. Each plate has a 240 KiB limit. The second command detects missing regeneration. Browser checks use an existing `playwright-core` and Chromium, with `NODE_PATH` and `CHROME_BIN` as needed. Pick checks that cover the change. See [agent instructions](../AGENTS.md) for the data, sound and journey checks.
 
 Before sharing, read a real answer on a phone and a laptop. Can a visitor name the tool, identify its source, see the result and explain what is still uncertain? Can an agent recover that same answer without relying on position or color? Leave the revision and any remaining limits with the [editorial project](BOARD.md). The [Pages deployment](HAPA_NODE.md#github-pages) follows `main`. A design branch is a preview.
+
+### Avatar Forge
+
+The design branch adds `#forge` to this same map. Start at any Chakra, turn its card for the remit and boundary, or bring a star or an active skill directly to a build. Keep the public index, the visitor’s settings and the owner’s memory separate. A source link opens the record before it can change a build.
+
+The two 4-up WebP plates `tools/journeys/art/court-{upper,lower}.webp` are original illustrations generated for this workshop with OpenAI ImageGen. The upper row runs from Soul through Execution. The lower row depicts Self, Creation, World and a gathering for the lab. They illustrate functions. They do not portray the owner, record a trial or establish anyone’s identity. Preserve the name, Chakra and task in text. The moving seal, glint, card turn and handoff use the existing motion and audio preferences.
+
+Keep challenge answers out of the search query. Give each result its own scope. A source reaching the lead is an evidence check. A scored model answer belongs in a separately labeled result with its model, input set and cost. Run `node tools/check-forge.cjs .` against the engraved app for changes to this flow.

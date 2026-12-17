@@ -168,6 +168,7 @@ const chakra = (()=>{
         <div class="j-detail">${focusDetail(m)}</div>
         <div class="j-links">
         <a class="jump" href="#guide/examples/${c}">Watch a ${x.term} example <span>▶</span></a>
+        <a class="jump" href="#forge/${x.term.toLowerCase()}">Craft the ${x.term} Avatar <span>↗</span></a>
         <a class="jump" href="#map/${c}">${x.term} responsibilities <span>↗</span></a>
         <a class="jump" href="#flow/${c}/0">${esc(x.flow)} <span>→</span></a>
         <a class="jump" href="#loop/avatar/${phases[c]}">See the learning loop <span>→</span></a>

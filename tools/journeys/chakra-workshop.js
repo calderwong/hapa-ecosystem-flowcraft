@@ -119,7 +119,22 @@ const ChakraWorkshop=((S,C,T)=>{
     return {revision:c.revision,kind:'evidence-delivery',results,
       smallest:results.find(r=>r.cases===r.completeSupport)?.cap??null}
   }
-  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep}
+  // Explain from the immutable trial trace after scoring. Never use the key in retrieval.
+  function diagnose(c,side,index){
+    const r=side.rows[index];
+    insist(side.team.revision===c.revision&&r,'Choose a trial in this edition.');
+    return r.required.map(id=>{
+      const homes=c.selves.filter(s=>c.view(s.id).some(x=>x.id===id)).map(s=>s.id);
+      const possible=r.members.filter(m=>homes.includes(m.who));
+      const source=r.members.find(m=>m.supplied.includes(id));
+      const withheld=possible.find(m=>m.selected.includes(id)||m.expanded.includes(id));
+      const owns=possible.filter(m=>side.team.members.find(b=>b.who===m.who).mode!=='bare');
+      const reason=r.status!=='ran'?'held':source?(source===r.members[0]?'lead':'handoff'):
+        !possible.length?'scope':!owns.length?'bare':withheld?'transfer':'selection';
+      return {id,reason,homes,via:source?.who||withheld?.who||owns[0]?.who||possible[0]?.who||null}
+    })
+  }
+  return {format,party,wrap,setup,parse,shelf,inspect,run,sweep,diagnose}
 })(...(typeof module!=='undefined'&&module.exports?[require('./chakra-source.js'),require('./chakra-context.js'),
   require('./chakra-trials.js')]:[ChakraSource,ChakraContext,ChakraTrials]));
 if(typeof module!=='undefined'&&module.exports)module.exports=ChakraWorkshop;
