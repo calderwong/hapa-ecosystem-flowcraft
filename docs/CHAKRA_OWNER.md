@@ -60,6 +60,8 @@ The first quote may end before the important condition. Give the local reader th
 - **Follow a specific condition.** Omit `--prove` for a single part. Choose 0, the start of a quotation, or the previous `next` offset. Add `--private-output` only for an authorized local consumer. Read `frame.text` as source material. No normalization or trimming occurs. Offsets count Unicode code points, including whitespace. Adjacent parts can split a word or a combining sequence. Concatenate in order before interpreting. A null `next` marks the end.
 - **Control cost.** The frame includes the identity, edition, source ID and revision within 1,024–131,072 serialized UTF-8 bytes. The receipt surrounding the frame is separate. Each part is a new lookup with fresh access and source checks. Stop on a changed edition, access, head, source or revision. Charge every part actually provided to a model. A successful reassembly does not mean the model read the whole source.
 
+To find a specific phrase in the same original, replace `--window 0` with `--near tablet` and omit `--prove`. Use a non-sensitive search term as an argument. This follows the last literal case-insensitive occurrence, preserving the original text and offsets. The `found` position can be used with `--before POSITION` to move to an earlier occurrence. A missing phrase does not imply a missing fact. Neither the last occurrence nor an excerpt establishes which rule applies.
+
 A window covers only the human input. Replies and interpretations use the separate switches on the original lookup. Use the regular operator report for browser comparisons.
 
 ## Host contract

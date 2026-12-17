@@ -81,6 +81,20 @@ class Windows(unittest.TestCase):
             self.api.inv.current=lambda cfg:(None,2)
             with self.assertRaisesRegex(ValueError,"activity_generation_changed"):owner.run(self.args)
 
+    def test_locate_a_later_literal_without_an_extra_corpus(self):
+        self.raw["user"]["text"] = ("x"*600 + "Map [2] v1.\n" + "🐦"*770 + "MAP [2] v2.\n" + "z"*5000)
+        self.source = self.raw["user"]["text"]
+        focus = self.read(near="map [2]",before=None,window=None)
+        self.assertEqual(focus["found"],self.source.index("MAP"))
+        self.assertIn("MAP [2] v2.",focus["frame"]["text"])
+        self.assertLessEqual(focus["bytes"],1024)
+        first = self.read(near="map [2]",before=focus["found"],window=None)
+        self.assertEqual(first["found"],600)
+        self.assertIn("Map [2] v1.",first["frame"]["text"])
+        for q in ("map .*", "", "x"*129):
+            with self.assertRaises(ValueError):
+                self.read(near=q,window=None,before=None)
+
     def test_cannot_fill_window_and_stop_signal(self):
         self.s["avatar"]="x"*1100
         with self.assertRaisesRegex(ValueError,"cannot_fit_source_frame"):self.read()

@@ -301,6 +301,28 @@ def checked_frame(s, row, edition, project, body, start, budget):
     return attempt(lo)
 
 
+def anchored_frame(s, row, edition, project, body, phrase, before, budget):
+    """Find the last exact phrase before an optional cursor, with local context."""
+    need(type(budget) is int and 1024 <= budget <= 131072, "invalid_read_budget")
+    need(isinstance(phrase,str) and phrase.strip() and len(phrase)<=128,"invalid_source_phrase")
+    end = len(body) if before is None else before
+    need(type(end) is int and 0 < end <= len(body), "invalid_search_end")
+    last = None
+    for hit in re.compile(re.escape(phrase), re.I).finditer(body,0,end):
+        last = hit
+    need(last, "phrase_not_found")
+    # Leave room for the rest of the rule. Refit if escaping or wide
+    # characters consume the nominal neighborhood before the hit.
+    anchor = last.start()
+    left = min(anchor, budget//4)
+    while True:
+        frame, cost = checked_frame(s,row,edition,project,body,anchor-left,budget)
+        if frame["start"]+len(frame["text"]) >= last.end():
+            return frame, cost, anchor
+        need(left, "cannot_fit_phrase")
+        left //= 2
+
+
 def read_window(api, cfg, index, s, row, result, args):
     need(bool(args.turn_revision) and not args.replies and not args.notes, "human_window_requires_revision")
     need(result["user"]["role"] == "user" and row["inputKind"] == "text"
@@ -312,10 +334,17 @@ def read_window(api, cfg, index, s, row, result, args):
     def part(pos):
         return checked_frame(s, row, index["edition"], args.project, body, pos, budget)
 
-    first, cost = part(args.window)
+    near = getattr(args, "near", None)
+    if near is not None:
+        need(args.window is None and not args.prove, "choose_range_or_phrase")
+        first, cost, found = anchored_frame(s,row,index["edition"],args.project,body,near,args.before,budget)
+    else:
+        first, cost = part(args.window)
     report = dict(self=s["id"], originalVerified=True, start=first["start"], next=first["next"],
                   length=len(body), bytes=cost, characters=len(first["text"]), budget=budget,
                   frameSHA256=sha(json.dumps(first, ensure_ascii=False, separators=(",", ":")).encode()))
+    if near is not None:
+        report["found"] = found
     if args.prove:
         # Local count-only verification. Never emit all pieces or call the
         # source in a loop. Each real follow-up request rechecks authorization.
@@ -358,7 +387,7 @@ def turn(api, cfg, index, s, args):
          result["revision"] == row["revision"], "changed_record")
     api.inv.approved(cfg,index["report"]["sources"])
     api.ready(cfg)
-    if args.window is not None:
+    if args.window is not None or getattr(args,"near",None) is not None:
         return read_window(api,cfg,index,s,row,result,args)
     # Default verification emits neither original text nor private handles.
     if args.private_output:
@@ -434,6 +463,8 @@ def main():
     parser.add_argument("--locator",action="store_true",help="Take an exact locator from stdin")
     parser.add_argument("--window",type=int,help="Unicode start in the exact human input")
     parser.add_argument("--bytes",type=int,help="Limit for a single serialized source frame")
+    parser.add_argument("--near",help="Last literal phrase within a single original")
+    parser.add_argument("--before",type=int,help="End the phrase search at this Unicode cursor")
     parser.add_argument("--replies",action="store_true")
     parser.add_argument("--notes",action="store_true")
     parser.add_argument("--private-output",action="store_true",
@@ -452,8 +483,10 @@ def main():
                  and all(isinstance(value,str) and value.strip() for value in ref.values()), "invalid_locator")
             args.turn,args.turn_revision,args.project = ref["id"],ref["revision"],ref.get("project")
         need(args.action!="turn" or args.turn, "turn_id_required")
-        need(args.bytes is None or args.window is not None, "bytes_requires_window")
-        if args.window is not None:
+        need(args.before is None or args.near is not None, "before_requires_phrase")
+        need(args.window is None or args.near is None,"choose_range_or_phrase")
+        need(args.bytes is None or args.window is not None or args.near is not None, "bytes_requires_window")
+        if args.window is not None or args.near is not None:
             need(args.action=="turn" and args.turn_revision and not args.replies and not args.notes,
                  "human_window_requires_revision")
         need(not args.prove or args.action=="recall" or args.window is not None, "unexpected_reopen")

@@ -85,8 +85,13 @@ def process(args):
             raw = json.dumps(ref).encode()
         require(0 < len(raw) <= 4096, "invalid_locator")
         cmd += ["turn","--locator"]
-        if args.window is not None:
-            cmd += ["--window",str(args.window)]
+        if args.window is not None or args.near is not None:
+            if args.window is not None:
+                cmd += ["--window",str(args.window)]
+            else:
+                cmd += ["--near",args.near]
+                if args.before is not None:
+                    cmd += ["--before",str(args.before)]
             if args.bytes is not None:
                 cmd += ["--bytes",str(args.bytes)]
             if args.prove:
@@ -137,6 +142,8 @@ def main():
     which.add_argument("--open", nargs=2, metavar=("ID","REVISION"), help="Check an original by exact ID and revision")
     which.add_argument("--locator",action="store_true",help="Read an exact locator (id, revision, optional project) on stdin")
     parser.add_argument("--window",type=int,help="Read from a Unicode offset with --open. Use 0 to start.")
+    parser.add_argument("--near",help="Center on the last literal occurrence of a phrase")
+    parser.add_argument("--before",type=int,help="End the phrase search at this Unicode cursor")
     parser.add_argument("--bytes",type=int,help="1024–131072 UTF-8 bytes per window including its source, default 8192")
     parser.add_argument("--project", help="For an original linked through a primary project only")
     parser.add_argument("--limit",type=int,default=4,help="1–12 selected turns")
@@ -150,8 +157,10 @@ def main():
     parser.add_argument("--private-output",action="store_true",help="Emit private text to trusted local stdout")
     args = parser.parse_args()
     try:
-        require(args.bytes is None or args.window is not None,"bytes_requires_window")
-        if args.window is not None:
+        require(args.window is None or args.near is None,"choose_range_or_phrase")
+        require(args.before is None or args.near is not None,"before_requires_phrase")
+        require(args.bytes is None or args.window is not None or args.near is not None,"bytes_requires_window")
+        if args.window is not None or args.near is not None:
             require((args.open or args.locator) and not (args.replies or args.notes),"only_open_human_input_with_window")
             require(not args.prove or (args.window==0 and not args.private_output),"proof_starts_at_zero_without_payload")
         require(not (args.balance or args.protect) or args.build,"policy_requires_build")

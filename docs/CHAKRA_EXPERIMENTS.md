@@ -221,3 +221,31 @@ node tools/forge-scout.cjs score "$work/menu.private.jsonl"
 node tools/forge-scout.cjs replay "$work/menu.private.jsonl" custom.motion 2
 node --test tools/test-chakra-draft.cjs
 ```
+
+## Can a short memory change a decision?
+
+A compressed statement can preserve all its words and still lose the later fact that changed the answer. We prepared 70 synthetic preview logs, ten for each of the seven roles. Four pairs per role have the same opening and length but require different decisions. The other two logs are short controls. Each asks which preset applies to one format and width. Changes to other formats are distractions. A pending setting requires no selection.
+
+The input is a **selected source**, so this isolates preservation from initial search. We use the real quotation and optional caution code in `chakra_recall.py`. An extra read uses the same bounded Unicode frame as the local owner reader. The 1,536-byte initial allowance covers the synthetic packet. A follow-up can use another 1,024 bytes. The full source control has 4,096 bytes. The reader sees just the role, question, exact spans with offsets, optional frame and all three candidate names. It can also select an empty list. It receives no owner data, correctness label, unique source hash or tested strategy name.
+
+| Source strategy | Correct of 70 | Maximum distinguishable | Extra reads | Frame bytes | Model input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Best matching excerpt | 21 | 41 | 0 | 0 | 17,340 |
+| Also preserve warning phrases | 24 | 56 | 0 | 0 | 19,589 |
+| Warnings + last 480 characters | 27 | 63 | 56 | 42,984 | 25,727 |
+| Warnings + literal format lookup | 28 | 70 | 56 | 44,266 | 25,854 |
+| Full original | 27 | 70 | 0 | 0 | 34,479 |
+
+**Maximum distinguishable** is a ceiling for a deterministic reader of these exact inputs. Group identical requests, then add the size of the largest group sharing one correct answer inside each group. If one request stands for two incompatible answers, at least one will be missed. Distinct prompts alone cannot guarantee understanding. All five policies returned a preset on every one of the 14 no-choice cases. A model answer cannot enforce a hold.
+
+Identical prompts across settings share one journal entry. The 350 case and setting combinations took 229 unique model calls, 91,672 actual input tokens and 2,014 output tokens. The table prices every use separately so a cached result does not make one strategy look cheaper. Retrieval bytes include the source locator, while tokens count the exact input to the model after assembly. This controlled test does not measure general conversation accuracy.
+
+```sh
+node tools/selves.cjs owner-plan | python3 -E -s -B tools/forge_decisions.py prepare > "$work/decisions.blind.json"
+"$PYTHON" -I -B tools/chakra_choices.py --harness "$HARNESS" --journal "$work/menu.private.jsonl" "$work/decisions.blind.json"
+node tools/selves.cjs owner-plan | python3 -E -s -B tools/forge_decisions.py score "$work/menu.private.jsonl" > "$work/decisions.json"
+node tools/selves.cjs owner-plan | python3 -E -s -B tools/forge_decisions.py inspect soul.middle
+python3 -B tools/test_forge_decisions.py
+```
+
+[Recorded answers, exact source fragments and costs](../tools/journeys/chakra-decisions.json). The generator takes the public registration plan on standard input and rejects a different digest. No real owner lookup is required.
