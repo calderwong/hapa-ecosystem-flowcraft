@@ -1,0 +1,170 @@
+[
+  {
+    "members": [
+      "soul"
+    ],
+    "task": {
+      "id": "custom.citations",
+      "split": "custom",
+      "q": "Which tool lets a writer follow wiki pages and mark a source for review before changing a story?",
+      "need": [
+        "node:wiki-viewer"
+      ]
+    }
+  },
+  {
+    "members": [
+      "mind"
+    ],
+    "task": {
+      "id": "custom.setup",
+      "split": "custom",
+      "q": "Which tool sets up the Bonsai model on a Mac?",
+      "need": [
+        "node:global-installer"
+      ]
+    }
+  },
+  {
+    "members": [
+      "voice"
+    ],
+    "task": {
+      "id": "custom.spatial",
+      "split": "custom",
+      "q": "Which tool lets an Apple developer position sounds in a 3D scene?",
+      "need": [
+        "node:cymatica"
+      ]
+    }
+  },
+  {
+    "members": [
+      "execution"
+    ],
+    "task": {
+      "id": "custom.move",
+      "split": "custom",
+      "q": "Which tool stages protected collections for a move between authorized locations?",
+      "need": [
+        "node:vault-transfer"
+      ]
+    }
+  },
+  {
+    "members": [
+      "creation"
+    ],
+    "task": {
+      "id": "custom.splats",
+      "split": "custom",
+      "q": "Which tool displays a scene made from colored Gaussian splats?",
+      "need": [
+        "node:aholo-viewer"
+      ]
+    }
+  },
+  {
+    "members": [
+      "world"
+    ],
+    "task": {
+      "id": "custom.deck",
+      "split": "custom",
+      "q": "Which tool turns my computer desktop into a spaceship interior?",
+      "need": [
+        "node:spaceship-desktop-hijack"
+      ]
+    }
+  },
+  {
+    "members": [
+      "soul",
+      "mind"
+    ],
+    "task": {
+      "id": "custom.dispatch",
+      "split": "custom",
+      "q": "Which two tools trace links between documents and memories and identify the right AI assistant for a job?",
+      "need": [
+        "node:graphify",
+        "node:agent-registry-node"
+      ]
+    }
+  },
+  {
+    "members": [
+      "voice",
+      "world"
+    ],
+    "task": {
+      "id": "custom.phone",
+      "split": "custom",
+      "q": "Which two tools send commands to Black Horizon from a phone and let me play a maritime game made in Godot?",
+      "need": [
+        "node:phone-deck-bridge",
+        "node:papas-island-godot"
+      ]
+    }
+  },
+  {
+    "members": [
+      "execution",
+      "creation"
+    ],
+    "task": {
+      "id": "custom.footage",
+      "split": "custom",
+      "q": "Which two tools show who coordinates unfinished jobs and divide video footage into described scenes?",
+      "need": [
+        "node:open-tasks-node",
+        "node:marlin"
+      ]
+    }
+  },
+  {
+    "members": [
+      "creation",
+      "voice"
+    ],
+    "task": {
+      "id": "custom.present",
+      "split": "custom",
+      "q": "Which two tools change an image from a text description on a Mac and mirror a presenter’s source in a subscriber tab?",
+      "need": [
+        "node:flux-edit",
+        "node:live-app"
+      ]
+    }
+  },
+  {
+    "members": [
+      "world",
+      "execution"
+    ],
+    "task": {
+      "id": "custom.design",
+      "split": "custom",
+      "q": "Which two tools plan places for a game and trace what data an app receives and retains?",
+      "need": [
+        "node:worldweaver",
+        "node:flowchart"
+      ]
+    }
+  },
+  {
+    "members": [
+      "voice",
+      "world"
+    ],
+    "task": {
+      "id": "custom.show",
+      "split": "custom",
+      "q": "Which two tools run a virtual concert driven by a song and a real-time arena for practicing movement against an opponent?",
+      "need": [
+        "node:campfire",
+        "node:cultivation-duel"
+      ]
+    }
+  }
+]

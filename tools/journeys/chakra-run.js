@@ -18,6 +18,23 @@ const ChakraRun=((S,C,T,W)=>{
     tools:' An answer must name tools. Choose only IDs starting with node:. A project, concept, clip, subject, skill or activity can describe a tool but is a different kind of record. Send just the part you can support. Include distinct relevant teammate selections in the final answer.'
   };
   taskGuide.paired=taskGuide.tools;
+  // Keep all background material in the packet and pay for it. Limit the answer
+  // vocabulary by record type, without consulting targets or relevant IDs.
+  taskGuide.nodes=taskGuide.names=taskGuide.tools;
+  const byType=k=>k==='nodes'||k==='names';
+  const flip=t=>[t[1],t[0],...t.slice(2)];
+  const canonical=(arr,focus)=>focus==='names'?arr.map(flip):arr;
+  function separate(frame,field,focus){
+    const tools=[],background=[];
+    for(const x of frame[field]){
+      if(Array.isArray(x)&&x[0].startsWith('node:'))tools.push(focus==='names'?flip(x):x);
+      else background.push(x)
+    }
+    frame[field]=tools;
+    if(background.length)frame.context=background;
+    return frame
+  }
+  const guideFor=k=>k==='names'?system.replace('[ID, name,','[name, ID,').replace('[ID, exact name]','[exact name, ID]')+taskGuide[k]:system+taskGuide[k];
   const exact=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
     Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -51,6 +68,7 @@ const ChakraRun=((S,C,T,W)=>{
     insist(Object.hasOwn(taskGuide,focus),'Choose an answer type.');
     insist(Object.hasOwn(runtimes,decoder),'Unknown model reader.');
     const {spec,questions}=check(c,input);
+    insist(!byType(focus)||decoder==='evidence-menu/1','Use the evidence menu for a tool-only selection.');
     insist(focus!=='paired'||questions.every(q=>q.need.length===2),'Use the paired example for two-tool questions.');
     insist(focus==='open'||questions.every(q=>q.need.every(k=>k.startsWith('node:'))),'Only use tool instructions with tasks about tools.');
     const jobs=[],unique=new Map();
@@ -66,7 +84,14 @@ const ChakraRun=((S,C,T,W)=>{
           card.response=focus==='paired'&&!member?
             'Return only JSON: [[ID,exact name],[ID,exact name]] or [] for no direct evidence.':
             'Return only JSON: [[ID,exact name]] or [] for no direct evidence.';
-          const body=JSON.stringify(card)+(p.followup?'\n'+p.followup:'');
+          let extra=p.followup;
+          if(byType(focus)){
+            const pair=focus==='nodes'?'[ID,exact name]':'[exact name,ID]';
+            card.response='Return ['+pair+(!member&&q.q.toLowerCase().startsWith('which two tools ')?','+pair:'')+'] or [].';
+            separate(card,'evidence',focus);
+            if(extra)extra=JSON.stringify(separate(JSON.parse(extra),'records',focus))
+          }
+          const body=JSON.stringify(card)+(extra?'\n'+extra:'');
           insist(bytes(body)<=Math.min(64000,p.budget),'Reduce the member context to fit the reader.');
           return {who:p.who,body,bytes:bytes(body)}
         });
@@ -75,13 +100,13 @@ const ChakraRun=((S,C,T,W)=>{
           insist(items.length+(j?0:2*(parts.length-1))<=96&&items.every(x=>bytes(json(x))<=1024),
             'The evidence menu is too large. Reduce the budget or use free JSON.')
         }
-        const req={method,model,temperature:0,outputLimit:112,parts,system:system+taskGuide[focus],cap:team.budget,edition:c.revision,tokenCeiling:10240};
+        const req={method,model,temperature:0,outputLimit:112,parts,system:guideFor(focus),cap:team.budget,edition:c.revision,tokenCeiling:10240};
         const key=await sha(json(req)),request={...req,key};
         if(!unique.has(key)){
           batchBytes+=bytes(JSON.stringify(request));unique.set(key,request)
         }
         insist(batchBytes<3900000,'Split this trial into a smaller set.');
-        jobs.push({i,n,q,request})
+        jobs.push({i,n,q,request,focus})
       }
     }
     return {spec,questions,decoder,focus,jobs,batch:{method,edition:c.revision,requests:[...unique.values()]},
@@ -143,7 +168,7 @@ const ChakraRun=((S,C,T,W)=>{
       if(v?.includes(-1))unsupported=true;
       const chosen=(v||[]).filter(k=>k>=0).map(k=>available[k]);
       insist(new Set(chosen.map(x=>x[0])).size===chosen.length,'Repeated model choice.');
-      slots.push({who:part.who,lead:!j,selected:chosen.map(x=>x[0]),format:v===null,unsupported:v?.includes(-1)||false,
+      slots.push({who:part.who,lead:!j,selected:canonical(chosen,job.focus).map(x=>x[0]),format:v===null,unsupported:v?.includes(-1)||false,
         input:call.inputTokens,output:call.outputTokens,ms:call.milliseconds});
       if(j)sent.push({who:part.who,pairs:chosen});
       else lead=chosen
@@ -152,9 +177,9 @@ const ChakraRun=((S,C,T,W)=>{
     insist(handoff===run.handoff&&total+handoff===run.bytes&&run.bytes<=req.cap&&input+output<=req.tokenCeiling,
       'The team cost or allowance has changed.');
     const expected=q.need.slice().sort();
-    const checked=choices=>!invalid&&!unsupported&&same(expected,[...new Set(choices.map(x=>x[0]))].sort());
-    const individually=expected.every(k=>req.parts.some(p=>pairs(p).some(x=>x[0]===k)));
-    const complete=expected.every(k=>available.some(x=>x[0]===k));
+    const checked=choices=>!invalid&&!unsupported&&same(expected,[...new Set(canonical(choices,job.focus).map(x=>x[0]))].sort());
+    const individually=expected.every(k=>req.parts.some(p=>canonical(pairs(p),job.focus).some(x=>x[0]===k)));
+    const complete=expected.every(k=>canonical(available,job.focus).some(x=>x[0]===k));
     const combined=job.request.parts.length>1?checked([...lead,...sent.flatMap(x=>x.pairs)]):null;
     return {id:q.id,question:q.q,need:q.need,key:run.key,slots,input,output,ms,handoff,bytes:run.bytes,complete,individually,
       lead:checked(lead),combined,invalid,unsupported}

@@ -16,8 +16,11 @@ async function run([action,source,file,mode,guide]){
       calls:plan.batch.requests.reduce((n,r)=>n+r.parts.length,0)};
     return plan.batch
   }
-  if(action==='check')return R.verify(c,trial,input(file));
-  throw Error('Use plan TRIAL [menu|free] [open|tools|paired], prepare TRIAL [menu|free] [open|tools|paired], return TRIAL JOURNAL [menu|free] [open|tools|paired], check TRIAL RESULT.')
+  if(action==='check'){
+    const data=input(file),series=require('./journeys/chakra-sweep.js');
+    return (data.schema===series.schema?series:R).verify(c,trial,data)
+  }
+  throw Error('Use plan TRIAL [menu|free] [open|tools|paired|nodes|names], prepare TRIAL [menu|free] [open|tools|paired|nodes|names], return TRIAL JOURNAL [menu|free] [open|tools|paired|nodes|names], check TRIAL RESULT.')
 }
 if(require.main===module)run(process.argv.slice(2)).then(result=>console.log(JSON.stringify(result)))
   .catch(e=>{console.error(e.message);process.exitCode=1});

@@ -40,7 +40,7 @@ function makeForgeReader(tools){
         <h3>2 · Run it locally</h3>
         <p>Use the operator directory and a new report name. The runner hides the answer key before it makes a model call.</p>
         <pre>./forge-run trial.json --run --output result.json</pre>
-        <p>Use <b>--tools</b> to ask for tool IDs. For two-tool questions, <b>--paired</b> also shows the lead a two-slot example. Use one option at a time. <b>--free</b> lets the model write its own JSON.</p>`}
+        <p>Use <b>--tools</b> to ask for tool IDs. For two-tool questions, <b>--paired</b> also shows the lead a two-slot example. For a menu of tools only, choose <b>--names</b> or <b>--nodes</b> to put the name or ID first. Other records still cost space. Use one option at a time. <b>--free</b> lets the model write its own JSON with the original options.</p>`}
       <h3>3 · Compare the result</h3>
       <p>If you left the page, reopen the trial first. Add one or more matching model reports to compare the same setup under different instructions.</p>
       <div class="fg-row">${btn('file-trial','Open trial','fg-small')}${btn('file-run','Read model result','fg-solid')}</div>
@@ -88,7 +88,7 @@ function makeForgeReader(tools){
       if(alive())here.querySelector('.fg-alert').textContent=err instanceof SyntaxError?'Use a JSON file from the workshop.':err.message
     }
   }
-  const name=r=>(r.focus==='paired'?'Two-pair example':r.focus==='tools'?'Tool instructions':'Open instructions')+
+  const name=r=>(r.focus==='names'?'Name first':r.focus==='nodes'?'ID first':r.focus==='paired'?'Two-pair example':r.focus==='tools'?'Tool instructions':'Open instructions')+
     (r.decoder==='free'?' · free JSON':' · evidence menu');
   function verdict(r){
     return r.invalid?'Invalid format':r.unsupported?'Unsupported choice':r.lead?'Correct':!r.individually?
@@ -127,7 +127,7 @@ function makeForgeReader(tools){
         <p>${row.calls} recorded model calls · ${list.length} ${list.length===1?'task':'tasks'} · ${row.through.slice(0,16).replace('T',' ')} UTC</p></div>
         ${btn('local-run','Add a result','fg-small')}</div>
       <div class="ar-browse">${returned.map((x,i)=>btn('view-run:'+i,e(name(x))+(repeated(x)?' · '+(i+1):''),'fg-small',`aria-pressed="${current===i}"`)).join('')}</div>
-      ${row.focus==='paired'?'<p>The lead sees an example with two answer slots. Its teammate sees the original single slot. Each can still decline or give a partial answer.</p>':row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
+      ${['nodes','names'].includes(row.focus)?'<p>The menu contains tools. Other records stay in the context. The prompt asks for '+(row.focus==='names'?'names before IDs.':'IDs before names.')+'</p>':row.focus==='paired'?'<p>The lead sees an example with two answer slots. Its teammate sees the original single slot. Each can still decline or give a partial answer.</p>':row.focus==='tools'?'<p>The prompt asks for tools by their node IDs. The records and costs of the evidence packets are unchanged.</p>':'<p>The model can choose any kind of record. Similar names can lead to the wrong kind of answer.</p>'}
       <div class="ar-browse">${list.length===1?'':list.map((q,i)=>btn('run-part:'+i,`${i+1} · ${sides.map(x=>x.rows[i].lead?'✓':'×').join(' / ')}`,'fg-small',
         `aria-pressed="${i===index}" aria-label="Task ${i+1}"`)).join('')}</div>
       <p class="ar-quote">${e(q.question)}</p>
