@@ -58,6 +58,36 @@
       if(e.source===parent&&e.data?.type==='atlas-motion'&&typeof e.data.still==='boolean')setMotion(e.data.still)
     });
     document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-sleep',document.hidden));
+    // One decorative clip from the parent; the pinned profile cannot fetch.
+    function heroMotion(){
+      const hero=document.querySelector('.cr-head');
+      if(!hero)return;
+      const video=document.createElement('video');
+      video.className='cr-muse-loop';video.muted=true;video.loop=true;video.playsInline=true;
+      video.preload='none';video.setAttribute('aria-hidden','true');
+      hero.prepend(video);
+      const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+      let visible=false,asked=false,url;
+      const allowed=()=>visible&&!document.hidden&&!reduce.matches&&!document.documentElement.hasAttribute('data-still');
+      const sync=()=>{
+        if(!allowed()){video.pause();video.removeAttribute('data-loop-active');return}
+        if(url){if(!video.hasAttribute('src'))video.src=url;video.play().catch(()=>video.removeAttribute('data-loop-active'))}
+        else if(!asked){asked=true;send('hero-loop')}
+      };
+      new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(hero);
+      new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-still']});
+      reduce.addEventListener('change',sync);
+      document.addEventListener('visibilitychange',sync);
+      video.addEventListener('playing',()=>{if(allowed())video.setAttribute('data-loop-active','')});
+      for(const name of ['pause','error','emptied'])video.addEventListener(name,()=>video.removeAttribute('data-loop-active'));
+      window.addEventListener('message',e=>{
+        const blob=e.data?.payload;
+        if(e.source!==parent||e.data?.type!=='atlas-hero-loop'||url||!(blob instanceof Blob)||
+           blob.type!=='video/mp4'||blob.size>512*1024)return;
+        url=URL.createObjectURL(blob);sync()
+      });
+      window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url)},{once:true});
+    }
     function illuminate(){
       const $=selector=>document.querySelector(selector);
       record(wheel,sky,send,mount,compare,navigate,card,activityPair,turnFilter,filterTree);
@@ -201,16 +231,9 @@
       el('.cr-track [data-insight=learning] strong',n(y.watched));
       el('.cr-track [data-insight=learning] b','Unique YouTube videos watched');
       el('.cr-track [data-insight=learning] small',n(y.transcribed)+' with transcripts in Second Brain · '+n(y.transcriptWords)+' transcript words');
-      if(metrics.conversations){
-        const c=metrics.conversations;
-        el('.cr-totals button:not([data-measure]) strong',n(c.exchanges));
-        el('.cr-totals button:not([data-measure]) span',n(c.threads)+' conversations');
-        el('.cr-totals [data-measure=sentWords] strong',n(c.sentWords));
-        el('.cr-totals [data-measure=replyWords] strong',n(c.replyWords));
+      if(metrics.cards){
         el('.cr-track [data-insight=cards] strong',n(metrics.cards.wiki));
         el('.cr-track [data-insight=cards] small',n(metrics.cards.indexed)+' Second Brain indexed card records · '+metrics.asOf+' (separate scope)');
-        el('.cr-track [data-insight=skills] strong',n(metrics.skills.personal));
-        el('.cr-track [data-insight=skills] small',n(metrics.skills.crossConversation)+' recur across conversations');
       }
       const activity=sky.tree.activity;
       if(activity){
@@ -307,6 +330,7 @@
     window.addEventListener('DOMContentLoaded',()=>{
       presentCounts();
       illuminate();
+      heroMotion();
       // Ignore base-URL inheritance from the parent file when jumping to a section.
       document.addEventListener('click',ev=>{
         const a=ev.target.closest('a[href]');
@@ -326,9 +350,20 @@
       send('ready')
     },{once:true})
   }
+  let heroLoop;
+  function resumeHeroLoop(){
+    if(!/^https?:$/.test(location.protocol))return Promise.resolve(null);
+    return heroLoop??=(async()=>{
+      try{
+        const r=await fetch(new URL('Loops/valley-loop-web.mp4',location.href),{redirect:'error',signal:AbortSignal.timeout(6000)});
+        if(!r.ok||!/^video\/mp4(?:;|$)/i.test(r.headers.get('content-type')||''))return null;
+        const blob=await r.blob();return blob.size===233230?blob:null;
+      }catch{return null}
+    })().then(blob=>{if(!blob)heroLoop=null;return blob})
+  }
   async function openPresentation(anchor,options=null){
     const stage=app.querySelector('.or-presentation'),frame=stage.querySelector('iframe');
-    let live=true,resize,supplied=false;
+    let live=true,resize,supplied=false,heroRequested=false;
     const cleanup=()=>{live=false;window.removeEventListener('message',receive);window.removeEventListener('resize',resize);};
     retirePresentation=cleanup;
     const receive=event=>{
@@ -338,8 +373,14 @@
       if(m.type==='catalog'&&!supplied){
         supplied=true;
         frame.contentWindow.postMessage({type:'atlas-catalog',payload:data[M]},'*');
+      }else if(m.type==='hero-loop'&&!heroRequested){
+        heroRequested=true;
+        resumeHeroLoop().then(payload=>{
+          if(payload&&live&&frame.isConnected)frame.contentWindow.postMessage({type:'atlas-hero-loop',payload},'*')
+        });
       }else if(m.type==='ready'){
         stage.classList.add('or-presented');stage.querySelector('[role=status]')?.remove();
+        frame.contentWindow.postMessage({type:'atlas-motion',still:document.documentElement.hasAttribute('data-still')},'*');
       }else if(m.type==='document'&&typeof m.doc==='string'&&Object.hasOwn(data,m.doc)){
         location.hash=path(m.doc);
       }else if(['star','history','watch','picked'].includes(m.type)){
@@ -469,6 +510,7 @@
         atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+','+atlasTalents.activityPair.toString()+','+atlasTalents.turnFilter.toString()+','+atlasTalents.filterTree.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.cr-lab-context{max-width:79ch;margin:3px 0 6px;font-size:.88rem;line-height:1.37;color:#e9f3ff}.cr-lab-context p{margin:0 0 3px;color:inherit;text-shadow:0 1px 3px #060c18}.cr-lab-context a{color:#a9f0ed}.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
+        '<style>.cr-head{position:relative;isolation:isolate}.cr-muse-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 66%;pointer-events:none;z-index:-1;opacity:0;mask-image:linear-gradient(90deg,transparent 5%,#000 55%,#000 85%,transparent),linear-gradient(0deg,transparent,#000 24%,#000 80%,transparent);mask-composite:intersect}.cr-muse-loop[data-loop-active]{opacity:.27}</style>'+
         '<script>'+program+'<'+'/script>';
       // Use a single bounded, versioned set of local previews. No fallback to a network asset.
       const palette=getComputedStyle(document.documentElement);

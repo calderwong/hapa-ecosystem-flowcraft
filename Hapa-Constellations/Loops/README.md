@@ -11,6 +11,8 @@ the valley, observatory and archive scenes. Protocol uses the three primer
 illustrations. The Living Résumé chapter banners use Study for Proof, Library
 and Learning; Archive for Agents; Observatory for Projects, Builds and Work;
 and Valley for other chapter banners that already use the Valley artwork.
+The integrated résumé landing page also uses Valley, whether opened directly
+or from the Living Résumé star. The embedded original does not fetch media.
 
 The existing static artwork stays visible until a clip plays. Videos stop
 outside the viewport and when the document is hidden or motion is disabled.
