@@ -1,10 +1,44 @@
-  // Only the previously reviewed HTML hash can run. Everything else in the
-  // source library is inert data. The isolated frame cannot read the atlas.
+  // Delivery compiles these two independent, hash-checked resources from
+  // the build-approved layout. The original packet stays with the reader.
+  const sheetBlocks=null;
+  const offlineDaily=/* OFFLINE_DAILY */null;
   const presentation=/* PREVIEW_INDEX */null;
   const labContext=/* LAB_CONTEXT */null;
   const skillPosters=/* SKILL_POSTERS */null;
   const recordKey='contributions.json';
-  let retirePresentation=null;
+  let retirePresentation=null, frontPending;
+  function readCurrentFront(){
+    if(frontPending)return frontPending;
+    frontPending=(async()=>{
+      if(!/^https?:$/.test(location.protocol))return null;
+      try{
+        const r=await fetch(new URL('agent-data.html',location.href),{cache:'no-cache',signal:AbortSignal.timeout(4000)});
+        if(!r.ok)return null;
+        const dom=new DOMParser().parseFromString(await r.text(),'text/html');
+        const x=JSON.parse(dom.getElementById('hapa-public-state')?.textContent ?? 'null');
+        const count=n=>Number.isSafeInteger(n)&&n>=0;
+        const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
+        const a=x?.activity,m=x?.daily,y=m?.youtube,k=x?.map;
+        if(x?.schema!=='hapa.constellations.public-state/1'||!/^[a-f0-9]{64}$/.test(a?.edition??'')||
+           !day(a?.through)||!day(m?.asOf)||!day(y?.historyImportedThrough)||!day(k?.asOf)||
+           ![a.humanInputs,a.conversations,a.inputWords,a.linkedReplyWords,a.inputsWithReply,a.skills,a.recurring,
+             k.capabilities,m.registrations,m.cards?.wiki,m.cards?.indexed,y.watched,y.transcribed,y.transcriptWords,y.watchEvents].every(count)||
+           y.transcribed>y.watched||y.watchEvents<y.watched||a.inputsWithReply>a.humanInputs)return null;
+        return x
+      }catch{return null}
+    })().finally(()=>{frontPending=null});
+    return frontPending
+  }
+  function currentSummary(frontState){
+    const {activity:a,daily:m,map:k}=frontState;
+    const cell=(n,label)=>'<div><strong>'+number(n)+'</strong><span>'+label+'</span></div>';
+    return '<section class="or-current-summary" aria-label="Current published résumé counts"><h2>Conversations with AI</h2>'+
+      '<p>Reviewed human activity through '+a.through+' UTC</p><div class="or-current-counts">'+
+      cell(a.humanInputs,'Human inputs')+cell(a.inputWords,'Human input words')+cell(a.linkedReplyWords,'Linked assistant reply words')+
+      '</div><div class="or-current-counts or-current-secondary">'+cell(m.youtube.watched,'Distinct YouTube videos watched')+
+      cell(m.cards.wiki,'Wiki Markdown cards')+cell(a.skills,'Skill patterns')+cell(k.capabilities,'Mapped capabilities')+
+      '</div><p>Media and cards: '+m.asOf+' UTC · Map: '+k.asOf+' · <a href="agent-data.html">Read the published figures</a></p></section>'
+  }
   function profileView(){
     return '<h1 tabindex="-1" class="or-hidden-name">Calder Wong’s Living Résumé</h1>'+
       '<div class="or-presentation"><p role="status">Opening the character sheet…</p>'+
@@ -36,17 +70,21 @@
       }catch{return null}
     })().then(value=>{metricChecked=Date.now();if(value)metricValue=value;return value||(metricValue?{...metricValue,retained:true}:null)})
   }
-  const frozenMetrics=()=>{
-    const d=data[recordKey], y=d.learning.channels.youtube;
-    return {asOf:d.asOf,youtube:{watched:y.items,watchEvents:y.events,transcribed:y.transcriptItems,
-      transcriptWords:y.transcriptWords,historyImportedThrough:y.importThrough},snapshot:true}
-  };
   // This function is embedded inside the sandbox. It has no access to map state.
   function client(anchor,knownDocuments,knownProjects,sky,wheel,record,mount,compare,card,integrate,activityPair,turnFilter,filterTree){
     'use strict';
     const {metrics}=sky;
     window.inputSummary=sky.tree.activity;
-    window.readActivity=source=>integrate(source,sky.tree);
+    const counts=sky.tree.activity.measurements;
+    window.currentSnapshot={asOf:sky.tree.activity.through,aiTurns:counts.textInputs,sentWords:counts.inputWords,
+      replyWords:counts.textReplyWords,minedSkills:sky.tree.totals.personal,nodes:sky.capabilities,
+      wikiCards:metrics.cards.wiki,cardsAsOf:metrics.asOf,mapAsOf:sky.mapAsOf};
+    window.readActivity=()=>{
+      const records=integrate(sky.records,sky.tree);
+      const profile=records['contributions.json'];
+      Object.assign(profile.cards,{wikiCards:metrics.cards.wiki,indexed:metrics.cards.indexed,asOf:metrics.asOf});
+      return records
+    };
     window.hapaAtlasAvailable=true;
     window.hapaAtlasProjects=knownProjects;
     const setMotion=val=>{
@@ -198,7 +236,7 @@
         const receive=event=>{
           if(event.source!==parent||event.data?.type!=='atlas-catalog')return;
           window.removeEventListener('message',receive);
-          resolve({ok:true,json:async()=>event.data.payload})
+          resolve({ok:!!event.data.payload,json:async()=>event.data.payload})
         };
         window.addEventListener('message',receive);
         send('catalog')
@@ -259,6 +297,10 @@
       const sentLabel=document.querySelector('.cr-totals [data-measure=sentWords]');
       for(const child of (sentLabel?.childNodes || []))if(child.nodeType===3 && child.textContent.trim()){child.textContent='Human input words';break;}
       el('.cr-track [data-insight=cards] b','Wiki Markdown cards');
+      if(sky.capabilities!=null){
+        el('.cr-track [data-insight=nodes] strong',n(sky.capabilities));
+        document.querySelectorAll('[data-current=nodes]').forEach(x=>x.textContent=n(sky.capabilities))
+      }
       el('.cr-track [data-insight=nodes] b',sky.mapAsOf?'Mapped capabilities · '+sky.mapAsOf:'Mapped capabilities');
       el('.cr-track [data-insight=nodes] small',metrics.registrations===undefined?'Pinned map edition':n(metrics.registrations)+' registered node IDs in Second Brain · '+metrics.asOf+' (separate scope)');
       el('.cr-ledger [data-insight=method]','Counting method ↘');
@@ -363,25 +405,37 @@
   }
   async function openPresentation(anchor,options=null){
     const stage=app.querySelector('.or-presentation'),frame=stage.querySelector('iframe');
-    let live=true,resize,supplied=false,heroRequested=false;
-    const cleanup=()=>{live=false;window.removeEventListener('message',receive);window.removeEventListener('resize',resize);};
+    let live=true,resize,supplied=false,heroRequested=false,readyTimer;
+    const cleanup=()=>{live=false;clearTimeout(readyTimer);window.removeEventListener('message',receive);window.removeEventListener('resize',resize);};
     retirePresentation=cleanup;
+    let view;
+    const unavailable=(message='The character sheet could not finish loading.')=>{
+      if(!live||!frame.isConnected)return;
+      cleanup();frame.remove();
+      stage.querySelector('[role=status]').textContent=message;
+      stage.insertAdjacentHTML('beforeend','<div class="or-inline"><button class="or-outline" data-retry>Try again</button>'+
+        href('agent-data.html','Read the published counts')+href(O+'/library','Browse the original sources')+'</div>');
+      stage.querySelector('[data-retry]').onclick=()=>draw(location.hash)
+    };
     const receive=event=>{
       if(!live||!frame.isConnected||event.source!==frame.contentWindow||event.origin!=='null')return;
       const m=event.data;
       if(!m||m.source!=='living-resume')return;
       if(m.type==='catalog'&&!supplied){
         supplied=true;
-        frame.contentWindow.postMessage({type:'atlas-catalog',payload:data[M]},'*');
+        atlasDelivery.profile(sheetBlocks.catalog).catch(()=>null).then(payload=>{
+          if(live&&frame.isConnected)frame.contentWindow.postMessage({type:'atlas-catalog',payload},'*')
+        });
       }else if(m.type==='hero-loop'&&!heroRequested){
         heroRequested=true;
         resumeHeroLoop().then(payload=>{
           if(payload&&live&&frame.isConnected)frame.contentWindow.postMessage({type:'atlas-hero-loop',payload},'*')
         });
       }else if(m.type==='ready'){
+        clearTimeout(readyTimer);
         stage.classList.add('or-presented');stage.querySelector('[role=status]')?.remove();
         frame.contentWindow.postMessage({type:'atlas-motion',still:document.documentElement.hasAttribute('data-still')},'*');
-      }else if(m.type==='document'&&typeof m.doc==='string'&&Object.hasOwn(data,m.doc)){
+      }else if(m.type==='document'&&typeof m.doc==='string'&&view.documents.includes(m.doc)){
         location.hash=path(m.doc);
       }else if(['star','history','watch','picked'].includes(m.type)){
         const node=starById.get(m.id);
@@ -462,7 +516,7 @@
       }else if(m.type==='nodes'){
         location.hash=O+'/nodes'
       }else if(m.type==='repo'&&typeof m.projectKey==='string'){
-        const p=data[G].projects.findIndex(x=>x.projectKey===m.projectKey);
+        const p=view.records[G].projects.findIndex(x=>x.projectKey===m.projectKey);
         if(p<0)return;
         const sid=mappedProject(p);
         if(sid)location.hash=project(sid);
@@ -471,29 +525,41 @@
     resize=()=>{frame.style.height=Math.max(330,Math.floor(innerHeight-stage.getBoundingClientRect().top))+'px'};
     window.addEventListener('resize',resize,{passive:true});
     resize();
-    const raw=data['index.html'];
     try{
-      if(!crypto.subtle||packet.files['index.html'].sha256!==idx.profileDigest)throw Error('Unreviewed edition');
-      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
-      if([...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')!==idx.profileDigest)throw Error('Edition mismatch');
+      const front=await readCurrentFront();
       if(!live||!frame.isConnected)return;
+      if(front)stage.insertAdjacentHTML('afterbegin',currentSummary(front));
+      const [display,previews,figures]=await Promise.all([currentSheet(),atlasDelivery.profile(presentation),
+        front?.daily??resumeMetrics().then(m=>m||{...offlineDaily,snapshot:true})]);
+      if(!live||!frame.isConnected)return;
+      view=display;
+      const tree=talentModel(),a=tree.activity,t=a.measurements;
+      if(front){
+        const x=front.activity;
+        if(x.edition!==a.edition||x.through!==a.through||x.humanInputs!==t.textInputs||
+           x.inputWords!==t.inputWords||x.linkedReplyWords!==t.textReplyWords||
+           x.conversations!==t.textConversations||x.inputsWithReply!==t.textPairs||
+           x.skills!==tree.totals.personal||x.recurring!==tree.totals.recurring||
+           front.map.asOf!==field.asOf||front.map.capabilities!==field.nodes.length){
+          unavailable('The published figures and the detailed sheet are on different editions.');return
+        }
+      }
+      const raw=view.layout;
       const css=getComputedStyle(document.documentElement).getPropertyValue('--cj-sheet');
       const portrait=css.match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/);
       if(!portrait)throw Error('No portrait');
       const media={'assets/avatar-cast/cj-operator.png':portrait[0]};
-      for(const [key,member] of Object.entries((await atlasDelivery.profile(presentation)).members)){
-        if(packet.files[key]?.blob!==member.source)throw Error('New source media');
+      for(const [key,member] of Object.entries(previews.members)){
+        if(view.media[key]!==member.source)throw Error('New source media');
         media[key]='data:'+(key.endsWith('.mp4')?'video/mp4':'image/jpeg')+';base64,'+member.payload
       }
-      const figures=await resumeMetrics() || frozenMetrics();
-      if(!live||!frame.isConnected)return;
       const links=Object.create(null);
-      data[G].projects.forEach((p,i)=>{
+      view.records[G].projects.forEach((p,i)=>{
         const node=starById.get(mappedProject(i));
         if(node)links[p.projectKey]={center:node.center,term:centers.find(x=>x.id===node.center).term,tone:tone(node.center),kind:node.layer==='role'?'Role':'Map node'}
       });
       const exact=Object.create(null);
-      data[G].projects.forEach(({repoId,projectKey},i)=>{
+      view.records[G].projects.forEach(({repoId,projectKey},i)=>{
         if(!/^[1-9][0-9]*$/.test(String(repoId)))return;
         const matches=new Set(namesAt(G,'/projects/'+i).filter(id=>['capability','role'].includes(starById.get(id)?.layer)));
         exact[repoId]=Object.hasOwn(exact,repoId)||matches.size!==1?null:Object.hasOwn(links,projectKey)?projectKey:null
@@ -501,12 +567,16 @@
       const selected={activity:options?.get('activity'),role:options?.get('role'),face:options?.get('face'),card:options?.get('card'),via:options?.get('via'),pair:options?.get('pair'),scope:options?.get('scope'),period:options?.get('period'),month:options?.get('month'),area:options?.get('area'),view:options?.get('view'),set:options?.get('set')?.split(','),skill:options?.get('skill'),node:options?.get('node'),project:options?.get('project'),
         original:!options&&anchor==='he-history'};
       const captions=Object.fromEntries(atlasExhibits.groups.flatMap(c=>c.rows.filter(n=>n.action).map(n=>[n.id,deckData[n.action].description])));
-      const details=talentModel().activity?Object.fromEntries(talentModel().work.map(p=>[p.key,p.months])):Object.fromEntries(appSkills.map(p=>[p.projectKey,p.months]));
-      const sky={metrics:figures,labContext,mapAsOf:field.asOf,labContextURL:new URL("agent-data.html",location.href).href,exact,captions,details,tree:talentModel(),selected,portrait:portrait[0],ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
+      const details=Object.fromEntries(tree.work.map(p=>[p.key,p.months]));
+      // The topic counts feed the tree only. Supplying them as a catalog
+      // would shadow the profile's lazy title lookup and book links.
+      const records={...view.records};
+      delete records[M];
+      const sky={records,capabilities:field.nodes.length,metrics:figures,labContext,mapAsOf:field.asOf,labContextURL:new URL("agent-data.html",location.href).href,exact,captions,details,tree,selected,portrait:portrait[0],ring:atlasDesign.ring(true),mark:lotus(8),glyphs:atlasDesign.glyphs(),links,examples:atlasExhibits.groups,
         still:document.documentElement.hasAttribute('data-still')};
       const program='('+client.toString()+')('+JSON.stringify(/^[a-zA-Z0-9_-]+(?:\/[a-z]+)?$/.test(anchor)?anchor:'')+','+
-        JSON.stringify(Object.keys(data).filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
-        JSON.stringify(data[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
+        JSON.stringify(view.documents.filter(name=>/^[a-zA-Z0-9._ /-]+$/.test(name)))+','+
+        JSON.stringify(view.records[G].projects.filter(p=>Object.hasOwn(links,p.projectKey)).map(p=>p.projectKey))+','+JSON.stringify(sky).replace(/</g,'\\u003c')+','+
         atlasExhibits.wheel.toString()+','+atlasExhibits.record.toString()+','+mountSkillSheet.toString()+','+atlasTalents.compare.toString()+','+atlasTalents.card.toString()+','+integrateActivity.toString()+','+atlasTalents.activityPair.toString()+','+atlasTalents.turnFilter.toString()+','+atlasTalents.filterTree.toString()+')';
       const head='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
         '<style>.cr-lab-context{max-width:79ch;margin:3px 0 6px;font-size:.88rem;line-height:1.37;color:#e9f3ff}.cr-lab-context p{margin:0 0 3px;color:inherit;text-shadow:0 1px 3px #060c18}.cr-lab-context a{color:#a9f0ed}.record{padding-top:clamp(15px,1.6vw,28px)!important}.record .cr-head{margin-bottom:18px}.record .cr-portrait{max-width:193px}.record .cr-ledger{padding-block:17px}.record .cr-chart{height:56px}.record .cr-track{margin-block:11px 12px}.record .cr-track button{padding-block:13px}@media(max-width:820px){.record .cr-chart{height:40px}.record .cr-ledger{padding-block:12px}.record .cr-track button{padding-block:10px}}@media(max-width:570px){.record{padding-top:10px!important}.record .cr-head{margin-bottom:10px}.record .cr-ledger{padding-block:9px}.record .cr-chart{height:34px}.record .cr-totals{margin-top:10px}.record .cr-chart-footer{margin-top:22px}.record .cr-track{margin-block:9px}.record .cr-track button{padding:8px 9px}.record .cr-track strong{margin:4px 0 2px}.record .cr-nav{margin-top:8px}}<'+'/style>'+
@@ -523,7 +593,7 @@
         .stream().pipeThrough(new DecompressionStream('gzip'))).text();
       if(!live||!frame.isConnected)return;
       const skin='<style>'+picture+sheet+'<'+'/style>';
-      const doc=refreshSkillView(raw,sky.tree.activity).replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
+      const doc=refreshSkillView(raw).replace(/\.\/(assets\/[a-zA-Z0-9./_-]+\.(?:mp4|png|jpg))/g,(_,k)=>media[k]||'')
         .replace('sections.forEach(s=>io.observe(s));','')
         // Stop the pinned background canvas when the reader chooses stillness.
         .replace('resize();if(!reduced)draw();',()=>`resize();
@@ -538,14 +608,14 @@
         .replace('</head>',()=>skin+'</head>');
       if(!doc.includes(program))throw Error('Missing presentation entry point');
       window.addEventListener('message',receive);
+      readyTimer=setTimeout(unavailable,20000);
       frame.srcdoc=doc
     }catch(err){
       if(!live||!frame.isConnected)return;
-      cleanup();stage.innerHTML='<div class="or-width"><p>The original layout needs a verified local copy. The complete records remain available here.</p><div class="or-inline">'+href(O+'/guide','Open the reading guide')+href(O+'/nodes','Browse node records')+ext(root.site,'Open the published résumé')+'</div></div>'
+      console.error(err);unavailable()
     }
   }
-  function refreshSkillView(html,active){
-    if(!active)return html;
+  function refreshSkillView(html){
     // Only the separately hash-verified profile reaches this point. The adapter
     // replaces fixed presentation seams and passes all counts as data.
     function between(first,end,body){
@@ -557,8 +627,12 @@
       if(html.split(before).length!==2)throw Error('Profile activity binding');
       html=html.replace(before,()=>after)
     }
-    const source="JSON.parse(document.getElementById('founder-record').textContent)";
-    swap('window.hapaProfile='+source,'window.hapaProfile=window.readActivity('+source+')');
+    swap("n(cards.personalTurnCards)+' of these belong to the personal count.'",
+      "'This is the historical collection from '+z.evidence.baseAsOf+'.'");
+    swap('current Hapa Cards in the wiki. The index also includes ', "Hapa Cards in the wiki as of '+cards.asOf+'. The earlier breakdown includes ");
+    swap("retained earlier paths. Together that makes ", "retained earlier paths. The published index has ");
+    swap("What went into the work?', 'Second Brain", "What went into the work?', 'Reading breakdown from '+z.evidence.baseAsOf+'. Second Brain");
+    swap("What did the work produce?', 'A node", "What did the work produce?', 'Directory breakdown from '+z.evidence.baseAsOf+'. A node");
     swap("n(t.dated)+' dated turns · '","n(t.dated)+' dated inputs · '");
     swap('>Personal turns<span>', '>Human inputs<span>');
     swap('>Words AI returned<span>', '>Linked assistant reply words<span>');
@@ -598,7 +672,7 @@
   const currentActivity=sid=>{
     const original=idx.contributions?.byStar[sid];
     if(!original)return original;
-    if(!data)return atlasTalents.snapshot(field,sid);
+    if(!skillsModel)return atlasTalents.snapshot(field,sid);
     const tree=talentModel();
     if(!tree.activity)return original;
     if(!byActiveStar){
@@ -663,8 +737,8 @@
        ${href(O+'/nodes','Compare all nodes →')}${href(jumpProfile('contribution/method'),'How names and dates are counted')}</div>
       </section>`
   }
-  function activityIndex(options){
-    const z=data[recordKey],a=z.ecosystem,all=field.nodes.map(n=>({n,m:currentActivity(n.id)}));
+  function activityIndex(options,z){
+    const a=z.ecosystem,all=field.nodes.map(n=>({n,m:currentActivity(n.id)}));
     const title='The work behind '+number(all.length)+' Hapa nodes';
     const when=m=>m?.firstRequest||m?.firstReplyOnly||m?.repoCreated||m?.registered?.first||m?.lastChange||'9999';
     all.sort((x,y)=>when(x.m).localeCompare(when(y.m))||x.n.name.localeCompare(y.n.name));

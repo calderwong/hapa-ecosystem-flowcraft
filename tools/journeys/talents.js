@@ -67,7 +67,9 @@ const atlasTalents=(()=>{
     const raw=records[sourceNames.skills], layers=records[sourceNames.matches].entries;
     const projects=records[sourceNames.projects].projects;
     const choices=records[sourceNames.choices].practice.examples;
-    const catalog=records[sourceNames.shelf].items;
+    const catalog=records[sourceNames.shelf];
+    const projected=!!catalog.readingCounts;
+    if(projected&&!evidence)throw Error('Missing activity edition');
     const need=(ok,msg)=>{if(!ok)throw Error('Skill tree · '+msg)};
     const index=(rows,key)=>{
       const keys=new Map();
@@ -93,7 +95,9 @@ const atlasTalents=(()=>{
     });
     const subjects=[...byTopic.values()];
     index(subjects,'id');
-    for(const obj of catalog){
+    if(projected){
+      for(const t of subjects)t.reading=catalog.readingCounts[t.topic]??0
+    }else for(const obj of catalog.items){
       for(const t of new Set((obj.skills||[]).map(x=>x.label))){
         if(byTopic.has(t))byTopic.get(t).reading++
       }
@@ -102,8 +106,13 @@ const atlasTalents=(()=>{
       const t=byTopic.get(x.topic);
       need(t,'unmapped topic '+x.topic);
       need(/^[a-z]+$/.test(x.action),'invalid action');
-      for(const k of ['personal','personalThreads','turns'])need(Number.isSafeInteger(x[k])&&x[k]>=0,'missing '+k);
-      need(x.personal>=x.personalThreads&&x.turns>=x.personal,'inconsistent coverage');
+      // The compact sheet has only the stable dictionary and dated comparisons.
+      // All personal fields are set in the evidence join below.
+      need(Number.isSafeInteger(x.turns)&&x.turns>=0,'missing turns');
+      if(!projected){
+        for(const k of ['personal','personalThreads'])need(Number.isSafeInteger(x[k])&&x[k]>=0,'missing '+k);
+        need(x.personal>=x.personalThreads&&x.turns>=x.personal,'inconsistent coverage')
+      }
       return {id:t.id+'.'+x.action,inspect:x.personal?'#origins/tree?skill='+t.id+'.'+x.action:'#origins/skills/'+(i+1),subject:t.id,chakra:t.chakra,action:x.action,label:x.label,
         name:x.action[0].toUpperCase()+x.action.slice(1)+' · '+t.name,
         exchanges:x.personal,conversations:x.personalThreads,archive:x.turns,

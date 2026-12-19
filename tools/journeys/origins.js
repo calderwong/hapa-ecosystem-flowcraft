@@ -5,8 +5,8 @@ const originsReader=(()=>{
     M='public-media-catalog.json', K='knowledge-dashboard.json', L='recent-work.json', G='github-portfolio.json',
     Q='claims.json', J='hapa-node-timeline.json', F='profile.json', Y='hapa-productivity-metrics.json',
     hash=root.revision.slice(0,10);
-  const owns=route=>route===O||route.startsWith(O+'/');
-  let sourceText, pending, packet, data, sheet, timeline, catalog, appSkills, codex, sources, sequence=0, mounted=false;
+  const owns=route=>route===O||route.startsWith(O+'?')||route.startsWith(O+'/');
+  let sourceText, pending, packet, data, sheet, timeline, catalog, appSkills, codex, sequence=0, mounted=false;
   const e=esc, number=n=>n==null?'Unreported':Number(n).toLocaleString('en-US'), date=s=>e(String(s||'Undated').split('T')[0]),
     path=(doc,ptr='')=>O+'/record/'+encodeURIComponent(doc)+(ptr?'/'+encodeURIComponent(ptr):''),
     href=(url,label,cls='')=>`<a href="${e(url)}" class="${cls}">${e(label)}</a>`,
@@ -45,9 +45,23 @@ const originsReader=(()=>{
       ${sheetOnly?'<span class="h-related"><i aria-hidden="true">✧</i> Related views</span>':'<a class="or-back" href="#sky"><span aria-hidden="true">✧</span> Star map</a>'}
       <div role="navigation" aria-label="Living Résumé" class="or-tabs">${records.map(([id,label])=>`<a href="${id?O+'/'+id:O}"${id===key?' aria-current="page"':''}>${sheetOnly&&id==='nodes'?'Node activity':label}</a>`).join('')}</div>
       </div></div><div class="or-width or-page">${html}</div>
-      <footer class="or-width"><div>${tag('Source editions')}<p>Map · ${e(field.asOf)} &nbsp; / &nbsp; Résumé · ${date(root.committed)} &nbsp; / &nbsp; ${ext(root.repository+'/commit/'+root.revision,hash)}</p>
+      <footer class="or-width"><div>${tag('Source editions')}<p>Map · ${e(field.asOf)} &nbsp; / &nbsp; Original résumé · ${date(root.committed)} &nbsp; / &nbsp; ${ext(root.repository+'/commit/'+root.revision,hash)}</p>
         <p>Each record keeps its own date. Historical entries describe earlier work.</p></div>
         <div>${href(O+'/agents','Get the data')}${ext(root.site,'Original website')}${href('#star/living-resume','Living Résumé star')}</div></footer></article>`
+  }
+  // These joins belong to the map and require no source documents.
+  const sources=new Map();
+  for(const [sid,recs] of Object.entries(idx.byStar))for(const r of recs){
+    let key=r.document+'|'+r.pointer;
+    if(!sources.has(key))sources.set(key,[]);
+    sources.get(key).push(sid)
+  }
+  async function currentSheet(){
+    const view=await atlasDelivery.profile(sheetBlocks.sheet);
+    if(view.schema!=='hapa.constellations.sheet/1'||view.profileDigest!==idx.profileDigest||
+       view.revision!==root.revision)throw Error('Sheet and map editions differ');
+    skillsModel??=atlasTalents.model(field,view.records);
+    return view
   }
   const load=async()=>{
     if(!pending)pending=(async()=>{
@@ -63,7 +77,7 @@ const originsReader=(()=>{
       const doc=JSON.parse(sourceText);
       if(doc.schema!=='hapa.origins.sources/1'||doc.source.revision!==root.revision)throw Error('The edition changed');
       packet=doc;data=packet.records;sheet=data[P];timeline=data[A].entries;catalog=data[M].items;
-      appSkills=data[T].entries;codex=data[C].skills;sources=new Map();
+      appSkills=data[T].entries;codex=data[C].skills;
       const tree=talentModel();
       if(tree.activity){
         const current=integrateActivity(data,tree);
@@ -73,11 +87,6 @@ const originsReader=(()=>{
           if(!now)throw Error('No matching source project.');
           return {...r,...now}
         })
-      }
-      for(const [sid,recs] of Object.entries(idx.byStar))for(const r of recs){
-        let key=r.document+'|'+r.pointer;
-        if(!sources.has(key))sources.set(key,[]);
-        sources.get(key).push(sid)
       }
       return doc
     })().catch(err=>{pending=null;packet=null;throw err});
@@ -98,28 +107,29 @@ const originsReader=(()=>{
   window.hapaOrigins=Object.freeze({
     index:()=>structuredClone(idx),
     async directory(key='tools'){
-      if(key==='projects')await load();
-      return atlasDirectory.catalog(key,data?.[G]?.projects)
+      const projects=key==='projects'?(await currentSheet()).records[G].projects:undefined;
+      return atlasDirectory.catalog(key,projects)
     },
     trail:ids=>atlasPaths.pack(ids),
     readingPage:ids=>atlasPaths.human(ids),
     learningLoop:key=>atlasLearning.read(key),
     cardExamples:()=>atlasPlates.records(),
     examples:()=>atlasExhibits.examples(),
-    async skillTree(){await load();return structuredClone(talentModel())},
-    async turnFilter(key,options){await load();return atlasTalents.turnFilter(talentModel(),key,options)},
-    async compareActivities(left,right){await load();return structuredClone(atlasTalents.activityPair(talentModel(),left,right))},
-    async activity(key){await load();return structuredClone(atlasTalents.activity(talentModel(),key))},
-    async evidence(options){await load();return structuredClone(atlasTalents.evidence(talentModel(),options))},
-    async loadout(ids,role){await load();return structuredClone(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids))},
-    async characterCard(ids,key,role){await load();return structuredClone(atlasTalents.card(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids),key))},
+    async skillTree(){await currentSheet();return structuredClone(talentModel())},
+    async turnFilter(key,options){await currentSheet();return atlasTalents.turnFilter(talentModel(),key,options)},
+    async compareActivities(left,right){await currentSheet();return structuredClone(atlasTalents.activityPair(talentModel(),left,right))},
+    async activity(key){await currentSheet();return structuredClone(atlasTalents.activity(talentModel(),key))},
+    async evidence(options){await currentSheet();return structuredClone(atlasTalents.evidence(talentModel(),options))},
+    async loadout(ids,role){await currentSheet();return structuredClone(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids))},
+    async characterCard(ids,key,role){await currentSheet();return structuredClone(atlasTalents.card(atlasTalents.compare(atlasTalents.filterTree(talentModel(),role),ids),key))},
     async files(){await load();return {source:{...root},documents:Object.keys(data),files:structuredClone(packet.files),...(talentModel().activity?{activity:{document:'Skill-Activity.json',edition:talentModel().activity.edition,through:talentModel().activity.through}}:{})}},
     async read(key,ptr=''){
-      await load();
-      if(key==='Skill-Activity.json'&&talentModel().activity){
+      if(key==='Skill-Activity.json'){
+        await currentSheet();
         if(ptr&&!ptr.startsWith('/'))throw Error('Invalid activity pointer');
         return structuredClone(prop(talentModel().activity,ptr))
       }
+      await load();
       return structuredClone(read(key,ptr))
     },
     async star(sid){await load();return structuredClone(proof(sid))},
@@ -402,7 +412,7 @@ const originsReader=(()=>{
        </div><aside>${film(sid,true)}${ties.filter(r=>!currentActivity(sid)||refAt(r).projectKey!==entry?.projectKey).map(r=>association(numAt(r))).join('')}
        ${other?`<div class="or-mini">${tag('Related work · map connections')}<ul class="or-related">${other}</ul>${href(n.href,'See connection evidence ↗')}</div>`:''}
        ${field.redirects[sid]?linkProject(field.redirects[sid]):''}
-       <div class="or-mini">${tag('Source trail')}<p>Map · ${date(field.asOf)}<br>Résumé · ${date(root.committed)}</p>
+       <div class="or-mini">${tag('Source trail')}<p>Map · ${date(field.asOf)}<br>Original résumé · ${date(root.committed)}</p>
         ${records.map(r=>`<p>${item(r.document,r.pointer,pretty(r.document))}<small>${e(r.basis)}</small></p>`).join('')}
         ${atlasPaths.item(starById.get(sid))}<button data-or-save="star" data-sid="${e(sid)}" class="or-outline">Save this project as JSON ↓</button></div>
       </aside></div>`
@@ -480,10 +490,10 @@ const originsReader=(()=>{
     refresh()
   }
   const distinct=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  function projects(options){
+  function projects(options,data){
     const coverage=data[G].coverage, scope=coverage.byScope;
     const access={public:'Public source',private:'Private source',local:'Local project'};
-    const traces=new Map(appSkills.map(x=>[x.projectKey,x]));
+    const traces=new Map(data[T].entries.map(x=>[x.projectKey,x]));
     const counts={...coverage.byAccess};
     const host=starById.get('ecosystem-flowcraft');
     const all=data[G].projects.map((p,i)=>{
@@ -609,12 +619,12 @@ const originsReader=(()=>{
         match:(s,v)=>(v.scope==='archive'||(v.scope==='multi'?s.personalThreads>1:s.personal>0))&&(!v.family||s.family===v.family)&&(!v.action||s.action===v.action)&&(!v.topic||labelOfSkill(s)===v.topic),
         render:(x,i)=>begin(O+'/skills/'+(i+1),x.label,number(x.personal)+' personal turns  ·  '+number(x.personalThreads)+' conversations',x.family+' · '+(x.lastPersonal?date(x.lastPersonal):'Archive only'))})
   }
-  function learning(options){
-    const k=data[K],s=data[M],skills=distinct(catalog.flatMap(x=>(x.skills||[]).map(v=>v.label)));
+  function learning(options,k,s){
+    const catalog=s.items,skills=distinct(catalog.flatMap(x=>(x.skills||[]).map(v=>v.label)));
     if(options.get('skill')&&!skills.includes(options.get('skill'))){
       options.set('q',options.get('skill'));options.delete('skill')
     }
-    const live=metricValue||frozenMetrics(), y=live.youtube;
+    const live=metricValue||{...offlineDaily,snapshot:true}, y=live.youtube;
     return start('Learning library · '+date(recordDate(s)),'Reading and media',
       'Search the August catalog, which includes saved titles. The activity history measures reading, listening and viewing separately.',href(jumpProfile('reading-paths'),'Books and decisions →','or-outline'))+
       `<div class="or-inline">${href(jumpProfile('contribution/learning'),'Activity by source and date')}${doc(K,'Learning data')}</div>
@@ -889,23 +899,23 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
     }));
     bindGrid()
   }
-  function display(route){
+  function display(route,view,titles){
     const [uri,query='']=route.split('?'),opts=new URLSearchParams(query);
     const [,part='',id='',ptr='']=uri.split('/').map(decodeURIComponent);
     let content,tab=part;
     switch(part){
-      case '':content=data[recordKey]?profileView():home();break;
+      case '':content=profileView();break;
       case 'tree':content=profileView();break;
       case 'resume':case 'contribution':tab='';content=profileView();break;
-      case 'nodes':content=activityIndex(opts);break;
+      case 'nodes':content=activityIndex(opts,view.records[recordKey]);break;
       case 'guide':content=home();break;
       case 'proof':tab='proof';content=subject(opts);break;
       case 'work':content=career(id,opts);break;
       case 'builds':content=builds(id);break;
       case 'project':tab='projects';content=projectPage(id);break;
-      case 'projects':content=projects(opts);break;
+      case 'projects':content=projects(opts,view.records);break;
       case 'skills':content=skills(id,opts);break;
-      case 'learning':content=learning(opts);break;
+      case 'learning':content=learning(opts,view.records[K],titles);break;
       case 'library':content=library(opts);break;
       case 'record':tab='library';content=article(id,ptr,opts);break;
       case 'agents':content=agents(opts);break;
@@ -952,11 +962,26 @@ python3 -B tools/atlas.py origins --full</pre></section></div>
         <div class="or-inline"><button class="or-outline" data-retry>Try again</button>${ext(root.site,'Original website')}${href(idx.file,'Living-Resume.json ↗')}</div>`);
       app.querySelector('[data-retry]').onclick=()=>draw(route)
     };
-    const show=()=>route.startsWith(O+'/learning')?resumeMetrics().then(()=>{if(sequence===token)display(route)}):display(route);
-    if(packet){try{Promise.resolve(show()).catch(fail)}catch(error){fail(error)}}else{
-      app.innerHTML=shell('',`<p role="status">Opening Calder’s published records…</p>`);
-      load().then(()=>{if(sequence===token)return show()}).catch(fail)
-    }
+    // Only a request for source material should open the preserved packet.
+    // A prior visit to Sources must not change what the current sheet reads.
+    try{
+      const part=decodeURIComponent(route.split('?')[0].split('/')[1]||'');
+      if(['','resume','contribution','tree','site'].includes(part)){
+        display(route)
+      }else if(['nodes','projects','skills','learning'].includes(part)){
+        app.innerHTML=shell(part,'<p role="status">Opening the published figures…</p>');
+        Promise.all([currentSheet(),part==='learning'&&atlasDelivery.profile(sheetBlocks.catalog),
+          part==='learning'&&resumeMetrics()]).then(([view,titles])=>{
+          if(sequence===token)display(route,view,titles)
+        }).catch(fail)
+      }else if(['guide','proof','work','builds','project','library','record','agents'].includes(part)){
+        if(packet)display(route);
+        else{
+          app.innerHTML=shell('','<p role="status">Opening Calder’s published records…</p>');
+          load().then(()=>{if(sequence===token)display(route)}).catch(fail)
+        }
+      }else throw Error('Unknown reading route')
+    }catch(error){fail(error)}
     return true
   }
   async function forForge(){

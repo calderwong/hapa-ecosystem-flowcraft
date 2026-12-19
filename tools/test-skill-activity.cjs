@@ -14,6 +14,22 @@ if(!fs.existsSync(source)){
   const a=JSON.parse(fs.readFileSync(source,'utf8'));
   const build=x=>lib.model(sky,records,groups,x,extra);
   const tree=build(a),m=a.measurements;
+  test('The independent display block reproduces the entire reviewed tree and current activity',()=>{
+    const dir=path.join(__dirname,'..','Hapa-Constellations');
+    const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+    const {sheet}=JSON.parse(html.match(/const sheetBlocks=(.*);/)[1]);
+    const css=fs.readFileSync(path.join(dir,'Blocks',sheet.block+'.css'),'utf8');
+    const payload=Buffer.from([...css.matchAll(/--b\d+:"([^"]+)"/g)].map(x=>x[1]).join(''),'base64');
+    const projection=JSON.parse(require('node:zlib').gunzipSync(payload));
+    const roles=require('./journeys/project-roles.json');
+    const projected=lib.model(sky,projection.records,groups,a,extra,roles);
+    assert.deepEqual(projected,lib.model(sky,records,groups,a,extra,roles));
+    const current=profile(projection.records,projected);
+    assert.deepEqual(current['contributions.json'].conversations,profile(records,tree)['contributions.json'].conversations);
+    const adapt=html.slice(html.indexOf('function refreshSkillView('),html.indexOf('let byActiveStar'));
+    const layout=require('node:vm').runInNewContext('('+adapt+')')(projection.layout);
+    for(const [,code] of layout.matchAll(/<script>([\s\S]*?)<\/script>/g))new (require('node:vm').Script)(code);
+  });
   test('Map filters preserve the exact edition, denominator and scope',()=>{
     const token=(k,r,g,t,p,n)=>['hpt1',k,r,g,t,p,n,a.edition].join(':');
     for(const [k,x] of Object.entries(a.actions)){

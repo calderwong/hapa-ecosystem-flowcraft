@@ -39,14 +39,14 @@ const atlasDelivery=(()=>{
     // decodeAudioData takes ownership of its buffer.
     return (await active.get(ref.block)).slice()
   }
-  let preview;
+  const profiles=new Map();
   async function profile(ref){
     if(!ref.block)return ref;
-    if(!preview)preview=(async()=>{
+    if(!profiles.has(ref.block))profiles.set(ref.block,(async()=>{
       const stream=new Blob([await bytes(ref)]).stream().pipeThrough(new DecompressionStream('gzip'));
       return new Response(stream).json()
-    })().catch(err=>{preview=null;throw err});
-    return preview
+    })().catch(err=>{profiles.delete(ref.block);throw err}));
+    return profiles.get(ref.block)
   }
   return Object.freeze({bytes,profile})
 })();

@@ -472,7 +472,8 @@ def presentation_source():
     require(sha(raw)==guide()['presentation']['previews'],'unreviewed display assets')
     import public_state
     return (RULES.parent/'founding.js').read_text().replace('/* PREVIEW_INDEX */null',raw.decode().strip()) \
-        .replace('/* LAB_CONTEXT */null',json.dumps(public_state.lab_context(),ensure_ascii=True))
+        .replace('/* LAB_CONTEXT */null',json.dumps(public_state.lab_context(),ensure_ascii=True)) \
+        .replace('/* OFFLINE_DAILY */null',json.dumps(public_state.current()['daily'],ensure_ascii=True))
 
 
 def check_profile(packet):

@@ -1,4 +1,4 @@
-// Serve only the installed entry and its three reviewed data blocks on loopback.
+// Serve only the installed entry and its reviewed data blocks on loopback.
 // The file: pass uses no network and exercises the actual recorded video.
 const fs=require('node:fs'),http=require('node:http'),zlib=require('node:zlib'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
@@ -20,8 +20,12 @@ async function check(){
   p.setDefaultTimeout(6500);
   p.on('pageerror',err=>failures.push(err.message.slice(0,120)));
   p.on('request',r=>{if(!/^(file:|data:|blob:|http:\/\/127\.0\.0\.1:)/.test(r.url()))failures.push('external dependency')});
+  const archive=JSON.parse(html.toString().match(/id="hapa-records"[^>]*>([^<]+)/)[1]);
   let blocks=0;
-  p.on('request',r=>{if(r.url().includes('/Blocks/'))blocks++});
+  p.on('request',r=>{
+    if(r.url().includes('/Blocks/'))blocks++;
+    if(r.url().includes(archive.block)||r.url().endsWith('/Living-Resume.json'))failures.push('offline archive request')
+  });
   await p.goto(local+'#sky');
   await p.waitForSelector('.hs-doors');
   assert.equal(blocks,0);

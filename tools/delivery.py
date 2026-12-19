@@ -1,7 +1,7 @@
 """Split the checked edition for on-demand playback and reassemble it for legacy editors.
 
 Only the delivery representation changes. The edition and source clip metadata stay intact.
-The three binary blocks use a data-only CSS envelope so a double-clicked file can read
+The binary blocks use a data-only CSS envelope so a double-clicked file can read
 them without a server, script injection, relaxing browser security or a second build.
 """
 import base64
@@ -109,6 +109,30 @@ def transform(text, writing, folder=None, pending=None):
         value, end = json.JSONDecoder().raw_decode(text,pos)
         return pos,end,value
 
+    _,_,meta = literal(KEY)
+    # Legacy editors keep one canonical packet. Only the distributable
+    # needs these independently addressable, derived display members.
+    if 'const sheetBlocks=' in text:
+        a,b,blocks = literal('const sheetBlocks=')
+        if writing:
+            import sheet_projection
+            require(blocks is None, 'unexpected sheet references')
+            import origins
+            with gzip.GzipFile(fileobj=io.BytesIO(unpack(records))) as source:
+                body = source.read(origins.BUDGET+1)
+            require(len(body)<=origins.BUDGET and sha(body)==meta['sky']['origins']['digest'],
+                    'unverified projection source')
+            packet = origins.parse(body)
+            blocks = {k: make(compressed(compact(v).encode('utf8')))
+                      for k,v in sheet_projection.compile_sheet(packet).items()}
+            require(blocks['sheet']['size'] <= 256*1024, 'character sheet projection budget')
+            edits.append((a,b,compact(blocks)))
+        else:
+            require(set(blocks)=={'sheet','catalog'}, 'missing display block')
+            for ref in blocks.values():
+                materialize(ref,folder,pending)
+            edits.append((a,b,'null'))
+
     a,b,preview = literal('const presentation=')
     value = (compact(make(compressed(text[a:b].encode('utf8')))) if writing
              else inflate(materialize(preview,folder,pending)))
@@ -118,7 +142,6 @@ def transform(text, writing, folder=None, pending=None):
     require(sha(audio)==score['encodedSha256'],'incorrect soundtrack')
     score['audio'] = make(audio) if writing else encode(audio)
     edits.append((a,b,compact(score)))
-    _,_,meta = literal(KEY)
     a,b,reels = literal('const mediaReels=')
     for key,clip in meta['sky']['clips'].items():
         if clip.get('delivery')=='relative':
