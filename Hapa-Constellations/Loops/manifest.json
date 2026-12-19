@@ -250,7 +250,7 @@
       "audio": "stripped (muted autoplay; masters retain ambient audio)",
       "method": "FI/LI anchor, muse-video-2.0-par, 2026-12-18",
       "poster_sha256": "5da4970cc3d840bd2405b736183c5967260dae9c061cd12f28ac37a1898c8273",
-      "wired": false
+      "wired": true
     },
     {
       "slug": "observatory",

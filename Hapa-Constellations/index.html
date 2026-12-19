@@ -2801,8 +2801,14 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
 .or-doc[data-book="projects"] .h-banner,.or-doc[data-book="builds"] .h-banner,.or-doc[data-book="work"] .h-banner{--back-cover:var(--plate-observatory);--art-pos:78% 41%}
 .or-doc .h-banner:before{
   z-index:-1;content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(96deg,#081423 0%,#09162be6 30%,#09162999 58%,transparent 95%),linear-gradient(0deg,#0613278c,transparent 55%),var(--back-cover) var(--art-pos)/cover
+  --banner-shade:linear-gradient(96deg,#081423 0%,#09162be6 30%,#09162999 58%,transparent 95%),linear-gradient(0deg,#0613278c,transparent 55%);
+  background:var(--banner-shade),var(--back-cover) var(--art-pos)/cover
 }
+.or-doc .h-banner>.h-banner-loop{
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;border-radius:inherit;
+  object-fit:cover;object-position:var(--art-pos);pointer-events:none
+}
+.or-doc .h-banner:has(>.h-banner-loop[data-loop-active]):before{background:var(--banner-shade)}
 .or-doc .h-banner:after,.or-doc .or-hero:after{
   content:"";pointer-events:none;position:absolute;inset:5px;border:1px solid #e2c59025;z-index:-1
 }
@@ -2910,7 +2916,7 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
 @media(max-width:995px){
   .h-braid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .or-doc .h-banner>div{max-width:100%}
-  .or-doc .h-banner:before{background:linear-gradient(90deg,#081423fa 0%,#09162bcc 53%,#09162999 98%),var(--back-cover) var(--art-pos)/cover}
+  .or-doc .h-banner:before{--banner-shade:linear-gradient(90deg,#081423fa 0%,#09162bcc 53%,#09162999 98%)}
   .or-doc .or-hero{background-position:center,70% center}
   .or-doc .or-entry .h-mini{width:46px}
   .or-doc .or-top .or-tabs{justify-content:flex-start}
@@ -3010,8 +3016,8 @@ body>header :is(button,a,input):focus-visible{outline:2px solid var(--aqua);outl
 }
 @media(min-width:800px){
   .or-doc:is([data-book="proof"],[data-book="library"],[data-book="learning"]) .h-banner:before{
-    background:linear-gradient(94deg,#09162a 5%,#091427e6 51%,#07152641 74%,#0a152710),
-      var(--back-cover) right 56% / auto max(106%,31vw) no-repeat
+    --banner-shade:linear-gradient(94deg,#09162a 5%,#091427e6 51%,#07152641 74%,#0a152710);
+    background:var(--banner-shade),var(--back-cover) right 56% / auto max(106%,31vw) no-repeat
   }
 }
 
@@ -12394,7 +12400,14 @@ const atlasJournal=(()=>{
   function show(part,id){
     const page=$('.or-page');if(!page||$('.or-presentation'))return;
     const story=$('.or-heading')||$('.or-proof-header');
-    if(story)story.classList.add('h-banner');
+    if(story){
+      story.classList.add('h-banner');
+      const book=story.closest('.or-doc')?.dataset.book;
+      const scene=['proof','library','learning'].includes(book)?'study':book==='agents'?'archive':
+        ['projects','builds','work'].includes(book)?'observatory':'valley';
+      if(!story.querySelector('.h-banner-loop'))
+        story.insertAdjacentHTML('afterbegin',hapaLoop.markup(scene,'h-banner-loop'));
+    }
     if(part==='nodes'){
       const browser=$('.or-browser');
       if(!browser)return;

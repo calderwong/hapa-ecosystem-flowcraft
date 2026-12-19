@@ -38,7 +38,14 @@ const atlasJournal=(()=>{
   function show(part,id){
     const page=$('.or-page');if(!page||$('.or-presentation'))return;
     const story=$('.or-heading')||$('.or-proof-header');
-    if(story)story.classList.add('h-banner');
+    if(story){
+      story.classList.add('h-banner');
+      const book=story.closest('.or-doc')?.dataset.book;
+      const scene=['proof','library','learning'].includes(book)?'study':book==='agents'?'archive':
+        ['projects','builds','work'].includes(book)?'observatory':'valley';
+      if(!story.querySelector('.h-banner-loop'))
+        story.insertAdjacentHTML('afterbegin',hapaLoop.markup(scene,'h-banner-loop'));
+    }
     if(part==='nodes'){
       const browser=$('.or-browser');
       if(!browser)return;

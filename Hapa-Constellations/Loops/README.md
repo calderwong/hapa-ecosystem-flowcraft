@@ -8,7 +8,9 @@ master footage and source package are not part of the app distribution.
 
 Forge uses the seven chakra portraits, the lotus for Party artwork, and
 the valley, observatory and archive scenes. Protocol uses the three primer
-illustrations. Study ships with the package but has no assigned UI surface.
+illustrations. The Living Résumé chapter banners use Study for Proof, Library
+and Learning; Archive for Agents; Observatory for Projects, Builds and Work;
+and Valley for other chapter banners that already use the Valley artwork.
 
 The existing static artwork stays visible until a clip plays. Videos stop
 outside the viewport and when the document is hidden or motion is disabled.
