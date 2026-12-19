@@ -92,7 +92,7 @@ const primerReader=(()=>{
   }
   const protocolArt=(verb,caption,cls)=>`<div class="pr-tarot hapa-card ${cls}" data-card-type="protocol" data-granularity="mini" data-state="idle" data-priority="2">
     ${engraving()}<span class="pr-tarot-type">${verb}</span>
-    <span class="hc-art pr-art-${verb.toLowerCase()}"></span><span class="pr-tarot-name">${caption}</span>
+    <span class="hc-art pr-art-${verb.toLowerCase()}">${hapaLoop.markup('primer-'+verb.toLowerCase(),'pr-loop')}</span><span class="pr-tarot-name">${caption}</span>
     </div>`;
   const library=()=>`<div class="pr-plate pr-fan" role="img" aria-label="Illustrations from the Hapa Protocol Card Library. Sharpen, Record and Align.">
     ${orbits()}<div class="pr-deck">
@@ -108,7 +108,7 @@ const primerReader=(()=>{
       data-card-type="protocol" data-granularity="standard" data-state="idle" data-priority="2"
       aria-label="Read the source for ${esc(entry.title)}">
         ${engraving()}<span class="pr-tarot-type">Protocol · ${esc(entry.verb)}</span>
-        <span class="hc-art pr-art-record"></span>
+        <span class="hc-art pr-art-record">${hapaLoop.markup('primer-record','pr-loop')}</span>
         <span class="pr-tarot-name">${esc(c.figure.title)}</span>
         <span class="pr-open-record">View source record ↗</span>
       </a>
@@ -251,7 +251,7 @@ const primerReader=(()=>{
     return station(c,`<div class="pr-spread">
       <div class="pr-copy">${body(c)}</div>
       <figure class="pr-illustration">
-        <div class="pr-spine"><span class="pr-art-align" role="img" aria-label="One light connects three interfaces in the Protocol Spine illustration"></span>
+        <div class="pr-spine"><span class="pr-art-align" role="img" aria-label="One light connects three interfaces in the Protocol Spine illustration">${hapaLoop.markup('primer-align','pr-loop')}</span>
         <div>${mark(f.kicker)}<h3>${esc(f.title)}</h3></div></div>
         ${paragraph(f.text)}${pointList(f.points)}<figcaption>${esc(f.caption)}</figcaption>
       </figure>

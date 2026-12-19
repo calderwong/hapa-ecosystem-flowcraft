@@ -415,3 +415,7 @@ header nav a{white-space:nowrap}
   .pr-illustration,.pr-showcase figure,.pr-plate,.pr-travel>div,.pr-sequence>div{break-inside:avoid}
   .pr-section{padding-block:25px}
 }
+
+/* The static art continues to supply the unchanged layout and fallback. */
+.pr-tarot .hc-art,.pr-spine .pr-art-align{position:relative;overflow:hidden}
+.pr-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

@@ -1,0 +1,51 @@
+
+'use strict';
+const assert=require('node:assert/strict'), path=require('node:path'), {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
+const entry=pathToFileURL(path.resolve(process.argv[2]||'.','Hapa-Constellations/index.html')).href;
+const soul='video[data-loop-src*="soul-witness"]',valley='video.fg-loop-bg';
+const source='video[data-loop-src*="primer-align"]';
+(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--mute-audio','--disable-background-networking','--disable-sync','--no-first-run','--disable-gpu']});
+ try {
+  let errors=[],network=[];
+  const make=async(reducedMotion,viewport)=>{const p=await b.newPage({offline:true,reducedMotion,viewport});
+   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
+   return p;
+  };
+  const playable=(p,s)=>p.waitForFunction(s=>[...document.querySelectorAll(s)].some(v=>!v.paused&&v.currentTime>.2&&v.videoWidth>0&&v.hasAttribute('data-loop-active')),s,{timeout:10000});
+  const still=(p,s)=>p.waitForFunction(s=>[...document.querySelectorAll(s)].every(v=>v.paused&&!v.hasAttribute('data-loop-active')),s,{timeout:8000});
+  const backdrop=p=>p.locator('.fg').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+  const open=async(p,hash)=>p.goto(entry+hash,{waitUntil:'load'});
+  const desktop=await make('no-preference',{width:1440,height:900});
+  await open(desktop,'#forge/soul');
+  await Promise.all([playable(desktop,soul),playable(desktop,valley)]);
+  assert(!String(await backdrop(desktop)).includes('url('),'playing backdrop should replace the image');
+  await desktop.locator('#atlas-motion').click();
+  await still(desktop,'video.h-loop');
+  assert(String(await backdrop(desktop)).includes('url('),'Motion off should restore original image');
+  await desktop.locator('#atlas-motion').click();
+  await playable(desktop,soul);
+  await open(desktop,'#protocol/nodes');
+  await desktop.locator('.pr-spine '+source).scrollIntoViewIfNeeded();
+  await playable(desktop,'.pr-spine '+source);
+  await desktop.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+  await still(desktop,'.pr-spine '+source);
+  const phone=await make('reduce',{width:390,height:844});
+  await open(phone,'#forge/soul');
+  await phone.locator(soul).first().waitFor({state:'attached'});
+  await still(phone,'video.h-loop');
+  assert(await phone.locator('video.h-loop').evaluateAll(v=>v.every(x=>!x.hasAttribute('src'))));
+  assert(String(await backdrop(phone)).includes('url('));
+  await open(phone,'#protocol/nodes');
+  await phone.locator('.pr-spine '+source).scrollIntoViewIfNeeded();
+  assert(await phone.locator('video.h-loop').evaluateAll(v=>v.every(x=>!x.hasAttribute('src')&&x.paused)));
+  const missing=await make('no-preference',{width:1440,height:900});
+  await missing.route('**/Loops/*.mp4',r=>r.abort());
+  await open(missing,'#forge/soul');
+  await missing.waitForFunction(s=>document.querySelector(s)?.error!=null,valley,{timeout:8000});
+  assert(String(await backdrop(missing)).includes('url('));
+  await still(missing,'video.h-loop');
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  console.log('PASS: local H.264 Forge/Primer playback, offscreen pause, Motion toggle, mobile reduced motion, blocked-file fallback, no external requests.');
+ } finally {await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

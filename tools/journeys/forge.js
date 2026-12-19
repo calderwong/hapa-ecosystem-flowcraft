@@ -63,7 +63,10 @@ const chakraForge=(()=>{
   const btn=(key,what,cl='',extra='')=>`<button type="button" data-fg="${e(key)}" class="fg-btn ${cl}" ${extra}>${what}</button>`;
   const opt=(key,name,current)=>`<option value="${e(key)}"${String(current)===String(key)?' selected':''}>${e(name)}</option>`;
   const glyph=s=>`<span class="fg-glyph" aria-hidden="true">${lotus(s.center,s.color)}</span>`;
-  const portrait=(id,cl='')=>`<span aria-hidden="true" class="fg-portrait ${cl}" style="--fg-plate:var(--plate-court-${art.indexOf(id)<4?'upper':'lower'});--fg-x:${(art.indexOf(id)%4)*100/3}%"></span>`;
+  const loopSlug={soul:'soul-witness',mind:'mind-architect',voice:'voice-envoy',execution:'execution-conductor',
+    self:'self-wayfarer',creation:'creation-artisan',world:'world-navigator',court:'lotus-altar'};
+  const tabLoop={craft:'valley',ask:'valley',context:'observatory',team:'observatory',trials:'archive',lab:'archive'};
+  const portrait=(id,cl='')=>`<span aria-hidden="true" class="fg-portrait ${cl}" style="--fg-plate:var(--plate-court-${art.indexOf(id)<4?'upper':'lower'});--fg-x:${(art.indexOf(id)%4)*100/3}%">${loopSlug[id]?hapaLoop.markup(loopSlug[id],'fg-loop'):''}</span>`;
   const kicker=t=>`<div class="fg-key">${t}</div>`;
   const scene=(id,fallback)=>art.slice(0,-1).includes(id)?id:fallback;
   const owns=r=>/^#forge(?:[/?]|$)/.test(r);
@@ -632,7 +635,7 @@ const chakraForge=(()=>{
     const step=tab==='craft'?who:tab;
     if(tab==='ask')arena().field.route(new URLSearchParams(route.split('?')[1]||''));
     if(tab==='lab')arena().openLab(new URLSearchParams(route.split('?')[1]||''));
-    app.innerHTML=`<article class="fg" data-tab="${tab}" aria-label="Avatar Forge">
+    app.innerHTML=`<article class="fg" data-tab="${tab}" aria-label="Avatar Forge">${hapaLoop.markup(tabLoop[tab]||'valley','fg-loop-bg')}
       <div class="fg-bar"><div class="fg-width">
         <a class="fg-home" href="#forge">${icon('root')} Avatar Forge</a>
         <div class="fg-tabs" role="navigation" aria-label="Forge">${tabs.map(([id,label])=>

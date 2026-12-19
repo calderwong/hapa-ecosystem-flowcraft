@@ -649,3 +649,19 @@
  .rc-links b{font-size:20px}
  .rc-links .fg-mini{width:48px}
 }
+
+/* Add a video only behind the controls; the original plate is the fallback. */
+.h-loop{visibility:hidden;pointer-events:none}
+.h-loop[data-loop-active]{visibility:visible}
+:root[data-still] .h-loop,.pr-still .h-loop{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.h-loop[data-loop-active]{visibility:hidden}}
+.fg-portrait .fg-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fg .fg-loop-bg{position:absolute;inset:0 0 auto;z-index:-3;width:100%;height:max(870px,100svh);
+ object-fit:cover;opacity:.84}
+.fg:is([data-tab=context],[data-tab=team]) .fg-loop-bg{opacity:.65}
+.fg:is([data-tab=trials],[data-tab=lab]) .fg-loop-bg{opacity:.56}
+.fg:has(>.fg-loop-bg[data-loop-active]):before{background:linear-gradient(90deg,#040914e3,#080e1d47 39%,#080c19be 73%,#060d19ed),
+ linear-gradient(0deg,#050b17,#050b1733 38%,#080c1947)}
+.fg[data-tab=team]:has(>.fg-loop-bg[data-loop-active]):before{background:linear-gradient(0deg,#050b17,#060c1938 55%,#050d1aaf)}
+.fg[data-tab=context]:has(>.fg-loop-bg[data-loop-active]):before{background:linear-gradient(0deg,#050b17,#070e1dbd 55%,#071026a6)}
+.fg:is([data-tab=trials],[data-tab=lab]):has(>.fg-loop-bg[data-loop-active]):before{background:linear-gradient(0deg,#050b17,#040c19a3 55%,#050d1aac)}

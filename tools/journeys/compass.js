@@ -133,3 +133,35 @@ const atlasCompass=(()=>{
   },true);
   return {open,nav,reflect}
 })();
+
+// Muse's web loops are optional; keep original art until a visible clip plays.
+const hapaLoop=(()=>{
+  const preferred=matchMedia('(prefers-reduced-motion:reduce)'), watched=new Set();
+  const allowed=v=>v.isConnected&&v.dataset.loopSeen==='1'&&!v.error&&!document.hidden&&
+    !preferred.matches&&!document.documentElement.hasAttribute('data-still')&&!v.closest('.pr-still');
+  const markup=(slug,cl)=>`<video class="h-loop ${cl}" aria-hidden="true" muted loop playsinline
+    preload="none" data-loop-src="Loops/${slug}-loop-web.mp4"></video>`;
+  const sync=v=>{
+    if(!allowed(v)){v.pause();v.removeAttribute('data-loop-active');return}
+    if(!v.hasAttribute('src'))v.src=v.dataset.loopSrc;
+    v.play().catch(()=>{v.removeAttribute('data-loop-active')});
+  };
+  const observer=new IntersectionObserver(entries=>{for(const {target,isIntersecting,intersectionRatio} of entries){
+    target.dataset.loopSeen=isIntersecting&&intersectionRatio>0?'1':'0';sync(target);
+  }});
+  const scan=()=>{
+    for(const v of watched)if(!v.isConnected){observer.unobserve(v);watched.delete(v);sync(v)}
+    for(const v of document.querySelectorAll('video.h-loop'))if(!watched.has(v)){
+      watched.add(v);observer.observe(v);
+      v.addEventListener('playing',()=>{if(allowed(v))v.setAttribute('data-loop-active','')});
+      for(const event of ['pause','error','emptied'])v.addEventListener(event,()=>v.removeAttribute('data-loop-active'));
+    }
+  };
+  new MutationObserver(scan).observe(document.body,{subtree:true,childList:true});
+  const refresh=()=>watched.forEach(sync);
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-still']});
+  document.addEventListener('visibilitychange',refresh);
+  preferred.addEventListener('change',refresh);
+  scan();
+  return {markup};
+})();
