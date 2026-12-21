@@ -34,7 +34,7 @@ def project_posters(art):
     return result
 
 
-def edition(css, js, art):
+def edition(css, js, art, *, snapshot=None):
     # Inline a single copy of each bounded, reviewed plate. The reader frame
     # receives the same illustration via its existing data-only asset path.
     values = []
@@ -102,16 +102,19 @@ def edition(css, js, art):
     js=js.replace('/* LEARNING */null',json.dumps(journeys,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c'))
     source=edition/skill_activity.NAME
     activity=None
-    if source.exists() or source.is_symlink():
+    if snapshot is not None or source.exists() or source.is_symlink():
         records=json.loads((edition/'Living-Resume.json').read_bytes())['records']
         keys=[item['projectKey'] for item in records['github-portfolio.json']['projects']]
-        activity=skill_activity.load(source,keys,art)
+        activity=(skill_activity.validate(snapshot['activity'],keys,art)
+                  if snapshot is not None else skill_activity.load(source,keys,art))
     js=js.replace(slot,json.dumps(activity,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     import project_roles
     role_slot='/* PROJECT_ROLES */null'
     if js.count(role_slot)!=1:
         raise ValueError('Missing project evidence reader')
-    js=js.replace(role_slot,json.dumps(project_roles.load(art,activity),separators=(',',':')))
+    roles=(project_roles.verify(activity,snapshot['roles']) if snapshot is not None
+           else project_roles.load(art,activity))
+    js=js.replace(role_slot,json.dumps(roles,separators=(',',':')))
     for feature in ('skill-paths','skill-card','skill-activity'):
         slot = '/* '+feature.upper().replace('-','_')+' */null'
         if js.count(slot) != 1:

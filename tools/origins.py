@@ -465,7 +465,7 @@ def measurements(sky,packet,by):
     return link
 
 
-def presentation_source():
+def presentation_source(daily=None):
     """Bind a reviewed HTML digest separately from the inert source library."""
     import pack_resume_previews as previews
     raw=previews.PACK.read_bytes()
@@ -473,7 +473,7 @@ def presentation_source():
     import public_state
     return (RULES.parent/'founding.js').read_text().replace('/* PREVIEW_INDEX */null',raw.decode().strip()) \
         .replace('/* LAB_CONTEXT */null',json.dumps(public_state.lab_context(),ensure_ascii=True)) \
-        .replace('/* OFFLINE_DAILY */null',json.dumps(public_state.current()['daily'],ensure_ascii=True))
+        .replace('/* OFFLINE_DAILY */null',json.dumps(public_state.current()['daily'] if daily is None else daily,ensure_ascii=True))
 
 
 def check_profile(packet):

@@ -664,10 +664,14 @@ def refresh(s,args):
 
 
 def execute(args):
+    root=ROOT
+    if getattr(args,'read_edition',None) is not None:
+        check(args.command in ('check','public-state','origins'), 'this command requires the source checkout')
+        root=args.read_edition.resolve(strict=True)
     if args.command == "lab-context":
         return public_state.lab_context()
     if args.command == "public-state":
-        return public_state.current()
+        return public_state.current(root/BASE)
     if args.command == "primer":
         # An agent can read the same guide even without the media archive.
         page = reads(ROOT/BASE/"index.html", 25*MB).decode()
@@ -675,7 +679,7 @@ def execute(args):
         embedded = parse(page.split(journeys.PRIMER_TAG,1)[1].split("</script>",1)[0])
         check(embedded == journeys.primer(), "guide differs from source")
         return chapter_edition(embedded, args.chapter)
-    s = read_edition(ROOT,updating=args.command=="refresh-origin")
+    s = read_edition(root,updating=args.command=="refresh-origin")
     d = s["data"]
     info = dict(owner=OWNER,base=s["pin"],counts=report(d),linkedFiles=s["linked"])
     if args.command == "compare-origin":
@@ -685,8 +689,8 @@ def execute(args):
     if args.command == "refresh-origin":
         return refresh(s,args)
     if args.command == "check":
-        public_page = ROOT / BASE / "agent-data.html"
-        check(public_page.read_bytes() == public_state.render_lab_context(public_state.render_agent_page(ROOT / BASE)),
+        public_page = root / BASE / "agent-data.html"
+        check(public_page.read_bytes() == public_state.render_lab_context(public_state.render_agent_page(root / BASE)),
               "public agent snapshot differs; run tools/engrave.py --write")
         if 'origins' in d:
             info['origins']={k:d['origins'][k] for k in ('source','counts','digest')}
@@ -722,6 +726,7 @@ def execute(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--read-edition',type=Path,help='Read an offline edition with check, origins or public-state')
     subs = parser.add_subparsers(dest="command", required=True)
     for cmd in ("check","primer","groups","show","draft-demo","plan","preview","apply"):
         p = subs.add_parser(cmd)

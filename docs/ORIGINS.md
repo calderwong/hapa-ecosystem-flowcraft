@@ -74,6 +74,19 @@ Each [protocol chapter](../Hapa-Constellations/index.html#protocol) connects its
 3. Use `export` to prepare the text-free aggregate. Only this aggregate goes to `Hapa-Constellations/Skill-Activity.json`. The reader, its postings, configuration and retrieved messages stay outside the repository. Keep the earlier `Living-Resume.json` intact unless making a separate profile refresh.
 4. Run `python3 -B tools/engrave.py --write`, `python3 -B tools/atlas.py check`, `python3 -B tools/test_skill_activity.py` and `node --test tools/test-skill-activity.cjs tools/test-skill-tree.cjs`. Run the [reader checks](SKILL_TREE.md#maintaining-the-sheet) for the current edition. Match a filter's edition and count back to the owner. Refresh the worked example in the skill guide after any change to its numbers. The project and subject vocabulary must agree before embedding.
 
+### Review an owner edition offline
+
+For a local evidence refresh, leave the published files in place. Keep the skill owner, validated daily aggregate and output in owner-only directories outside Git. The preview command uses the current project catalog, exact skill edition, project-role counts and daily source dates. It checks both the archived résumé and the sky against their original bytes. On an APFS volume, unchanged display assets share storage with the reviewed checkout while remaining independent files.
+
+```sh
+python3 -B tools/owner_activity_preview.py --owner "$OWNER" --metrics "$DAILY" --out "$PREVIEW"
+python3 -B tools/atlas.py --read-edition "$PREVIEW" check
+python3 -B tools/atlas.py --read-edition "$PREVIEW" public-state
+python3 -B tools/atlas.py --read-edition "$PREVIEW" origins
+```
+
+Open `Hapa-Constellations/index.html#origins` inside that edition. The preview has no publish step. Inspect skill filters with the matching private owner reader. A different edition cannot resolve them safely. Keep the most recent public edition available until its own release review.
+
 ## The December 13, 2026 baseline
 
 Calder identifies this as the period in which he was Hapa’s only human contributor. Keep this edition available for comparison when more people contribute. The [counting guide](https://github.com/calderwong/hapa-living-resume/blob/b711f665ad212d7a717c8488324484846e5b8bca/docs/COUNTS.md) describes the source cutoffs.

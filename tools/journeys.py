@@ -111,7 +111,7 @@ def primer_shell(html, book):
     return splice(html, PRIMER_TAG, '</script>', PRIMER_TAG+primer_text(book))
 
 
-def render(html, sources=None):
+def render(html, sources=None, *, snapshot=None):
     """Use the existing hash router, single card viewer and motion preference."""
     book = primer()
     css = '\n'.join((ART/name).read_text() for name in ('journeys.css','sonic.css','breath.css','primer.css'))
@@ -123,9 +123,9 @@ def render(html, sources=None):
         css += '\n'+origins.css()+'\n'+(ART/'origins.css').read_text()
         css += '\n'+(ART/'founding.css').read_text()
         css += '\n'+(ART/'pages.css').read_text()
-        js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source())
+        js += '\n'+(ART/'origins.js').read_text().replace('/* PROFILE_READER */',origins.presentation_source(snapshot['daily'] if snapshot else None))
         from illuminate import edition
-        css,js = edition(css,js,ART)
+        css,js = edition(css,js,ART,snapshot=snapshot)
         js = once(js,'/* ACTIVITY_KEYS */null',origins.activity_keys(origins.parse(sources)))
     if '</script' in js.lower() or '</style' in css.lower():
         raise ValueError('Unsafe inline bundle')
