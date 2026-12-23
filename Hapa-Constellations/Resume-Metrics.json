@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-23",
   "cards": {
     "indexed": 11330,
     "wiki": 11220
@@ -11,7 +11,7 @@
     "threads": 959,
     "withoutReply": 1172
   },
-  "registrations": 153,
+  "registrations": 154,
   "schema": "hapa.constellations.resume-metrics/1",
   "skills": {
     "crossConversation": 361,
