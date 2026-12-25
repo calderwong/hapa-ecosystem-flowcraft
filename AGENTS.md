@@ -95,3 +95,7 @@ For chart edits, compare a labeled edge between `overview.flowcraft.html`, `over
 Stage only reviewed app members and source. Keep scratch previews, raw material, credentials, owner configuration and private operating logs outside Git. Verify the same task branch SHA remotely. Report the exact evidence boundary, previous and new pins, changed counts, affected actions, remaining gap and next step. Keep the [standard target](hapa-standard.json) separate from conformance.
 
 GitHub Pages serves [the full map](https://calderwong.github.io/hapa-ecosystem-flowcraft/Hapa-Constellations/#sky) directly from the root of `main`. Changes to that branch deploy automatically. Follow [the Pages checks](docs/HAPA_NODE.md#github-pages) and the current owner's release instructions. Keep the offline HTML and the hosted version identical. This setup grants no permission to change a linked repository or publish its board.
+
+## Code and documentation always sync — 2026-12-25
+
+Push what you commit, at once. Code and documentation always sync to this repository's home on GitHub, public or private, and nobody asks Calder about it. Data that a running copy made follows `.hapa/sync.json`; without a rule it stays. Keys never go. Never force. The rule: [Code, documentation and data](https://github.com/calderwong/hapa/blob/main/docs/CODE_DOCS_AND_DATA.md).
