@@ -1,17 +1,17 @@
 {
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-25",
   "cards": {
     "indexed": 11330,
     "wiki": 11220
   },
   "conversations": {
-    "exchanges": 10082,
-    "replyWords": 9227264,
-    "sentWords": 1699802,
-    "threads": 959,
-    "withoutReply": 1172
+    "exchanges": 10095,
+    "replyWords": 9234604,
+    "sentWords": 1700352,
+    "threads": 960,
+    "withoutReply": 1159
   },
-  "registrations": 154,
+  "registrations": 165,
   "schema": "hapa.constellations.resume-metrics/1",
   "skills": {
     "crossConversation": 361,
