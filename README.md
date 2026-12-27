@@ -229,3 +229,7 @@ python3 -B tools/identity.py "$private/current/crosswalk.json" "$review" --selec
 ```
 
 Use a proposed JSON array of UIDs for the entire capability layer. Require successful exit before consuming selection.placements and its capabilityNodes count. The selection rejects missing, unreviewed, duplicate, conflicting, persona, media and role records. Omitting selection produces an audit only. Optionally supply the review path as identityReview in private collection inputs to include identity.json and counts.identity. The reviewer changes neither a live map nor a film assignment. Capture and board histories remain with the editor.
+
+## License
+
+[CC BY 4.0](LICENSE): free to use, change and sell. One link back to Hapa is enough. The programs are under [MIT](LICENSES/MIT.txt). Who made it, what is in it from others and what is not given: [NOTICE.md](NOTICE.md). Why this license: [Licenses and credit](https://github.com/calderwong/hapa/blob/main/docs/LICENSING.md).
