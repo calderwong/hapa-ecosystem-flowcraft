@@ -3,7 +3,7 @@
   "name": "Hapa Constellations",
   "what": "An interactive map of what each Hapa tool does, what it shares and where the work goes next",
   "shelf": "words",
-  "license": "CC-BY-4.0",
+  "license": "CC-BY-SA-4.0",
   "elsewhere": [
     {
       "paths": "tools/**, and every .js, .mjs and .html file",
@@ -13,7 +13,7 @@
   ],
   "reserved": [
     "The name Hapa and its signs",
-    "Music, pictures and Avatars as characters, unless their own Card says otherwise"
+    "Avatars as identities, their pictures, films, bodies and voices, and those of people. Their terms: https://github.com/calderwong/hapa/blob/main/docs/licenses/LIKENESS.md"
   ],
   "link": "https://github.com/calderwong/hapa-ecosystem-flowcraft",
   "holds": [

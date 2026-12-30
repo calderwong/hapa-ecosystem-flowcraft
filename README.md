@@ -232,4 +232,4 @@ Use a proposed JSON array of UIDs for the entire capability layer. Require succe
 
 ## License
 
-[CC BY 4.0](LICENSE): free to use, change and sell. One link back to Hapa is enough. The programs are under [MIT](LICENSES/MIT.txt). Who made it, what is in it from others and what is not given: [NOTICE.md](NOTICE.md). Why this license: [Licenses and credit](https://github.com/calderwong/hapa/blob/main/docs/LICENSING.md).
+[CC BY-SA 4.0](LICENSE): free to use, change and sell. Name who made it with one link back, and share what you change under the same terms. What was taken from here under CC BY 4.0 before December 30, 2026 stays CC BY. The programs are under [MIT](LICENSES/MIT.txt). Who made it, what is in it from others and what is not given: [NOTICE.md](NOTICE.md). Why this license: [Licenses and credit](https://github.com/calderwong/hapa/blob/main/docs/LICENSING.md).

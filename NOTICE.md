@@ -4,9 +4,9 @@
 
 An interactive map of what each Hapa tool does, what it shares and where the work goes next
 
-Copyright (c) Hapa.ai / Calder Wong. License: CC-BY-4.0, in the file `LICENSE`.
+Copyright (c) Hapa.ai / Calder Wong. License: CC-BY-SA-4.0, in the file `LICENSE`.
 
-The line that is owed: **After Hapa Constellations by Hapa · CC BY 4.0 · https://github.com/calderwong/hapa-ecosystem-flowcraft**
+The line that is owed: **After Hapa Constellations by Calder Wong, Codex, Loom and others, Hapa · CC BY-SA 4.0 · https://github.com/calderwong/hapa-ecosystem-flowcraft**
 
 ## Under another license
 
@@ -15,7 +15,7 @@ The line that is owed: **After Hapa Constellations by Hapa · CC BY 4.0 · https
 ## Not given by this license
 
 - The name Hapa and its signs
-- Music, pictures and Avatars as characters, unless their own Card says otherwise
+- Avatars as identities, their pictures, films, bodies and voices, and those of people. Their terms: https://github.com/calderwong/hapa/blob/main/docs/licenses/LIKENESS.md
 
 ## Who made it
 
